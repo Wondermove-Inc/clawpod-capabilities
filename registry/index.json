@@ -310,15 +310,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3f84bf5f41dcfd0edfc6cec07f0360daabda6098aa316c716888a4abe7b9313f"
+          "sha256": "6f711daadd1495c28eae5a7652789a77cd629e5fc5bd8de93def34e591ab23ba"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "faf86053dc76a361dd22faf050f8961e1b941d73813313251a52e7af2073989f"
+          "sha256": "1bb95d0e88c5b2b9d716efff9e76781c25b9abfc1c0c298142d6280159aa3317"
         },
         {
           "path": "references/operations.md",
-          "sha256": "0a6793736df351b3630b0769f6727fd8cec9f68f8e0ced61d1ddb7db9a13b45f"
+          "sha256": "f3a7f34176c889f2519befe764dec101a9a6fcca36a1c10d4c4660ebec8ecea0"
         }
       ],
       "descriptionI18n": {
@@ -3258,11 +3258,11 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "d4aea87157d8271d019879894ce5f5490352304f3776f1e9f43e38adba8e71db"
+          "sha256": "31717c4dcc4dc5158151e15473fc950384122c8707cd9058aa0ae1b634dca0aa"
         },
         {
           "path": "TEST.md",
-          "sha256": "a64abf245a4573db9b73573752fbc7cbfc97624f799d42bef7403cbe6805d254"
+          "sha256": "500084de597c1899a9fc56c1799968e3a82dc462bcfdd44b126d827d352c049e"
         },
         {
           "path": "agent_tailscale.py",
@@ -3274,11 +3274,7 @@
         },
         {
           "path": "harness.json",
-          "sha256": "dfaccd038c5c91e4cda3ca8fa13cbe9f606982d3d6b643f6a97817537416bf00"
-        },
-        {
-          "path": "installer-fallback.json",
-          "sha256": "2e9b19845c1e41e8e142523deed1d3658cac90f4b9c37cb0c139337bf47fa6b6"
+          "sha256": "27f31e5b690b57a86c765f1066b5597fd1e27322298e6be590b17402add353d6"
         },
         {
           "path": "installer-manifest.json",
@@ -3286,7 +3282,7 @@
         },
         {
           "path": "installer.py",
-          "sha256": "5f772dd6476b7c8f21916d56e5767f24141dfb4ae905defb436b550c5c97f97a"
+          "sha256": "16fb2c1b3085a2ddbe60550d4e58c4364123b5beddb40ed817656767c5ec3a15"
         },
         {
           "path": "schemas/error-exit-codes.json",

@@ -18,7 +18,6 @@ RELEASES = "https://github.com/Wondermove-Inc/clawpod-capabilities/releases"
 TARGETS = {
     ("linux", "x64"): ("linux-x64", "deb"),
     ("macos", "arm64"): ("darwin-arm64", "pkg"),
-    ("macos", "x64"): ("darwin-x64", "pkg"),
     ("windows", "x64"): ("win32-x64", "exe"),
 }
 

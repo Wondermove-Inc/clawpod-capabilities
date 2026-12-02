@@ -9,8 +9,8 @@ Node.js 24.15.0. Skill/Harness version: `0.7.12`. Recorded from the published `r
 SHA-256 values, byte sizes, and `prepare_release.py check`. The setup-page labels that the Skill names
 were found in the 0.3.7 DEB (`app/public/index.html`, `i18n.js`).
 
-- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). No macOS
-  Intel package; Intel Macs keep the 0.3.3 build (`installer-fallback.json`).
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
+  are not supported; the earlier 0.3.3 Intel fallback was removed from the Harness.
 - Gateway-related tests: 164 passed. Node tests: 61 passed (13 default skips). Packaged
   browser UI tests: 8.
 - Real Linux and macOS Apple Silicon apps: automatic reconnect after an unresponsive attempt,
@@ -22,9 +22,7 @@ were found in the 0.3.7 DEB (`app/public/index.html`, `i18n.js`).
 
 Not tested in this release: native Windows installation/execution and publisher signing;
 native macOS install, upgrade, removal and login startup; production Gateway pairing; new
-desktop input actions; the full monorepo test suite. The cause of the occasional first
-disconnection every one to two hours is not established; this release fixes the confirmed
-missing recovery.
+desktop input actions; the full monorepo test suite.
 
 # ClawPod Node 0.3.6 validation scope (previous release)
 

@@ -15,7 +15,7 @@
   "whenToUse": [
     "Sign the agent in to Tailscale and help connect my computer to the same tailnet",
     "Install ClawPod Node on Linux and connect this computer to ClawPod",
-    "Download the ClawPod Node installer for my Apple Silicon or Intel Mac",
+    "Download the ClawPod Node installer for my Apple Silicon Mac",
     "Set up ClawPod Node on a Windows 11 PC with the standalone installer",
     "Guide Gateway setup and approve the actual pending device pairing request",
     "Explain ClawPod Node app recovery or removal"
