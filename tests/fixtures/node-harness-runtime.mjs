@@ -43,7 +43,7 @@ try {
   prepare({}, "agent.login");
   prepare({ platform: "macos", arch: "arm64" });
   let successfulRuns = 0;
-  for (const [platform, arch] of [["macos", "arm64"], ["macos", "x64"], ["linux", "x64"], ["windows", "x64"]]) {
+  for (const [platform, arch] of [["macos", "arm64"], ["linux", "x64"], ["windows", "x64"]]) {
     for (const gatewayUrl of [undefined, "ws://100.64.1.2:18789", "wss://gateway.example.com"]) {
       const intent = prepare({ platform, arch, ...(gatewayUrl ? { gatewayUrl } : {}) });
       assert.equal(intent.approvalRequired, false);

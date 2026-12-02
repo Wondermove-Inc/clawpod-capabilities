@@ -25,10 +25,9 @@ Compare the real agent and computer device identities/tailnet and verify communi
 
 | Target computer | Platform | Architecture | Package |
 | --- | --- | --- | --- |
-| Debian/Ubuntu Linux desktop, x64 | `linux` | `x64` | `ClawPod-Node-0.3.6-linux-x64.deb` |
-| Mac, Apple Silicon | `macos` | `arm64` | `ClawPod-Node-0.3.6-darwin-arm64.pkg` |
-| Mac, Intel | `macos` | `x64` | `ClawPod-Node-0.3.3-darwin-x64.pkg` (0.3.6 has no Intel package; `installer.info` returns this 0.3.3 build) |
-| Windows, x64 | `windows` | `x64` | `ClawPod-Node-0.3.6-win32-x64.exe` |
+| Debian/Ubuntu Linux desktop, x64 | `linux` | `x64` | `ClawPod-Node-0.3.7-linux-x64.deb` |
+| Mac, Apple Silicon | `macos` | `arm64` | `ClawPod-Node-0.3.7-darwin-arm64.pkg` |
+| Windows, x64 | `windows` | `x64` | `ClawPod-Node-0.3.7-win32-x64.exe` |
 
 For example, after establishing that the user's Mac has Apple Silicon:
 

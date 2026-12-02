@@ -44,10 +44,9 @@ class NodeDistributionTests(unittest.TestCase):
         manifest = release.load_manifest()
         shipped = {(x["platform"], x["arch"]) for x in manifest["artifacts"]}
         self.assertTrue(shipped <= set(release.TARGETS))
-        # A target the current release omits must still resolve through the Harness fallback list.
-        fallback = json.loads((ROOT / "harnesses/clawpod-node-host/installer-fallback.json").read_text(encoding="utf-8"))
-        covered = shipped | {(a["platform"], a["arch"]) for r in fallback["releases"] for a in r["artifacts"]}
-        self.assertEqual(covered, set(release.TARGETS))
+        # Every supported target ships in the current release; Intel Mac is not supported.
+        self.assertEqual(shipped, set(release.TARGETS))
+        self.assertNotIn(("macos", "x64"), release.TARGETS)
         for item in manifest["artifacts"]:
             self.assertIn("/clawpod-capabilities/releases/download/node-v", item["url"])
             self.assertNotIn("/latest/", item["url"])

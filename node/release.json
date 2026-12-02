@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.6",
+  "version": "0.3.7",
   "runtimeVersion": "2026.4.11",
   "nodeVersion": "24.15.0",
-  "sourceCommit": "b6f10ed616d73b8ed38c7307dbf06102108cf8a7",
-  "installerSourceCommit": "8a552ed7508c36ddb2ca9411d2a48cae92ae44ee",
-  "releaseTag": "node-v0.3.6",
-  "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.6",
+  "sourceCommit": "08b5a314244296508c297650031c03450ecf912a",
+  "installerSourceCommit": "08b5a314244296508c297650031c03450ecf912a",
+  "releaseTag": "node-v0.3.7",
+  "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.7",
   "channel": "preview",
   "signed": false,
   "validation": {
@@ -18,11 +18,9 @@
   "validationDetails": {
     "nodeTests": 61,
     "nodeDefaultSkippedTests": 13,
-    "initialTestFailure": "Existing stopAll test asserted a fixed order for parallel stops; unchanged rerun passed",
     "packagedBrowserTests": 8,
-    "runtimePreservedFrom": "0.3.5",
-    "runtimeAndNativeByteComparison": "passed",
-    "releaseUiSourceComparison": "passed",
+    "freshRuntimeSourceAndHandshakeFix": "passed-all-three-platforms",
+    "linuxAndMacOSPackagedReconnectAndStop": "passed",
     "linuxUpgradeConfigurationPreservation": "passed",
     "linuxSingleAndMultipleConnections": "passed",
     "linuxPackageExtraction": "passed",
@@ -36,26 +34,28 @@
       "Native Windows installation/execution and publisher signing not performed",
       "Native macOS install/upgrade/login startup/removal not tested",
       "Production Gateway pairing not tested",
-      "No new desktop input action test; 0.3.4 native implementation preserved"
+      "No new desktop input action test; native helper source/inventory matches existing implementation",
+      "Initial 1\u20132 hour disconnection cause not established; recovery fix bounds unresponsive opening handshakes",
+      "Full monorepo test suite not run; 164 related tests passed"
     ]
   },
   "artifacts": [
     {
       "platform": "linux",
       "arch": "x64",
-      "filename": "ClawPod-Node-0.3.6-linux-x64.deb",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.6/ClawPod-Node-0.3.6-linux-x64.deb",
-      "sha256": "bdd391bd24253f42aadc97777b7e40cd1838002917f785500373fc75be02824e",
-      "bytes": 175006708,
+      "filename": "ClawPod-Node-0.3.7-linux-x64.deb",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.7/ClawPod-Node-0.3.7-linux-x64.deb",
+      "sha256": "04e83d2df38684127fed40736025c445385d7783d813d16aebb6483a3ac36f80",
+      "bytes": 174991492,
       "signed": false
     },
     {
       "platform": "macos",
       "arch": "arm64",
-      "filename": "ClawPod-Node-0.3.6-darwin-arm64.pkg",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.6/ClawPod-Node-0.3.6-darwin-arm64.pkg",
-      "sha256": "c9516de8d22eb47d9556700d938f6f748cf21a59bb3233b51beded460e1bbde9",
-      "bytes": 261332424,
+      "filename": "ClawPod-Node-0.3.7-darwin-arm64.pkg",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.7/ClawPod-Node-0.3.7-darwin-arm64.pkg",
+      "sha256": "b6df2c5043ba3cf0077362d8957342d7fa44f3a826c0f0f17c3ac72dbea0429a",
+      "bytes": 261341120,
       "signed": true,
       "notarized": true,
       "stapled": true
@@ -63,10 +63,10 @@
     {
       "platform": "windows",
       "arch": "x64",
-      "filename": "ClawPod-Node-0.3.6-win32-x64.exe",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.6/ClawPod-Node-0.3.6-win32-x64.exe",
-      "sha256": "863c9faceeae1b9d637047b48994dc7815790426715119c471531517cc576320",
-      "bytes": 201938680,
+      "filename": "ClawPod-Node-0.3.7-win32-x64.exe",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.7/ClawPod-Node-0.3.7-win32-x64.exe",
+      "sha256": "7040df953cea38f1f8a5c29f73b0308fc7f80e078fada96e4160f95b88675c1f",
+      "bytes": 201944693,
       "signed": false
     }
   ]

@@ -20,18 +20,13 @@ def run_info(tmp_path, *options, package=ROOT):
     return run, json.loads(run.stdout)
 
 
-@pytest.mark.parametrize("platform,arch,suffix", [("linux", "x64", "linux-x64.deb"), ("macos", "arm64", "darwin-arm64.pkg"), ("macos", "x64", "darwin-x64.pkg"), ("windows", "x64", "win32-x64.exe")])
+@pytest.mark.parametrize("platform,arch,suffix", [("linux", "x64", "linux-x64.deb"), ("macos", "arm64", "darwin-arm64.pkg"), ("windows", "x64", "win32-x64.exe")])
 def test_selects_real_manifest_artifact_without_legacy_preflight(tmp_path, platform, arch, suffix):
     run, out = run_info(tmp_path, "--platform", platform, "--arch", arch)
     assert run.returncode == 0 and out["ok"]
     manifest = json.loads((ROOT / "installer-manifest.json").read_text())
-    artifact = next((item for item in manifest["artifacts"] if item["platform"] == platform and item["arch"] == arch), None)
-    if artifact is None:  # not in the current release: served from the fallback list
-        latest = manifest["version"]
-        fallback = json.loads((ROOT / "installer-fallback.json").read_text())
-        manifest, artifact = next((r, a) for r in fallback["releases"] for a in r["artifacts"] if (a["platform"], a["arch"]) == (platform, arch))
-        assert out["installer"]["latestRelease"] == latest
-        assert manifest["version"] in out["installer"]["note"] and latest in out["installer"]["note"]
+    artifact = next(item for item in manifest["artifacts"] if item["platform"] == platform and item["arch"] == arch)
+    assert "latestRelease" not in out["installer"] and "note" not in out["installer"]
     assert all(out["installer"][key] == value for key, value in artifact.items())
     assert out["installer"]["filename"].endswith(suffix)
     assert out["installer"]["version"] == manifest["version"]
@@ -49,7 +44,7 @@ def test_selects_real_manifest_artifact_without_legacy_preflight(tmp_path, platf
     assert "agent and computer Tailscale sign-in" in out["guidance"]["network"]
 
 
-@pytest.mark.parametrize("options,code", [((), "INSTALLER_TARGET_REQUIRED"), (("--platform", "macos"), "INSTALLER_TARGET_REQUIRED"), (("--platform", "linux", "--arch", "arm64"), "INSTALLER_TARGET_UNSUPPORTED"), (("--platform", "windows", "--arch", "arm64"), "INSTALLER_TARGET_UNSUPPORTED")])
+@pytest.mark.parametrize("options,code", [((), "INSTALLER_TARGET_REQUIRED"), (("--platform", "macos"), "INSTALLER_TARGET_REQUIRED"), (("--platform", "linux", "--arch", "arm64"), "INSTALLER_TARGET_UNSUPPORTED"), (("--platform", "windows", "--arch", "arm64"), "INSTALLER_TARGET_UNSUPPORTED"), (("--platform", "macos", "--arch", "x64"), "INSTALLER_TARGET_UNSUPPORTED")])
 def test_target_must_describe_supported_user_computer(tmp_path, options, code):
     run, out = run_info(tmp_path, *options)
     assert run.returncode == 2 and out["errors"][0]["code"] == code
@@ -178,7 +173,7 @@ def test_invalid_packaged_manifest_reports_stable_failure(tmp_path, damage):
 def test_manifest_arg_map_invokes_command_with_app_native_output(tmp_path):
     contract = json.loads((ROOT / "harness.json").read_text())["commands"]["installer.info"]
     assert contract["safetyClasses"] == ["readOnly"]
-    values = {"platform": "macos", "arch": "x64", "gatewayUrl": "wss://gateway.example.com"}
+    values = {"platform": "macos", "arch": "arm64", "gatewayUrl": "wss://gateway.example.com"}
     argv = [sys.executable, str(ROOT / "clawpod_node_host.py"), *contract["baseArgv"]]
     for item in contract["argMap"]:
         argv.extend((item["flag"], values[item["arg"]]))
@@ -186,7 +181,7 @@ def test_manifest_arg_map_invokes_command_with_app_native_output(tmp_path):
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)
     assert all(key in out for key in contract["outputSchema"]["required"])
-    assert out["installer"]["arch"] == "x64"
+    assert out["installer"]["arch"] == "arm64"
 
 
 def test_linux_option_does_not_enable_legacy_enrollment(tmp_path):
@@ -219,13 +214,8 @@ def test_invalid_artifact_signing_metadata(tmp_path, update):
     assert out["errors"][0]["code"] == "INSTALLER_MANIFEST_INVALID"
 
 
-def test_target_missing_from_release_and_fallback_is_reported(tmp_path):
-    package = tmp_path / "package"
-    shutil.copytree(ROOT, package, ignore=shutil.ignore_patterns("__pycache__", "tests"))
-    (package / "installer-fallback.json").unlink()
-    run, out = run_info(tmp_path, "--platform", "macos", "--arch", "x64", package=package)
-    manifest = json.loads((ROOT / "installer-manifest.json").read_text())
-    if any((a["platform"], a["arch"]) == ("macos", "x64") for a in manifest["artifacts"]):
-        assert run.returncode == 0
-    else:
-        assert run.returncode == 2 and out["errors"][0]["code"] == "INSTALLER_TARGET_NOT_IN_RELEASE"
+def test_intel_mac_is_not_supported(tmp_path):
+    run, out = run_info(tmp_path, "--platform", "macos", "--arch", "x64")
+    assert run.returncode == 2 and out["errors"][0]["code"] == "INSTALLER_TARGET_UNSUPPORTED"
+    assert "Intel Macs are not supported" in out["errors"][0]["message"]
+    assert not (ROOT / "installer-fallback.json").exists()

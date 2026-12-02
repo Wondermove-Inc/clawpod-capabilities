@@ -77,7 +77,7 @@ class RoutingContractTests(unittest.TestCase):
         contract = self.contracts["clawpod-node-host"]
         positives = " ".join(contract["positive"])
         negatives = " ".join(contract["negative"])
-        for phrase in ("Linux", "Mac", "Apple Silicon", "Intel", "Windows 11", "standalone installer", "Gateway setup", "device pairing", "Tailscale", "same tailnet", "recovery", "removal"):
+        for phrase in ("Linux", "Mac", "Apple Silicon", "Windows 11", "standalone installer", "Gateway setup", "device pairing", "Tailscale", "same tailnet", "recovery", "removal"):
             self.assertIn(phrase, positives)
         for phrase in ("already configured ClawPod node connection failing", "paired node unauthorized", "already configured node fails to pair"):
             self.assertIn(phrase, negatives)
