@@ -1,4 +1,32 @@
-# ClawPod Node 0.3.6 validation scope
+# ClawPod Node 0.3.7 validation scope
+
+Connection-recovery release: an unresponsive WebSocket opening handshake now ends at the existing
+handshake timeout (10 seconds by default) and the normal reconnect follows; a user-stopped
+connection stays stopped. Agent runtime and installers rebuilt from
+`08b5a314244296508c297650031c03450ecf912a` (contains fix `f82c4106a8767304caeb5a81987e7728f42b89da`),
+Node.js 24.15.0. Skill/Harness version: `0.7.12`. Recorded from the published `release.json`; on
+2026-12-02 the three installers downloaded without authentication and matched their published
+SHA-256 values, byte sizes, and `prepare_release.py check`. The setup-page labels that the Skill names
+were found in the 0.3.7 DEB (`app/public/index.html`, `i18n.js`).
+
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). No macOS
+  Intel package; Intel Macs keep the 0.3.3 build (`installer-fallback.json`).
+- Gateway-related tests: 164 passed. Node tests: 61 passed (13 default skips). Packaged
+  browser UI tests: 8.
+- Real Linux and macOS Apple Silicon apps: automatic reconnect after an unresponsive attempt,
+  and no reconnect after a user stop.
+- Linux: offline 0.3.6 → 0.3.7 upgrade with settings and authentication preserved.
+- Extracted contents of the three platform installers compared.
+- macOS Apple Silicon: signed runtime, app launch and IPC, single and multiple Gateway
+  connections, Developer ID signature, Apple notarization, stapling, Gatekeeper.
+
+Not tested in this release: native Windows installation/execution and publisher signing;
+native macOS install, upgrade, removal and login startup; production Gateway pairing; new
+desktop input actions; the full monorepo test suite. The cause of the occasional first
+disconnection every one to two hours is not established; this release fixes the confirmed
+missing recovery.
+
+# ClawPod Node 0.3.6 validation scope (previous release)
 
 Setup-UI refinement release (language toggle, Gateway example, setup step order).
 Installer source: `8a552ed7508c36ddb2ca9411d2a48cae92ae44ee`; bundled Agent runtime unchanged
