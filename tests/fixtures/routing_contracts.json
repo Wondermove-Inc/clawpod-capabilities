@@ -36,7 +36,6 @@
     "adjacent": [
       "clawpod-image-studio",
       "clawpod-video-studio",
-      "artifact-design",
       "open-design",
       "frontend-slides",
       "powerpoint",
@@ -85,7 +84,6 @@
     "adjacent": [
       "claude-design",
       "clawpod-video-studio",
-      "artifact-design",
       "figma-design"
     ]
   },
@@ -340,28 +338,6 @@
       "ops-troubleshooting"
     ]
   },
-  "artifact-design": {
-    "positive": [
-      "Turn this analysis into a report artifact the team can reopen",
-      "Publish the plan as a designed one-pager in the room",
-      "Make a dashboard-style status page from these numbers",
-      "Write up the decisions as a markdown artifact"
-    ],
-    "negative": [
-      "Refine this presentation deck in Claude Design",
-      "Generate a standalone product photo",
-      "Answer this quick question in the message body",
-      "Host this design on the OpenDesign server and share its preview link"
-    ],
-    "adjacent": [
-      "claude-design",
-      "clawpod-image-studio",
-      "open-design",
-      "vulnerability-assessment-report",
-      "frontend-slides",
-      "figma-design"
-    ]
-  },
   "hwp-desktop": {
     "positive": [
       "Open and edit an HWP document on Linux with HOP through the Compute tool",
@@ -413,7 +389,6 @@
     ],
     "adjacent": [
       "claude-design",
-      "artifact-design",
       "frontend-slides",
       "figma-design"
     ]
@@ -448,7 +423,6 @@
     ],
     "adjacent": [
       "verified-research",
-      "artifact-design",
       "clawpod-ocr",
       "word"
     ]
@@ -468,7 +442,6 @@
     "adjacent": [
       "claude-design",
       "open-design",
-      "artifact-design",
       "highschool-learning-assessment-analysis",
       "powerpoint",
       "figma-design"
@@ -570,8 +543,7 @@
       "claude-design",
       "frontend-slides",
       "open-design",
-      "clawpod-image-studio",
-      "artifact-design"
+      "clawpod-image-studio"
     ]
   }
 }
