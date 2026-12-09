@@ -1,4 +1,33 @@
-# ClawPod Node 0.3.7 validation scope
+# ClawPod Node 0.3.8 validation scope
+
+Notification-forwarding release: OS notifications from apps the user selects (off by default)
+reach the Agent's main session on macOS, Linux and Windows; the Overview shows the real Gateway
+connection state, process output moves to a Logs page, the Gateway token field is now
+**Connection credential**, and the app uses the ClawPod Desktop icon. Agent runtime and
+installers rebuilt from `ccb7da321a90ea95f96c110a323e9729899f3c43`, Node.js 24.15.0, all three
+native desktop helpers rebuilt. Skill/Harness version: `0.7.13`. Recorded from `release.json`;
+`prepare_release.py check` matched the three installers' bytes and SHA-256 values.
+
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
+  are not supported.
+- Node tests: 84 passed (13 default skips). Packaged browser UI tests: 8 passed.
+- Linux: offline fresh install, reinstall and removal; offline 0.3.7 → 0.3.8 upgrade while
+  running with two saved connections, settings and authentication preserved byte for byte, and
+  notifications off by default after the upgrade.
+- Extracted contents of the three platform installers compared with their payloads.
+- Windows: installer, uninstaller, notification identity package and desktop helper are
+  Authenticode signed by Wondermove Co.,Ltd (DigiCert, timestamped); the identity package
+  publisher matches the certificate subject.
+- macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the
+  app and the PKG, stapling, Gatekeeper; the signed runtime, native modules and Agent CLI ran in
+  place.
+
+Not tested in this release: native Windows installation/execution, notification access consent
+and identity registration; native macOS install, upgrade, removal, app launch and login startup;
+real notification forwarding on each OS (macOS Full Disk Access, Windows consent, Linux
+GNOME/KDE); production Gateway pairing; the full monorepo test suite.
+
+# ClawPod Node 0.3.7 validation scope (previous release)
 
 Connection-recovery release: an unresponsive WebSocket opening handshake now ends at the existing
 handshake timeout (10 seconds by default) and the normal reconnect follows; a user-stopped

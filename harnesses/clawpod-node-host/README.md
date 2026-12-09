@@ -43,10 +43,13 @@ The package uses Python's standard library. `scripts/install.py --bin-dir <dir>`
 creates only the local **Harness command wrapper**, for callers wanting a
 `clawpod-node-host` executable. It does not generate a node installation script.
 
-Version 0.7.12 selects Node 0.3.7 installers (Linux x64, macOS arm64, Windows x64), which
-recover automatically from a WebSocket connection attempt that stalls before the Gateway
-opens it. The setup page is unchanged from 0.3.6 (Agent connections; This computer >
-Desktop access, General). Intel Macs are no longer supported: `installer.info` rejects macOS
+Version 0.7.13 selects Node 0.3.8 installers (Linux x64, macOS arm64, Windows x64), which
+can forward notifications from apps the user selects to the Agent's main session (off by
+default) and sign the Windows installer. The setup page adds This computer > Notifications
+and Logs, and the authentication field is now **Connection credential** (Agent connections;
+This computer > Desktop access, Notifications, Logs, General). Version 0.7.12 selected Node
+0.3.7, which recovers automatically from a WebSocket connection attempt that stalls before
+the Gateway opens it. Intel Macs are no longer supported: `installer.info` rejects macOS
 x64 with `INSTALLER_TARGET_UNSUPPORTED`, and the 0.3.3 Intel fallback list is removed.
 Version 0.7.11 selected Node 0.3.6 and described its sidebar setup page. Version 0.7.10 selected Node 0.3.5. Version 0.7.9 selected Node 0.3.4. Version 0.7.8 selected Node 0.3.3 installers and added guidance for its
 Connections / This computer tabs and for connecting one computer to several Agents
@@ -59,7 +62,7 @@ All desktop components are included in ClawPod Node. macOS grants belong to
 ClawPod Node; Windows and Linux use their interactive desktop facilities.
 The existing automatic private/Tailscale IP `ws://` behavior, token/password
 handoff, command schemas, and exact device approval remain unchanged.
-Update both Skill and Harness to 0.7.12. Use Node 0.2.4 or later (0.3.7 current)
+Update both Skill and Harness to 0.7.13. Use Node 0.2.4 or later (0.3.8 current)
 and an updated controlling Agent for the corrected `remote_computer` behavior.
 
 Node GUI work uses `remote_computer` with an explicit `node`; CLI uses
