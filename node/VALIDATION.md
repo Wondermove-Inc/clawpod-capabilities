@@ -1,4 +1,42 @@
-# ClawPod Node 0.3.9 validation scope
+# ClawPod Node 0.3.10 validation scope
+
+Hide-on-release: when a `remote_computer` session ends, the app the Agent last typed into is hidden
+(macOS) or minimized (Windows, Linux X11) if it is still in front and is selected for notification
+forwarding, so its next messages arrive as notifications again. Pointer-only and look-only sessions,
+other apps, nodes without notification forwarding and Linux Wayland are unchanged; a minimize can
+be delayed on a hung window without delaying the release. Agent runtime and installers built from
+`6d266658aa0c9da9f6dc4cd1a49d3aec06396aaf`, Node.js 24.15.0. Skill/Harness version: `0.7.15`.
+Recorded from `release.json`; `prepare_release.py check` matched the three installers' bytes and
+SHA-256 values.
+
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
+  are not supported.
+- All three native helpers were rebuilt for this change: Linux in a Debian 12 container (minimum
+  glibc **2.36**), Windows with the bundled .NET 8 SDK and the sparse package identity, macOS on
+  the Mac build host.
+- Node tests: 91 passed (16 default skips). Packaged browser UI tests: 10 passed.
+- Linux: offline fresh install, reinstall and removal; offline 0.3.9 → 0.3.10 upgrade while
+  running with two saved connections and a 0.3.9 notification app targeting only the default
+  connection: settings, authentication and `notifications.json` preserved byte for byte, and the
+  app still targets only the default connection.
+- Extracted contents of the three platform installers compared with their payloads; no node-gyp
+  build intermediates or build-machine paths in any payload; the macOS PKG archive table, scripts
+  and payload record root only, with no AppleDouble entries and `agent/native` 0755.
+- Windows: installer, uninstaller, notification identity package (`0.3.10.0`, publisher equals the
+  certificate subject) and desktop helper are Authenticode signed by Wondermove Co.,Ltd (DigiCert,
+  timestamped).
+- macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the
+  app and the PKG, stapling, Gatekeeper; the signed runtime, native modules and Agent CLI ran in
+  place.
+
+Not tested in this release: hide/minimize on release on real desktops (Windows not verified on a
+device; macOS to be confirmed on RND); Windows unpackaged Electron apps, Linux apps whose WM_CLASS
+differs from the notification app id, and Wayland are not matched (unchanged); native Windows
+installation/execution, notification access consent and identity registration; native macOS
+install, upgrade, removal, app launch and login startup; real notification forwarding on each OS;
+production Gateway pairing; the full monorepo test suite.
+
+# ClawPod Node 0.3.9 validation scope (previous release)
 
 Per-app notification targets release: each app selected for notification forwarding chooses which
 Agent connections receive it (0.3.8 selections keep going to all connections until saved again);
@@ -31,7 +69,7 @@ and identity registration; native macOS install, upgrade, removal, app launch an
 per-app targets and real notification forwarding on each OS; production Gateway pairing; the
 full monorepo test suite.
 
-# ClawPod Node 0.3.8 validation scope (previous release)
+# ClawPod Node 0.3.8 validation scope
 
 Notification-forwarding release: OS notifications from apps the user selects (off by default)
 reach the Agent's main session on macOS, Linux and Windows; the Overview shows the real Gateway
