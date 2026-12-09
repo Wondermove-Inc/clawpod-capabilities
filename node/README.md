@@ -5,20 +5,29 @@ Download just the installer matching **that computer's** operating system and CP
 You do not need access to the Agent source repository, npm, or a separate Node.js
 installation. Installation is offline; connecting requires access to your Gateway.
 
-## Download 0.3.7 preview
+## Download 0.3.8 preview
 
 | Computer | Installer |
 | --- | --- |
-| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.7/ClawPod-Node-0.3.7-linux-x64.deb) |
-| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.7/ClawPod-Node-0.3.7-darwin-arm64.pkg) |
-| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.7/ClawPod-Node-0.3.7-win32-x64.exe) |
+| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.8/ClawPod-Node-0.3.8-linux-x64.deb) |
+| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.8/ClawPod-Node-0.3.8-darwin-arm64.pkg) |
+| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.8/ClawPod-Node-0.3.8-win32-x64.exe) |
 
-[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.7)
-· [Release notes](RELEASE-NOTES-0.3.7.md)
+[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.8)
+· [Release notes](RELEASE-NOTES-0.3.8.md)
 
 Final installer hashes and exact byte sizes are recorded in
 [release.json](release.json). See [validation scope](VALIDATION.md) for execution
 coverage and remaining limits.
+
+Version 0.3.8 can forward OS notifications to the Agent (macOS, Linux, Windows). It is off by
+default: in **This computer → Notifications**, select apps, and only new notifications from those
+apps (app name, title, body) reach the main session of every running Agent connection. macOS
+needs Full Disk Access; Windows needs notification access allowed once. The Overview shows the real
+Gateway connection state, **This computer → Logs** shows process output, the Gateway token field is
+now called **Connection credential**, and the app uses the ClawPod Desktop icon. The Windows
+installer is now code signed by Wondermove Co.,Ltd. Update the app on the computer to get these
+changes; updating the Agent image does not change it.
 
 Version 0.3.7 recovers automatically when a WebSocket connection attempt stalls before the
 Gateway opens it: the existing handshake timeout (10 seconds by default) ends the attempt and
@@ -59,8 +68,8 @@ Agent as well as the Node app; updating this capability alone upgrades neither.
 Existing remote desktop control and Desktop access remain available.
 
 Both Mac installers have verified Developer ID signatures, Apple notarization,
-and stapled tickets, and passed Gatekeeper assessment. Windows publisher signing
-is not included.
+and stapled tickets, and passed Gatekeeper assessment. Windows installers were not publisher signed
+until 0.3.8.
 
 Private/Tailscale IP `ws://` support, app icons, saved settings, and device identity
 are retained. Use `ws://` for a plain listener and `wss://` for an actual TLS endpoint.
@@ -143,8 +152,8 @@ text-only observations. Do not rescale or add monitor offsets. Zoom attachment
 pixels are not input coordinates. Release desktop
 control before handing it to the user or another agent session.
 
-Use ClawPod Node **0.2.4 or later** (0.3.7 current) and an updated controlling
-Agent. Skill/Harness **0.7.12** supplies the updated guidance; installing it alone
+Use ClawPod Node **0.2.4 or later** (0.3.8 current) and an updated controlling
+Agent. Skill/Harness **0.7.13** supplies the updated guidance; installing it alone
 updates neither app.
 
 ## Connect one computer to several Agents

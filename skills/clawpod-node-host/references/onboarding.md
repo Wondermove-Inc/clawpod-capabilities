@@ -25,9 +25,9 @@ Compare the real agent and computer device identities/tailnet and verify communi
 
 | Target computer | Platform | Architecture | Package |
 | --- | --- | --- | --- |
-| Debian/Ubuntu Linux desktop, x64 | `linux` | `x64` | `ClawPod-Node-0.3.7-linux-x64.deb` |
-| Mac, Apple Silicon | `macos` | `arm64` | `ClawPod-Node-0.3.7-darwin-arm64.pkg` |
-| Windows, x64 | `windows` | `x64` | `ClawPod-Node-0.3.7-win32-x64.exe` |
+| Debian/Ubuntu Linux desktop, x64 | `linux` | `x64` | `ClawPod-Node-0.3.8-linux-x64.deb` |
+| Mac, Apple Silicon | `macos` | `arm64` | `ClawPod-Node-0.3.8-darwin-arm64.pkg` |
+| Windows, x64 | `windows` | `x64` | `ClawPod-Node-0.3.8-win32-x64.exe` |
 
 For example, after establishing that the user's Mac has Apple Silicon:
 
@@ -66,7 +66,7 @@ Use the existing secret substitution route. Put a literal placeholder in `conten
 ```json
 {
   "room": 21,
-  "content": "Gateway URL: <verified WebSocket endpoint>\nAuthentication: token\nGateway token: {{GATEWAY_AUTH}}",
+  "content": "Gateway URL: <verified WebSocket endpoint>\nAuthentication: token\nConnection credential: {{GATEWAY_AUTH}}",
   "useSecrets": [
     { "name": "msp_example_gateway", "placeholder": "{{GATEWAY_AUTH}}" }
   ]
@@ -110,7 +110,7 @@ Missing GUI permissions do not prevent entering Gateway connection settings.
 - Copy the supplied complete root WebSocket URL into the **Gateway WebSocket URL** field. An optional trailing slash is allowed; URL credentials, paths, queries, and fragments are not.
 - For a plain Gateway listener on a private or Tailscale IP, use `ws://<IP>:<port>` (for example, `ws://100.64.1.2:18789`). This is always enabled; there is no checkbox. All RFC1918 IPv4 ranges, Tailscale CGNAT `100.64.0.0/10`, IPv6 ULA, loopback, link-local, and localhost/`.localhost`/`.local` names are supported.
 - Use `wss://` only for an endpoint that actually provides TLS. Non-local hostnames, including Tailscale `.ts.net` names, require a TLS endpoint in this app; use the Tailscale IP for plain WebSocket access. Tailscale sign-in does not configure Gateway TLS. Do not change `ws://` to `wss://` merely because the address belongs to Tailscale.
-- Enter the **Computer display name** (optionally a **Connection name (optional)**, which only labels it in the app), select the supplied token/password authentication mode, and copy the actual credential provided by the agent into the separate local authentication field. TLS certificate SHA-256 pinning is optional when the deployment provides a fingerprint.
+- Enter the **Computer display name** (optionally a **Connection name (optional)**, which only labels it in the app), select the supplied token/password authentication mode, and copy the actual credential provided by the agent into the separate **Connection credential** field (shown as **Gateway token** before 0.3.8). TLS certificate SHA-256 pinning is optional when the deployment provides a fingerprint.
 - Select **Save settings**, then **Start connection**. The two Tailscale setup stages must already be verified.
 
 ## 7–8. Pair, verify, and use the actual device
