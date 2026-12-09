@@ -3174,7 +3174,7 @@
         },
         {
           "path": "installer-manifest.json",
-          "sha256": "bf0a45f0f5b2c9dfcad373f9540c9ff7c58b4ad4fbbd0941df3556f7ca33aec9"
+          "sha256": "dbdf366d16c4ac50313b9f27f34c3ad72dd59b46b6864941dd0ea156ea0c5194"
         },
         {
           "path": "installer.py",

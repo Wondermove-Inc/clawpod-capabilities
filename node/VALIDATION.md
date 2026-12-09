@@ -4,17 +4,22 @@ Per-app notification targets release: each app selected for notification forward
 Agent connections receive it (0.3.8 selections keep going to all connections until saved again);
 the macOS Desktop access page lists Full Disk Access (not part of the desktop check); the setup
 page has a favicon. Agent runtime and installers rebuilt from
-`686be96a4412f96a1e3094e52f60e5ee152aa703`, Node.js 24.15.0. Skill/Harness version: `0.7.14`.
+`2886c062a8eece76013993152b48c544c12d0451`, Node.js 24.15.0. Skill/Harness version: `0.7.14`.
 Recorded from `release.json`; `prepare_release.py check` matched the three installers' bytes and
 SHA-256 values.
 
 - Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
   are not supported.
-- Node tests: 90 passed (15 default skips). Packaged browser UI tests: 10 passed.
+- Node tests: 91 passed (15 default skips). Packaged browser UI tests: 10 passed.
 - Linux: offline fresh install, reinstall and removal; offline 0.3.8 → 0.3.9 upgrade while
   running with two saved connections and a 0.3.8 notification app list: settings and
   authentication preserved byte for byte, and the saved app targets both connections.
-- Extracted contents of the three platform installers compared with their payloads.
+- Extracted contents of the three platform installers compared with their payloads; no node-gyp
+  build intermediates or build-machine paths in any payload, and the macOS PKG archive table
+  records root only, with installer scripts owned by root and no AppleDouble entries;
+  `agent/native` is readable (0755) again as in 0.3.8. (The first 0.3.9 assets were replaced
+  the same day with this rebuild, which also carries one agent-side wording change to the
+  node notification instruction.)
 - Windows: installer, uninstaller, notification identity package and desktop helper are
   Authenticode signed by Wondermove Co.,Ltd (DigiCert, timestamped).
 - macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the

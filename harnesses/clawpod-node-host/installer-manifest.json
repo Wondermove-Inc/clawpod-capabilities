@@ -3,8 +3,8 @@
   "version": "0.3.9",
   "runtimeVersion": "2026.4.11",
   "nodeVersion": "24.15.0",
-  "sourceCommit": "686be96a4412f96a1e3094e52f60e5ee152aa703",
-  "installerSourceCommit": "686be96a4412f96a1e3094e52f60e5ee152aa703",
+  "sourceCommit": "2886c062a8eece76013993152b48c544c12d0451",
+  "installerSourceCommit": "2886c062a8eece76013993152b48c544c12d0451",
   "releaseTag": "node-v0.3.9",
   "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.9",
   "channel": "preview",
@@ -17,7 +17,7 @@
     "nativeNotificationForwarding": "not-run"
   },
   "validationDetails": {
-    "nodeTests": 90,
+    "nodeTests": 91,
     "nodeDefaultSkippedTests": 15,
     "packagedBrowserTests": 10,
     "linuxOfflineFreshInstallAndRemoval": "passed",
@@ -37,7 +37,10 @@
       "Per-app notification targets and real notification forwarding were not tested on real desktops",
       "Production Gateway pairing not tested",
       "Full monorepo test suite not run for this release build"
-    ]
+    ],
+    "payloadsExcludeBuildIntermediates": "passed",
+    "macOSPackageTableRecordsRootOnly": "passed",
+    "macOSPackageScriptsRootNoAppleDouble": "passed"
   },
   "artifacts": [
     {
@@ -45,8 +48,8 @@
       "arch": "x64",
       "filename": "ClawPod-Node-0.3.9-linux-x64.deb",
       "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.9/ClawPod-Node-0.3.9-linux-x64.deb",
-      "sha256": "1a899753a69a1001bc8fb988af56e397ec7b04994a543fa4b316bec0888cd8ae",
-      "bytes": 175699068,
+      "sha256": "7c848c601c11449ec0f21ee963f4d52d3f2a208d335fc49a4ba0565af4769ddd",
+      "bytes": 175821188,
       "signed": false
     },
     {
@@ -54,8 +57,8 @@
       "arch": "arm64",
       "filename": "ClawPod-Node-0.3.9-darwin-arm64.pkg",
       "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.9/ClawPod-Node-0.3.9-darwin-arm64.pkg",
-      "sha256": "83aaa0846a4dd5c02a02de5e3661f14750ac06cfdabb82929f3ff7a6bf5b1127",
-      "bytes": 264173150,
+      "sha256": "635bfd4a5864f0b7156fd5efb1d76a760b085f8a4f31536e66c65a93b914a922",
+      "bytes": 262620296,
       "signed": true,
       "notarized": true,
       "stapled": true
@@ -65,8 +68,8 @@
       "arch": "x64",
       "filename": "ClawPod-Node-0.3.9-win32-x64.exe",
       "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.9/ClawPod-Node-0.3.9-win32-x64.exe",
-      "sha256": "1ba475c98f3ec6cf7c87e0fccae0d41bcf82f27209838b5d1b068420e0ba3dd4",
-      "bytes": 206683912,
+      "sha256": "99b78ad32981e514f62204ece0ca7988fcdbf80170b6c9e7e1237b781a646792",
+      "bytes": 206496208,
       "signed": true
     }
   ]
