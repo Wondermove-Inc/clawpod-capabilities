@@ -5,20 +5,27 @@ Download just the installer matching **that computer's** operating system and CP
 You do not need access to the Agent source repository, npm, or a separate Node.js
 installation. Installation is offline; connecting requires access to your Gateway.
 
-## Download 0.3.10 preview
+## Download 0.3.11 preview
 
 | Computer | Installer |
 | --- | --- |
-| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.10/ClawPod-Node-0.3.10-linux-x64.deb) |
-| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.10/ClawPod-Node-0.3.10-darwin-arm64.pkg) |
-| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.10/ClawPod-Node-0.3.10-win32-x64.exe) |
+| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-linux-x64.deb) |
+| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-darwin-arm64.pkg) |
+| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-win32-x64.exe) |
 
-[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.10)
-· [Release notes](RELEASE-NOTES-0.3.10.md)
+[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.11)
+· [Release notes](RELEASE-NOTES-0.3.11.md)
 
 Final installer hashes and exact byte sizes are recorded in
 [release.json](release.json). See [validation scope](VALIDATION.md) for execution
 coverage and remaining limits.
+
+Version 0.3.11 changes macOS only: the Node service and every tool the Agent runs on the Mac now
+run under the **ClawPod Node** app, so Full Disk Access and Automation granted to ClawPod Node apply
+to them, and permission prompts name ClawPod Node instead of Installer or `node`. Login startup and
+the restart after installing go through the app; installing 0.3.11 updates an existing login item,
+and accounts with login startup off stay off. Automation is asked the first time for each app the
+Agent controls. Windows and Linux are unchanged. Update the app on the computer to get this change.
 
 Version 0.3.10 hides (macOS) or minimizes (Windows, Linux X11) the app the Agent typed into with
 `remote_computer` when the Agent's session ends, if that app is still in front and is selected under
@@ -166,8 +173,8 @@ text-only observations. Do not rescale or add monitor offsets. Zoom attachment
 pixels are not input coordinates. Release desktop
 control before handing it to the user or another agent session.
 
-Use ClawPod Node **0.2.4 or later** (0.3.10 current) and an updated controlling
-Agent. Skill/Harness **0.7.15** supplies the updated guidance; installing it alone
+Use ClawPod Node **0.2.4 or later** (0.3.11 current) and an updated controlling
+Agent. Skill/Harness **0.7.16** supplies the updated guidance; installing it alone
 updates neither app.
 
 ## Connect one computer to several Agents
