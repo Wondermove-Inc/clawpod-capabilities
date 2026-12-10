@@ -1,4 +1,50 @@
-# ClawPod Node 0.3.10 validation scope
+# ClawPod Node 0.3.11 validation scope
+
+macOS permission attribution: the Node service and the tools the Agent runs on a Mac run under the
+ClawPod Node app (the login item runs `Contents/MacOS/ClawPodNode --serve`, and the restart after
+installing opens the app), so Full Disk Access and Automation granted to ClawPod Node apply to them
+and permission prompts name ClawPod Node. The app executable carries the Apple Events entitlement
+and Info.plist declares Apple Events and local network usage descriptions. Windows and Linux are
+unchanged. Agent runtime and installers built from `bfcd87803691bed4c2d273d872f1822fae514500`,
+Node.js 24.15.0. Skill/Harness version: `0.7.16`. Recorded from `release.json`;
+`prepare_release.py check` matched the three installers' bytes and SHA-256 values.
+
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
+  are not supported.
+- All three native helpers were rebuilt from this source: Linux in a Debian 12 container (minimum
+  glibc **2.36**), Windows with the bundled .NET 8 SDK and the sparse package identity, macOS on
+  the Mac build host.
+- Node tests: 95 passed (16 default skips). Packaged browser UI tests: 10 passed.
+- macOS supervisor smoke (`node/test/macos-open-settings-smoke.py`) on the Mac build host
+  (macOS 27.2.1) with an isolated fixture app compiled from the same app delegate source: quiet
+  start, repeated reopen, quiet flag handling, and the `--serve` supervisor (child exit status,
+  SIGTERM forwarding, no LaunchServices registration, opening the app while it runs) passed. The
+  run used a copy in which the Finder reopen call `open -a` was changed to `open -g -a` so the
+  test did not take focus on that computer.
+- Linux: offline fresh install, reinstall and removal; offline 0.3.10 → 0.3.11 upgrade while
+  running with two saved connections and a notification app targeting only the default
+  connection: settings, authentication and `notifications.json` preserved byte for byte, and the
+  app still targets only the default connection.
+- Extracted contents of the three platform installers compared with their payloads; no node-gyp
+  build intermediates or build-machine paths in any payload; the macOS PKG archive table, scripts
+  and payload record root only, with no AppleDouble entries and `agent/native` 0755.
+- Windows: installer, uninstaller, notification identity package (`0.3.11.0`, publisher equals the
+  certificate subject) and desktop helper are Authenticode signed by Wondermove Co.,Ltd (DigiCert,
+  timestamped).
+- macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the
+  app and the PKG, stapling, Gatekeeper. In the expanded PKG, `Contents/MacOS/ClawPodNode` has
+  exactly `com.apple.security.automation.apple-events = true`, `runtime/bin/node` keeps its five
+  `com.apple.security.cs.*` entitlements, and Info.plist has `NSAppleEventsUsageDescription` and
+  `NSLocalNetworkUsageDescription`. The signed runtime, native modules and Agent CLI ran in place.
+
+Not tested in this release: on a real Mac, install, upgrade (including the login item rewrite),
+removal, app launch and login startup, the permission prompts naming ClawPod Node, and Full Disk
+Access and Automation applying to the tools the Agent runs (pending device verification); native
+Windows installation/execution, notification access consent and identity registration;
+hide/minimize on release and real notification forwarding on each OS; production Gateway pairing;
+the full monorepo test suite.
+
+# ClawPod Node 0.3.10 validation scope (previous release)
 
 Hide-on-release: when a `remote_computer` session ends, the app the Agent last typed into is hidden
 (macOS) or minimized (Windows, Linux X11) if it is still in front and is selected for notification
@@ -36,7 +82,7 @@ installation/execution, notification access consent and identity registration; n
 install, upgrade, removal, app launch and login startup; real notification forwarding on each OS;
 production Gateway pairing; the full monorepo test suite.
 
-# ClawPod Node 0.3.9 validation scope (previous release)
+# ClawPod Node 0.3.9 validation scope
 
 Per-app notification targets release: each app selected for notification forwarding chooses which
 Agent connections receive it (0.3.8 selections keep going to all connections until saved again);
