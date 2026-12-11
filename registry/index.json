@@ -3178,7 +3178,7 @@
         },
         {
           "path": "installer.py",
-          "sha256": "3e2885857b304454e88dab2c3427240aeff17f38daf19ffa88956417921debca"
+          "sha256": "ce7241b51b352d1acf887e8d88bbbc8eb051176377d641e80c50cb807753753c"
         },
         {
           "path": "schemas/error-exit-codes.json",
