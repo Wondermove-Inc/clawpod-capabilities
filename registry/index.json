@@ -193,7 +193,7 @@
     {
       "id": "clawpod-node-host",
       "type": "skill",
-      "version": "0.7.16",
+      "version": "0.7.17",
       "description": "Use when a user wants to connect a Linux, macOS, or Windows computer to ClawPod. Guide agent and computer Tailscale sign-in, select the standalone ClawPod Node installer, provide Gateway connection values, verify device pairing, guide desktop permissions, and explain app recovery or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
       "path": "skills/clawpod-node-host",
       "compatibility": {
@@ -206,15 +206,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "85dd72aa1602423bde7cc3609ab7a95e4a10503e364efdb75b10a218182790ba"
+          "sha256": "4b1dc5356d1a47afd73799f90462040051ecebb5b8496f37b64ecaa5b1348d0d"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "7ab42697a956eb97660f28334da30056f3ab16bfbe345e6dbb903a5195e9fcb4"
+          "sha256": "b5a2c2e531435544c01770ef1a2ad68b0f20c87d46502786cfd389d5fcfddf2d"
         },
         {
           "path": "references/operations.md",
-          "sha256": "fa180052065b730b5b759f05cfb6a5105323183b27aec3c8cb8736305355436b"
+          "sha256": "95a6865b3c9ce3a3f2f74da1e2baf568d4aa2ac2e29b2333b83115abe88527da"
         }
       ],
       "descriptionI18n": {
@@ -223,7 +223,7 @@
       },
       "linkedHarness": {
         "id": "clawpod-node-host",
-        "version": "0.7.16"
+        "version": "0.7.17"
       }
     },
     {
@@ -3141,7 +3141,7 @@
     {
       "id": "clawpod-node-host",
       "type": "harness",
-      "version": "0.7.16",
+      "version": "0.7.17",
       "description": "Use when a user wants to connect a Linux, macOS, or Windows computer to ClawPod. Guide agent and computer Tailscale sign-in, select the standalone ClawPod Node installer, provide Gateway connection values, verify device pairing, guide desktop permissions, and explain app recovery or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
       "path": "harnesses/clawpod-node-host",
       "compatibility": {
@@ -3154,11 +3154,11 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "ddb1c41e551955ac2abf1456574d5bf8011d244fc1570bc3df4e4b11bb6ac72f"
+          "sha256": "894a68709c4e5a50f8ecbe2f4d31cd569750ef6b2db7100041451241d360782b"
         },
         {
           "path": "TEST.md",
-          "sha256": "dc8a70a467e7c5e4754b1e32c160bb937609662698063a5ea4a24d1077d453c6"
+          "sha256": "bd55ea2ef7d875cd016f98bce8a3fbea3b6d9fa6ebb26d09276c594f85461e87"
         },
         {
           "path": "agent_tailscale.py",
@@ -3170,15 +3170,15 @@
         },
         {
           "path": "harness.json",
-          "sha256": "2596b912a8e8c16c0c580602cf868bf9e92881db2f75e0e36717f9e9a400b9b3"
+          "sha256": "6a9cb16d22ea671ed7b8ad05e382351c9226a20c989f02dc50763165938e0172"
         },
         {
           "path": "installer-manifest.json",
-          "sha256": "5b90810f9991ee69bcf4843ccb67c56cdf09ad2f63e9e065abd2453e736f02c0"
+          "sha256": "7cbf566a6d0771bf695a59630ee7744605f01f83d106bc848fd3dfb8fabf7eba"
         },
         {
           "path": "installer.py",
-          "sha256": "44e03bdf56ade3558ba91c227949b9abf1eef0a975435ee71715c9e4f64cea8f"
+          "sha256": "938c9f700a3d53a2158b3b0af23124cf3e5e703db2ee1d346e54f1db57d8703b"
         },
         {
           "path": "schemas/error-exit-codes.json",
