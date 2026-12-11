@@ -1,4 +1,47 @@
-# ClawPod Node 0.3.11 validation scope
+# ClawPod Node 0.3.12 validation scope
+
+Remote computer element actions: `remote_computer` can click accessibility elements and set
+field values by element id (`element_click`, `set_value`) on macOS (AX), Windows (UI Automation),
+and Linux (AT-SPI) nodes that advertise `remote_computer.v2`. A failed screenshot or observation
+keeps desktop ownership, a lost desktop helper is replaced on the next request, Windows error
+codes are normalized, macOS zoom keeps Retina resolution, and Linux observations no longer read
+text field contents. The bundled Agent runtime includes the browser element-bound ref fixes.
+Agent runtime and installers built from `71c523db7ff6f9fb5c17c8cab977c106417a85c7`, Node.js
+24.15.0. Skill/Harness version: `0.7.17`. Recorded from `release.json`;
+`prepare_release.py check` matched the three installers' bytes and SHA-256 values.
+
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
+  are not supported.
+- All three native helpers were rebuilt from this source: Linux in a Debian 12 container (minimum
+  glibc **2.36**), Windows with the bundled .NET 8 SDK and the sparse package identity, macOS on
+  the Mac build host (macOS 27.2.1).
+- Node tests: 95 passed (16 default skips). Packaged browser UI tests: 10 passed.
+- Linux: offline fresh install, reinstall and removal; offline 0.3.11 → 0.3.12 upgrade while
+  running with two saved connections and a notification app targeting only the default
+  connection: settings, authentication and `notifications.json` preserved byte for byte, and the
+  app still targets only the default connection.
+- Extracted contents of the three platform installers compared with their payloads; no node-gyp
+  build intermediates or build-machine paths in any payload; the bundled Agent runtime contains
+  `remote_computer.v2`; the macOS PKG archive table, scripts and payload record root only, with no
+  AppleDouble entries and `agent/native` 0755.
+- Windows: installer, uninstaller, notification identity package (`0.3.12.0`, publisher equals the
+  certificate subject) and desktop helper are Authenticode signed by Wondermove Co.,Ltd (DigiCert,
+  timestamped).
+- macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the
+  app and the PKG, stapling, Gatekeeper. In the expanded PKG, `Contents/MacOS/ClawPodNode` has
+  exactly `com.apple.security.automation.apple-events = true`, `runtime/bin/node` keeps its five
+  `com.apple.security.cs.*` entitlements, and Info.plist has `NSAppleEventsUsageDescription` and
+  `NSLocalNetworkUsageDescription`. The signed runtime, native modules and Agent CLI ran in place.
+
+Not tested in this release: element actions from these installers on real macOS, Windows or Linux
+desktops (Linux was checked during development with Xvfb, AT-SPI and GTK4 in a container; Windows
+and macOS helpers by standalone checks only); on a real Mac, install, upgrade, removal, app launch
+and login startup; the macOS `--serve` supervisor smoke was not rerun; native Windows
+installation/execution, notification access consent and identity registration; hide/minimize on
+release and real notification forwarding on each OS; browser automation through the node against
+a real browser; production Gateway pairing; the full monorepo test suite.
+
+# ClawPod Node 0.3.11 validation scope (previous release)
 
 macOS permission attribution: the Node service and the tools the Agent runs on a Mac run under the
 ClawPod Node app (the login item runs `Contents/MacOS/ClawPodNode --serve`, and the restart after
@@ -44,7 +87,7 @@ Windows installation/execution, notification access consent and identity registr
 hide/minimize on release and real notification forwarding on each OS; production Gateway pairing;
 the full monorepo test suite.
 
-# ClawPod Node 0.3.10 validation scope (previous release)
+# ClawPod Node 0.3.10 validation scope
 
 Hide-on-release: when a `remote_computer` session ends, the app the Agent last typed into is hidden
 (macOS) or minimized (Windows, Linux X11) if it is still in front and is selected for notification

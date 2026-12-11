@@ -5,20 +5,31 @@ Download just the installer matching **that computer's** operating system and CP
 You do not need access to the Agent source repository, npm, or a separate Node.js
 installation. Installation is offline; connecting requires access to your Gateway.
 
-## Download 0.3.11 preview
+## Download 0.3.12 preview
 
 | Computer | Installer |
 | --- | --- |
-| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-linux-x64.deb) |
-| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-darwin-arm64.pkg) |
-| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-win32-x64.exe) |
+| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-linux-x64.deb) |
+| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-darwin-arm64.pkg) |
+| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-win32-x64.exe) |
 
-[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.11)
-· [Release notes](RELEASE-NOTES-0.3.11.md)
+[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.12)
+· [Release notes](RELEASE-NOTES-0.3.12.md)
 
 Final installer hashes and exact byte sizes are recorded in
 [release.json](release.json). See [validation scope](VALIDATION.md) for execution
 coverage and remaining limits.
+
+Version 0.3.12 lets the Agent click accessibility elements and set field values by element id
+(`element_click`, `set_value`) through `remote_computer` on macOS, Windows, and Linux, like the
+pod's `computer` tool. Text goes in without key presses, so any language works. The Agent uses
+this only with nodes that advertise `remote_computer.v2`; older nodes keep coordinate input. A
+failed screenshot or observation no longer ends the Agent's desktop ownership, and a desktop
+helper that stops responding is replaced on the next request without restarting the app.
+Windows error codes match the other platforms, macOS zoom keeps Retina resolution, and Linux
+observations no longer read text field contents (GTK4 hidden entries exposed their plaintext).
+Browser automation on the computer uses element-bound refs for every snapshot. Update the app on
+the computer, and use an Agent that supports element actions, to get these changes.
 
 Version 0.3.11 changes macOS only: the Node service and every tool the Agent runs on the Mac now
 run under the **ClawPod Node** app, so Full Disk Access and Automation granted to ClawPod Node apply
@@ -173,8 +184,8 @@ text-only observations. Do not rescale or add monitor offsets. Zoom attachment
 pixels are not input coordinates. Release desktop
 control before handing it to the user or another agent session.
 
-Use ClawPod Node **0.2.4 or later** (0.3.11 current) and an updated controlling
-Agent. Skill/Harness **0.7.16** supplies the updated guidance; installing it alone
+Use ClawPod Node **0.2.4 or later** (0.3.12 current) and an updated controlling
+Agent. Skill/Harness **0.7.17** supplies the updated guidance; installing it alone
 updates neither app.
 
 ## Connect one computer to several Agents

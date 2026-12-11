@@ -28,7 +28,7 @@ On a shared Mac, each configured account must run the unregister command before 
 
 Upgrades stop app processes before replacing files, preserve settings and identity, and attempt to resume previously active users. Removal unregisters startup and removes application files while retaining user settings for reinstall. Explain that preserving the state also preserves saved authentication and paired identity. Remove the separate app state directory only when the user's requested removal includes discarding those values; do not delete it as a routine repair or touch `~/.openclaw`.
 
-Use installer `0.3.11` and Skill/Harness `0.7.16`. Intel Macs are not supported. Node 0.2.4 or later provides the accessibility observation update; 0.3.0 or later supports several Agent connections. An app upgrade uses a matching installer. Updating this capability alone does not upgrade an installed Node or the Gateway Agent.
+Use installer `0.3.12` and Skill/Harness `0.7.17`. Intel Macs are not supported. Node 0.2.4 or later provides the accessibility observation update; 0.3.0 or later supports several Agent connections. An app upgrade uses a matching installer. Updating this capability alone does not upgrade an installed Node or the Gateway Agent.
 
 
 ## Several Agents on one computer
@@ -69,7 +69,7 @@ and returned frame; release the desktop before another session takes over.
 
 ### Switch monitors and keep coordinates aligned
 
-Use Node **0.2.4 or later** (0.3.11 current) and an updated controlling Agent. Updating the
+Use Node **0.2.4 or later** (0.3.12 current) and an updated controlling Agent. Updating the
 Skill/Harness alone changes guidance and installer lookup, not either runtime.
 
 1. Keep the explicit `node` on every `remote_computer` call. Use `status` to
@@ -127,6 +127,30 @@ elements; an empty partial result does not prove there is no matching element.
 Older nodes without this metadata have unknown completeness. Query a known name
 or value, inspect the focused window, or use a screenshot instead of repeating
 an unchanged unsuccessful query.
+
+## Operate elements by id
+
+With Node 0.3.12 or later and an Agent that supports it (the node advertises
+`remote_computer.v2`), observe elements also have `id` and `actions`, and numeric
+elements show their value. Text field contents are not included.
+
+- `element_click` with `element_id` runs an element's action. `element_action`
+  names one from `actions`; otherwise the first click-like action is used.
+- `set_value` with `element_id` writes text into a text field without key presses,
+  so Korean and any other language or symbol go in as written, or sets the number
+  of a numeric element. Empty text clears the field. For a stored secret, pass
+  `secretPointerId` instead of `text`.
+- Read `elementResults`: `verified`, `not_applied`, or `unverified`. For
+  `not_applied`, click the field and use `paste`.
+- An id from an earlier observation works while that element is unchanged. If it
+  changed, the result is `ELEMENT_STALE` with a fresh element list; use the new ids.
+- Older nodes have no element ids; use coordinates and `paste` there.
+
+A failed screenshot or observation that sent no input keeps desktop ownership;
+continue with the returned or previous frame. If the desktop helper stops
+responding, ClawPod Node starts a new one on the next request, so the app does
+not need a restart. On Linux, `observe.query` matches element names only, because
+observations do not read text field contents.
 
 For key input, use `text`, for example
 `remote_computer({action: "key", node: NODE_ID, frame_id: FRAME_ID, text: "Enter"})`.

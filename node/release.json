@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.11",
+  "version": "0.3.12",
   "runtimeVersion": "2026.4.11",
   "nodeVersion": "24.15.0",
-  "sourceCommit": "bfcd87803691bed4c2d273d872f1822fae514500",
-  "installerSourceCommit": "bfcd87803691bed4c2d273d872f1822fae514500",
-  "releaseTag": "node-v0.3.11",
-  "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.11",
+  "sourceCommit": "71c523db7ff6f9fb5c17c8cab977c106417a85c7",
+  "installerSourceCommit": "71c523db7ff6f9fb5c17c8cab977c106417a85c7",
+  "releaseTag": "node-v0.3.12",
+  "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.12",
   "channel": "preview",
   "signed": false,
   "validation": {
@@ -16,7 +16,8 @@
     "desktopLoginStartup": "not-run",
     "nativeNotificationForwarding": "not-run",
     "nativeHideSelectedAppOnRelease": "not-run",
-    "nativeMacOSPermissionsAttributedToApp": "not-run"
+    "nativeMacOSPermissionsAttributedToApp": "not-run",
+    "nativeRemoteComputerElementActions": "not-run"
   },
   "validationDetails": {
     "nodeTests": 95,
@@ -33,10 +34,11 @@
     "macOSGatekeeper": "passed",
     "macOSSignedRuntimeSmoke": "passed",
     "limitations": [
-      "Native macOS install/upgrade/login startup/removal and app launch not tested on a real Mac; permission prompts naming ClawPod Node, Full Disk Access and Automation applying to the tools the Agent runs, and the login item rewrite on upgrade are pending device verification; the signed runtime, native modules and agent CLI were run in place",
-      "The --serve supervisor and app reopen were tested only with an isolated fixture app built from the same app delegate source, not with the installed app",
+      "remote_computer element actions (element_click, set_value) were not run on real macOS, Windows or Linux desktops from these installers; Linux was checked during development in a container with Xvfb, AT-SPI and GTK4, Windows and macOS helpers only by standalone checks",
+      "Native macOS install/upgrade/login startup/removal and app launch not tested on a real Mac; the signed runtime, native modules and agent CLI were run in place; the --serve supervisor smoke was not rerun for this release",
       "Native Windows installation/execution, notification access consent, sparse identity registration and the minimize-on-release behavior not tested on a Windows device",
       "Hide/minimize on release and real notification forwarding were not tested on real desktops; Windows unpackaged Electron apps, Linux apps whose WM_CLASS differs from the notification app id, and Wayland are not matched",
+      "Browser automation through the node was not run against a real browser on a connected computer for this release",
       "Production Gateway pairing not tested",
       "Full monorepo test suite not run for this release build"
     ],
@@ -47,25 +49,25 @@
     "macOSAppAppleEventsEntitlement": "passed",
     "macOSRuntimeJitEntitlementsKept": "passed",
     "macOSUsageDescriptions": "passed-apple-events-local-network",
-    "macOSSupervisorSmoke": "passed-isolated-fixture"
+    "remoteComputerV2InPayload": "passed"
   },
   "artifacts": [
     {
       "platform": "linux",
       "arch": "x64",
-      "filename": "ClawPod-Node-0.3.11-linux-x64.deb",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-linux-x64.deb",
-      "sha256": "59db31ada95a2f34d4011c2073f50cb4a2569784baacd7f5a355affb1b086e7b",
-      "bytes": 175808304,
+      "filename": "ClawPod-Node-0.3.12-linux-x64.deb",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-linux-x64.deb",
+      "sha256": "00504510e4c51a24ec63e7d1e5b0fd9c890e41fdff2149b281b86593491e898d",
+      "bytes": 175847152,
       "signed": false
     },
     {
       "platform": "macos",
       "arch": "arm64",
-      "filename": "ClawPod-Node-0.3.11-darwin-arm64.pkg",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-darwin-arm64.pkg",
-      "sha256": "adfd9b385ae76cd2d1bf89d075b4cab6787849d06b3306c4298fb809b769de25",
-      "bytes": 262645733,
+      "filename": "ClawPod-Node-0.3.12-darwin-arm64.pkg",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-darwin-arm64.pkg",
+      "sha256": "7c46a164a13021b295b21b3e1a6c38a49f517ebf5683e1fd9c48e92c955b2dba",
+      "bytes": 262695677,
       "signed": true,
       "notarized": true,
       "stapled": true
@@ -73,10 +75,10 @@
     {
       "platform": "windows",
       "arch": "x64",
-      "filename": "ClawPod-Node-0.3.11-win32-x64.exe",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.11/ClawPod-Node-0.3.11-win32-x64.exe",
-      "sha256": "689973b017f011a8ce188f8585741b041a9b89b65af2043c8a58f9f786e2afb3",
-      "bytes": 206489520,
+      "filename": "ClawPod-Node-0.3.12-win32-x64.exe",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-win32-x64.exe",
+      "sha256": "39f86b4d977a0309e4b63de8992367f578010a8076ffb658d912413ec799a4cf",
+      "bytes": 206562976,
       "signed": true
     }
   ]
