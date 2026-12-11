@@ -28,7 +28,7 @@ On a shared Mac, each configured account must run the unregister command before 
 
 Upgrades stop app processes before replacing files, preserve settings and identity, and attempt to resume previously active users. Removal unregisters startup and removes application files while retaining user settings for reinstall. Explain that preserving the state also preserves saved authentication and paired identity. Remove the separate app state directory only when the user's requested removal includes discarding those values; do not delete it as a routine repair or touch `~/.openclaw`.
 
-Use installer `0.3.12` and Skill/Harness `0.7.17`. Intel Macs are not supported. Node 0.2.4 or later provides the accessibility observation update; 0.3.0 or later supports several Agent connections. An app upgrade uses a matching installer. Updating this capability alone does not upgrade an installed Node or the Gateway Agent.
+Use installer `0.3.13` and Skill/Harness `0.7.18`. Intel Macs are not supported. Node 0.2.4 or later provides the accessibility observation update; 0.3.0 or later supports several Agent connections. An app upgrade uses a matching installer. Updating this capability alone does not upgrade an installed Node or the Gateway Agent.
 
 
 ## Several Agents on one computer
@@ -69,7 +69,7 @@ and returned frame; release the desktop before another session takes over.
 
 ### Switch monitors and keep coordinates aligned
 
-Use Node **0.2.4 or later** (0.3.12 current) and an updated controlling Agent. Updating the
+Use Node **0.2.4 or later** (0.3.13 current) and an updated controlling Agent. Updating the
 Skill/Harness alone changes guidance and installer lookup, not either runtime.
 
 1. Keep the explicit `node` on every `remote_computer` call. Use `status` to
@@ -85,7 +85,9 @@ Skill/Harness alone changes guidance and installer lookup, not either runtime.
    observation after display layout or resolution changes.
 4. Release the desktop before handing it to the user or another session.
 
-Use `paste` for literal Korean, English, and other multilingual text. A successful
+To fill or replace a text field's whole content, use `set_value` (see
+[Operate elements by id](#operate-elements-by-id)). To insert text at the cursor,
+use `paste`; it handles Korean, English, and other multilingual text. A successful
 input response means input was delivered, not that the app accepted or saved it.
 System audio and microphone capture are not included.
 
@@ -132,16 +134,26 @@ an unchanged unsuccessful query.
 
 With Node 0.3.12 or later and an Agent that supports it (the node advertises
 `remote_computer.v2`), observe elements also have `id` and `actions`, and numeric
-elements show their value. Text field contents are not included.
+elements show their value.
 
+- Get ids with `observe`; `query` lists only matching elements, so omit it to find
+  unnamed text fields.
+- To press a button, checkbox, menu item, or tab, use `element_click` with its id
+  instead of a coordinate click.
+- To fill or replace a whole text field, use `set_value`; it replaces the field's
+  content. To insert text at the cursor, use `paste`.
+- For drag, hover, right-click, or double-click, use coordinate actions. To press
+  an element that lists no actions, `left_click` its coordinate.
 - `element_click` with `element_id` runs an element's action. `element_action`
   names one from `actions`; otherwise the first click-like action is used.
 - `set_value` with `element_id` writes text into a text field without key presses,
   so Korean and any other language or symbol go in as written, or sets the number
   of a numeric element. Empty text clears the field. For a stored secret, pass
-  `secretPointerId` instead of `text`.
+  `secretPointerId` instead of `text`. It does not move focus; to submit,
+  `element_click` the form's submit button, or `left_click` the field and press
+  Enter.
 - Read `elementResults`: `verified`, `not_applied`, or `unverified`. For
-  `not_applied`, click the field and use `paste`.
+  `not_applied`, `left_click` the field, select its text, and use `paste`.
 - An id from an earlier observation works while that element is unchanged. If it
   changed, the result is `ELEMENT_STALE` with a fresh element list; use the new ids.
 - Older nodes have no element ids; use coordinates and `paste` there.
@@ -155,7 +167,9 @@ observations do not read text field contents.
 For key input, use `text`, for example
 `remote_computer({action: "key", node: NODE_ID, frame_id: FRAME_ID, text: "Enter"})`.
 The same field accepts shortcuts such as `meta+a` on macOS or `ctrl+a` on
-Windows/Linux. Use `paste` with `text` for literal multilingual text.
+Windows/Linux. To insert multilingual text at the cursor, use `paste` with `text`.
+With Node 0.3.13 or later, macOS `type` sends every character to apps that read one
+key at a time, such as calculators.
 
 A missing Chrome installation is not a remote desktop failure. Use an installed
 browser through `remote_computer`, or check compatible executable configuration

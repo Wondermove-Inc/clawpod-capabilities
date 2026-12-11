@@ -5,20 +5,27 @@ Download just the installer matching **that computer's** operating system and CP
 You do not need access to the Agent source repository, npm, or a separate Node.js
 installation. Installation is offline; connecting requires access to your Gateway.
 
-## Download 0.3.12 preview
+## Download 0.3.13 preview
 
 | Computer | Installer |
 | --- | --- |
-| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-linux-x64.deb) |
-| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-darwin-arm64.pkg) |
-| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.12/ClawPod-Node-0.3.12-win32-x64.exe) |
+| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.13/ClawPod-Node-0.3.13-linux-x64.deb) |
+| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.13/ClawPod-Node-0.3.13-darwin-arm64.pkg) |
+| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.13/ClawPod-Node-0.3.13-win32-x64.exe) |
 
-[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.12)
-· [Release notes](RELEASE-NOTES-0.3.12.md)
+[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.13)
+· [Release notes](RELEASE-NOTES-0.3.13.md)
 
 Final installer hashes and exact byte sizes are recorded in
 [release.json](release.json). See [validation scope](VALIDATION.md) for execution
 coverage and remaining limits.
+
+Version 0.3.13: on macOS, `type` sends one key event per character, so apps that read one key at
+a time, such as Calculator, receive every character (they kept only the first one before). A
+rejected element action now returns the new element list also when the Agent asked for no
+observation, as its message says. Windows and Linux typing is unchanged. Update the app on the
+computer to get these changes; the Agent's guidance on when to use element actions ships with the
+Agent image.
 
 Version 0.3.12 lets the Agent click accessibility elements and set field values by element id
 (`element_click`, `set_value`) through `remote_computer` on macOS, Windows, and Linux, like the
@@ -184,8 +191,8 @@ text-only observations. Do not rescale or add monitor offsets. Zoom attachment
 pixels are not input coordinates. Release desktop
 control before handing it to the user or another agent session.
 
-Use ClawPod Node **0.2.4 or later** (0.3.12 current) and an updated controlling
-Agent. Skill/Harness **0.7.17** supplies the updated guidance; installing it alone
+Use ClawPod Node **0.2.4 or later** (0.3.13 current) and an updated controlling
+Agent. Skill/Harness **0.7.18** supplies the updated guidance; installing it alone
 updates neither app.
 
 ## Connect one computer to several Agents
