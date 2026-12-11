@@ -1,4 +1,46 @@
-# ClawPod Node 0.3.12 validation scope
+# ClawPod Node 0.3.13 validation scope
+
+macOS `type` sends one key event per character, so apps that read one key at a time (such as
+Calculator) receive every character; CRLF is two events and characters longer than one event are
+split without breaking surrogate pairs. A rejected element action returns the new element list
+(a text observation) also with `observe_after: none`. Windows and Linux typing is unchanged.
+The bundled Agent runtime includes the updated element action guidance. Agent runtime and
+installers built from `a183a0e3a03ef55c0124e43036c3cb2eacfffcb3`, Node.js 24.15.0.
+Skill/Harness version: `0.7.18`. Recorded from `release.json`; `prepare_release.py check`
+matched the three installers' bytes and SHA-256 values.
+
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
+  are not supported.
+- All three native helpers were rebuilt from this source: Linux in a Debian 12 container (minimum
+  glibc **2.36**), Windows with the bundled .NET 8 SDK and the sparse package identity, macOS on
+  the Mac build host (macOS 27.2.1). The macOS text input regression test
+  (`node/test/native-text-input-macos.swift`) passed on the build host.
+- Node tests: 95 passed (16 default skips). Packaged browser UI tests: 10 passed.
+- Linux: offline fresh install, reinstall and removal; offline 0.3.12 → 0.3.13 upgrade while
+  running with two saved connections and a notification app targeting only the default
+  connection: settings, authentication and `notifications.json` preserved byte for byte, and the
+  app still targets only the default connection.
+- Extracted contents of the three platform installers compared with their payloads; no node-gyp
+  build intermediates or build-machine paths in any payload; the macOS PKG archive table, scripts
+  and payload record root only, with no AppleDouble entries and `agent/native` 0755.
+- Windows: installer, uninstaller, notification identity package (`0.3.13.0`, publisher equals the
+  certificate subject) and desktop helper are Authenticode signed by Wondermove Co.,Ltd (DigiCert,
+  timestamped).
+- macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the
+  app and the PKG, stapling, Gatekeeper. In the expanded PKG, `Contents/MacOS/ClawPodNode` has
+  exactly `com.apple.security.automation.apple-events = true`, `runtime/bin/node` keeps its five
+  `com.apple.security.cs.*` entitlements, and Info.plist has `NSAppleEventsUsageDescription` and
+  `NSLocalNetworkUsageDescription`. The signed runtime, native modules and Agent CLI ran in place.
+
+Not tested in this release: per-character `type` into Calculator or other apps on a real Mac from
+this installer (only the Swift regression test); element actions from these installers on real
+macOS, Windows or Linux desktops; on a real Mac, install, upgrade, removal, app launch and login
+startup; the macOS `--serve` supervisor smoke was not rerun; native Windows installation/execution,
+notification access consent and identity registration; hide/minimize on release and real
+notification forwarding on each OS; browser automation through the node against a real browser;
+production Gateway pairing; the full monorepo test suite.
+
+# ClawPod Node 0.3.12 validation scope (previous release)
 
 Remote computer element actions: `remote_computer` can click accessibility elements and set
 field values by element id (`element_click`, `set_value`) on macOS (AX), Windows (UI Automation),
@@ -41,7 +83,7 @@ installation/execution, notification access consent and identity registration; h
 release and real notification forwarding on each OS; browser automation through the node against
 a real browser; production Gateway pairing; the full monorepo test suite.
 
-# ClawPod Node 0.3.11 validation scope (previous release)
+# ClawPod Node 0.3.11 validation scope
 
 macOS permission attribution: the Node service and the tools the Agent runs on a Mac run under the
 ClawPod Node app (the login item runs `Contents/MacOS/ClawPodNode --serve`, and the restart after
