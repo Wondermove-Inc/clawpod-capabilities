@@ -5,12 +5,12 @@ Use these controls for the standalone ClawPod Node app.
 ## Local controls
 
 - Closing the setup browser tab leaves the node running. On macOS, Windows, and Linux, reopening the app opens the setup page in the default browser and reuses its server, including after a silent installer restart. It does not stop the running node.
-- The setup page has a sidebar. **Agent connections** lists connections (search, **+ Add connection**); a selected connection shows **Overview** and **Connection settings** with Start/Reconnect/Stop and **Remove connection**. Under **This computer**, **Desktop access** checks permissions and **General** holds login startup and the **한국어 | English** language toggle. The page follows the browser language until one is chosen; the choice persists.
+- The setup page has a sidebar. **Agents** lists each agent with its state (**Connect an agent** adds one; search appears with six or more). An agent's page shows its state with **Connect**, or **Reconnect** and **Disconnect**, and its **Settings** with **Remove connection**. Under **This computer**, **Desktop access** (**Desktop status** on Windows and Linux) checks permissions, **Notifications** chooses apps, **Logs** shows logs and **Copy diagnostics**, and **General** holds login startup, appearance, and language. The page follows the browser language until one is chosen; the choice persists. Node 0.3.13 and earlier name these **Agent connections**, **+ Add connection**, **Connection settings**, **Start connection**, and **Stop**.
 - **Reconnect** restarts the node using saved settings.
-- Saving connection settings restarts that connection if it is running. **Save computer settings** on **General** or changing the language does not restart any connection.
-- **Stop** persists across reopening the app and signing in again. Select **Start connection** to reconnect.
-- **Start ClawPod Node when I sign in** (under **This computer** › **General**, then **Save computer settings**) registers startup for the current user and their logged-in desktop; it resumes only connections left running. It is not a pre-login system/root service.
-- A blank authentication field preserves the saved secret only when the authentication mode is unchanged. Switching token/password modes requires a new value. Under **Clear saved authentication**, checking **Clear the saved authentication value and stop this connection** and saving stops that connection.
+- Saving an agent that has a key also connects it, and the button says so: **Save and connect**, **Save and reconnect** for a connected agent, or **Save** when no key will be kept. Switches on **General** apply when changed and restart no connection.
+- **Disconnect** persists across reopening the app and signing in again. Select **Connect** to reconnect.
+- **Open at login** (macOS), **Start with Windows**, or **Open at sign-in** (Linux) under **This computer** › **General** registers startup for the current user and their logged-in desktop as soon as it is switched; it resumes only agents left connected. It is not a pre-login system/root service.
+- A blank **Connection key** (or **Password**) field keeps the saved value only when the sign-in method is unchanged. Switching methods requires a new value. Under **More options**, checking **Delete the saved key when saving** and saving deletes the key and disconnects that agent.
 
 Read timestamped local errors, check the saved endpoint/authentication mode, and compare with Gateway device status. Keep diagnostic evidence redacted. When the requesting user needs the active credential to reconnect, verify that the saved Gateway secret still matches the active credential, update the same pointer if it changed, and deliver it with `room_send.useSecrets` as described in [onboarding](onboarding.md). Tell the user to save the updated value in Node before reconnecting. Local **Running** alone does not prove connection. Use `node-connect` when available for failures to connect or pair after correct setup.
 
@@ -28,19 +28,20 @@ On a shared Mac, each configured account must run the unregister command before 
 
 Upgrades stop app processes before replacing files, preserve settings and identity, and attempt to resume previously active users. Removal unregisters startup and removes application files while retaining user settings for reinstall. Explain that preserving the state also preserves saved authentication and paired identity. Remove the separate app state directory only when the user's requested removal includes discarding those values; do not delete it as a routine repair or touch `~/.openclaw`.
 
-Use installer `0.3.13` and Skill/Harness `0.7.18`. Intel Macs are not supported. Node 0.2.4 or later provides the accessibility observation update; 0.3.0 or later supports several Agent connections. An app upgrade uses a matching installer. Updating this capability alone does not upgrade an installed Node or the Gateway Agent.
+Use installer `0.3.14` and Skill/Harness `0.7.19`. Intel Macs are not supported. Node 0.2.4 or later provides the accessibility observation update; 0.3.0 or later supports several Agent connections. An app upgrade uses a matching installer. Updating this capability alone does not upgrade an installed Node or the Gateway Agent.
 
 
 ## Several Agents on one computer
 
 Node 0.3.0 and later keep connections to several Agents at once. To add this
-Agent to a computer already connected elsewhere, the user selects **Add
-connection** and enters this Agent's Gateway URL and credential, then this Agent
+Agent to a computer already connected elsewhere, the user selects **Connect an
+agent** (**Add connection** in 0.3.13 and earlier) and enters this Agent's Gateway
+URL and credential, then this Agent
 approves the exact new device request in its own Gateway. Each connection has
 its own state, authentication, work folder, managed browser profile, and local
 port range; start, reconnect, stop, credential changes, and removal affect only
-that connection. An optional **Connection name** labels it in the app only; the
-Computer display name the Agent sees is unchanged and can repeat across
+that connection. An optional **Agent name** (**Connection name** in 0.3.13 and
+earlier) labels it in the app only; **This computer's name**, which the Agent sees, is unchanged and can repeat across
 connections, so pair by device/request identity. On app login startup only
 connections that were running resume.
 
@@ -69,7 +70,7 @@ and returned frame; release the desktop before another session takes over.
 
 ### Switch monitors and keep coordinates aligned
 
-Use Node **0.2.4 or later** (0.3.13 current) and an updated controlling Agent. Updating the
+Use Node **0.2.4 or later** (0.3.14 current) and an updated controlling Agent. Updating the
 Skill/Harness alone changes guidance and installer lookup, not either runtime.
 
 1. Keep the explicit `node` on every `remote_computer` call. Use `status` to

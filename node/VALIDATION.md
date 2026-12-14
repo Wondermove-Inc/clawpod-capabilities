@@ -1,4 +1,47 @@
-# ClawPod Node 0.3.13 validation scope
+# ClawPod Node 0.3.14 validation scope
+
+The setup page is redesigned for people who aren't developers: light, dark, and automatic themes;
+an **Agents** list with each agent's real state and a plain cause when it can't connect; an
+address accepted as pasted; **Save and connect**; **Connect**, **Reconnect**, and **Disconnect**;
+switches that apply when changed; notification app choices saved as they are made without
+restarting a running reader; logs folded by section. Connections, saved settings, and the Agent
+tools are unchanged. Agent runtime and installers built from
+`3853d43012e0b409fbba3823b3fb034b23f52526`, Node.js 24.15.0. Skill/Harness version: `0.7.19`.
+Recorded from `release.json`; `prepare_release.py check` matched the three installers' bytes and
+SHA-256 values.
+
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
+  are not supported.
+- All three native helpers were rebuilt from this source: Linux in a Debian 12 container (minimum
+  glibc **2.36**), Windows with the bundled .NET 8 SDK and the sparse package identity, macOS on
+  the Mac build host. The macOS text input regression test passed on the build host.
+- Node tests: 101 passed (20 default skips). Browser UI tests against the packaged Linux payload
+  in headless Chromium: 14 passed.
+- Linux: offline fresh install, reinstall and removal; offline 0.3.13 → 0.3.14 upgrade while
+  running with two saved connections and a notification app targeting only the default
+  connection: settings, authentication and `notifications.json` preserved byte for byte, and the
+  app still targets only the default connection.
+- Extracted contents of the three platform installers compared with their payloads; no build
+  intermediates or build-machine paths in any payload; the macOS PKG archive table, scripts and
+  payload record root only, with no AppleDouble entries and `agent/native` 0755.
+- Windows: installer, uninstaller, notification identity package (`0.3.14.0`, publisher equals the
+  certificate subject) and desktop helper are Authenticode signed by Wondermove Co.,Ltd (DigiCert,
+  timestamped).
+- macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the
+  app and the PKG, stapling, Gatekeeper. In the expanded PKG, `Contents/MacOS/ClawPodNode` has
+  exactly `com.apple.security.automation.apple-events = true`, `runtime/bin/node` keeps its five
+  `com.apple.security.cs.*` entitlements, and Info.plist has `NSAppleEventsUsageDescription` and
+  `NSLocalNetworkUsageDescription`. The signed runtime, native modules and Agent CLI ran in place.
+
+Not tested in this release: the new setup page in a browser on a real Mac, Windows or Linux
+desktop from these installers (only headless tests against the Linux payload); element actions
+and per-character `type` on real desktops; on a real Mac, install, upgrade, removal, app launch
+and login startup; the macOS `--serve` supervisor smoke was not rerun; native Windows
+installation/execution, notification access consent and identity registration; hide/minimize on
+release and real notification forwarding on each OS; browser automation through the node against
+a real browser; production Gateway pairing; the full monorepo test suite.
+
+# ClawPod Node 0.3.13 validation scope (previous release)
 
 macOS `type` sends one key event per character, so apps that read one key at a time (such as
 Calculator) receive every character; CRLF is two events and characters longer than one event are

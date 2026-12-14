@@ -5,20 +5,31 @@ Download just the installer matching **that computer's** operating system and CP
 You do not need access to the Agent source repository, npm, or a separate Node.js
 installation. Installation is offline; connecting requires access to your Gateway.
 
-## Download 0.3.13 preview
+## Download 0.3.14 preview
 
 | Computer | Installer |
 | --- | --- |
-| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.13/ClawPod-Node-0.3.13-linux-x64.deb) |
-| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.13/ClawPod-Node-0.3.13-darwin-arm64.pkg) |
-| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.13/ClawPod-Node-0.3.13-win32-x64.exe) |
+| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.14/ClawPod-Node-0.3.14-linux-x64.deb) |
+| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.14/ClawPod-Node-0.3.14-darwin-arm64.pkg) |
+| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.14/ClawPod-Node-0.3.14-win32-x64.exe) |
 
-[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.13)
-· [Release notes](RELEASE-NOTES-0.3.13.md)
+[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.14)
+· [Release notes](RELEASE-NOTES-0.3.14.md)
 
 Final installer hashes and exact byte sizes are recorded in
 [release.json](release.json). See [validation scope](VALIDATION.md) for execution
 coverage and remaining limits.
+
+Version 0.3.14 redesigns the setup page for people who aren't developers, with light, dark, and
+automatic themes. **Agents** in the sidebar shows each agent's real state, with a plain cause when
+it can't connect, and **Connect an agent** adds one. The form takes the address as pasted (also
+without `ws://` or with `http(s)://`), and **Save and connect** saves and connects in one step;
+**Connect**, **Reconnect**, and **Disconnect** replace Start connection, Reconnect, and Stop. Login
+startup, appearance, language, and notification app choices apply as soon as they are changed;
+apps show bundled logos, and saving app choices no longer restarts a running notification reader.
+Logs fold by section, and **Copy diagnostics** shows the text to copy by hand when the clipboard
+is blocked. Connections, settings, and the Agent tools are unchanged. Update the app on the
+computer to get the new page.
 
 Version 0.3.13: on macOS, `type` sends one key event per character, so apps that read one key at
 a time, such as Calculator, receive every character (they kept only the first one before). A
@@ -125,10 +136,11 @@ are retained. Use `ws://` for a plain listener and `wss://` for an actual TLS en
 5. The agent provides the actual Gateway Tailscale address, complete WebSocket
    URL, and active Gateway token separately (or the password for password mode).
 6. Install the DEB/PKG/EXE and open **ClawPod Node**. Under **This computer** in the
-   sidebar, check **Desktop access** using the OS guidance below. Under **Agent connections**,
-   select the connection and in **Connection settings** enter the supplied **Gateway WebSocket URL**, **Computer display name**, and
-   token/password in their respective fields (a connection name is optional). Select **Save settings**,
-   then **Start connection**.
+   sidebar, check **Desktop access** using the OS guidance below. Under **Agents**, select the
+   agent or **Connect an agent**, and in **Settings** enter the supplied **Address**, **This
+   computer's name**, and token/password (**Connection key**) in their respective fields (an agent
+   name is optional). Select **Save and connect** (0.3.13 and earlier: **Save settings**, then
+   **Start connection**).
 7. The agent identifies and approves your exact pending device request at the
    Gateway, then verifies that the device is connected.
 8. Ask the agent to work on the connected computer. It selects the Node ID and
@@ -191,20 +203,21 @@ text-only observations. Do not rescale or add monitor offsets. Zoom attachment
 pixels are not input coordinates. Release desktop
 control before handing it to the user or another agent session.
 
-Use ClawPod Node **0.2.4 or later** (0.3.13 current) and an updated controlling
-Agent. Skill/Harness **0.7.18** supplies the updated guidance; installing it alone
+Use ClawPod Node **0.2.4 or later** (0.3.14 current) and an updated controlling
+Agent. Skill/Harness **0.7.19** supplies the updated guidance; installing it alone
 updates neither app.
 
 ## Connect one computer to several Agents
 
 Node 0.3.0 and later can keep connections to several Agents at the same time.
-Select **+ Add connection**, enter that Agent's Gateway URL and credential, and
+Select **Connect an agent** (**+ Add connection** in 0.3.13 and earlier), enter that
+Agent's Gateway URL and credential, and
 approve the new device request in that Agent's Gateway; each Agent pairs
 separately. Each connection has its own state, authentication, work folder,
 managed browser profile, and local port range, and starts, reconnects, stops, or
-is removed without affecting the others. An optional connection name labels it in
-the app only; the Computer display name sent to the Agent is unchanged.
-Saving a connection restarts only that connection if it is running.
+is removed without affecting the others. An optional agent name labels it in
+the app only; this computer's name sent to the Agent is unchanged.
+Saving an agent that has a key connects or reconnects only that agent.
 
 All connections share the physical keyboard, mouse, and screens. The app does
 not sequence desktop input between Agents, so acquire the desktop, act, and
@@ -215,10 +228,10 @@ saved credentials while keeping device identity and browser profile.
 
 - Closing the setup browser tab leaves the node running.
 - **Reconnect** restarts the node using saved settings.
-- **Stop** stays in effect after reopening the app or signing in again. Choose
-  **Start connection** to resume.
-- **Start ClawPod Node when I sign in** uses your logged-in user account; it is not a system
-  service that runs before login.
+- **Disconnect** (**Stop** in 0.3.13 and earlier) stays in effect after reopening the app or
+  signing in again. Choose **Connect** to resume.
+- **Open at login** (macOS), **Start with Windows**, or **Open at sign-in** (Linux) under
+  **General** uses your logged-in user account; it is not a system service that runs before login.
 - Reinstalling the same app preserves its saved settings and device identity.
 
 | Platform | Application | Removal |

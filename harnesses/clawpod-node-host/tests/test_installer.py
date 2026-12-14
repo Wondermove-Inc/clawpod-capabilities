@@ -37,7 +37,7 @@ def test_selects_real_manifest_artifact_without_legacy_preflight(tmp_path, platf
     assert out["installer"]["remoteAvailability"] == "unchecked"
     assert out["effects"] == [] and out["safetyClass"] == "S0"
     assert not {"tailscale", "service", "pairing", "version"}.intersection(out)
-    assert "Start connection" in out["guidance"]["operations"]["start"]
+    assert "Connect" in out["guidance"]["operations"]["start"]
     assert "Reconnect" in out["guidance"]["operations"]["restart"]
     assert "Agent Control UI" in out["guidance"]["operations"]["status"]
     assert "~/.openclaw" in out["guidance"]["stateCompatibility"]
