@@ -43,7 +43,12 @@ The package uses Python's standard library. `scripts/install.py --bin-dir <dir>`
 creates only the local **Harness command wrapper**, for callers wanting a
 `clawpod-node-host` executable. It does not generate a node installation script.
 
-Version 0.7.18 selects Node 0.3.13 installers (Linux x64, macOS arm64, Windows x64), in which
+Version 0.7.19 selects Node 0.3.14 installers (Linux x64, macOS arm64, Windows x64), whose
+setup page is redesigned: **Agents** lists each agent with its real state (**Connect an agent**
+adds one), **Save and connect** saves and connects in one step, **Connect**, **Reconnect**, and
+**Disconnect** replace Start connection, Reconnect, and Stop, and switches on **General** apply
+when changed. The guidance uses these labels and names the 0.3.13 ones for older apps.
+Version 0.7.18 selected Node 0.3.13 installers, in which
 macOS `type` sends one key event per character, so apps that read one key at a time receive every
 character, and a rejected element action returns the new element list even with
 `observe_after: none`. The Skill operations reference says when to use `element_click`,
@@ -79,7 +84,7 @@ All desktop components are included in ClawPod Node. macOS grants belong to
 ClawPod Node; Windows and Linux use their interactive desktop facilities.
 The existing automatic private/Tailscale IP `ws://` behavior, token/password
 handoff, command schemas, and exact device approval remain unchanged.
-Update both Skill and Harness to 0.7.18. Use Node 0.2.4 or later (0.3.13 current)
+Update both Skill and Harness to 0.7.19. Use Node 0.2.4 or later (0.3.14 current)
 and an updated controlling Agent for the corrected `remote_computer` behavior.
 
 Node GUI work uses `remote_computer` with an explicit `node`; CLI uses

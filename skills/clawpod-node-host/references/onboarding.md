@@ -25,9 +25,9 @@ Compare the real agent and computer device identities/tailnet and verify communi
 
 | Target computer | Platform | Architecture | Package |
 | --- | --- | --- | --- |
-| Debian/Ubuntu Linux desktop, x64 | `linux` | `x64` | `ClawPod-Node-0.3.13-linux-x64.deb` |
-| Mac, Apple Silicon | `macos` | `arm64` | `ClawPod-Node-0.3.13-darwin-arm64.pkg` |
-| Windows, x64 | `windows` | `x64` | `ClawPod-Node-0.3.13-win32-x64.exe` |
+| Debian/Ubuntu Linux desktop, x64 | `linux` | `x64` | `ClawPod-Node-0.3.14-linux-x64.deb` |
+| Mac, Apple Silicon | `macos` | `arm64` | `ClawPod-Node-0.3.14-darwin-arm64.pkg` |
+| Windows, x64 | `windows` | `x64` | `ClawPod-Node-0.3.14-win32-x64.exe` |
 
 For example, after establishing that the user's Mac has Apple Silicon:
 
@@ -83,7 +83,7 @@ When Tailscale is unavailable, return to its unfinished setup stage. Never appen
 
 Open the DEB in the Linux package installer, open the PKG on macOS, or run the EXE as the normal Windows user. The installation can run offline once downloaded. Connecting requires access to the Agent Gateway; browser automation separately requires a compatible installed browser.
 
-Open **ClawPod Node** from the application menu, Finder, or Start menu. Its setup page opens in the default browser, in Korean or English. Connection fields are under **Agent connections** in the sidebar (select or add a connection, then **Connection settings**); **Desktop access** and **General** (login startup, language) are under **This computer**. If the computer is already connected to another Agent, select **Add connection** for this Agent instead of editing the existing one.
+Open **ClawPod Node** from the application menu, Finder, or Start menu. Its setup page opens in the default browser, in Korean or English. Connection fields are under **Agents** in the sidebar (select the agent or choose **Connect an agent**, then **Settings**); **Desktop access** (**Desktop status** on Windows and Linux) and **General** (login startup, appearance, language) are under **This computer**. If the computer is already connected to another Agent, choose **Connect an agent** for this Agent instead of editing the existing one. Node 0.3.13 and earlier name these **Agent connections**, **Connection settings**, and **Add connection**.
 
 Check **Desktop access** in this same app; do not install a separate remote-computer helper.
 
@@ -97,7 +97,7 @@ Check **Desktop access** in this same app; do not install a separate remote-comp
 On Linux, accessibility `observe` needs a working session D-Bus and AT-SPI.
 Diagnose accessibility separately from screenshot and input availability.
 
-On macOS, use **Open settings** and **Check again** if the prompt does not appear.
+On macOS, use **Request permission** or **Open System Settings** and **Check again** if the prompt does not appear.
 After an ad-hoc signed app update, an enabled switch can refer to an older app
 identity. If a fresh check still reports missing access, remove that stale entry
 and re-add the current **ClawPod Node** from Applications, then check again.
@@ -107,11 +107,11 @@ Do not request permission for a separate “ClawPod Remote Computer” app.
 Missing GUI permissions do not prevent entering Gateway connection settings.
 
 
-- Copy the supplied complete root WebSocket URL into the **Gateway WebSocket URL** field. An optional trailing slash is allowed; URL credentials, paths, queries, and fragments are not.
+- Copy the supplied complete root WebSocket URL into the **Address** field (**Gateway WebSocket URL** in 0.3.13 and earlier). An optional trailing slash is allowed; URL credentials, paths, queries, and fragments are not.
 - For a plain Gateway listener on a private or Tailscale IP, use `ws://<IP>:<port>` (for example, `ws://100.64.1.2:18789`). This is always enabled; there is no checkbox. All RFC1918 IPv4 ranges, Tailscale CGNAT `100.64.0.0/10`, IPv6 ULA, loopback, link-local, and localhost/`.localhost`/`.local` names are supported.
 - Use `wss://` only for an endpoint that actually provides TLS. Non-local hostnames, including Tailscale `.ts.net` names, require a TLS endpoint in this app; use the Tailscale IP for plain WebSocket access. Tailscale sign-in does not configure Gateway TLS. Do not change `ws://` to `wss://` merely because the address belongs to Tailscale.
-- Enter the **Computer display name** (optionally a **Connection name (optional)**, which only labels it in the app), select the supplied token/password authentication mode, and copy the actual credential provided by the agent into the separate **Connection credential** field (shown as **Gateway token** before 0.3.8). TLS certificate SHA-256 pinning is optional when the deployment provides a fingerprint.
-- Select **Save settings**, then **Start connection**. The two Tailscale setup stages must already be verified.
+- Enter **This computer's name** (**Computer display name** in 0.3.13 and earlier) and optionally an **Agent name**, which only labels it in the app. Select the supplied token/password **Sign-in method** under **More options** when it is not the default, and copy the actual credential provided by the agent into the separate **Connection key** field (**Password** in password mode; **Connection credential** in 0.3.8–0.3.13, **Gateway token** before 0.3.8). TLS certificate SHA-256 pinning is optional when the deployment provides a fingerprint.
+- Select **Save and connect** (0.3.13 and earlier: **Save settings**, then **Start connection**). The two Tailscale setup stages must already be verified.
 
 ## 7–8. Pair, verify, and use the actual device
 
