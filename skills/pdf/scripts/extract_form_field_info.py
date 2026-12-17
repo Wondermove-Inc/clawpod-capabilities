@@ -35,10 +35,12 @@ def make_field_dict(field, field_id):
     elif ft == "/Ch":
         field_dict["type"] = "choice"
         states = field.get("/_States_", [])
-        field_dict["choice_options"] = [{
-            "value": state[0],
-            "text": state[1],
-        } for state in states]
+        # /Opt items are either plain strings (value = text) or [export value, display text] pairs.
+        field_dict["choice_options"] = [
+            {"value": state[0], "text": state[1]} if isinstance(state, list) and len(state) == 2
+            else {"value": str(state), "text": str(state)}
+            for state in states
+        ]
     else:
         field_dict["type"] = f"unknown ({ft})"
     return field_dict

@@ -385,6 +385,7 @@ with pdfplumber.open("complex_table.pdf") as pdf:
 ### reportlab Advanced Features
 
 #### Create Professional Reports with Tables
+Built-in fonts have no Hangul: for Korean register a TrueType Hangul font first (see SKILL.md), or use the HTML → Chromium route.
 ```python
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
 from reportlab.lib.styles import getSampleStyleSheet
@@ -587,18 +588,7 @@ qpdf --replace-input corrupted.pdf
 ```
 
 ### Text Extraction Issues
-```python
-# Fallback to OCR for scanned PDFs
-import pytesseract
-from pdf2image import convert_from_path
-
-def extract_text_with_ocr(pdf_path):
-    images = convert_from_path(pdf_path)
-    text = ""
-    for i, image in enumerate(images):
-        text += pytesseract.image_to_string(image)
-    return text
-```
+Scanned pages have no text layer (`pdffonts` lists no fonts, `pdftotext` prints nothing): use the clawpod-ocr skill.
 
 ## License Information
 

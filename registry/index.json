@@ -493,7 +493,7 @@
     {
       "id": "excel",
       "type": "skill",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Use when a spreadsheet file is the input or output: create, read, edit, clean, or convert .xlsx, .xlsm, .csv, or .tsv files, including formulas, formatting, and charts. For Google Sheets use google-workspace.",
       "path": "skills/excel",
       "compatibility": {
@@ -510,7 +510,15 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "70fc0690ec8cdf6689e055e4473e9d1c0cc77fb9cbad867632831516a6f4310c"
+          "sha256": "40617ef52f3ef75f5270537e3728638e5e4b52b8996882080411eee9d77260de"
+        },
+        {
+          "path": "references/korean.md",
+          "sha256": "439bdcade3ba0ee8745c4d438ed62c815e622e0f6fa9c21ced335c69184f6dd0"
+        },
+        {
+          "path": "scripts/example_kpi_ko.py",
+          "sha256": "e50fa38e125f682ab7df41ebbafc13354a101c1db5b50e76b82f2078dfb93c63"
         },
         {
           "path": "scripts/office/helpers/__init__.py",
@@ -1977,7 +1985,7 @@
     {
       "id": "hwp-desktop",
       "type": "skill",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "description": "Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr.",
       "path": "skills/hwp-desktop",
       "compatibility": {
@@ -1990,19 +1998,39 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5a74a39ae95c97f05241d46c4889c8daea43dc05d476b481dd10a26a691d36ee"
+          "sha256": "744d89d524f61a7009b7080d877eb636110d60ee715368249d4a23000e48497c"
         },
         {
-          "path": "references/app-lifecycle.md",
-          "sha256": "931b4ddfe35ac1562cd5956ff2813409e7f815bdd9388d94e4340b0abd9a195f"
+          "path": "THIRD_PARTY.md",
+          "sha256": "e0487a19762a021644b1b73be7ad6c3a4fe78e1e7840c70dc4d27eaea1892e8d"
         },
         {
-          "path": "references/document-operations.md",
-          "sha256": "9f17c7c8620f012707f476636f4c584135062e994464f6a3bc513637b4b3fc4c"
+          "path": "references/hop-gui.md",
+          "sha256": "dcc36317da9f7764741ee5fe4156fc8caab11b2c5baca049c373e4644820937c"
         },
         {
-          "path": "references/feature-inventory.md",
-          "sha256": "9a638b2b4ff9c6723d8d73f5de8adf970ce10093a29352fc7b579ded91e97cf7"
+          "path": "references/korean-document-style.md",
+          "sha256": "484a87a06ec03c6c69f5265c0ebc83e30b6a12060580b049418cb6b00e2d006e"
+        },
+        {
+          "path": "scripts/example_gongmun.py",
+          "sha256": "c671a523b6d6b1f1cff7abf9e12de9f91e906f7e45455f785f11bcf16c857f7e"
+        },
+        {
+          "path": "scripts/example_report.py",
+          "sha256": "c8eb1f3ab4fe8153b3c55be0ad2d0b6d23e53407ed0feb2b5940cc1fc467c013"
+        },
+        {
+          "path": "scripts/make_template.py",
+          "sha256": "72b0507c5fb151268a2bfc5232617a087111927fa662bd323cafb12a6514eb1b"
+        },
+        {
+          "path": "scripts/render.py",
+          "sha256": "1854c9b204aa1eb9501e29a9e5b18251f2eb532984f6ef2e78d11e9e5aa16f54"
+        },
+        {
+          "path": "templates/report.hwpx",
+          "sha256": "99930f9bc7aa5126d92305d6edac9e2d1ed2932929d93b22c1fdec0a4f84013e"
         }
       ],
       "descriptionI18n": {
@@ -2213,7 +2241,7 @@
     {
       "id": "pdf",
       "type": "skill",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Use when the user wants a PDF read, extracted from, merged, split, rotated, watermarked, filled in, encrypted, or created. For scanned pages that need OCR use clawpod-ocr.",
       "path": "skills/pdf",
       "compatibility": {
@@ -2230,15 +2258,15 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "b468b26e6629cb4a4e5449372352b3cbcafacd3a59359dbd972877043d84ef25"
+          "sha256": "8eca09c57ed846481cf3d169efb6586df9b2ae8641438334769a440be4eda550"
         },
         {
           "path": "forms.md",
-          "sha256": "9530b3f57034792e0242a3abfe8b3c296466329551916f2ff6c5a70db78f7e44"
+          "sha256": "8bfab52c58edfa57107704a3a12107b94db98736240a7a856a2975e40871d26a"
         },
         {
           "path": "reference.md",
-          "sha256": "03a5f964f8abecbbe156f363356e927e864d7ee964f1012c84ee1bfc8acbeb95"
+          "sha256": "e36ac4f2b33a4196343decd6b1946e14906e8fdb764b4aa5929afdf94d741ece"
         },
         {
           "path": "scripts/check_bounding_boxes.py",
@@ -2250,7 +2278,7 @@
         },
         {
           "path": "scripts/convert_pdf_to_images.py",
-          "sha256": "7f58e292a67e18a8ff000d30bad2469389546731f7e8a698cc1d0aed001ea15d"
+          "sha256": "213e90cd0c2a674ad326e7a7819967a24026275eada7da2cbf2064a91b81e58b"
         },
         {
           "path": "scripts/create_validation_image.py",
@@ -2258,7 +2286,7 @@
         },
         {
           "path": "scripts/extract_form_field_info.py",
-          "sha256": "bb235b36f497bbb1c7c6821cecf527bbba7213520de11219da99f7b13a38c109"
+          "sha256": "1bcc06b9d509fad97ab2b6a6a877fa2bd9b737eac639f7a642adc1eab1b35d70"
         },
         {
           "path": "scripts/extract_form_structure.py",
@@ -2266,11 +2294,19 @@
         },
         {
           "path": "scripts/fill_fillable_fields.py",
-          "sha256": "d140872c2e92e41b1e05370ae8d270c5b7f5ebdf55d9905f03bc974a9c708ff5"
+          "sha256": "f804500a9bed6614c6fbc4bedc96917e6772f5c0ce4415a04b063850c370d017"
         },
         {
           "path": "scripts/fill_pdf_form_with_annotations.py",
-          "sha256": "8a56e063a49ed53c0b0e1d312ecf8023af76816ed139486ec3b539873de202fd"
+          "sha256": "fbe45907f86d12f603c3893de0323ce138fd147b7d07b9c740b4c6f531f42dee"
+        },
+        {
+          "path": "scripts/text_overlay.py",
+          "sha256": "3a4c97e2c1a6f5e8196c1a8a19f0f290d4bbe16699e3c4f2a6af013f6a6dd064"
+        },
+        {
+          "path": "templates/report.html",
+          "sha256": "9fce7a0cf5827df210a928894c2838dea2fc0f39bea4abc762d2cc4f48c6bdb4"
         }
       ],
       "descriptionI18n": {
@@ -2281,7 +2317,7 @@
     {
       "id": "powerpoint",
       "type": "skill",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides.",
       "path": "skills/powerpoint",
       "compatibility": {
@@ -2298,7 +2334,15 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "e65c5778071a598058b7416352029491315a5e34c2ad4ac57bd93d99f39091b5"
+          "sha256": "190693f47b2ab600bf976b914f7622b1530cd44c44be460fb9b12d81991121b1"
+        },
+        {
+          "path": "references/korean.md",
+          "sha256": "3712d90038c163c29b3bbca5397e789db21219f45f58e0b460e8e7fb07997b02"
+        },
+        {
+          "path": "references/palettes.md",
+          "sha256": "251729da043afda2082a8214f7a44c765ffe06f122b0bce41d20e96cdcc19888"
         },
         {
           "path": "scripts/__init__.py",
@@ -2311,6 +2355,10 @@
         {
           "path": "scripts/clean.py",
           "sha256": "5c808cd4dff7e02661ef3c68b5917f4e25097cc6610c92a3a7df4a6366a5c3c1"
+        },
+        {
+          "path": "scripts/examples/deck_ko.js",
+          "sha256": "c1801bfda005126340a856b3c9a9b6ca3490d9feb2c917d22b462d112bcee4c9"
         },
         {
           "path": "scripts/office/helpers/__init__.py",
@@ -2745,7 +2793,7 @@
     {
       "id": "word",
       "type": "skill",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Use when the user wants a Word document (.docx or .dotx) created, read, or edited: reports, memos, letters, tables of contents, tracked changes, comments, or images. For HWP or HWPX documents use hwp-desktop.",
       "path": "skills/word",
       "compatibility": {
@@ -2762,7 +2810,11 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "de770155a376cd070cf4f3ddeb443f48fc924c9bc4bd3256d59c9b3575fbd2dc"
+          "sha256": "994ba3629cfdf4d78e9b41f4dd69c7982d868a2a79bee47389ba95173a3547a5"
+        },
+        {
+          "path": "references/korean.md",
+          "sha256": "7031db4a8f6a9008ec665d506e1434e0df7de001b8cfdfc382d7e7699ce9af6a"
         },
         {
           "path": "scripts/__init__.py",
@@ -2771,6 +2823,10 @@
         {
           "path": "scripts/comment.py",
           "sha256": "37d116e5f56bb142b208c6c6a4bbcf960495abf470ddb7c6675ccfac864ba3d7"
+        },
+        {
+          "path": "scripts/examples/report_ko.js",
+          "sha256": "8ea912d182ad4ffe12a5df27b8b2ce622a43eab966ec03cd00f2b2f12702b9fc"
         },
         {
           "path": "scripts/merge_runs.py",

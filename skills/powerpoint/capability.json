@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides.",
   "descriptionI18n": {
     "ko": ".pptx·.potx 파일을 다루거나 PowerPoint·편집 가능한 Office 덱을 요청할 때 사용합니다: 슬라이드·템플릿·발표자 노트의 생성, 읽기, 편집, 합치기, 나누기. HTML 슬라이드 덱은 frontend-slides를 사용합니다."
