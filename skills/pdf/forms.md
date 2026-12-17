@@ -1,7 +1,7 @@
 **CRITICAL: You MUST complete these steps in order. Do not skip ahead to writing code.**
 
 If you need to fill out a PDF form, first check to see if the PDF has fillable form fields. Run this script from this file's directory:
- `python scripts/check_fillable_fields <file.pdf>`, and depending on the result go to either the "Fillable fields" or "Non-fillable fields" and follow those instructions.
+ `python scripts/check_fillable_fields.py <file.pdf>`, and depending on the result go to either the "Fillable fields" or "Non-fillable fields" and follow those instructions.
 
 # Fillable fields
 If the PDF has fillable form fields:
@@ -74,6 +74,8 @@ Then analyze the images to determine the purpose of each form field (make sure t
 - Run the `fill_fillable_fields.py` script from this file's directory to create a filled-in PDF:
 `python scripts/fill_fillable_fields.py <input pdf> <field_values.json> <output pdf>`
 This script will verify that the field IDs and values you provide are valid; if it prints error messages, correct the appropriate fields and try again.
+
+Form fonts have no Hangul. When any text or choice value needs one (Korean, CJK, …), every filled text and choice field is drawn as page text in a Korean font through Chromium and flattened, so all values share one look and each is fit-checked; checkboxes and radios stay fillable. A value too long for its box is shrunk (down to 7pt) and wrapped; the script exits 1 if it still does not fit, if a box is off the page, or if a value cannot be read back from the output. Pass `--keep-fields` to keep every field editable instead (Korean values may then display blank — render and look). Tell the user which fields were flattened and why (the script prints them). Then render it (`python scripts/convert_pdf_to_images.py <output pdf> <dir>`) and look at every value.
 
 # Non-fillable fields
 If the PDF doesn't have fillable form fields, you'll add text annotations. First try to extract coordinates from the PDF structure (more accurate), then fall back to visual estimation if needed.
@@ -280,7 +282,7 @@ Fix any reported errors in fields.json before proceeding.
 
 ## Step 3: Fill the Form
 
-The fill script auto-detects the coordinate system and handles conversion:
+The fill script auto-detects the coordinate system and handles conversion. A Latin-only form gets FreeText annotations. If any entry has Korean (any non-Latin) text, every entry is drawn as page text in a Korean font instead — FreeText uses the viewer's Latin font and some viewers drop it. It exits 1 if an entry box is off the page, a drawn entry does not fit its box even at 7pt, or it cannot be read back from the output:
 `python scripts/fill_pdf_form_with_annotations.py <input.pdf> fields.json <output.pdf>`
 
 ## Step 4: Verify Output

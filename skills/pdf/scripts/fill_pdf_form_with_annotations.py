@@ -4,6 +4,8 @@ import sys
 from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import FreeText
 
+from text_overlay import check_visible, needs_cjk_font, off_page, stamp
+
 
 
 
@@ -45,7 +47,7 @@ def fill_pdf_form(input_pdf_path, fields_json_path, output_pdf_path):
         mediabox = page.mediabox
         pdf_dimensions[i + 1] = [mediabox.width, mediabox.height]
     
-    annotations = []
+    entries, items, annotations = [], [], 0
     for field in fields_data["form_fields"]:
         page_num = field["page_number"]
 
@@ -65,35 +67,49 @@ def fill_pdf_form(input_pdf_path, fields_json_path, output_pdf_path):
                 image_width, image_height,
                 float(pdf_width), float(pdf_height)
             )
-        
+
         if "entry_text" not in field or "text" not in field["entry_text"]:
             continue
         entry_text = field["entry_text"]
         text = entry_text["text"]
         if not text:
             continue
-        
-        font_name = entry_text.get("font", "Arial")
-        font_size = str(entry_text.get("font_size", 14)) + "pt"
+        if off_page(writer.pages[page_num - 1], transformed_entry_box):
+            sys.exit(f"ERROR: entry box for {field.get('description', text)!r} is outside page {page_num}; fix its coordinates")
+        font_size = entry_text.get("font_size", 14)
         font_color = entry_text.get("font_color", "000000")
+        multiline = (transformed_entry_box[3] - transformed_entry_box[1]) > font_size * 2.6
+        entries.append((page_num - 1, transformed_entry_box, text, font_size, font_color, multiline, entry_text.get("font", "Arial")))
 
+    # FreeText annotations use the viewer's Latin font (Arial) and carry no appearance stream: Hangul is invisible,
+    # and next to stamped Korean text some viewers drop or misplace them. So if any entry needs a Korean font,
+    # every entry is drawn as page text in that font; Latin-only forms keep annotations.
+    stamp_all = any(needs_cjk_font(e[2]) for e in entries)
+    for page_index, box, text, font_size, font_color, multiline, font in entries:
+        if stamp_all:
+            items.append((page_index, box, text, font_size, font_color, multiline))
+            continue
         annotation = FreeText(
             text=text,
-            rect=transformed_entry_box,
-            font=font_name,
-            font_size=font_size,
+            rect=box,
+            font=font,
+            font_size=f"{font_size}pt",
             font_color=font_color,
             border_color=None,
             background_color=None,
         )
-        annotations.append(annotation)
-        writer.add_annotation(page_number=page_num - 1, annotation=annotation)
-        
+        writer.add_annotation(page_number=page_index, annotation=annotation)
+        annotations += 1
+
+    if items:
+        stamp(writer, items)
     with open(output_pdf_path, "wb") as output:
         writer.write(output)
-    
-    print(f"Successfully filled PDF form and saved to {output_pdf_path}")
-    print(f"Added {len(annotations)} text annotations")
+
+    if items:
+        check_visible(output_pdf_path, [item[2] for item in items])
+    print(f"Filled {output_pdf_path}: {annotations} text annotations, {len(items)} entries drawn as page text "
+          "in a Korean font. Render it (pdftoppm -png -r 100) and look before delivering")
 
 
 if __name__ == "__main__":

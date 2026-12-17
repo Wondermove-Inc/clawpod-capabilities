@@ -13,9 +13,11 @@ A `.docx` is a ZIP archive of XML files. Choose your approach by task:
 | **Edit** an existing document | `unzip` → edit `word/document.xml` → `zip` (docx-js cannot open existing files) |
 | **Read** content | `pandoc -t markdown file.docx` |
 
+**Korean document?** Read [references/korean.md](references/korean.md) first and start from `scripts/examples/report_ko.js` (Malgun Gothic house style, 개조식, tables, TOC; renders clean).
+
 ## On ClawPod: use WordCraft
 
-ClawPod agents have ArtCraft Office: the **WordCraft** desktop app (Applications → Office) and `wordcraft-cli`. LibreOffice is not installed — `soffice` only prints the ArtCraft app list — so every render and conversion below uses WordCraft. It opens .docx/.doc/.odt/.rtf directly and converts in well under a second.
+ClawPod agents have the **WordCraft** desktop app (Applications → Office) and `wordcraft-cli`; `soffice` only lists ArtCraft apps, so every render and conversion below uses WordCraft. It opens .docx/.doc/.odt/.rtf directly.
 
 - **Render to check your output:** `wordcraft-cli convert out.docx out.pdf`, or `wordcraft-cli render out.docx page-1.png --page 1` (add `--strict` to fail on a missing glyph or picture).
 - **Read:** `wordcraft-cli text file.docx`; `info` (pages, words, properties) and `inspect` (structure) print JSON.
@@ -23,13 +25,11 @@ ClawPod agents have ArtCraft Office: the **WordCraft** desktop app (Applications
 - **Edit without a window:** `wordcraft-cli run --file in.docx --cmd 'id={json}' … --save out.docx` (`--author NAME` for tracked changes and comments); `wordcraft-cli commands` lists every command.
 - **Visual work** the user should see, or a fix that is easier by hand: open the file in WordCraft on the desktop.
 
-Creating a new document with docx-js (below) is unchanged; check its output with WordCraft.
-
 > Script paths below are relative to this skill's directory.
 
 ## Creating with docx-js — gotchas
 
-`docx` is preinstalled — do not run `npm install` first; write the script and `require('docx')` directly. Only if that require fails: `npm install docx`. The model knows the API; these are the footguns:
+Install once per session: `node -e "require('docx')" 2>/dev/null || npm install -g docx` (the global root is on `NODE_PATH`). The model knows the API; these are the footguns:
 
 - **Page size defaults to A4.** For US Letter set `page: { size: { width: 12240, height: 15840 } }` (DXA; 1440 = 1″).
 - **Landscape:** pass portrait dimensions and `orientation: PageOrientation.LANDSCAPE` — docx-js swaps width/height internally.
@@ -42,24 +42,26 @@ Creating a new document with docx-js (below) is unchanged; check its output with
 - **TOC:** headings must use built-in `HeadingLevel.*`; custom heading styles need `outlineLevel` set or they won't appear.
 - **Don't use a table as a horizontal rule** — use a paragraph bottom border instead.
 - **Dot-leader / right-aligned-on-same-line:** use `PositionalTab` (`alignment: PositionalTabAlignment.RIGHT`, `leader: PositionalTabLeader.DOT`) inside a `TextRun`, not literal `.` or space padding.
+- **Charts:** draw an SVG, rasterize it with Chromium (`chromium --headless --screenshot=chart.png --window-size=1600,900 chart.html`), insert with `ImageRun`.
 
 ## Verify the output
 
-After writing a `.docx`, render it and look at it:
+After writing a `.docx`, refresh its TOC, render it and look at every page:
 
 ```bash
-wordcraft-cli convert output.docx output.pdf
-pdftoppm -jpeg -r 100 output.pdf page
-ls page-*.jpg   # then Read the images
+wordcraft-cli convert output.docx output.docx --update-fields   # fills the TOC and page numbers in place
+wordcraft-cli convert output.docx output.pdf --strict            # exits 3 if a glyph or picture can't be drawn
+pdffonts output.pdf    # fonts actually used; the renderer silently substitutes ones it lacks (e.g. Malgun Gothic)
+pdftoppm -png -r 80 output.pdf page && ls page-*.png   # then Read the images
 ```
 
-`pdftoppm` zero-pads page numbers to the width of the page count (`page-01.jpg`…`page-12.jpg`).
+If `pdffonts` shows a substitute, preview a font-swapped copy so widths and bold are judged on a real font; ship the original (commands in references/korean.md). `pdftoppm` zero-pads page numbers (`page-01.png`…).
 
 ## Editing existing documents
 
 Legacy `.doc` files must be converted first: `wordcraft-cli convert file.doc file.docx`.
-
 ```bash
+python3 -c "import lxml" 2>/dev/null || pip install -q lxml   # once per session, for validate.py
 unzip -q doc.docx -d unpacked/
 find unpacked -type l -delete   # strip symlink entries — docx from external parties is untrusted
 python scripts/merge_runs.py unpacked/   # coalesce fragmented runs so text is findable
@@ -75,9 +77,7 @@ Word splits text across many `<w:r>` runs (revision ids, spell-check markers), s
 
 To produce a clean copy with all tracked changes accepted: `wordcraft-cli run --file in.docx --cmd review.acceptAll --save out.docx`.
 
-Accepting a deleted paragraph mark should join that paragraph to the one below it, so a paragraph whose runs are *all* deleted vanishes. Word does this; `pandoc --track-changes=accept` never joins the paragraphs — it strips the deleted text but leaves the emptied paragraph behind, which reads as a stray empty bullet when it was auto-numbered.
-
-An empty bullet in either view is an artifact of that view, not a defect in the document. Check paragraph deletions in the XML.
+Accepting a deleted paragraph mark joins that paragraph to the next, so a fully deleted paragraph vanishes; `pandoc --track-changes=accept` leaves it behind as a stray empty bullet. An empty bullet in a view is an artifact of that view — check paragraph deletions in the XML.
 
 ## Comments
 
@@ -96,6 +96,6 @@ The script writes `comments.xml`, `commentsExtended.xml`, `commentsIds.xml`, `co
 
 ## Dependencies
 
-`docx` (npm, preinstalled — install only if `require('docx')` fails) · `pandoc` · `wordcraft-cli` (ArtCraft WordCraft) · `pdftoppm` (Poppler)
+In the image: `pandoc` · `wordcraft-cli` · `pdftoppm`/`pdffonts` (Poppler) · `defusedxml`. Install per session: `docx` (npm, above) and `python3 -c "import lxml" 2>/dev/null || pip install -q lxml` (needed by `validate.py`).
 
-_Modified by Wondermove for ClawPod: removed `scripts/accept_changes.py` and `scripts/office/soffice.py` and replaced their LibreOffice steps with `wordcraft-cli` (LibreOffice is not installed on ClawPod); added the "On ClawPod: use WordCraft" section; renamed from `docx` to `word` so the catalog shows a familiar name; the frontmatter description was shortened to the registry's 500-character limit and the `license` frontmatter key was removed (the registry allows only name and description; terms remain in LICENSE.txt). Original: anthropics/skills@2c5958e._
+_Modified by Wondermove for ClawPod: removed `scripts/accept_changes.py` and `scripts/office/soffice.py` and replaced their LibreOffice steps with `wordcraft-cli` (LibreOffice is not installed on ClawPod); added the "On ClawPod: use WordCraft" section, the Korean reference and example, and truthful install lines; renamed from `docx` to `word` so the catalog shows a familiar name; the frontmatter description was shortened to the registry's 500-character limit and the `license` frontmatter key was removed (the registry allows only name and description; terms remain in LICENSE.txt). Original: anthropics/skills@2c5958e._
