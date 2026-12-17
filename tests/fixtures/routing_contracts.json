@@ -31,13 +31,11 @@
       "Publish a designed report as a chat-room artifact",
       "Export PPTX and PDF files by default when the user only asked for a deck",
       "Hand over a deck that failed the layout quality gate without reporting the defects",
-      "Upload the deck to the self-hosted OpenDesign server",
       "Make slides for my talk without naming a tool"
     ],
     "adjacent": [
       "clawpod-image-studio",
       "clawpod-video-studio",
-      "open-design",
       "frontend-slides",
       "powerpoint",
       "figma-design"
@@ -377,26 +375,6 @@
       "clawpod-node-host"
     ]
   },
-  "open-design": {
-    "positive": [
-      "Make a presentation deck and share it as a live preview link",
-      "Build a UI prototype the team can open and click through",
-      "Revise the design on the OpenDesign server and refresh its preview link",
-      "Onboard the OpenDesign server with its base URL and token",
-      "Export the OpenDesign project as HTML or a ZIP archive"
-    ],
-    "negative": [
-      "Edit the deck on the claude.ai/design canvas",
-      "Publish a markdown report as a chat-room artifact",
-      "Generate a standalone product photo",
-      "Make a presentation for Friday's team meeting"
-    ],
-    "adjacent": [
-      "claude-design",
-      "frontend-slides",
-      "figma-design"
-    ]
-  },
   "typesafe-ai": {
     "positive": [
       "Classify this inquiry into one of these teams using the evidence I gave you",
@@ -416,7 +394,7 @@
   "vulnerability-assessment-report": {
     "positive": [
       "Write the vulnerability assessment report from these findings",
-      "Fill the 취약점 진단 결과 보고서 template",
+      "Fill the \ucde8\uc57d\uc810 \uc9c4\ub2e8 \uacb0\uacfc \ubcf4\uace0\uc11c template",
       "Check this VA report before it goes to the customer",
       "Make the 16:9 report deck from the same findings"
     ],
@@ -447,7 +425,6 @@
     ],
     "adjacent": [
       "claude-design",
-      "open-design",
       "highschool-learning-assessment-analysis",
       "powerpoint",
       "figma-design"
@@ -455,9 +432,9 @@
   },
   "highschool-learning-assessment-analysis": {
     "positive": [
-      "이 학평 성적표 분석해서 덱 만들어줘",
-      "Analyze this 모의고사 score report into the standard dark deck",
-      "고2 6월 학평 결과로 약점과 다음 목표를 정리해줘"
+      "\uc774 \ud559\ud3c9 \uc131\uc801\ud45c \ubd84\uc11d\ud574\uc11c \ub371 \ub9cc\ub4e4\uc5b4\uc918",
+      "Analyze this \ubaa8\uc758\uace0\uc0ac score report into the standard dark deck",
+      "\uace02 6\uc6d4 \ud559\ud3c9 \uacb0\uacfc\ub85c \uc57d\uc810\uacfc \ub2e4\uc74c \ubaa9\ud45c\ub97c \uc815\ub9ac\ud574\uc918"
     ],
     "negative": [
       "Build an animated pitch deck in a custom style",
@@ -551,7 +528,6 @@
     "adjacent": [
       "claude-design",
       "frontend-slides",
-      "open-design",
       "clawpod-image-studio"
     ]
   }

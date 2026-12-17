@@ -255,7 +255,7 @@ Always export the PDF (6B) and deliver it with the HTML. Offer a live link (6A) 
 
 ### 6A: Live link
 
-- **Team link (default):** run `python3 scripts/embed-fonts.py <deck.html>` so the fonts travel with the file, then upload the HTML and its PDF with `open-design` and hand over its preview link. Anyone on the OpenDesign server's network can open it.
+- **Self-contained file:** run `python3 scripts/embed-fonts.py <deck.html>` so the fonts travel with the file, then send the HTML and its PDF; it opens offline in any browser.
 - **Public link on Vercel:** when the user wants public hosting on their own Vercel account, run `bash scripts/deploy.sh <path-to-presentation>` (a folder with `index.html` or a single HTML file). The first run asks the user to sign in with `vercel login`. Give the user the URL it prints; they can delete the project later at https://vercel.com/dashboard.
 
 ### 6B: Export to PDF
