@@ -181,7 +181,8 @@ class ProvisionTests(unittest.TestCase):
  def setUp(self):
   self.t=tempfile.TemporaryDirectory(); base=Path(self.t.name); self.state=base/'state'; self.state.mkdir()
   up=base/'upstream'; (up/'pipeline_defs').mkdir(parents=True); (up/'tools').mkdir(); (up/'remotion-composer').mkdir()
-  (up/'pipeline_defs'/'demo.yaml').write_text('name: demo\nstages: []\n'); (up/'tools'/'README').write_text('tools\n'); (up/'LICENSE').write_text('GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3\n')
+  (up/'pipeline_defs'/'demo.yaml').write_text('name: demo\nstages: []\n'); (up/'tools'/'README').write_text('tools\n'); (up/'LICENSE').write_text('GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3\n'); (up/'.gitignore').write_text('renders/\n')
+  (up/'schemas'/'pipelines').mkdir(parents=True); (up/'schemas'/'pipelines'/'pipeline_manifest.schema.json').write_text('{}\n')
   (up/'remotion-composer'/'package-lock.json').write_text('{"lockfileVersion":3}\n'); (up/'target.txt').write_text('before\n')
   self.git=lambda *a:subprocess.run(['git','-C',str(up),*a],check=True,capture_output=True,text=True).stdout.strip()
   self.git('init','-q'); self.git('config','user.email','t@example.invalid'); self.git('config','user.name','t'); self.git('add','-A'); self.git('commit','-qm','old'); self.git('tag','v1')
@@ -235,6 +236,33 @@ class ProvisionTests(unittest.TestCase):
   v=om.validate_runtime(rt); self.assertFalse(v['valid']); self.assertFalse(v['checks']['sourceDigest']['ok'])
   (self.state/'runtime'/'target.txt').write_text('after\n'); (self.state/'runtime'/'tools'/'README').write_text('changed\n')
   v=om.validate_runtime(rt); self.assertFalse(v['valid']); self.assertFalse(v['checks']['workingTree']['ok'])
+ def test_ignored_render_outputs_keep_the_runtime_valid_with_or_without_apply_update(self):
+  from types import SimpleNamespace
+  self.provision(); rt=self.state/'runtime'; (rt/'renders').mkdir(); (rt/'renders'/'out.mp4').write_bytes(b'render')
+  v=om.validate_runtime({'runtimePath':str(rt)}); self.assertTrue(v['valid'],v)
+  args=SimpleNamespace(root=str(self.state),project_id=None,pipeline_id=None,provider=None,job_id=None)
+  plan,_=om.handler('install.plan-update',args,{'sourcePath':str(rt)}); self.assertTrue(plan['valid'])
+  out,_=om.handler('install.apply-update',args,{'confirm':'apply-update','planDigest':plan['planDigest']}); self.assertTrue(out['validation']['valid'],out)
+  (rt/'renders'/'second.mp4').write_bytes(b'again'); self.assertTrue(om.validate_runtime({'runtimePath':str(rt)})['valid'])
+  (rt/'tools'/'injected.py').write_text('x\n'); v=om.validate_runtime({'runtimePath':str(rt)})
+  self.assertFalse(v['valid']); self.assertFalse(v['checks']['sourceDigest']['ok']); self.assertFalse(v['checks']['workingTree']['ok'])
+ def test_record_less_patched_checkout_from_the_pinned_harness_stays_valid(self):
+  self.provision(); rt=self.state/'runtime'; (rt/om.MARKER).unlink(); subprocess.run(['git','-C',str(rt),'checkout','-q','target.txt'],check=True)
+  (rt/'schemas'/'pipelines'/'pipeline_manifest.schema.json').write_text('{"documentary":true}\n')
+  v=om.validate_runtime({'runtimePath':str(rt)}); self.assertTrue(v['valid'],v); self.assertIsNone(v['installed'])
+  (rt/'tools'/'README').write_text('changed\n'); self.assertFalse(om.validate_runtime({'runtimePath':str(rt)})['valid'])
+ def test_malformed_install_record_is_reported_not_crashed(self):
+  from types import SimpleNamespace
+  self.provision(); rt=self.state/'runtime'; (rt/om.MARKER).write_text('{not json')
+  v=om.validate_runtime({'runtimePath':str(rt)}); self.assertFalse(v['valid']); self.assertFalse(v['checks']['installRecord']['ok'])
+  args=SimpleNamespace(root=str(self.state),project_id=None,pipeline_id=None,provider=None,job_id=None)
+  ver,_=om.handler('system.version',args,{}); self.assertTrue(ver['installed']['malformed']); self.assertIn('install.provision',ver['installed']['remediation'])
+  ins,_=om.handler('install.inspect',args,{}); self.assertTrue(ins['installed']['malformed'])
+ @unittest.skipUnless(om.yaml,'PyYAML is not installed in this interpreter')
+ def test_head_that_breaks_the_pipeline_contract_falls_back(self):
+  (self.upstream/'pipeline_defs'/'broken.yaml').write_text('name: other\nstages: []\n'); self.git('add','-A'); self.git('commit','-qm','broken manifest')
+  active=self.provision(); self.assertTrue(active['valid'],active); installed=active['installed']
+  self.assertEqual(installed['commit'],self.old); self.assertEqual(installed['fallback']['failedStep'],'validate'); self.assertEqual(installed['fallback']['error']['code'],'UPSTREAM_CONTRACT_INVALID')
  def test_python_environment_check_names_missing_and_unexpected(self):
   self.provision(); om.installed_python_distributions=lambda py:{'demo':'2.0','extra':'1'}
   v=om.validate_runtime({'runtimePath':str(self.state/'runtime')}); check=v['checks']['pythonEnvironment']

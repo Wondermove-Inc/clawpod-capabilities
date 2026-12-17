@@ -157,8 +157,11 @@ def secure_file_sha(p):
  finally: os.close(fd)
 def source_digest(rt):
  h=hashlib.sha256(); excluded={".git",".clawpod-venv","node_modules","__pycache__",".pytest_cache",".env",MARKER}
- for p in sorted(rt.rglob("*"),key=lambda z:str(z.relative_to(rt))):
-  rel=p.relative_to(rt)
+ # With git, hash tracked and non-ignored files only, so upstream-ignored render outputs never invalidate the runtime.
+ q=subprocess.run(["git","-C",str(rt),"ls-files","-zco","--exclude-standard"],capture_output=True,timeout=60) if (rt/".git").exists() else None
+ rels=[Path(os.fsdecode(z)) for z in q.stdout.split(b"\0") if z] if q and q.returncode==0 else [z.relative_to(rt) for z in rt.rglob("*")]
+ for rel in sorted(set(rels),key=str):
+  p=rt/rel
   if any(part in excluded for part in rel.parts) or not p.is_file() or p.is_symlink(): continue
   h.update(str(rel).encode()+b"\0"); h.update(hashlib.sha256(p.read_bytes()).digest())
  return "sha256:"+h.hexdigest()
@@ -169,7 +172,12 @@ def installed_python_distributions(py):
  if q.returncode: return None
  return {normalized_distribution(n):v for n,v in json.loads(q.stdout) if normalized_distribution(n) not in INSTALLER_DISTRIBUTIONS}
 def environment_digest(pins): return "sha256:"+hashlib.sha256("\n".join(f"{n}=={v}" for n,v in sorted(pins.items())).encode()).hexdigest()
-def install_record(m): return {k:m.get(k) for k in ("commit","tree","ref","fallback","patches","license","installedAt")} if m else None
+def read_marker(rt):
+ try: return readj(rt/MARKER,{}) or {}
+ except E: return {"malformed":True}
+def install_record(m):
+ if m.get("malformed"): return {"malformed":True,"remediation":"The install record is unreadable; re-run install.provision."}
+ return {k:m.get(k) for k in ("commit","tree","ref","fallback","patches","license","installedAt")} if m else None
 def record_runtime(rt,**info):
  """Write the install record that validate_runtime compares the runtime against."""
  py=rt/".clawpod-venv/bin/python"; npmlock=rt/NPM_DIR/"package-lock.json"
@@ -180,9 +188,9 @@ def validate_runtime(x=None):
  def git(*args):
   q=subprocess.run(["git","-C",str(rt),*args],text=True,capture_output=True,timeout=5)
   return q.stdout.strip() if q.returncode==0 else None
- marker=readj(rt/MARKER,{}) or {}; commit=git("rev-parse","HEAD") or marker.get("commit"); tree=git("rev-parse","HEAD^{tree}") or marker.get("tree"); dirty=[]
+ marker=read_marker(rt); commit=git("rev-parse","HEAD") or marker.get("commit"); tree=git("rev-parse","HEAD^{tree}") or marker.get("tree"); dirty=[]
  if (rt/".git").exists():
-  status_out=git("status","--porcelain","--untracked-files=all") or ""; allowed={MARKER,NPM_DIR+"/package-lock.json",*marker.get("patchedFiles",[])}
+  status_out=git("status","--porcelain","--untracked-files=all") or ""; allowed={MARKER,NPM_DIR+"/package-lock.json",*marker.get("patchedFiles",["schemas/pipelines/pipeline_manifest.schema.json"])}
   for line in status_out.splitlines():
    path=(line[3:] if len(line)>2 and line[2]==" " else line[2:]).strip().strip('"')
    if path in allowed or path.startswith(".clawpod-venv/") or path.startswith(NPM_DIR+"/node_modules/"): continue
@@ -196,6 +204,7 @@ def validate_runtime(x=None):
   except Exception: escaping_links.append(str(link.relative_to(rt)))
  # Integrity means "still what was installed": compare with this runtime's own install record, never a hard-coded revision.
  checks={"commit":{"expected":marker.get("commit"),"actual":commit,"ok":bool(commit) and commit==marker.get("commit",commit)},"tree":{"expected":marker.get("tree"),"actual":tree,"ok":bool(tree) and tree==marker.get("tree",tree)},"plaintextEnv":{"expected":False,"actual":(rt/".env").exists(),"ok":not (rt/".env").exists()},"workingTree":{"expected":[],"actual":dirty,"ok":not dirty},"sourceSymlinks":{"expected":[],"actual":unsafe_links,"ok":not unsafe_links},"escapingDependencySymlinks":{"expected":[],"actual":escaping_links,"ok":not escaping_links}}
+ if marker.get("malformed"): checks["installRecord"]={"expected":"readable","actual":"malformed","ok":False}
  if marker: actual_source=source_digest(rt); checks["sourceDigest"]={"expected":marker.get("sourceDigest"),"actual":actual_source,"ok":bool(marker.get("sourceDigest")) and actual_source==marker.get("sourceDigest")}
  npmlock=rt/NPM_DIR/"package-lock.json"; py=rt/".clawpod-venv/bin/python"; pins=marker.get("pythonEnvironment")
  if pins is not None:
@@ -212,7 +221,7 @@ def validate_runtime(x=None):
  return {"valid":valid,"runtimePath":str(rt),"installed":install_record(marker),"checks":checks,"pipelineCount":len(list((rt/"pipeline_defs").glob("*.yaml")))}
 def require_valid_runtime(x=None):
  v=validate_runtime(x)
- if not v["valid"]: raise E("DIGEST_MISMATCH","OpenMontage runtime no longer matches its install record",category="digest",exit_code=9,details=v)
+ if not v["valid"]: raise E("DIGEST_MISMATCH","OpenMontage runtime failed validation; see checks or re-run install.provision",category="digest",exit_code=9,details=v)
  return Path(v["runtimePath"]),v
 
 def pipeline_ids(rt): return sorted(p.stem for p in (rt/"pipeline_defs").glob("*.yaml"))
@@ -481,6 +490,8 @@ def provision_revision(r,source_url,status_path,ref,requirements=None,fallback=N
   step("validate"); record_runtime(stage,commit=commit,tree=tree,ref=ref,patches=patches,patchedFiles=patched,license=license_record(stage),fallback=fallback)
   v=validate_runtime({"runtimePath":str(stage)})
   if not v["valid"]: raise E("DIGEST_MISMATCH","provisioned runtime failed validation",exit_code=9,details=v)
+  # A HEAD that breaks the adapter's pipeline contract must trigger the fallback (pipeline commands need PyYAML anyway).
+  for n in pipeline_ids(stage) if yaml else []: pipeline_contract(stage,n)
   step("activate"); return activate_staged_runtime(r,stage)
  finally:
   if stage.exists(): shutil.rmtree(stage,ignore_errors=True)
@@ -511,7 +522,7 @@ def handler(cmd,a,x):
  r=root(a)
  if not x.get("runtimePath") and (r/"runtime").is_dir(): x={**x,"runtimePath":str(r/"runtime")}
  if cmd=="system.version":
-  rt=runtime(x,False); m=readj(rt/MARKER,{}) if rt else {}
+  rt=runtime(x,False); m=read_marker(rt) if rt else {}
   return {"capabilityVersion":VERSION,"upstreamCommit":(m or {}).get("commit"),"installed":install_record(m),"schemaVersion":"1.0"},[]
  if cmd=="system.preflight":
   rt=runtime(x,False); deps={n:{"ok":bool(shutil.which(n)),"path":shutil.which(n)} for n in ("git","node","ffmpeg","ffprobe")}; deps["python"]={"ok":sys.version_info>=(3,10),"version":sys.version.split()[0]}
@@ -761,7 +772,7 @@ def handler(cmd,a,x):
    con=readj(r/"connections.json",{}) or {}
    prov=readj(r/"provision.json",None)
    if prov and prov.get("state")=="running" and ((prov.get("pid") and not owned_process_alive(prov["pid"],prov.get("ownerStartIdentity"))) or (not prov.get("pid") and provision_age_seconds(prov)>=120)): prov={**prov,"state":"failed","error":{"code":"WORKER_DIED","message":"provisioning worker stopped"}}
-   return {"provision":prov,"capabilityVersion":VERSION,"upstream":{**UPSTREAM,"fallbackCommit":FALLBACK_COMMIT},"installed":install_record(readj(install/MARKER,{}) or {}),"discovered":validate_runtime({"runtimePath":str(current)}) if current else None,"managedRuntime":str(install) if install.exists() else None,"onboardingRequired":True,"connected":any(v.get("status")=="connected" for v in con.values())},[]
+   return {"provision":prov,"capabilityVersion":VERSION,"upstream":{**UPSTREAM,"fallbackCommit":FALLBACK_COMMIT},"installed":install_record(read_marker(install)),"discovered":validate_runtime({"runtimePath":str(current)}) if current else None,"managedRuntime":str(install) if install.exists() else None,"onboardingRequired":True,"connected":any(v.get("status")=="connected" for v in con.values())},[]
   if cmd=="install.plan-update":
    source=Path(x.get("sourcePath",str(current) if current else "" )).resolve(); v=validate_runtime({"runtimePath":str(source)}); plan={"sourcePath":str(source),"sourceDigest":source_digest(source),"validationDigest":sha(v["checks"]),"targetPath":str(install),"valid":v["valid"],"createdAt":now()}; plan["planDigest"]=sha(plan); atomic(planp,plan); return plan,[]
   if x.get("confirm") not in ("apply-update","rollback"): raise E("CONFIRMATION_REQUIRED","transaction confirmation required",category="confirmation",exit_code=6)
@@ -772,7 +783,7 @@ def handler(cmd,a,x):
    if source_digest(src)!=plan["sourceDigest"] or sha(v["checks"])!=plan["validationDigest"]: raise E("DIGEST_MISMATCH","source changed after planning",exit_code=9)
    temp=r/("runtime.new-"+uuid.uuid4().hex[:8])
    try:
-    shutil.copytree(src,temp,symlinks=True,ignore=shutil.ignore_patterns(".git",".env","__pycache__",".pytest_cache"),copy_function=shutil.copy2)
+    shutil.copytree(src,temp,symlinks=True,ignore=shutil.ignore_patterns(".env","__pycache__",".pytest_cache"),copy_function=shutil.copy2)
     record_runtime(temp,**{**(readj(src/MARKER,{}) or {}),"commit":v["checks"]["commit"]["actual"],"tree":v["checks"]["tree"]["actual"]})
     post=validate_runtime({"runtimePath":str(temp)})
     if not post["valid"]: raise E("DIGEST_MISMATCH","staged runtime failed post-copy validation",exit_code=9,details=post)

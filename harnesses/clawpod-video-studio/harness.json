@@ -5491,7 +5491,7 @@
       ]
     },
     "install.provision": {
-      "description": "Install the current OpenMontage (default-branch HEAD, or an optional inputJson ref: branch, tag, or commit), apply the documentary patch when still needed, install its own Python and npm dependencies, record and validate, and activate it as the managed runtime; falls back once to the last known-good revision if the current one fails (runs in the background; re-check install.inspect from a wake-guard).",
+      "description": "Install the current OpenMontage (default-branch HEAD, or an optional inputJson ref: branch, tag, or full 40-character commit SHA), apply the documentary patch when still needed, install its own Python and npm dependencies, record and validate, and activate it as the managed runtime; falls back once to the last known-good revision if the current one fails (runs in the background; re-check install.inspect from a wake-guard).",
       "baseArgv": [
         "install.provision"
       ],

@@ -9,7 +9,7 @@ description: "Use when the user asks to classify or choose among given options w
 
 ## 사용법
 1. **입력 준비:** 질문은 `instructions`, 근거는 `state`, 선택지와 설명은 `criteria`에 넣는다.
-2. **호출:** TypeSafe 키 포인터를 `exec.useSecrets`로 `env:TYPESAFE_API_KEY`에 주입하고, 아래 예시의 입력을 바꿔 실행한다.
+2. **호출:** TypeSafe 키 포인터를 `exec.useSecrets`로 `env:TYPESAFE_API_KEY`에 주입하고, 예시 입력을 바꿔 실행한다.
 3. **판단:** `answers.department.choice`와 `answers.department.probabilities`를 읽고 선택 결과와 확률을 활용한다. 애매하면 근거를 보충하거나 보류한다. `confidence`는 정답률이 아니다.
 
 ```bash
@@ -38,4 +38,4 @@ JSON
 
 키가 없거나 호출이 실패하면 원인을 알리고 결과 없음으로 처리한다.
 
-공식 규격: https://docs.typesafe.ai/api.md · https://docs.typesafe.ai/introduction/quickstart.md · https://docs.typesafe.ai/confidence.md
+공식 규격: https://docs.typesafe.ai/api.md · https://docs.typesafe.ai/confidence.md

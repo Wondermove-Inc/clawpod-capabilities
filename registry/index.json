@@ -386,7 +386,7 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "1e3ec81850f41ba22bc73d5f93d20857e8338ed1aecc91c2f059033e4112541c"
+          "sha256": "73e3f77f75521ed9ff4ed586173c255ab2dd9640ea4e8d173a12f4b3a0d9b238"
         },
         {
           "path": "references/pacing-and-motion.md",
@@ -2074,7 +2074,7 @@
         },
         {
           "path": "references/changelog.md",
-          "sha256": "97de8fc471adb9a166498914afb483bda2c93aabd01a6f19635cf65e4c766d4b"
+          "sha256": "3234a16db35b9c586e6c6dfcd0d110d5b590c6e79e59c8daec077fb392e9e898"
         },
         {
           "path": "scripts/build_proposals.py",
@@ -2686,7 +2686,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fa3ae30614dcd3b97cdb742a2d5099009a9dd24a189f262b14e4f0538ba80e16"
+          "sha256": "60adefed1436376c49cb450377aa252ff07cdc5badec2bba1aae3cacaf434563"
         }
       ],
       "descriptionI18n": {
@@ -3474,7 +3474,7 @@
         },
         {
           "path": "clawpod_video_studio.py",
-          "sha256": "ca4781672cf1549c0dced07d3f227cf2c7189e8221c1f9faf9aa4d4f3f31be74"
+          "sha256": "30b822c27bc23bef1ab3a10c273f046fe70b81ac1ebd7a4bd603aea8d53ae529"
         },
         {
           "path": "command_contracts.json",
@@ -3482,7 +3482,7 @@
         },
         {
           "path": "harness.json",
-          "sha256": "bfd043a988ba75c86cec271282cab2708484f630fb5ad1850a82903daa5350d1"
+          "sha256": "6ed36c39858b1539a3585618df0d50066eb6c5e83b6a6d170dd562313baa1ea0"
         },
         {
           "path": "patches/openmontage-documentary-category.patch",
@@ -3734,7 +3734,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "0120fbcb3631eda01d825596d3e7caf7b9dd01b0dd3afe7163590619fb3a834f"
+          "sha256": "d2dd23134628f0903a0bad1d0fe02fa887dee1b92c9aed1ed5efc972c561e81f"
         },
         {
           "path": "agent_authoring_driver.py",
