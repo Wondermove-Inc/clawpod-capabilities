@@ -725,7 +725,7 @@
     {
       "id": "figma-design",
       "type": "skill",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides.",
       "path": "skills/figma-design",
       "compatibility": {
@@ -738,7 +738,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a3d56a7125532dd16bec19060af04a2a76312e447c1e102b1618c2c2ca71d8d4"
+          "sha256": "68d3e229baae3909250d55680c7af8bf7b6d289badb6cc209c71b8269245517c"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -1469,7 +1469,7 @@
     {
       "id": "frontend-slides",
       "type": "skill",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint.",
       "path": "skills/frontend-slides",
       "compatibility": {
@@ -1486,7 +1486,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "804bd5d0bdd2fe7d7de2018cf727bdeaf3108e8778a4e2d42f12d4b2d6caeefa"
+          "sha256": "0e70135e84558dbc00bcd19c70d7b941460a44f44e4acfb5b2c86c118d69f2e9"
         },
         {
           "path": "assets/viewport-base.css",
@@ -2128,46 +2128,6 @@
       "linkedHarness": {
         "id": "notion",
         "version": "0.1.14"
-      }
-    },
-    {
-      "id": "open-design",
-      "type": "skill",
-      "version": "0.2.6",
-      "description": "Use when the user wants a deck, prototype, one-pager, or dashboard hosted on the team's OpenDesign server as a live preview link, or an OpenDesign project revised or exported. To only build a deck use frontend-slides.",
-      "path": "skills/open-design",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "externally-visible",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "6b18cc8097a7faee57553e8e6cbb69004241cac07978256e4dfc3fb7d25e6faf"
-        },
-        {
-          "path": "references/onboarding.md",
-          "sha256": "af675e4177e5150ec074d31f70aec6818635052856fa435114ec550eaa7c24ac"
-        },
-        {
-          "path": "references/workflow.md",
-          "sha256": "dd8f917208dac3db1c80200a63e9e00e48282a2ba01e229ffee5f931d61dee60"
-        },
-        {
-          "path": "scripts/split-inline.py",
-          "sha256": "499fe9151adfce51d4334c541bbd8b70aa61ea9ef4bfe2d6fcec7955d4ab1000"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Use when the user wants a deck, prototype, one-pager, or dashboard hosted on the team's OpenDesign server as a live preview link, or an OpenDesign project revised or exported. To only build a deck use frontend-slides.",
-        "ko": "슬라이드, 프로토타입, 한 페이지 문서, 대시보드를 팀 OpenDesign 서버에 올려 실시간 미리보기 링크로 공유하거나 OpenDesign 프로젝트를 수정·내보낼 때 사용합니다. 덱만 만들 때는 frontend-slides를 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "open-design",
-        "version": "0.2.5"
       }
     },
     {
@@ -3820,42 +3780,6 @@
       "descriptionI18n": {
         "en": "Execute typed guarded Notion REST operations with protected-secret onboarding, previews, verification, and stable JSON.",
         "ko": "보호된 비밀 정보 기반 초기 연결, 미리보기, 검증, 안정적인 JSON 출력을 갖춘 명세 기반 Notion REST 작업을 실행합니다."
-      }
-    },
-    {
-      "id": "open-design",
-      "type": "harness",
-      "version": "0.2.5",
-      "description": "Guarded client for a self-hosted OpenDesign daemon: protected token-env onboarding, auth-enforcement health probe, project/file lifecycle with byte-identical upload verification, scoped preview links, HTML/ZIP export, and Claude Design zip import.",
-      "path": "harnesses/open-design",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "externally-visible",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "README.md",
-          "sha256": "53244ea4eb19b3113f88ce3b512fc28f5f129da37a14ede564a6ac2f345fc9a7"
-        },
-        {
-          "path": "TEST.md",
-          "sha256": "4feed355079e1b39bc91e55bda85c40909520e15eaa4a00d83eb8848252aec3e"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "09fd3c1aed11da83b08576690628482da7dccf63a5e1ba9db2302b2bb6f087b5"
-        },
-        {
-          "path": "open_design.py",
-          "sha256": "ce89ccc4da4579d558bb127400711846e42a27c7e6b51c34bc3873e90e982b1c"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Guarded client for a self-hosted OpenDesign daemon: protected token-env onboarding, auth-enforcement health probe, project/file lifecycle with byte-identical upload verification, scoped preview links, HTML/ZIP export, and Claude Design zip import.",
-        "ko": "자체 호스팅 OpenDesign 데몬용 보호 절차 기반 클라이언트입니다. 보호된 토큰 환경 변수로 연결하고 인증 강제 여부를 점검하며, 프로젝트·파일 수명주기 관리, 바이트 단위 업로드 일치 검증, 범위가 제한된 미리보기 링크, HTML·ZIP 내보내기, Claude Design ZIP 가져오기를 제공합니다."
       }
     },
     {

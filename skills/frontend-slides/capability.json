@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint.",
   "descriptionI18n": {
     "ko": "발표 자료, 슬라이드 덱, 강연·피치용 슬라이드를 원하고 PowerPoint를 지정하지 않았을 때, 또는 PPTX를 웹 슬라이드로 바꾸거나 HTML 덱을 PDF로 내보낼 때 사용합니다. 편집 가능한 .pptx는 powerpoint를 사용합니다."
