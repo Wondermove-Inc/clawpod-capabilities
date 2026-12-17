@@ -1,16 +1,16 @@
 # Newsletter JSON contract
 
-UTF-8 JSON. Required top-level fields: `schemaVersion` (number `1`), `profile`, `brand`, `edition`, `headline`, `preheader`, `executiveLead`, `atAGlance`, `keyNumbers`, `sections`, `synthesis`, `methodology`, `footer`, and `sources`. Optional: `locale`. Any other field is rejected. Working examples: `examples/newsletter.json` (English) and `examples/newsletter-ko.json` (Korean).
+UTF-8 JSON. Required top-level fields: `schemaVersion` (number `1`), `profile`, `brand`, `edition`, `headline`, `preheader`, `executiveLead`, `atAGlance`, `keyNumbers`, `sections`, `synthesis`, `methodology`, `footer`, and `sources`. Optional: `locale`. Any other field is rejected. `render --template` takes `enterprise-light-v1` (default); the old name `enterprise-dark-v1` renders the same light template. Working examples: `examples/newsletter.json` (English) and `examples/newsletter-ko.json` (Korean).
 
 | Field | Rule |
 |---|---|
 | `profile` | `brief` (1–4 sections, 2–8 cards), `newsletter` (2–6 sections, 3–12 cards), or `capability-catalog` (1–6 sections, 4–24 cards) |
 | `locale` | `en` (default) or `ko`. Sets `<html lang>` and every built-in label (핵심 요약, 한눈에 보기, 주요 수치, 섹션, 주요 사실, 왜 중요한가, 종합, 작성 기준, 출처, 수신 거부) |
-| `brand` | `name` (≤80), `primaryColor` exactly `#RRGGBB`, optional `tagline` (≤160, shown under the name). The colour fills the top bar, buttons, and rules; link text uses it darkened until it reads at 4.5:1 on white, and button text flips to dark on a light brand colour |
+| `brand` | `name` (≤80), `primaryColor` exactly `#RRGGBB`, optional `tagline` (≤160, shown under the name). The colour fills the top bar, buttons, and rules; link and label text use it darkened until it reads at 4.5:1 on the white card, the page, and the tinted boxes; button text is white or black, whichever contrasts more |
 | `edition` | `label` (≤80, e.g. `2026년 12월호 · 제14호`) and ISO `date` (`YYYY-MM-DD`) |
 | `headline` / `preheader` | ≤180 / ≤220 characters. The preheader is the inbox preview line |
 | `executiveLead` | ≤2000 characters; 2–4 sentences that state the decision or news first |
-| `atAGlance` | 2–6 items `{title (≤100), summary (≤300), signal? (≤160)}` |
+| `atAGlance` | 2–6 items `{title (≤100), summary (≤300), signal? (≤160)}`; the signal sits in a right column 30% wide and wraps, so keep it to a short status (검토, 결정 필요) |
 | `keyNumbers` | 2–4 items `{value (≤30), label (≤100), sourceIds (1–8 declared ids)}`; two tiles per row |
 | `sections[]` | `{title (≤120), cards (1–12)}` |
 | card | `title` (≤180), `facts` (1–8), `whyItMatters` (≤1000), `cta` `{label (≤80), url (https)}`, optional `imageUrl` (https; needs `imageAlt`) and `imageAlt` (≤240). `imageAlt` is only the `alt` of the image; without `imageUrl` nothing is shown |

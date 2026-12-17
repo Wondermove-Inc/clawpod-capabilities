@@ -22,7 +22,8 @@ def test_routing_defaults_to_live_openai_and_vertex_governance(tmp_path):
  for features,fmt in [([],"png"),(["vector"],"svg"),(["synthid"],"png"),(["photoreal"],"png")]:
   x=req(features=features,format=fmt); x.pop("maxUsd"); x.pop("expiresAt")
   _,o=invoke(tmp_path,"request.validate",x)
-  assert o["data"]["request"]["provider"]=="openai" and o["data"]["liveRunnable"] and "error" not in o
+  assert o["data"]["request"]["provider"]=="openai" and "error" not in o
+  assert o["data"]["liveRunnable"]==(fmt!="svg" and "vector" not in features)  # OpenAI is raster only
  x=req(provider="vertex",project="p",location="us",iam="role"); x.pop("maxUsd"); x.pop("expiresAt")
  _,o=invoke(tmp_path,"request.validate",x); assert o["data"]["request"]["provider"]=="vertex" and not o["data"]["liveRunnable"] and "no live transport" in o["data"]["note"]
  _,o=invoke(tmp_path,"request.validate",req(operation="edit",inputs=["a.png"])); assert not o["data"]["liveRunnable"]

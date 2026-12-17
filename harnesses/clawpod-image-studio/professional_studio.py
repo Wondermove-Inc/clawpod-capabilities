@@ -382,7 +382,7 @@ def execute(api, cmd, x, root):
         _closed(api, x, {"projectId", "versionIds", "columns", "actor"}, ("projectId", "versionIds", "columns", "actor"))
         versions = [_load(api, root, "versions", v) for v in x["versionIds"]]
         if not versions or any(v["projectId"] != x["projectId"] for v in versions) or not isinstance(x["columns"], int) or not 1 <= x["columns"] <= 8: raise api.E("SCHEMA_INVALID", "valid project versions and 1-8 columns required")
-        versions.sort(key=lambda v: (v["shotId"], v["versionId"]))
+        # keep the requested order so cell N is versionIds[N-1]
         manifest = {"schemaVersion": 1, "projectId": x["projectId"], "rendererVersion": "svg-contact-v2", "colorLimitation": "review proxy; not delivery master", "items": [{"shotId": v["shotId"], "versionId": v["versionId"], "sha256": v["sha256"], "mimeType": v["mimeType"], "dimensions": v["dimensions"], "provider": v["provenance"].get("provider"), "model": v["provenance"].get("model")} for v in versions], "columns": x["columns"]}
         digest = _digest(manifest); out_dir = _dir(root, "contact-artifacts"); stem = digest[7:]
         svg = _contact_svg(api, root, versions, x["columns"])
@@ -450,7 +450,8 @@ def execute(api, cmd, x, root):
 def _contact_svg(api, root, versions, columns):
     """Grid of the real images (embedded as data: URLs) with a label under each cell."""
     import base64, html
-    cell, gap, label = 360, 16, 44
+    from pathlib import Path
+    cell, gap, label = 360, 16, 60
     cols = min(columns, len(versions)); rows = -(-len(versions) // cols)
     width = cols * cell + (cols + 1) * gap; height = 40 + rows * (cell + label + gap) + gap
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
@@ -466,6 +467,7 @@ def _contact_svg(api, root, versions, columns):
         size = f'{dims.get("width")}×{dims.get("height")}' if dims else "size unknown"
         parts += [f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" fill="#fff" stroke="#ccc"/>',
                   f'<image x="{x}" y="{y}" width="{cell}" height="{cell}" preserveAspectRatio="xMidYMid meet" href="{uri}"/>',
-                  f'<text x="{x}" y="{y + cell + 18}" font-family="sans-serif" font-size="13" fill="#222">{i + 1}. {html.escape(v["shotId"][-12:])} · {v["sha256"][7:15]}</text>',
-                  f'<text x="{x}" y="{y + cell + 36}" font-family="sans-serif" font-size="12" fill="#555">{html.escape(size)} · {html.escape(str(v["provenance"].get("model") or v["role"]))}</text>']
+                  f'<text x="{x}" y="{y + cell + 18}" font-family="sans-serif" font-size="13" fill="#222">{i + 1}. {html.escape(Path(v["path"]).name[:40])}</text>',
+                  f'<text x="{x}" y="{y + cell + 34}" font-family="sans-serif" font-size="11" fill="#555">{html.escape(v["versionId"])}</text>',
+                  f'<text x="{x}" y="{y + cell + 50}" font-family="sans-serif" font-size="11" fill="#555">{html.escape(size)} · {v["sha256"][7:15]}</text>']
     return ("".join(parts) + "</svg>").encode()

@@ -147,3 +147,5 @@ def test_contact_sheet_embeds_real_images_in_columns(tmp_path):
     images = re.findall(r'<image x="(\d+)" y="(\d+)"[^>]*href="data:image/svg\+xml;base64,([^"]+)"', svg)
     assert len(images) == 3 and len({x for x, _, _ in images}) == 2 and len({y for _, y, _ in images}) == 2
     assert b"<rect" in base64.b64decode(images[0][2])
+    assert [b'width="%d"' % (i + 1) in base64.b64decode(img[2]) for i, img in enumerate(images)] == [True] * 3  # requested order
+    assert all(f"{i + 1}. c{i}.svg" in svg for i in range(3)) and all(v in svg for v in ids)

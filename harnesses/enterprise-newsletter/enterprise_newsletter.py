@@ -164,17 +164,17 @@ def _lum(c: str) -> float:
 def contrast(a: str, b: str) -> float:
     x, y = sorted((_lum(a), _lum(b)), reverse=True); return (x + 0.05) / (y + 0.05)
 
-def readable(color: str, background: str = CARD) -> str:
-    """Darken the brand colour until it reads as text on the background at 4.5:1 or more."""
+def readable(color: str, backgrounds: tuple = (CARD, PAGE, TINT)) -> str:
+    """Darken the brand colour until it reads as text at 4.5:1 or more on every background it sits on."""
     c = color.upper(); r, g, b = (int(c[i:i+2], 16) for i in (1, 3, 5)); k = 1.0
-    while contrast(c, background) < 4.5:
+    while min(contrast(c, bg) for bg in backgrounds) < 4.5:
         k -= 0.05; c = "#%02X%02X%02X" % (int(r*k), int(g*k), int(b*k))
     return c
 
 def render_html(d: dict) -> str:
     L = LABELS[d.get("locale", "en")]; lang = d.get("locale", "en")
     brand = d["brand"]["primaryColor"].upper(); accent = readable(brand)
-    on_brand = "#FFFFFF" if contrast("#FFFFFF", brand) >= 4.5 else "#111111"
+    on_brand = max(("#FFFFFF", "#000000"), key=lambda t: contrast(t, brand))
     base = f"font-family:{FONT};word-break:keep-all;overflow-wrap:anywhere;"
     p = f"margin:0 0 12px;font-size:16px;line-height:1.6;color:{INK};{base}"
     eyebrow = lambda t: f'<div style="margin:0 0 10px;font-size:13px;line-height:1.4;font-weight:700;color:{accent};{base}">{esc(t)}</div>'
@@ -182,7 +182,7 @@ def render_html(d: dict) -> str:
     def box(inner: str, bg: str = CARD, border: str = LINE) -> str:
         return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;border-collapse:separate;background:{bg};border:1px solid {border};border-radius:8px"><tr><td style="padding:22px 22px 12px;{base}">{inner}</td></tr></table>'
     numbers = {x["id"]: i for i, x in enumerate(d["sources"], 1)}
-    glance = "".join(f'<tr><td valign="top" style="width:28px;padding:10px 0;border-top:1px solid {LINE};font-size:15px;font-weight:700;color:{accent};{base}">{i}</td><td valign="top" style="padding:10px 8px 10px 0;border-top:1px solid {LINE};font-size:15px;line-height:1.55;color:{INK};{base}"><strong>{esc(x["title"])}</strong><br>{esc(x["summary"])}</td><td valign="top" align="right" style="padding:10px 0;border-top:1px solid {LINE};font-size:13px;line-height:1.4;color:{MUTED};white-space:nowrap;{base}">{esc(x.get("signal",""))}</td></tr>' for i, x in enumerate(d["atAGlance"], 1))
+    glance = "".join(f'<tr><td valign="top" style="width:28px;padding:10px 0;border-top:1px solid {LINE};font-size:15px;font-weight:700;color:{accent};{base}">{i}</td><td valign="top" style="padding:10px 8px 10px 0;border-top:1px solid {LINE};font-size:15px;line-height:1.55;color:{INK};{base}"><strong>{esc(x["title"])}</strong><br>{esc(x["summary"])}</td><td valign="top" align="right" style="padding:10px 0;border-top:1px solid {LINE};width:30%;font-size:13px;line-height:1.4;color:{MUTED};{base}">{esc(x.get("signal",""))}</td></tr>' for i, x in enumerate(d["atAGlance"], 1))
     cells = [f'<td valign="top" width="50%" style="width:50%;padding:16px;background:{TINT};border:4px solid {CARD};{base}"><div style="font-size:26px;line-height:1.2;font-weight:800;color:{INK};{base}">{esc(x["value"])}</div><div style="margin-top:6px;font-size:14px;line-height:1.45;color:{MUTED};{base}">{esc(x["label"])}</div></td>' for x in d["keyNumbers"]]
     if len(cells) % 2: cells.append(f'<td width="50%" style="width:50%;border:4px solid {CARD}"></td>')
     tiles = "".join(f"<tr>{cells[i]}{cells[i+1]}</tr>" for i in range(0, len(cells), 2))
@@ -293,7 +293,7 @@ def execute(a) -> dict:
     d=load_newsletter(a.input_root,a.input); cd=digest(d)
     if c=="validate": return result(c,True,{"valid":True,"profile":d["profile"],"contentDigest":cd,"sections":len(d["sections"]),"cards":sum(len(x["cards"]) for x in d["sections"])})
     if c=="render":
-        if a.template != TEMPLATE: raise Error("unsupported_template", "template is unsupported")
+        if a.template not in (TEMPLATE, "enterprise-dark-v1"): raise Error("unsupported_template", f"template is unsupported; use {TEMPLATE}")  # dark-v1: old name, renders the light template
         hp=output_path(a.output_root,a.html); tp=output_path(a.output_root,a.text)
         if hp==tp: raise Error("unsafe_path", "HTML and text outputs must differ")
         rendered_html=render_html(d); rendered_text=render_text(d); parity_result=parity(d,rendered_html,rendered_text)

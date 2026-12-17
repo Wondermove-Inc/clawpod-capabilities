@@ -124,5 +124,19 @@ def test_email_safe_light_korean_links_and_optional_images(tmp_path):
     # every link colour must read on the white card at 4.5:1, even for a light brand colour
     for colour in re.findall(r'<a href="[^"]+" style="color:(#[0-9A-Fa-f]{6})', html):
         assert MODULE.contrast(colour, "#FFFFFF") >= 4.5, colour
-    assert re.search(r'background:#FFD400;color:#111111', html)  # button text flips to dark on a light brand
+    assert re.search(r'background:#FFD400;color:#000000', html)  # button text flips to dark on a light brand
     d["locale"]="fr"; write(src,"bad.json",d); assert run("validate","--input-root",src,"--input","bad.json")[1]["error"]["code"]=="invalid_newsletter"
+
+
+def test_accent_and_button_contrast_on_every_background_and_long_signal(tmp_path):
+    import re
+    for brand in ("#0F6FDE", "#E53935", "#E91E63", "#FFD400", "#1A73E8"):
+        d=document(); d["brand"]["primaryColor"]=brand; d["atAGlance"][0]["signal"]="결정 필요 · 1월 23일 운영위원회 상정 예정"
+        src=private(tmp_path/("s"+brand[1:])); out=private(tmp_path/("o"+brand[1:])); write(src,"in.json",d)
+        assert run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","n.html","--text","n.txt")[0]==0
+        html=(out/"n.html").read_text(); accent=MODULE.readable(brand)
+        for bg in (MODULE.CARD, MODULE.PAGE, MODULE.TINT): assert MODULE.contrast(accent,bg)>=4.5,(brand,bg)
+        button=re.search(r'background:'+brand+r';color:(#[0-9A-F]{6})', html).group(1)
+        assert MODULE.contrast(button,brand)==max(MODULE.contrast("#FFFFFF",brand),MODULE.contrast("#000000",brand))
+        assert "nowrap" not in html
+    assert run("render","--input-root",src,"--input","in.json","--output-root",private(tmp_path/"alias"),"--template","enterprise-dark-v1")[0]==0

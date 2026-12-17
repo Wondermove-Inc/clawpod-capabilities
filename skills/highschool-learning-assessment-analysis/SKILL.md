@@ -5,12 +5,12 @@ description: "Use when the user shares a Korean high-school mock exam or CSAT sc
 
 # 고등 학습 평가 분석 (highschool-learning-assessment-analysis)
 
-This skill turns one 성적표 (image or PDF) into the approved "Midnight Keynote" dark deck: a single-file HTML with nav, edit mode and a no-JS fallback, plus 1920×1080 slide PNGs and a PDF. Slide copy is Korean. Quality bar: the approved v2 고1 10월 reference deck (2026-11-06). `examples/sample-g1-oct.json` reproduces it except the 보완할 점 order, which now ranks by loss relative to each subject's 만점 (2026-12-17).
+This skill turns one 성적표 (image or PDF) into the approved "Midnight Keynote" dark deck: a single-file HTML with nav, edit mode and a no-JS fallback, plus 1920×1080 slide PNGs and a PDF. Slide copy is Korean. Quality bar: the approved v2 고1 10월 reference deck (2026-11-06). `examples/sample-g1-oct.json` reproduces it except the 보완할 점 order, which now ranks by whole-subject loss ÷ 만점 (2026-12-17).
 
 Package:
 - `scripts/build_deck.py DATA OUT`: data.json → `OUT/학평분석-다크키노트.html`. Data-driven: slides drop or adapt when data is missing, giving about 10–16 slides.
 - `scripts/render.py OUT [--nojs] [--layout-only]`: local-font render copy → DOM layout check (`_layout.json`) → `slides/slide-N.png` → PDF → 2×2 `_sheet-K.png` → `_nojs.png`.
-- `scripts/qa.py DATA OUT`: numbers, half-up rounding, slide = PDF page count, privacy, emoji, no-JS CSS, 추정/제안 labels, vague words, leftovers (whole numbers), layout. Exits 1 on any failure. Also prints `warnings` (headline numbers without a matching target); resolve them too.
+- `scripts/qa.py DATA OUT`: numbers, half-up rounding, slide = PDF page count, privacy, emoji, no-JS CSS, 추정/제안 labels, vague words, leftovers (whole numbers), layout. Exits 1 on any failure. Also prints `warnings` (headline numbers without a matching target, priorities out of the 보완할 점 order); resolve them too.
 - `scripts/make_deck.sh DATA OUT`: all three stages in order.
 - `scripts/nojs_cdp.sh` + `nojs_shot.mjs`: optional no-JS cross-check with JavaScript truly disabled via CDP.
 - `assets/`: the design system (CSS, nav/edit JS, viewport base). Do not edit it per student.
@@ -68,7 +68,7 @@ Main re-runs `qa.py` when it reviews the card.
 - **Image tool** rejects `/tmp` paths. Keep all outputs under `/workspace`.
 
 ## Validation record (2026-11-06, updated 2026-12-17)
-- `sample-g1-oct.json` → 14 slides, 14 PDF pages; qa exit 0. Byte-identical to the approved deck until 2026-12-17, when 보완할 점 began ranking by points lost ÷ subject 만점 (통합사회·한국사 −6/50 now above 영어·국어 −8/100), leftovers began matching whole numbers, and headline/target mismatches began to warn.
+- `sample-g1-oct.json` → 14 slides, 14 PDF pages; qa exit 0. Byte-identical to the approved deck until 2026-12-17, when 보완할 점 began ranking every subject by whole-subject loss ÷ 만점 with the bar showing that percentage, leftovers began matching whole numbers, and headline/target and priorities-order mismatches began to warn. Both examples' priorities now follow the 보완할 점 order.
 - `sample-g2-jun.json` (고2 6월, 미적분, 물리학Ⅰ/화학Ⅰ, no 석차, 영어 3등급) → 12 slides; qa exit 0; no sample-1 strings.
 - Negative test: changing the 29/40 rate to 72% makes qa exit 1 (rounding + numbers checks).
 - `nojs_cdp.sh` on the sample-g1 render: state `"|visible|1|15456"`; cover content visible with JS disabled.

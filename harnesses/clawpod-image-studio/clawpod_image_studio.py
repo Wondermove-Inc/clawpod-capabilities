@@ -449,7 +449,9 @@ def execute(cmd,x,r):
   cs=connections(r); cs[x["provider"]]={"state":"revoked"}; atomic(conn_path(r),cs); return {"provider":x["provider"],"state":"revoked"}
  if cmd=="request.validate":
   v=validate_request(x); live=v["operation"] in PROVIDERS[v["provider"]]["liveOperations"]
-  return {"valid":True,"request":v,"routeReason":"explicit" if x.get("provider") else "default openai","liveRunnable":live,**({} if live else {"note":f"{v['provider']} {v['operation']} has no live transport in this harness; only OpenAI generation runs"})}
+  vector=str(v.get("format","")).lower()=="svg" or bool(set(v.get("features") or [])&{"vector","svg"})
+  note=f"{v['provider']} {v['operation']} has no live transport in this harness; only OpenAI generation runs" if not live else "OpenAI returns raster images (png/jpeg/webp) only; there is no live SVG/vector output" if vector else None
+  return {"valid":True,"request":v,"routeReason":"explicit" if x.get("provider") else "default openai","liveRunnable":live and not vector,**({"note":note} if note else {})}
  if cmd=="request.estimate": return estimate(x)
  if cmd=="pricing.snapshot":
   closed(x,{"asOf"}); asof=x.get("asOf",PRICING_AS_OF)

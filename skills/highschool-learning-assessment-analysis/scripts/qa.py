@@ -18,7 +18,7 @@ Checks (JSON report on stdout):
                {추정} marker in data.json rendered as a pill; 제안 pills present for routine/targets
   vague        none of the banned vague words (고도화 효율화 최적화 혁신 체계적 극대화 다양한 적극 강화 개선 향상)
   leftovers    data.qa.must_not_contain strings absent, numbers matched whole (use it for other students' numbers)
-  warnings     (not failures) next-steps headline numbers that match no target
+  warnings     (not failures) next-steps headline numbers that match no target; priorities out of the 보완할 점 order
   layout       render.py's _layout.json has no problems (single-line headlines, nothing off-slide/clipped)
 """
 import argparse, html as htmlmod, json, pathlib, re, subprocess, sys
@@ -213,7 +213,7 @@ def main():
     # ---- leftovers ----
     chk('leftovers', [s for s in data.get('qa', {}).get('must_not_contain', []) if leftover(s, text)])
 
-    warnings = target_warnings(data)
+    warnings = target_warnings(data) + priority_warnings(data)
     for w in warnings:
         print('WARNING', w, file=sys.stderr)
 
@@ -239,6 +239,21 @@ def target_warnings(data):
                    for t in targets):
             out.append(f'next.headline "{subj} {num}{unit}" matches no target in slides.next.targets; align the headline and the targets')
     return out
+
+
+def priority_warnings(data):
+    """slides.priorities items should follow the 보완할 점 order (whole-subject loss ÷ 만점)."""
+    subs = [x for x in data['subjects'] if x['full'] > x['raw']]
+    order = [x['name'] for x in sorted(subs, key=lambda x: (-(x['full'] - x['raw']) / x['full'], -(x['full'] - x['raw']), -(x.get('grade') or 0)))]
+    names = sorted((x['name'] for x in data['subjects']), key=len, reverse=True)
+    seen = []
+    for it in data.get('slides', {}).get('priorities', {}).get('items', []):
+        name = next((n for n in names if re.sub('<[^>]+>', '', it.get('title', '')).startswith(n)), None)
+        if name in order:
+            seen.append(name)
+    if seen != sorted(seen, key=order.index):
+        return [f'priorities order {seen} differs from the 보완할 점 order {order}; reorder, or state the grade-risk reason in the priorities headline']
+    return []
 
 
 def _explained(w, data):

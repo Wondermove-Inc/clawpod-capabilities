@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -31,14 +32,25 @@ class HighschoolQaTests(unittest.TestCase):
         warnings = qa.target_warnings(data)
         self.assertEqual(len(warnings), 2, warnings)
 
-    def test_weak_rows_rank_by_loss_relative_to_full_score(self) -> None:
+    def test_weak_rows_rank_whole_subjects_by_loss_over_full_score(self) -> None:
         data = json.loads((EXAMPLES / "sample-g1-oct.json").read_text(encoding="utf-8"))
-        rows = build_deck.Deck(data).weak_rows()
-        ratios = [r["l"] / r["s"]["full"] for r in rows]
-        self.assertEqual(ratios, sorted(ratios, reverse=True))
-        names = [r["s"]["name"] for r in rows]
-        self.assertLess(names.index("통합사회"), names.index("영어"))  # −6/50 outranks −8/100
-
+        deck = build_deck.Deck(data)
+        rows = deck.weak_rows()
+        # one unit for every row: the whole subject's loss divided by its full score
+        for r in rows:
+            self.assertEqual(r["l"], r["s"]["full"] - r["s"]["raw"])
+            self.assertAlmostEqual(r["ratio"], r["l"] / r["s"]["full"])
+        self.assertEqual([r["ratio"] for r in rows], sorted((r["ratio"] for r in rows), reverse=True))
+        deck.weak(); html = deck.slides[-1]
+        # bar width is proportional to the printed percentage
+        pairs = re.findall(r"<em>(\d+)%</em><i style=\"width:([\d.]+)px\"", html)
+        self.assertEqual(len(pairs), len(rows))
+        top_pct, top_w = map(float, pairs[0])
+        for p, w in pairs:
+            self.assertAlmostEqual(float(w) / top_w, float(p) / top_pct, delta=0.03)
+        self.assertEqual(qa.priority_warnings(data), [])
+        data["slides"]["priorities"]["items"].reverse()
+        self.assertEqual(len(qa.priority_warnings(data)), 1)
 
 if __name__ == "__main__":
     unittest.main()

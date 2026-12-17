@@ -390,7 +390,7 @@
         },
         {
           "path": "references/pacing-and-motion.md",
-          "sha256": "60b3bd0d63fd07b752de803888daa57b49e169805d4b52aef38ced7ecb7dc134"
+          "sha256": "e49f2469d0aa9fbfc974c9f96996b41bdb9832644e638253bd88f75a95410a2a"
         },
         {
           "path": "references/pipelines.md",
@@ -402,7 +402,7 @@
         },
         {
           "path": "scripts/motion_qa.sh",
-          "sha256": "c9acb719cfe90f16743fdd78f5700c8590daab5437f01fbca9a7a51efc9ca513"
+          "sha256": "dca49f3af5458acbaad28e9a3f5f665e3103a085473f850236e8bef7c9ed6feb"
         }
       ],
       "descriptionI18n": {
@@ -474,7 +474,7 @@
         },
         {
           "path": "references/newsletter-contract.md",
-          "sha256": "9c1f3cf9c8e1a1643c75eb1cef406e18bb7bcb3b94b87b19d556702c8da5ee46"
+          "sha256": "21abab92e81eb7d6fddd81577cf928f58511c7aad17dbb3a8fb334ac44da938a"
         },
         {
           "path": "references/operations.md",
@@ -1902,7 +1902,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "cc31606d3cecd4ae14fccdd4275a7abf16a86617f3db5150e23032f928428b2f"
+          "sha256": "37f56c7d5ac75740a9b29e8d30631e2ed86cb60ce9ee5784694a262e87ed71d5"
         },
         {
           "path": "assets/deck.js",
@@ -1910,7 +1910,7 @@
         },
         {
           "path": "assets/midnight-keynote.css",
-          "sha256": "481b616bcd93679764abd9020c9ed49cd937c4ad41561368544856b1b4335db2"
+          "sha256": "1d1f5ae8c0cec0ce0d843250f34905404439bbea6eb6a981197cdb14fdc3d099"
         },
         {
           "path": "assets/viewport-base.css",
@@ -1918,23 +1918,23 @@
         },
         {
           "path": "examples/sample-g1-oct.json",
-          "sha256": "201968b169876a779113945376e28be39e47ebb0c349032eedb48895df2d8b48"
+          "sha256": "ef8832837fbd84e8e6e4f90a1edd09de044350e834fd5d66f88ffafa516851c0"
         },
         {
           "path": "examples/sample-g2-jun.json",
-          "sha256": "c961bca7f8165dd3d369050004339616e67ef3b34bb3df3289bc3b5d3e50552d"
+          "sha256": "9a46a02f3724fa945e6732868fbc83f8f2d83a6ae5b055352a635c786d223c85"
         },
         {
           "path": "references/analysis-rules.md",
-          "sha256": "661c714673cebf8da34c999e3398bef2d223c9613ccb929e8b6c96ac33522810"
+          "sha256": "240b6b3af28ddeda861c1be4b0fbcf0af4f00895eaa78323567dc4bef79f48c3"
         },
         {
           "path": "references/data-schema.md",
-          "sha256": "642bd12908b9e0fd79eb14f8c29741015d4765d522c59ff41049e2e8bce503f9"
+          "sha256": "1cc553116dbc336bbe962cdffa29c48f784e810cdf082c669eac0db2cc8a9295"
         },
         {
           "path": "scripts/build_deck.py",
-          "sha256": "fd6882330fc98af55d63d40fbc38fc8a0f9ba015cd95239e2bed40cc50da9055"
+          "sha256": "693f72893c5dbb52fffba34e14a4302b1721b6ecb94f60aeaff741b8524935fd"
         },
         {
           "path": "scripts/make_deck.sh",
@@ -1950,7 +1950,7 @@
         },
         {
           "path": "scripts/qa.py",
-          "sha256": "ca55f5684d9be7db39e37ae271ab2f7651ef5c72d6eb93cd93bf5cbbd3b50a32"
+          "sha256": "2593d1cd994c4a24ea683a1bfa6ef7f5c1d25e70b9e17f3acb555628f92da4f9"
         },
         {
           "path": "scripts/render.py",
@@ -2706,7 +2706,7 @@
         },
         {
           "path": "scripts/build_report.py",
-          "sha256": "0636d90e7dac32d40672854e9306d30b9043a4014aa5eac591c753ec6b23171a"
+          "sha256": "32d87b0954e628950d650f6cc7aca7f3537d558bb2b8336c96096e8c0319a9ec"
         },
         {
           "path": "templates/usage-guide.md",
@@ -3250,7 +3250,7 @@
         },
         {
           "path": "clawpod_image_studio.py",
-          "sha256": "e4b0ec7a49616f51d6fd111d530f3dece87ff019462c3f1f22c756a2a9592444"
+          "sha256": "ece940231920c94ad6e45b6427223263b74eae7cbd76cd246a45fa85c303405d"
         },
         {
           "path": "command_contracts.json",
@@ -3262,7 +3262,7 @@
         },
         {
           "path": "professional_studio.py",
-          "sha256": "9fca17a7798da5c3fad58e5f0473475cdd5dc89edd8c26f200df36b4bb952fbf"
+          "sha256": "20e742c50c2821386aff7754619b2b1beee6af6d557f3164e5be3b8c2f209a00"
         },
         {
           "path": "test_detached_jobs.py",
@@ -3478,7 +3478,7 @@
       "files": [
         {
           "path": "enterprise_newsletter.py",
-          "sha256": "5b511401caec247c65e421d25181da96b49cdb652c0e35dfa02bbb049afbbac4"
+          "sha256": "2d706646b8ea17feb0f1e621217a120455dd1c37454b323d22b1252b26328957"
         },
         {
           "path": "harness.json",

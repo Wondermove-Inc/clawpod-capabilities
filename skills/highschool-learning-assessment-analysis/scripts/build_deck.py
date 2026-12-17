@@ -272,19 +272,20 @@ class Deck:
 </section>""")
 
     def weak_rows(self):
+        """Every subject that lost points, ranked by whole-subject loss ÷ 만점 (one unit for all rows)."""
         out = []
         for s in self.subs:
+            if s['lost'] <= 0:
+                continue
             if s.get('areas'):
                 a = next(x for x in s['areas'] if x['name'] == s['weakest'])
-                if a['lost'] == 0:
-                    continue
-                out.append(dict(s=s, area=a['name'], g=f'{a["got"]}/{a["full"]}', p=pct(a['rate']), l=a['lost'], rate=a['rate'], ratio=a['lost'] / s['full']))
-            elif s['lost'] > 0:
+                area, sub, p = a['name'], f'{a["got"]}/{a["full"]} · −{a["lost"]}' if a['lost'] else '', pct(a['rate'])
+            else:
                 w = s.get('wrong') or []
                 area = (f'{len(w)}문항 ({dot(w)}번)' if len(w) <= 3 else f'보충학습 {len(w)}문항') if w else '영역별 점수 없음'
-                out.append(dict(s=s, area=area, g=f'{s["raw"]}/{s["full"]}', p=None, l=s['lost'], rate=999, ratio=s['lost'] / s['full']))
-        # rank by points lost relative to the subject's full score, so a 50-point subject is not undercounted
-        out.sort(key=lambda r: (-r['ratio'], -r['l'], r['rate'], -(r['s'].get('grade') or 0)))
+                sub, p = '', None
+            out.append(dict(s=s, area=area, sub=sub, p=p, l=s['lost'], ratio=s['lost'] / s['full']))
+        out.sort(key=lambda r: (-r['ratio'], -r['l'], -(r['s'].get('grade') or 0)))
         return out
 
     def weak(self):
@@ -295,18 +296,17 @@ class Deck:
         mx = max(r['ratio'] for r in rows_d)
         rows = []
         for i, r in enumerate(rows_d[:6]):
-            pp = f'<small>{r["p"]}%</small>' if r['p'] is not None else ''
             note = r['s'].get('weak_note', '')
-            w = round(300 * r['ratio'] / mx, 1)
+            w = round(300 * r['ratio'] / mx, 1)  # bar length follows the printed percentage
             w = int(w) if float(w).is_integer() else w
-            rows.append(f'<tr class="{"top" if i == 0 else ""}"><td class="s">{r["s"]["name"]}</td><td class="a">{r["area"]}</td><td class="g">{r["g"]}{pp}</td>'
-                        f'<td class="l"><div class="lb"><em>−{r["l"]}</em><i style="width:{w}px"></i></div></td><td>{lab(note)}</td></tr>')
+            sub = f'<small>{r["sub"]}</small>' if r['sub'] else ''
+            rows.append(f'<tr class="{"top" if i == 0 else ""}"><td class="s">{r["s"]["name"]}</td><td class="a">{r["area"]}{sub}</td><td class="g">{r["s"]["raw"]}/{r["s"]["full"]}<small>−{r["l"]}</small></td>'
+                        f'<td class="l"><div class="lb"><em>{pct(r["ratio"] * 100)}%</em><i style="width:{w}px"></i></div></td><td>{lab(note)}</td></tr>')
         top = rows_d[0]
-        rel = '만점 대비 ' if max(r['l'] for r in rows_d) > top['l'] else ''  # a bigger raw loss sits lower
-        headline = sd.get('headline') or (f'{rel}가장 큰 감점은 {top["s"]["name"]} {top["area"]} −{top["l"]}점입니다' if top['p'] is not None
-                                          else f'{rel}가장 큰 감점은 {top["s"]["name"]} −{top["l"]}점입니다')
+        rel = '만점 대비 ' if max(r['l'] for r in rows_d) > top['l'] else ''  # only when a bigger raw loss sits lower
+        headline = sd.get('headline') or f'{rel}가장 큰 감점은 {top["s"]["name"]} −{top["l"]}점입니다'
         noarea = [r['s']['name'] for r in rows_d if r['p'] is None]
-        foot = '순서 = 잃은 점수 ÷ 과목 만점. 가장 약한 영역 = 과목 안에서 득점률이 가장 낮은 영역.'
+        foot = '순서와 막대 = 과목 감점 ÷ 과목 만점. 가장 약한 영역 = 과목 안에서 득점률이 가장 낮은 영역.'
         if noarea:
             foot += f' {dot(noarea)}{"은" if self._batchim(noarea[-1]) else "는"} 영역별 점수가 없어 보충학습 문항으로 표시합니다.'
         foot = sd.get('foot', foot)
@@ -314,7 +314,7 @@ class Deck:
         self.add(f"""<section class="slide" aria-label="보완할 점 한눈에">{dense}
 {self.head('보완할 점 한눈에')}
 <h2 class="reveal d1">{lab(headline)}</h2>
-<table class="wk{' dense' if dense else ''} reveal d2"><thead><tr><th>과목</th><th>가장 약한 영역</th><th>득점 · 득점률</th><th>잃은 점수</th><th>참고</th></tr></thead>
+<table class="wk{' dense' if dense else ''} reveal d2"><thead><tr><th>과목</th><th>가장 약한 영역</th><th>원점수 · 감점</th><th>만점 대비 감점</th><th>참고</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
 <div class="foot reveal d4">{lab(foot)}</div>
 </section>""")
