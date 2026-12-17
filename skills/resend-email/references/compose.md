@@ -4,7 +4,7 @@
 
 - Subject: the result in one line, under about 40 Korean characters, with a short tag the reader filters on: `[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료`. Never `보고드립니다`, `주간 보고`, or the date alone.
 - Preheader (the hidden first `<div>` in the template): the second most important fact; mail clients show it next to the subject.
-- Body order: greeting with the reader's name, the conclusion in the first two sentences, the numbers as a key-value table, the next step or deadline, then the sender team. Every number carries its source and time (`운영 대시보드, 12/17 09:00 KST 기준`).
+- Body order: greeting with the reader's name, the conclusion in the first two sentences, the numbers as a key-value table (headline number in the first row with a bold value; a 합계 row last, bold with a 2 px top border), the next step or deadline, then the sender team. Every number carries its source and time (`운영 대시보드, 12/17 09:00 KST 기준`).
 - One call to action at most, as a button link with a real URL.
 - Footer: team name, reply address, and why the reader got this mail.
 
@@ -18,7 +18,7 @@ Write it yourself in plain sentences, same content and order as the HTML: blank 
 
 ## Check before sending
 
-Copy `mail.html` and `mail.txt` to `/workspace/out/`, then call the harness through `cli_harness` (`harness.run.prepare`, then `harness.run`); paths are absolute, because the Gateway resolves relative ones against the harness folder:
+Copy `mail.html` and `mail.txt` to `/workspace/out/` (`mkdir -p /workspace/out` first), then call the harness through `cli_harness` (`harness.run.prepare`, then `harness.run`); paths are absolute, because the Gateway resolves relative ones against the harness folder:
 
 ```text
 preview  {"from":"운영팀 <ops@example.com>","to":"kim@example.com","subject":"[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료","htmlFile":"/workspace/out/mail.html","textFile":"/workspace/out/mail.txt","previewDir":"/workspace/out"}

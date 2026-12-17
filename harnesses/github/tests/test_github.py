@@ -239,6 +239,8 @@ def test_dry_run_content_includes_upload_file_and_redacts_tokens(env,tmp_path):
  f=tmp_path/'notes.pdf';f.write_bytes(b'x')
  c=data(run(['release.upload','--repo','o/r','--tag','v1','--file',str(f),'--dry-run'],env))['data']['preview']['content']
  assert c=={'tag':'v1','file':str(f)}
- secret='gh'+'p_'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
- c=data(run(['issue.create','--repo','o/r','--title','토큰 노출','--body','값: '+secret,'--dry-run'],env))['data']['preview']['content']
- assert secret not in json.dumps(c) and '[REDACTED]' in c['body']
+ secret='gh'+'p_'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+ placeholders='Authorization: Bearer <만료된 토큰>\ntoken: null\npassword=****\n'
+ c=data(run(['issue.create','--repo','o/r','--title','토큰 노출','--body',placeholders+'값: '+secret+'\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9.abcdefghij','--dry-run'],env))['data']['preview']['content']
+ assert secret not in json.dumps(c) and 'eyJhbGciOiJIUzI1NiJ9' not in c['body'] and c['body'].count('[REDACTED]')==2
+ assert c['body'].startswith(placeholders)

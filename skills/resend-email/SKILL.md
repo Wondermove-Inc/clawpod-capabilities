@@ -41,7 +41,7 @@ Single send, bulk send, attachments, and any recipient domain are always availab
 
 ## Compose
 
-- Start from `templates/transactional-ko.html` and its plain-text twin `transactional-ko.txt`; rules and Korean mail defaults are in `references/compose.md`. Copy both to `/workspace/out/` and send both parts with absolute paths: `"htmlFile":"/workspace/out/mail.html","textFile":"/workspace/out/mail.txt"` (relative paths resolve against the harness folder and are rejected). The text part is plain sentences, never Markdown (`**`, `#`, `|` tables).
+- Start from `templates/transactional-ko.html` and its plain-text twin `transactional-ko.txt`; rules and Korean mail defaults are in `references/compose.md`. Copy both to `/workspace/out/` (`mkdir -p /workspace/out` first) and send both parts with absolute paths: `"htmlFile":"/workspace/out/mail.html","textFile":"/workspace/out/mail.txt"` (relative paths resolve against the harness folder and are rejected). The text part is plain sentences, never Markdown (`**`, `#`, `|` tables).
 - `"from":"운영팀 <ops@example.com>"` (a team name the reader knows), and a subject that carries the result: `[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료`, not `주간 보고`.
 - Before every send, run `preview` with `"previewDir":"/workspace/out"`; it writes `/workspace/out/preview.html` (envelope, HTML body, text part). Render it at 600 and 390 px and look: `chromium --headless --screenshot=/workspace/out/p600.png --window-size=600,1400 file:///workspace/out/preview.html`, then `--window-size=390,2400`.
 

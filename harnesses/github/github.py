@@ -31,6 +31,8 @@ MUTATE={
 DESTRUCTIVE={"issue.close","pr.merge","run.cancel","release.upload"}
 REQUIRED={"repo.create":["repo","source","visibility","description"],"repo.push":["host","expected_account","repo","source","source_branch","remote_branch"],"repo.view":["repo"],"issue.list":["repo"],"issue.get":["repo","number"],"issue.create":["repo","title"],"issue.comment":["repo","number","body"],"issue.close":["repo","number"],"issue.reopen":["repo","number"],"pr.list":["repo"],"pr.view":["repo","number"],"pr.checks":["repo","number"],"pr.create":["repo","title","head","base"],"pr.comment":["repo","number","body"],"pr.review":["repo","number","review"],"pr.merge":["repo","number"],"run.list":["repo"],"run.view":["repo","run_id"],"run.logs":["repo","run_id"],"run.rerun":["repo","run_id"],"run.cancel":["repo","run_id"],"release.list":["repo"],"release.view":["repo","tag"],"release.create":["repo","tag","title"],"release.upload":["repo","tag","file"],"release.body.update":["repo","tag","body"],"api.get":["endpoint"]}
 REDACTION_PATTERN=re.compile(r"(?i)(gh[pousr]_[A-Za-z0-9_]{10,}|github_pat_[A-Za-z0-9_]{10,}|bearer\s+\S+|(?:token|secret|password|authorization)[=:]\s*\S+|AKIA[0-9A-Z]{16})")
+# Preview text: hide only strings shaped like real credentials, so placeholders such as "token: null" stay readable.
+CONTENT_SECRET=re.compile(r"(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|AKIA[0-9A-Z]{16}|(?i:bearer)\s+[A-Za-z0-9._~+/=-]{20,})")
 HOST=re.compile(r"(?=.{1,253}\Z)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*")
 ENDPOINT=re.compile(r"(?:repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.~!$&'()*+,;=:@%/-]+)?|user|rate_limit)(?:\?[A-Za-z0-9_.~!$&'()*+,;=:@%/?=-]+)?")
 def redact(v): return REDACTION_PATTERN.sub("[REDACTED]",v)
@@ -272,7 +274,7 @@ def main():
   elif a.command in MUTATE:
    preview={"backend":"gh","operation":a.command,"target":a.repo,"destructive":a.command in DESTRUCTIVE,"clobbersExistingAsset":a.command=="release.upload","idempotency":"best-effort local receipt only; backend commit may be ambiguous"}
    # Echo what will be published so the dry run can be read as the final text.
-   preview["content"]={k:redact(getattr(a,k)) for k in ("number","title","body","head","base","review","merge_method","tag","run_id","file") if any("{"+k+"}" in x for x in MUTATE[a.command]) and getattr(a,k,None) is not None}
+   preview["content"]={k:CONTENT_SECRET.sub("[REDACTED]",getattr(a,k)) for k in ("number","title","body","head","base","review","merge_method","tag","run_id","file") if any("{"+k+"}" in x for x in MUTATE[a.command]) and getattr(a,k,None) is not None}
    if a.dry_run:data={"preview":preview}
    elif a.confirm!=a.command:raise ValueError(f"mutation requires --confirm {a.command}; preview first with --dry-run")
    else:

@@ -13,11 +13,12 @@ A finished Google document is built as an Office file, uploaded with conversion,
 Write the content first: conclusion in the first paragraph or slide, real numbers with source and period, headings that say the finding ("응답 시간 목표 달성", not "결과"). Use real headings, lists, and tables in the file (Word heading styles, pandoc `#`/`-`/pipe tables) so they survive conversion as Docs headings, bullets, and tables. Markdown is fine as pandoc input; never paste Markdown syntax into a Google document as text.
 
 ```bash
-pandoc /workspace/out/운영점검_12월3주.md --reference-doc=<this skill>/templates/reference-ko.docx -o /workspace/out/운영점검_12월3주.docx
-wordcraft-cli render /workspace/out/운영점검_12월3주.docx /workspace/out/draft-p1.png --strict   # look before uploading
+mkdir -p /workspace/out
+pandoc /workspace/out/운영점검_12월3주.md --reference-doc=/workspace/skills/google-workspace/templates/reference-ko.docx -o /workspace/out/운영점검_12월3주.docx
+wordcraft-cli render /workspace/out/운영점검_12월3주.docx /workspace/out/draft-p1.png --strict   # check structure and fonts before uploading
 ```
 
-`reference-ko.docx` sets one font (Noto Sans KR, which Google Docs offers) for Latin and Korean, Korean language, A4 with 20 mm margins, 10.5 pt body, and bordered tables with a shaded header row. Without it pandoc uses a Latin serif font, borderless tables, and breaks Korean words mid-word.
+Skills are installed under `/workspace/skills/`; if the file is not there, find it with `find / -name reference-ko.docx -path '*google-workspace*' 2>/dev/null`, or rebuild it with `python3 make_reference_ko.py <out.docx>` from the same `templates/` folder (the script writes it from scratch). `reference-ko.docx` sets one font (Noto Sans KR, which Google Docs offers) for Latin and Korean, Korean language, A4 with 20 mm margins, 10.5 pt body, and bordered tables with a shaded header row. Without it pandoc uses a Latin serif font and borderless tables. The WordCraft draft may break Korean words mid-line; that is the draft renderer, so judge Korean line breaks on the exported Google PDF in step 3.
 
 ## 2. Upload with conversion
 
@@ -40,7 +41,7 @@ pdftoppm -r 80 -png /workspace/out/check.pdf /workspace/out/check   # one PNG pe
 pdffonts /workspace/out/check.pdf                                   # fonts Google actually used
 ```
 
-Open every PNG and check: no empty boxes or question marks for Korean, headings and tables kept their structure, no table cut off at the page edge, numbers right-aligned. For one Slides page, `slides.pages.get-thumbnail` (`presentationId`, `pageObjectId`) returns a short-lived `contentUrl`; download it with `curl -o slide1.png "<contentUrl>"` and open it. If Korean shows in an unexpected font, Google did not have the declared one: set a font Google Docs offers, such as `Noto Sans KR` or `Nanum Gothic`, in the source file (or with `updateTextStyle`) and upload again. Report the file's `webViewLink` only after this check.
+Open every PNG and check: no empty boxes or question marks for Korean, Korean words not split across lines, headings and tables kept their structure, no table cut off at the page edge, numbers right-aligned. For one Slides page, `slides.pages.get-thumbnail` (`presentationId`, `pageObjectId`) returns a short-lived `contentUrl`; download it with `curl -o slide1.png "<contentUrl>"` and open it. If Korean shows in an unexpected font, Google did not have the declared one: set a font Google Docs offers, such as `Noto Sans KR` or `Nanum Gothic`, in the source file (or with `updateTextStyle`) and upload again. Report the file's `webViewLink` only after this check.
 
 ## 4. Small structured edits with batchUpdate
 
@@ -80,7 +81,7 @@ Send `html` and `text` together; if only `html` is given the harness derives the
 gmail.messages.send  {"account":"a","body":"{\"compose\":{\"to\":[\"kim@example.com\"],\"subject\":\"[운영] 12월 3주차 점검: 3개 서비스 정상\",\"html\":\"<!doctype html><html lang=\\\"ko\\\"><body style=\\\"margin:0;background:#f4f5f7\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" style=\\\"max-width:600px;margin:0 auto;background:#ffffff;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:15px;line-height:1.6;color:#1f2328;word-break:keep-all\\\"><tr><td style=\\\"padding:24px\\\"><h1 style=\\\"font-size:20px;margin:0 0 12px\\\">3개 서비스 모두 정상</h1><p style=\\\"margin:0\\\">API p95 180ms, 배치 실패 0건, 백업 복구 시험 통과(2026-12-17 09:00 KST 기준).</p></td></tr></table></body></html>\",\"text\":\"3개 서비스 모두 정상\\n\\nAPI p95 180ms, 배치 실패 0건, 백업 복구 시험 통과(2026-12-17 09:00 KST 기준).\\n\"}}","dryRun":true}
 ```
 
-Before sending, write the `html` to a file and render it at 600 px and 390 px wide (`chromium --headless --screenshot=/workspace/out/m600.png --window-size=600,1200 file:///workspace/out/mail.html`, then `--window-size=390,2400` for the phone check), then look.
+Before sending, write the `html` to `/workspace/out/mail.html` (`mkdir -p /workspace/out` first) and render it at 600 px and 390 px wide (`chromium --headless --screenshot=/workspace/out/m600.png --window-size=600,1200 file:///workspace/out/mail.html`, then `--window-size=390,2400` for the phone check), then look.
 
 ## 한국어 HTML·PDF·메일 기본값
 - `<html lang="ko">`와 `<meta charset="utf-8">`를 넣는다.

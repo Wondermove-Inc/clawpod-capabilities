@@ -1770,7 +1770,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3df22136b764f3b46c6de7fbfeb27aa6ada44f15b0b21d51cb37bdbcdd4dcf94"
+          "sha256": "7af7cbdcc3496faa9e72d296a2c21c1823dfd4a70cbd89274bf8f2cad3461af4"
         },
         {
           "path": "references/onboarding.md",
@@ -1782,7 +1782,7 @@
         },
         {
           "path": "references/writing.md",
-          "sha256": "b516bf7d8fa75dac3e70efd81ba86b733f304857feb6d11b53f60287234dfaa5"
+          "sha256": "9feaf7368240004abcd0e75f426a58054ed70c774fe682060866889809a88ea0"
         }
       ],
       "descriptionI18n": {
@@ -1814,7 +1814,7 @@
         },
         {
           "path": "references/documents.md",
-          "sha256": "1d85dd455d715022bd92960c0c678f58fc025bfaaa424fb555de8af2c4122d82"
+          "sha256": "aa34f14759f440bbe0817b5e4961a94c05e084d36435cc952c27df24347c10ac"
         },
         {
           "path": "references/onboarding.md",
@@ -1829,8 +1829,12 @@
           "sha256": "2fbf13ab16a207e4908de967acbe1b95614d2415e0dde2bc3db80e9f390a9d32"
         },
         {
+          "path": "templates/make_reference_ko.py",
+          "sha256": "f1289af77fb79393583798f3782624b6b9a88a375f2abec0c26f80e411194cd0"
+        },
+        {
           "path": "templates/reference-ko.docx",
-          "sha256": "7427574ef3e7c2631ecaf30d9ddd392e9b18c55dbc02060a7b986f7cab8d8c20"
+          "sha256": "bdbafb3de3e13c1f114b22a19957addf7ce484c51ccec322dd6e8ed5f92b62b3"
         }
       ],
       "descriptionI18n": {
@@ -2438,15 +2442,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f6ed5592d7f80cfa7c1950106ceaaac4d186b35be73f7ee8e0cdd6e1ef4b2993"
+          "sha256": "15b673bc82960cebe2fd6aa51be90a2ae0164115ea1cfd4a5529a98f1cffe300"
         },
         {
           "path": "references/compose.md",
-          "sha256": "a5bd311cff49edf1f36c2fd231be446c2f7879eff4b66a15296cfc67889a6909"
+          "sha256": "4e5ef3830379bd899676fac0cc616749f7bb5174eb6a1bac1f3f1bfa215e787b"
         },
         {
           "path": "templates/transactional-ko.html",
-          "sha256": "d4840ec20dba52c7028b551315cbd72a648cfe2533fbb1147bdd132e8e85c96b"
+          "sha256": "aac9f152d48a61e682755fa76f84883e7e1b6a26e8a7c6b22fa8202bf6a85c0c"
         },
         {
           "path": "templates/transactional-ko.txt",
@@ -3426,7 +3430,7 @@
         },
         {
           "path": "github.py",
-          "sha256": "25bdfdf4f68866e253c2dfd70d072afe3e1354d110e7fa522bd6d058190a58a1"
+          "sha256": "f161f905c6c359ee8c803417e0652fb7f5e74fe192133cb6081684192cb79057"
         },
         {
           "path": "harness.json",
@@ -3514,7 +3518,7 @@
         },
         {
           "path": "google_workspace_core/mime.py",
-          "sha256": "d31c1f74a3ea22af54bae01266320861f4313f1888734c78145403df6c339228"
+          "sha256": "0adbcd84f6eaefe1c8c999f67265b69e03000397492420c75517103e9d9ff137"
         },
         {
           "path": "google_workspace_core/oauth_desktop.py",

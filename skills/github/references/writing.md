@@ -1,6 +1,6 @@
 # Writing issues and pull requests
 
-The title and body are what reviewers read first; the dry run echoes both under `preview.content`, so read them there as the final text before confirming. Write in the language of the repository's existing issues and PRs (check `issue.list` / `pr.list`); Korean teams usually write Korean with English code identifiers.
+The title and body are what reviewers read first; the dry run echoes both under `preview.content`, so read them there as the final text before confirming. `[REDACTED]` in the preview marks a secret-looking string that will be posted as written; remove real secrets before confirming. Write in the language of the repository's existing issues and PRs (check `issue.list` / `pr.list`); Korean teams usually write Korean with English code identifiers.
 
 ## Rules
 

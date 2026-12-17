@@ -19,14 +19,16 @@ def _set_deterministic_boundaries(msg:EmailMessage, seed:bytes)->None:
             counter+=1
 
 def _anchor(m:re.Match)->str:
-    url=htmllib.unescape(m.group(1).strip()); label=re.sub(r"<[^>]+>","",m.group(2)).strip()
+    url=htmllib.unescape((m.group(1) or m.group(2) or m.group(3) or "").strip()); label=re.sub(r"<[^>]+>","",m.group(4)).strip()
     if url.lower().startswith("mailto:"): url=url[7:]
-    return label if not label or htmllib.unescape(label)==url else f"{label} ({url})"
+    # In-page anchors mean nothing in a plain-text part; keep only the label.
+    if not url or url.startswith("#") or not label or htmllib.unescape(label)==url: return label
+    return f"{label} ({url})"
 
 def html_to_text(html:str)->str:
     """Plain-text alternative for clients that do not render HTML: block breaks kept, tags dropped."""
     s=re.sub(r"(?is)<(script|style|head)\b.*?</\1>","",html)
-    s=re.sub(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>(.*?)</a>""",_anchor,s)
+    s=re.sub(r"""(?is)<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>(.*?)</a>""",_anchor,s)
     s=re.sub(r"(?i)<br\s*/?>","\n",s)
     s=re.sub(r"(?i)<li\b[^>]*>","\n- ",s)
     s=re.sub(r"(?i)</(p|div|h[1-6]|tr|table|ul|ol|blockquote)>","\n",s)

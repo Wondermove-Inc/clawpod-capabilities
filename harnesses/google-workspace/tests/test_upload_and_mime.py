@@ -71,6 +71,8 @@ class GmailMime(unittest.TestCase):
   self.assertIn("<h1>",msg.get_body(("html",)).get_content())
   linked=self.parse({"to":["k@example.com"],"subject":"s","html":'<p>자세한 내용은 <a href="https://status.example.com/w?a=1&amp;b=2" style="color:#0969da"><b>대시보드</b></a>, 문의 <a href="mailto:ops@example.com">ops@example.com</a></p>'})
   self.assertEqual(linked.get_body(("plain",)).get_content().replace("\r\n","\n"),"자세한 내용은 대시보드 (https://status.example.com/w?a=1&b=2), 문의 ops@example.com\n")
+  other=self.parse({"to":["k@example.com"],"subject":"s","html":"<p><a href=#top>맨 위로</a> · <a href=https://example.com/a>안내</a> · <a href='https://example.com/b'>참고</a></p>"})
+  self.assertEqual(other.get_body(("plain",)).get_content().replace("\r\n","\n"),"맨 위로 · 안내 (https://example.com/a) · 참고 (https://example.com/b)\n")
  def test_explicit_text_is_kept(self):
   msg=self.parse({"to":["k@example.com"],"subject":"s","text":"직접 쓴 본문","html":"<p>다름</p>"})
   self.assertEqual(msg.get_body(("plain",)).get_content().strip(),"직접 쓴 본문")
