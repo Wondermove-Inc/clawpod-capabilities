@@ -1478,7 +1478,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "159b41465d26ebec51685f5fc45aff2688a0f5ea4bf33b34caa30ba9939cfdc8"
+          "sha256": "804bd5d0bdd2fe7d7de2018cf727bdeaf3108e8778a4e2d42f12d4b2d6caeefa"
         },
         {
           "path": "assets/viewport-base.css",
@@ -1782,7 +1782,7 @@
         },
         {
           "path": "scripts/check-deck.py",
-          "sha256": "a9d26fbb435b0db5ec81da2f524960b37eafb7fa1494bc01993034912c6d85e0"
+          "sha256": "f57627316599363f59f91624695bf121280d317937ba12f48be949043adc1196"
         },
         {
           "path": "scripts/deploy.sh",

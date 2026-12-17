@@ -149,6 +149,17 @@ h2{{font-size:56px;position:relative}} p{{font-size:28px}}</style></head><body>
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn("2 slides: 0 FAIL", done.stdout)
 
+    def test_aria_hidden_on_a_slide_does_not_hide_defects(self) -> None:
+        page = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{base}
+.slide{{font-family:"Noto Sans CJK KR",sans-serif;word-break:keep-all;padding:120px}} h2{{font-size:56px;white-space:nowrap}}</style></head><body>
+<div class="deck-viewport"><main class="deck-stage">
+<section class="slide active visible"><h2>첫 장</h2></section>
+<section class="slide" aria-hidden="true"><h2>숨긴 슬라이드라도 화면 밖으로 넘치는 아주 긴 제목은 반드시 잡혀야 합니다 정말로 끝까지 계속 이어지는 제목</h2></section>
+</main></div></body></html>"""
+        done = self.check(page)   # controllers often mark inactive slides aria-hidden; that must not exempt them
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertRegex(done.stdout, r"FAIL slide 2 OVERFLOW")
+
     def test_deck_without_print_rules_still_fails(self) -> None:
         css = (SKILL / "assets" / "viewport-base.css").read_text(encoding="utf-8")
         done = self.check(self.DECOR, base=css[:css.index("/* 7.")])   # an old deck: no @media print block

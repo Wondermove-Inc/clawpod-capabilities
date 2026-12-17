@@ -89,7 +89,8 @@ CAPTURE_JS = r"""
         clip: cs.overflowX !== 'visible' || cs.overflowY !== 'visible',
         scroll: [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight],
         cut: Math.round(cut / k), alpha, blur, missing: text ? missing(fam) : false,
-        decor: !!el.closest('[aria-hidden="true"]'),
+        // Only positioned decoration strictly inside a slide is exempt; aria-hidden on a slide or content wrapper must not switch the gate off.
+        decor: (() => { const d = el.closest('[aria-hidden="true"]'); return !!d && d !== slide && slide.contains(d) && /absolute|fixed/.test(getComputedStyle(d).position); })(),
         note: !!el.closest('small,figcaption,footer,.source,.note,.label,.eyebrow,.kicker'),
         hangul: !!hangul, keepAll: cs.wordBreak === 'keep-all',
         covers: hangul ? covers(fam, hangul) : covers(fam, '가나다라마'),
