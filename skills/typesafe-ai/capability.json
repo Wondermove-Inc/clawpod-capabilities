@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.3",
-  "description": "Must call before selection, classification, or decision-making. Compare per-choice probabilities. Use the default model for simple responses and command execution.",
+  "version": "0.1.4",
+  "description": "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers.",
   "descriptionI18n": {
-    "ko": "선택·분류·의사결정 전 반드시 호출. 선택지별 확률 비교. 단순 응답·명령 실행은 기본 모델."
+    "ko": "사용자가 주어진 선택지 중에서 선택지별 확률과 함께 분류·선택을 요청할 때(예: 적힌 사실로 문의를 담당 팀에 배정) TypeSafe로 처리합니다. 에이전트 자신의 작업 계획 결정이나 단순 답변에는 쓰지 않습니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"

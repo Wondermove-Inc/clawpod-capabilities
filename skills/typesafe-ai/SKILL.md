@@ -1,6 +1,6 @@
 ---
 name: "typesafe-ai"
-description: "Must call before selection, classification, or decision-making. Compare per-choice probabilities. Use the default model for simple responses and command execution."
+description: "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers."
 ---
 
 # TypeSafe AI

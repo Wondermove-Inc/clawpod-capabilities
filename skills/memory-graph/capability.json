@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.11.10",
+  "version": "0.12.0",
   "description": "Orchestrate deterministic fully offline interactive SVG exports for inert candidates and approved causal snapshots.",
   "descriptionI18n": {
     "ko": "결정의 이유, 관련 인물, 결과, 프로젝트와 이벤트의 시간에 따른 관계처럼 여러 기억에 걸친 연결된 이력이 필요할 때 사용합니다. 기억된 사실 하나는 Memory Search를 사용합니다."
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "memory-graph",
-    "version": "0.11.10"
+    "version": "0.12.0"
   },
   "descriptionSource": "skill-frontmatter"
 }

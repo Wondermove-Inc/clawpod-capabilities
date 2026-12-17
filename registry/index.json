@@ -2041,7 +2041,7 @@
     {
       "id": "memory-graph",
       "type": "skill",
-      "version": "0.11.10",
+      "version": "0.12.0",
       "description": "Use when a question needs connected history across memories: why a decision was made, who was involved, what it caused, or how projects and events relate over time. For a single remembered fact use Memory Search.",
       "path": "skills/memory-graph",
       "compatibility": {
@@ -2074,7 +2074,7 @@
         },
         {
           "path": "references/changelog.md",
-          "sha256": "2ee9c640e1e721e42977388a01cccf3dab5201bb56e8b91143ae135e6549c12e"
+          "sha256": "97de8fc471adb9a166498914afb483bda2c93aabd01a6f19635cf65e4c766d4b"
         },
         {
           "path": "scripts/build_proposals.py",
@@ -2087,7 +2087,7 @@
       },
       "linkedHarness": {
         "id": "memory-graph",
-        "version": "0.11.10"
+        "version": "0.12.0"
       }
     },
     {
@@ -2673,8 +2673,8 @@
     {
       "id": "typesafe-ai",
       "type": "skill",
-      "version": "0.1.3",
-      "description": "Must call before selection, classification, or decision-making. Compare per-choice probabilities. Use the default model for simple responses and command execution.",
+      "version": "0.1.4",
+      "description": "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers.",
       "path": "skills/typesafe-ai",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -2686,12 +2686,12 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3afcdc99a6affd055331405b13d6e299c711be32186c929730bd1bf6e07d6b02"
+          "sha256": "fa3ae30614dcd3b97cdb742a2d5099009a9dd24a189f262b14e4f0538ba80e16"
         }
       ],
       "descriptionI18n": {
-        "en": "Must call before selection, classification, or decision-making. Compare per-choice probabilities. Use the default model for simple responses and command execution.",
-        "ko": "선택·분류·의사결정 전 반드시 호출. 선택지별 확률 비교. 단순 응답·명령 실행은 기본 모델."
+        "en": "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers.",
+        "ko": "사용자가 주어진 선택지 중에서 선택지별 확률과 함께 분류·선택을 요청할 때(예: 적힌 사실로 문의를 담당 팀에 배정) TypeSafe로 처리합니다. 에이전트 자신의 작업 계획 결정이나 단순 답변에는 쓰지 않습니다."
       }
     },
     {
@@ -3725,7 +3725,7 @@
     {
       "id": "memory-graph",
       "type": "harness",
-      "version": "0.11.10",
+      "version": "0.12.0",
       "description": "Deterministically export validated inert candidates or approved causal snapshots as fully offline interactive SVG node-link HTML.",
       "path": "harnesses/memory-graph",
       "compatibility": {
@@ -3738,7 +3738,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "6ce296519ddd32340a95878b03c54482471d8aaeb9cb6d3d5cca2bcdb6991664"
+          "sha256": "0120fbcb3631eda01d825596d3e7caf7b9dd01b0dd3afe7163590619fb3a834f"
         },
         {
           "path": "agent_authoring_driver.py",
@@ -3746,11 +3746,11 @@
         },
         {
           "path": "harness.json",
-          "sha256": "41e762a218ecc3fe61716855ea7aa4df33960e7a73a33b9fdcefa9a9c1f835f1"
+          "sha256": "d409ffb204c32e7986410c8826b9b02687f3555e885d2669674073fd17ddac20"
         },
         {
           "path": "memory_graph.py",
-          "sha256": "1233e52d349fb4fc4fe30398b3cff46268ede69300f08bfb25a3334d1a44aa3f"
+          "sha256": "6181f5a53e45e20634e6de9de886f490693d82833669837546d98e7985c59a67"
         },
         {
           "path": "ontology.py",
