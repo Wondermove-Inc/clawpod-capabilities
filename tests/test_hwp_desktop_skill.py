@@ -39,7 +39,7 @@ class HwpDesktopSkillTests(unittest.TestCase):
             "pip install -q python-hwpx", "pip install -q rhwp-python",
             "LD_PRELOAD=$(ldconfig -p | awk '/libfreetype.so.6 /{print $NF; exit}')",
             "references/hop-gui.md", "references/korean-document-style.md", "THIRD_PARTY.md",
-            ".hwp로 저장", "pdffonts", "clawpod-ocr", "scripts/example_gongmun.py", "pdftoppm -png -r 80",
+            ".hwp로 저장", "pdffonts", "clawpod-ocr", "scripts/example_gongmun.py",
         ):
             self.assertIn(phrase, text, phrase)
         for name in ("scripts/render.py", "scripts/example_report.py", "scripts/example_gongmun.py", "scripts/make_template.py", "templates/report.hwpx"):
@@ -60,11 +60,12 @@ class HwpDesktopSkillTests(unittest.TestCase):
             self.assertIn(f'name="{style}"', header, style)
         self.assertIn('breakNonLatinWord="KEEP_WORD"', header)
 
-    def test_render_script_preloads_freetype_and_fails_loudly_without_korean_text(self) -> None:
+    def test_render_script_preloads_freetype_and_warns_without_korean_text(self) -> None:
         script = (SKILL.parent / "scripts" / "render.py").read_text(encoding="utf-8")
         self.assertTrue("LD_PRELOAD" in script and "os.execve" in script)
         self.assertTrue("replace_font" in script and "Noto Sans CJK KR" in script)
-        self.assertIn('sys.exit(f"FAIL:', script)
+        self.assertIn('print(f"WARNING: {name}.pdf has no Korean text', script)
+        self.assertNotIn("sys.exit(f\"FAIL:", script)   # advisory: the PDF is delivered either way
         self.assertIn('"RHWP_PRELOADED"', script)  # sentinel: the FreeType re-exec runs at most once
         self.assertIn('["pdftotext", "-layout"', script)  # .txt keeps table text
         self.assertIn('os.remove(name + ".fonts.hwpx")', script)

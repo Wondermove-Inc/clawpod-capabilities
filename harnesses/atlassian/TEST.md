@@ -4,10 +4,9 @@ No test uses a live credential or Atlassian account. Network fixtures bind only 
 
 ## Coverage
 
-- private path, mode, redirect, and managed-CDP validation
-- required `read:space:confluence` grant
-- the complete live 11-scope consent rendering map, including intentionally hidden `offline_access`, exact-token `me`, abbreviated Jira categories, classic Confluence, granular Confluence, unmapped scopes, and missing tokens
-- synthetic-DOM execution through the real Node helper: login wait, preselected plain-text site, native select, Atlaskit combobox/listbox, wrong/ambiguous site rejection, realistic captured consent text, rendered-scope verification, and autonomous Accept
+- path and redirect validation; permission, non-loopback DevTools, and missing-scope findings are warnings only
+- the complete live 11-scope consent rendering map, including intentionally hidden `offline_access`, exact-token `me`, abbreviated Jira categories, classic Confluence, granular Confluence; unmapped scopes and missing tokens only warn
+- synthetic-DOM execution through the real Node helper: login wait, preselected plain-text site, native select, Atlaskit combobox/listbox, wrong/ambiguous site rejection, realistic captured consent text, rendered-scope warnings (advisory), and autonomous Accept
 - duplicate accessible-resource rows coalesced by cloud ID with scope union
 - explicit cloud-ID and exact normalized-URL selection among multiple resources
 - ambiguity, wrong resource, and callback-state failure
@@ -18,7 +17,7 @@ No test uses a live credential or Atlassian account. Network fixtures bind only 
 
 ## Verified results
 
-- `python3 -m unittest -v`: 18 tests passed
+- `python3 -m unittest -q test_oauth_async`: 24 tests passed (0.3.10)
 - `node --check oauth_cdp.js`: passed
 - `python3 -m py_compile atlassian.py oauth3lo.py`: passed
 - `git diff --check`: passed

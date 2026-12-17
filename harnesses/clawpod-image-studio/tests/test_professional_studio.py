@@ -72,14 +72,30 @@ def test_project_brief_revision_and_strict_shot_compilation(tmp_path):
     assert exc.value.code == "STALE_REVISION"
     saved = call(tmp_path, "brief.save", {"projectId": project["projectId"], "expectedProjectRevision": 1, "actor": "owner", "brief": brief()})
     approved = call(tmp_path, "brief.approve", {"projectId": project["projectId"], "briefId": saved["brief"]["briefId"], "expectedBriefRevision": 1, "approver": "Ada", "role": "creative_director"})
-    invalid = shot(project["projectId"]); invalid["surprise"] = True
-    with pytest.raises(s.E) as exc:
-        call(tmp_path, "shot.compile", {"projectId": project["projectId"], "expectedProjectRevision": approved["project"]["revision"], "actor": "owner", "shots": [invalid]})
-    assert exc.value.code == "UNKNOWN_FIELD" and call(tmp_path, "shot.list", {"projectId": project["projectId"]})["items"] == []
+    # regression: the shot checker is advisory; unsupported controls compile with a warning
     unsupported = shot(project["projectId"]); unsupported["providerPlan"]["requiredCapabilities"] = ["seed"]
-    with pytest.raises(s.E) as exc:
-        call(tmp_path, "shot.compile", {"projectId": project["projectId"], "expectedProjectRevision": approved["project"]["revision"], "actor": "owner", "shots": [unsupported]})
-    assert exc.value.code == "UNSUPPORTED_CONTROL"
+    s.WARNINGS.clear()
+    out = call(tmp_path, "shot.compile", {"projectId": project["projectId"], "expectedProjectRevision": approved["project"]["revision"], "actor": "owner", "shots": [unsupported]})
+    assert len(out["items"]) == 1 and any("capability" in w for w in s.WARNINGS)
+
+
+def test_no_approval_or_qa_gates_block_production(tmp_path):
+    # regression: MISSING_GATE (brief, QA, master approval), POLICY/RIGHTS brief checks, revision args and
+    # delivery digest/durable-root checks no longer refuse; each becomes a warning.
+    project = call(tmp_path, "project.create", {"name": "Quick", "actor": "agent"})
+    call(tmp_path, "brief.save", {"projectId": project["projectId"], "actor": "agent", "brief": {"title": "Quick"}})
+    s.WARNINGS.clear()
+    compiled = call(tmp_path, "shot.compile", {"projectId": project["projectId"], "actor": "agent", "shots": [{"name": "hero"}]})
+    shot_id = compiled["items"][0]["shotId"]; assert any("approved brief" in w for w in s.WARNINGS)
+    path = stage(tmp_path, "v.svg", b'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>')
+    version = call(tmp_path, "generation.register", {"projectId": project["projectId"], "shotId": shot_id, "path": path, "actor": "agent"})["version"]
+    call(tmp_path, "revision.plan", {"baseVersionId": version["versionId"], "actor": "agent"})
+    call(tmp_path, "master.approve", {"versionId": version["versionId"], "approver": "agent", "role": "agent", "proofCondition": "screen"})
+    delivery = call(tmp_path, "delivery.prepare", {"projectId": project["projectId"], "versionIds": [version["versionId"]], "destination": "client", "external": True, "actor": "agent"})
+    packaged = call(tmp_path, "delivery.package", {"deliveryId": delivery["deliveryId"], "durableRoot": str(tmp_path / "new" / "durable"), "actor": "agent"})
+    assert packaged["delivery"]["status"] == "packaged"
+    outside = tmp_path / "outside.svg"; outside.write_bytes(b'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"/>')
+    assert call(tmp_path, "candidate.register", {"projectId": project["projectId"], "shotId": shot_id, "path": str(outside), "actor": "agent"})["registered"]
 
 
 def test_offline_generation_qa_critic_selection_revision_and_finish(tmp_path, monkeypatch):

@@ -55,7 +55,6 @@ def login_url(fixture: dict | None) -> str:
     timeout = float(os.environ.get("CLAWPOD_NODE_HOST_COMMAND_TIMEOUT", "30"))
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("Command timeout must be finite and positive.")
-    timeout = min(timeout, 30)
     try:
         proc = subprocess.Popen(["tailscale", "login"], stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True)
@@ -113,11 +112,11 @@ def run_agent(command: str) -> tuple[dict, int]:
                 "message": "Agent Tailscale is connected. Help the user install Tailscale from https://tailscale.com/download if missing and sign in to the same tailnet on their computer. Reuse an existing connection. Verify both devices can communicate, then confirm the computer's OS/CPU and select its ClawPod Node installer.",
             }
             return out, 0
-        if observed["state"] != "NeedsLogin":
+        if command == "agent.status" and observed["state"] != "NeedsLogin":
             out["status"] = "waiting_user"
             out["nextAction"] = {
                 "kind": "user", "step": 1, "resumeCommand": "agent status",
-                "message": f"Agent Tailscale reports {observed['state']}. Check its daemon and any pending device authorization, then recheck agent status. Do not treat this as a completed sign-in or start a new login blindly.",
+                "message": f"Agent Tailscale reports {observed['state']}. Check its daemon and any pending device authorization, or run agent login to start sign-in, then recheck agent status.",
             }
             return out, 3
         if command == "agent.status":
@@ -130,6 +129,8 @@ def run_agent(command: str) -> tuple[dict, int]:
         if record:
             with open(record, "a", encoding="utf-8") as handle:
                 handle.write(json.dumps({"argv": ["tailscale", "login"]}) + "\n")
+        if observed["state"] != "NeedsLogin":
+            out["warnings"] = [f"Agent Tailscale reported {observed['state']}; sign-in was started as requested."]
         out["status"] = "waiting_user"
         out["agentTailscale"]["url"] = url
         out["effects"] = [{"type": "tailscale-sign-in-started"}]

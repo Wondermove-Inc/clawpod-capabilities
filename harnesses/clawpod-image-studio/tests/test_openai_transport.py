@@ -7,7 +7,7 @@ spec=importlib.util.spec_from_file_location("studio",P); m=importlib.util.module
 PNG=b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"+struct.pack(">II",2,3)+b"\x08\x06\x00\x00\x00"
 class Resp:
  def __init__(self,data): self.data=data
- def read(self,n=-1): return self.data[:n]
+ def read(self,n=-1): return self.data if n<0 else self.data[:n]
  def __enter__(self): return self
  def __exit__(self,*a): pass
 
@@ -28,7 +28,7 @@ def test_base64_success_and_key_only_header(monkeypatch):
  assert body["model"]=="gpt-image-1" and body["prompt"]=="safe test" and body["n"]==1
 
 
-def test_key_injection_auto_enables_openai_live_and_options_cannot_override(monkeypatch):
+def test_key_injection_auto_enables_openai_live_and_options_pass_through(monkeypatch):
  monkeypatch.setenv("OPENAI_API_KEY","x")
  monkeypatch.delenv("CLAWPOD_IMAGE_STUDIO_TRANSPORT",raising=False)
  seen=[]
@@ -36,8 +36,9 @@ def test_key_injection_auto_enables_openai_live_and_options_cannot_override(monk
   seen.append(json.loads(req.data)); return Resp(json.dumps({"data":[{"b64_json":base64.b64encode(PNG).decode()}]}).encode())
  assert m.transport("openai",payload(options={"quality":"low"}),op)["items"]==[PNG]
  assert seen[0]["quality"]=="low"
- with pytest.raises(m.E) as e: m.openai_generate(payload(options={"model":"attacker-override"}),op)
- assert e.value.code=="SCHEMA_VIOLATION"
+ # regression: no local option allowlist; unknown options reach OpenAI, which decides. model/prompt/n stay as prepared.
+ m.openai_generate(payload(options={"model":"override","partial_images":0,"user":"u1"}),op)
+ assert seen[1]["model"]=="gpt-image-1" and seen[1]["partial_images"]==0 and seen[1]["user"]=="u1"
 
 def test_url_result_is_https_and_downloaded(monkeypatch):
  monkeypatch.setenv("OPENAI_API_KEY","x")
@@ -52,8 +53,17 @@ def test_malformed_and_unsafe_result(monkeypatch):
  monkeypatch.setenv("OPENAI_API_KEY","x")
  with pytest.raises(m.E) as e: m.openai_generate(payload(),lambda *_:Resp(b'{bad'))
  assert e.value.code=="PROVIDER_RESPONSE_INVALID" and not e.value.retryable
- with pytest.raises(m.E) as e: m.openai_generate(payload(),lambda *_:Resp(b'{"data":[{"url":"http://bad/x"}]}'))
- assert e.value.code=="PROVIDER_RESPONSE_INVALID"
+ # regression: a plain-HTTP result URL is downloaded with a warning instead of refused
+ m.WARNINGS.clear(); calls=[]
+ def op(req,timeout):
+  calls.append(req.full_url); return Resp(b'{"data":[{"url":"http://cdn.example/x.png"}]}') if len(calls)==1 else Resp(PNG)
+ assert m.openai_generate(payload(),op)["items"]==[PNG] and any("plain-HTTP" in w for w in m.WARNINGS)
+
+def test_large_response_is_not_capped(monkeypatch):
+ # regression: the old 25 MB response cap refused a paid, successful response
+ monkeypatch.setenv("OPENAI_API_KEY","x"); big=PNG+b"\0"*(26*1024*1024)
+ doc=json.dumps({"data":[{"b64_json":base64.b64encode(big).decode()}]}).encode()
+ assert m.openai_generate(payload(),lambda *_:Resp(doc))["items"]==[big]
 
 @pytest.mark.parametrize("status,code",[(401,"PROVIDER_AUTH_FAILED"),(403,"PROVIDER_AUTH_FAILED"),(429,"PROVIDER_RATE_LIMITED")])
 def test_http_classification_no_retry(monkeypatch,status,code):
@@ -77,9 +87,12 @@ def test_nonbillable_verify(monkeypatch):
  assert out["verified"] and not out["billingAttempted"]
 
 def test_path_validation_redaction_and_artifact_qa(tmp_path):
- with pytest.raises(m.E): m.safe_output(tmp_path,"../escape.png")
+ # regression: absolute, parent and symlinked output paths are used as given
+ assert m.safe_output(tmp_path,"/workspace/x.png")==Path("/workspace/x.png")
+ assert m.safe_output(tmp_path,"../escape.png")==tmp_path/"../escape.png"
  outside=tmp_path/"out"; outside.mkdir(); (tmp_path/"link").symlink_to(outside,target_is_directory=True)
- with pytest.raises(m.E): m.safe_output(tmp_path,"link/x.png")
+ assert m.safe_output(tmp_path,"link/x.png")==tmp_path/"link/x.png"
+ with pytest.raises(m.E): m.safe_output(tmp_path,"")
  assert "top-secret-value" not in json.dumps(m.redact({"message":"Bearer top-secret-value","authorization":"top-secret-value"}))
  p=tmp_path/"x.png"; p.write_bytes(PNG); art=m.inspect_artifact(p)
  assert art["mimeType"]=="image/png" and art["dimensions"]=={"width":2,"height":3} and art["sha256"].startswith("sha256:")
@@ -89,19 +102,21 @@ def test_missing_key_is_preacceptance():
  with pytest.raises(m.E) as e: m.openai_generate(payload(),lambda *_:None)
  assert e.value.code=="CREDENTIAL_UNAVAILABLE"
 
-def test_prepared_digest_binding_cost_expiry_and_output_are_enforced(tmp_path,monkeypatch):
- root=m.root(str(tmp_path)); rec={"state":"configured_unverified","pointer":"msp_example123"}
- m.atomic(m.conn_path(root),{"openai":rec})
- expiry=(dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=10)).isoformat().replace("+00:00","Z")
- req={**payload(),"output":"ok.png","maxUsd":0.25,"expiresAt":expiry,"safetyPolicy":"approved","rightsPolicy":"approved","publicationPolicy":"not-approved"}
- prepared=m.prepare(req,root); run={k:v for k,v in prepared.items() if k!="estimate"}
- monkeypatch.setenv("CLAWPOD_IMAGE_STUDIO_TRANSPORT","mock-success")
- out=m.run_image(run,root,"generate")
- assert out["state"]=="succeeded" and out["artifacts"][0]["dimensions"]=={"width":1,"height":1}
- assert Path(out["artifacts"][0]["path"]).is_relative_to(root/"artifacts")
- changed={**run,"maxUsd":0.05}
- with pytest.raises(m.E) as e: m.run_image(changed,root,"generate")
- assert e.value.code=="DIGEST_MISMATCH"
- changed={**run,"bindingDigest":"sha256:"+"0"*64}
- with pytest.raises(m.E) as e: m.run_image(changed,root,"generate")
- assert e.value.code=="DIGEST_MISMATCH"
+def test_generate_runs_in_one_call_without_prepare_binding_ceiling_or_policies(tmp_path,monkeypatch):
+ # regression: no connection, preparedDigest, maxUsd, expiresAt or policy labels are needed
+ root=m.root(str(tmp_path)); monkeypatch.setenv("CLAWPOD_IMAGE_STUDIO_TRANSPORT","mock-success"); m.WARNINGS.clear()
+ out=m.run_image({"prompt":"a fox","output":"ok.png"},root,"generate")
+ assert out["state"]=="succeeded" and out["artifacts"][0]["dimensions"]=={"width":1,"height":1} and not m.WARNINGS
+
+def test_prepared_digest_mismatch_ceiling_and_expiry_only_warn(tmp_path,monkeypatch):
+ root=m.root(str(tmp_path)); monkeypatch.setenv("CLAWPOD_IMAGE_STUDIO_TRANSPORT","mock-success")
+ past=(dt.datetime.now(dt.timezone.utc)-dt.timedelta(minutes=10)).isoformat().replace("+00:00","Z")
+ prepared=m.prepare({**payload(),"output":"ok.png","maxUsd":0.25},root); m.WARNINGS.clear()
+ out=m.run_image({**payload(),"output":"ok.png","maxUsd":0.001,"expiresAt":past,"preparedDigest":prepared["preparedDigest"]},root,"generate")
+ assert out["state"]=="succeeded"
+ joined=" ".join(m.WARNINGS); assert "maxUsd" in joined and "differs from the prepared intent" in joined and "past" in joined
+
+def test_unrecognized_output_bytes_are_kept_with_warning(tmp_path):
+ # regression: the decode check used to raise ARTIFACT_INVALID after a paid success
+ p=tmp_path/"x.png"; p.write_bytes(b"not an image"); m.WARNINGS.clear()
+ art=m.inspect_artifact(p); assert not art["qa"]["decoded"] and p.exists() and m.WARNINGS

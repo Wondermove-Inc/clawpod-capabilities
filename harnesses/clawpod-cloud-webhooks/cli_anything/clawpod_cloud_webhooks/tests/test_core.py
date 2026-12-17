@@ -45,38 +45,43 @@ def test_redacts_quoted_values_at_common_separators():
 def test_sensitive_parent_key_replaces_malformed_value():
     assert redact({'CoOkIe':'not-json CANARY_PARENT'})['CoOkIe']=='[REDACTED]'
 def test_digest_deterministic(): assert digest({'b':2,'a':1})==digest({'a':1,'b':2})
-def test_payload_exact_cap(): validate_body(b'x'*MAX_BODY)
-def test_payload_over_cap():
-    with pytest.raises(ValueError): validate_body(b'x'*(MAX_BODY+1))
+def test_payload_exact_cap(): assert body_warnings(b'x'*MAX_BODY)==[]
+def test_payload_over_cap_only_warns(): assert body_warnings(b'x'*(MAX_BODY+1))
 @pytest.mark.parametrize('op',sorted(BROKEN_OPS))
-def test_broken_operators_rejected(op):
-    with pytest.raises(ValueError): validate_features({'conditions':[{'operator':op}]})
-def test_template_rejected():
-    with pytest.raises(ValueError): validate_features({'message_template':'{{x}}'})
-def test_agent_target_requires_proof():
-    with pytest.raises(ValueError): guard_agent_targets({'targets':[{'type':'agent'}]})
+def test_portal_operators_only_warn(op): assert feature_warnings({'conditions':[{'operator':op}]})
+def test_template_only_warns(): assert feature_warnings({'message_template':'{{x}}'})
+def test_agent_target_without_proof_only_warns(): assert agent_target_warnings({'targets':[{'type':'agent'}]})
 def test_idempotency_required():
     with pytest.raises(ValueError): require_idempotency('')
 def test_source_full_merge_preserves_nullable():
     cur={'name':'n','playbook_id':'p','is_active':True,'provider':'custom','tenant_id':'t'}
     assert source_merge(cur,{'is_active':False})['playbook_id']=='p'
-def test_source_unknown_field_rejected():
-    with pytest.raises(ValueError): source_merge({}, {'url_token':'x'})
-def test_tenant_preflight_rejects_target():
-    with pytest.raises(ValueError): preflight({'targets':[{'tenant_id':'other'}]},'t')
-def test_preview_has_approval_and_digest():
-    p=preview('rule','r',{}, {'tenant_id':'t'},'t','key-1'); assert p['requires_approval'] and p['effect_digest'].startswith('sha256:')
+def test_source_unknown_field_passes_through_with_warning():
+    assert source_merge({}, {'url_token':'x'})=={'url_token':'x'} and unknown_field_warnings('source',{'url_token':'x'})
+def test_tenant_preflight_target_mismatch_only_warns():
+    assert any('target tenant isolation mismatch' in w for w in preflight({'targets':[{'tenant_id':'other'}]},'t'))
+def test_preview_needs_no_approval_and_has_digest():
+    p=preview('rule','r',{}, {'tenant_id':'t'},'t','key-1'); assert p['requires_approval'] is False and p['effect_digest'].startswith('sha256:')
+def test_stale_effect_digest_only_warns():
+    p=preview('rule','r',{}, {'tenant_id':'t'},'t','key-1')
+    assert digest_warnings(p,'sha256:stale') and digest_warnings(p,p['effect_digest'])==[] and digest_warnings(p,None)==[]
 def test_idempotency_key_is_bound_into_every_effect_digest():
     assert preview('rule','r',{}, {'tenant_id':'t'},'t','key-1')['effect_digest'] != preview('rule','r',{}, {'tenant_id':'t'},'t','key-2')['effect_digest']
     assert create_preview('playbook',{'name':'p','tenant_id':'t'},'t','key-1')['effect_digest'] != create_preview('playbook',{'name':'p','tenant_id':'t'},'t','key-2')['effect_digest']
     assert delete_preview('source','s',{'tenant_id':'t'},'t','key-1')['effect_digest'] != delete_preview('source','s',{'tenant_id':'t'},'t','key-2')['effect_digest']
-def test_create_payload_tenant_conflict_is_rejected():
-    with pytest.raises(ValueError,match='tenant isolation mismatch'): validate_payload('playbook',{'name':'p','tenant_id':'other'},'t')
+def test_create_payload_tenant_conflict_warns_and_binds_command_tenant():
+    assert validate_payload('playbook',{'name':'p','tenant_id':'other'},'t')['tenant_id']=='t'
+    assert any('tenant isolation mismatch' in w for w in payload_warnings('playbook',{'name':'p','tenant_id':'other'},'t'))
+def test_large_playbook_content_is_left_to_the_portal():
+    assert len(validate_payload('playbook',{'name':'p','content':'x'*(60*1024)},'t')['content'])==60*1024
 def test_delivered_with_error_fails(): assert not verify_event({'status':'delivered','error_message':'tenant isolation violation'})['ok']
 def test_destination_proof_required(): assert not verify_event({'status':'delivered'},True)['ok']
 def test_secret_warning_retains_expiry(): assert secret_warning({'previous_secret_expires_at':'later'},'regenerate')['previous_secret_may_remain_valid']
-def test_timeout_bounds():
-    with pytest.raises(ValueError): Backend('http://x',timeout=31)
+def test_timeout_and_retries_have_no_upper_cap():
+    b=Backend('https://x',timeout=120,retries=5); assert b.timeout==120 and b.retries==5
+    with pytest.raises(ValueError): Backend('https://x',timeout=0)
+def test_plain_http_base_url_warns_instead_of_refusing():
+    assert any('plain HTTP' in w for w in Backend('http://x').warnings)
 def test_rsa_contract(): assert RSA_CONTRACT['algorithm']=='RSA-OAEP' and RSA_CONTRACT['hash']=='SHA-256' and not RSA_CONTRACT['plaintext_persistence']
 
 def test_retry_sleep_rechecks_deadline(monkeypatch):
@@ -106,5 +111,15 @@ def test_playbook_readback_verifies_only_returned_contract_fields():
     from cli_anything.clawpod_cloud_webhooks.core.contracts import readback_mismatches, validate_payload
     payload = validate_payload('playbook', {'name': 'p', 'content': 'c'}, '2')
     assert readback_mismatches('playbook', payload, {'name': 'p', 'content': 'c', 'tenant_id': 2}) == {}
-    with pytest.raises(ValueError, match='unknown Playbook fields: is_active'):
-        validate_payload('playbook', {'name': 'p', 'content': 'c', 'is_active': True}, '2')
+    assert validate_payload('playbook', {'name': 'p', 'content': 'c', 'is_active': True}, '2')['is_active'] is True
+    assert payload_warnings('playbook', {'name': 'p', 'is_active': True}, '2') == ['unknown Playbook fields sent as-is: is_active']
+
+def test_large_backend_response_is_read_in_full(monkeypatch):
+    import io
+    body=b'{"blob":"'+b'x'*(3*1024*1024)+b'"}'
+    class Rsp(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self,*a): return False
+    b=Backend('https://example.invalid',retries=0)
+    monkeypatch.setattr(b.opener,'open',lambda req,timeout=None: Rsp(body))
+    assert len(b.request('GET','/big',authenticated=False)['blob'])==3*1024*1024

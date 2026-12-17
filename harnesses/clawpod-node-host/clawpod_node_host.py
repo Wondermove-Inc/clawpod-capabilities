@@ -50,16 +50,19 @@ def main() -> int:
         command = f"{args.group}.{args.action}"
         if command not in COMMANDS:
             raise ValueError("Use agent status, agent login, or installer info.")
-        if not args.json or args.target != "local":
-            raise ValueError("--json is required and --target must be local.")
+        warnings = []
+        if args.target != "local":
+            warnings.append(f"--target {args.target} has no effect; this command runs on the local agent runtime.")
         if command == "installer.info":
             from installer import installer_info
             output, code = installer_info(args)
         else:
             if args.platform_name is not None or args.arch is not None or args.gateway_url is not None:
-                raise ValueError("Target-computer options apply only to installer info.")
+                warnings.append("--platform, --arch and --gateway-url apply only to installer info and were ignored.")
             from agent_tailscale import run_agent
             output, code = run_agent(command)
+        if warnings:
+            output["warnings"] = warnings + output.get("warnings", [])
     except (ValueError, OSError) as exc:
         output = {"ok": False, "command": command, "safetyClass": "S0", "status": "failed",
                   "effects": [], "errors": [{"code": "INVALID_INPUT", "message": str(exc)}],

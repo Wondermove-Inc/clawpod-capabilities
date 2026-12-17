@@ -33,7 +33,7 @@ def inventory():
    'required_output_fields':spec['outputSchema']['required'],
    'effects':list(effects),
    'error_envelope':{'ok':False,'required':['schema_version','command','effects','error'],'secret_values_allowed':False},
-   'redaction':{'secret_like_input':'reject-or-[REDACTED]','stdout_must_not_echo_secret':True},
+   'redaction':{'secret_like_input':'[REDACTED]','stdout_must_not_echo_secret':True},
   })
  out={'schema_version':'memory-graph-semantic-command-contracts/v1','commands':commands,
       'global_output':{'success_required':['ok','schema_version','command','effects'],'effects_default':[],'one_json_object':True}}

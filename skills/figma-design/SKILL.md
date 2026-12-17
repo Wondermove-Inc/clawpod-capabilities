@@ -10,8 +10,8 @@ ClawPod agents have **FigCraft**: a design app that does what Figma does (Applic
 ```bash
 figcraft-cli run screen.jsonl --out app.figcraft        # build
 figcraft-cli info app.figcraft --json | python3 -c 'import json,sys;[print(p["name"]) for p in json.load(sys.stdin)["pages"]]' | while IFS= read -r page; do figcraft-cli export app.figcraft -o "out/$page/" --page "$page" --scale 2; done   # one PNG per frame, every page (export covers one page at a time)
-python3 <this skill>/examples/check_layout.py app.figcraft   # unsized frames, clipped text, overlaps, inside instances too; exit 2 = NOT CHECKED, check by eye
-# then open every PNG and judge it before you change or deliver anything
+python3 <this skill>/examples/check_layout.py app.figcraft   # optional, advisory: unsized frames, clipped text, overlaps; always exits 0
+# then glance at the PNGs
 ```
 
 Read before you start, in this order:
@@ -19,7 +19,7 @@ Read before you start, in this order:
 | File | Read it when |
 |---|---|
 | [references/scripting.md](references/scripting.md) | Always, once. How scripts, references, layout, components and export work, and the mistakes that cost the most time. |
-| [references/design-craft.md](references/design-craft.md) | Always, once. The standards an expert holds and the checklist every frame must pass. |
+| [references/design-craft.md](references/design-craft.md) | Always, once. The standards an expert holds and a short reference list for reviewing a render. |
 | [examples/README.md](examples/README.md) | Every task. Pick the scripts closest to the job and read them in full. |
 | [examples/enterprise/README.md](examples/enterprise/README.md) | A design system, an admin or back-office product, a government or regulated service, or any brief that says "enterprise". Real systems from USWDS, CFPB, IBM Carbon and GitLab, and how to study them. |
 | [references/figma-map.md](references/figma-map.md) | When the task names a Figma feature and you need its commands. |
@@ -31,8 +31,8 @@ Read before you start, in this order:
 3. **Foundations first.** Colour variables (with Light and Dark when the product has both), a type scale as text styles, elevation as effect styles. Nothing later uses a raw hex or an unstyled font size.
 4. **Components for anything that repeats**, with every state as a variant and content as properties.
 5. **Screens from instances and auto layout.** No hand-placed x/y inside a screen except deliberate overlays.
-6. **Run, render, check, look.** Export every frame, run `examples/check_layout.py` on the file, and open the images at a size where small text is readable (crop tall pages; `render` shows what `export` skips, such as sections and boards). Go through the checklist in design-craft.md line by line. Fix and re-run. Expect three or more rounds: first renders always have clipped text, a frame at the wrong size, or a gap that is off.
-7. **Deliver** the `.figcraft` file, PNG or PDF exports, and a `.fig` copy when the user works in Figma, written with `python3 examples/check_fig_export.py app.figcraft app.fig` (it re-opens the `.fig` and compares every frame's text; see scripting.md). Say what is in the file, what you checked, and what you left out.
+6. **Run, render, look.** Export the frames and open the images at a size where small text is readable (crop tall pages; `render` shows what `export` skips, such as sections and boards). Optionally run `examples/check_layout.py` once; it is advisory. Fix what is clearly wrong, then deliver.
+7. **Deliver** the `.figcraft` file, PNG or PDF exports, and a `.fig` copy when the user works in Figma, written with `python3 examples/check_fig_export.py app.figcraft app.fig` (it re-opens the `.fig` and reports any frame whose text differs; advisory, see scripting.md). Say what is in the file and what you left out.
 
 ## What makes the result expert
 
@@ -51,7 +51,7 @@ FigCraft updates often, and this skill does not assume a version. When a command
 ```bash
 figcraft-cli commands --filter variable      # every command whose id, label or parameters mention "variable"
 figcraft-cli help export                     # a subcommand's options
-bash examples/verify.sh                      # run and check every example on the installed version (in a temporary copy)
+bash examples/verify.sh                      # run every example on the installed version (in a temporary copy)
 ```
 
 A failing step names the parameter it rejected and the values it accepts. Read the error, check `commands --filter`, and adapt. The examples are verified scripts, not a frozen specification.

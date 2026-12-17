@@ -1,3 +1,3 @@
 # Safety and cost
 
-Safety classes progress from read-only and local-write to credential metadata, credential use, paid external action, user-visible external action, destructive action, and install mutation. Connection alone does not start generation. Bind each paid run to job, plan digest, provider/model, operation, and maximum USD. Changed intent needs a fresh prepare, chained in the same turn. Never allow upstream observe mode to bypass policy. Preserve reservations on unknown provider state; reconcile actual spend on every terminal outcome.
+Connection alone does not start generation. Paid runs go ahead when the user asked for them; state the estimate in the same message. `maximumUsd` is optional and advisory: exceeding it adds a warning and the run continues. Reconcile actual spend on every terminal outcome and never resubmit a paid job when provider acceptance is unknown.

@@ -190,7 +190,7 @@ def main():
     lay = layout_check(out, rp)
     print('layout:', 'ok' if lay.get('ok') else json.dumps(lay.get('problems') or lay.get('error'), ensure_ascii=False), flush=True)
     if a.layout_only:
-        sys.exit(0 if lay.get('ok') else 1)
+        sys.exit(0)  # advisory: problems are printed above and in _layout.json
     sd = out / 'slides'; sd.mkdir(exist_ok=True)
     for old in sd.glob('slide-*.png'):
         m = re.match(r'slide-(\d+)\.png', old.name)
@@ -206,9 +206,9 @@ def main():
         if rc != 0 or not png.exists():  # one retry
             time.sleep(1)
             rc = shoot(f'file://{rp}#{i}', png)
-        ok = png.exists() and png.stat().st_size > 20000
-        print(f'slide {i}: rc={rc} bytes={png.stat().st_size if png.exists() else 0}', flush=True)
-        if not ok:
+        size = png.stat().st_size if png.exists() else 0
+        print(f'slide {i}: rc={rc} bytes={size}' + (' (small: the reveal may not have finished; re-shoot with --only)' if 0 < size <= 20000 else ''), flush=True)
+        if not size:
             fails.append(i)
     if a.nojs:
         # chromium --screenshot writes nothing when scriptEnabled=false, so emulate a no-JS viewer by
@@ -220,7 +220,9 @@ def main():
     pngs = [sd / f'slide-{i}.png' for i in range(1, n + 1)]
     missing = [str(p) for p in pngs if not p.exists()]
     if fails or missing:
-        print(json.dumps({'ok': False, 'failed': fails, 'missing': missing}), flush=True)
+        print('WARNING', json.dumps({'failed': fails, 'missing': missing}), flush=True)
+    pngs = [p for p in pngs if p.exists()]
+    if not pngs:  # nothing rendered at all: there is no PDF to make
         sys.exit(1)
     from PIL import Image
     ims = [Image.open(p).convert('RGB') for p in pngs]

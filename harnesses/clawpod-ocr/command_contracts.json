@@ -91,18 +91,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -235,18 +232,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -379,18 +373,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -523,18 +514,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -667,18 +655,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -811,18 +796,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -955,18 +937,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -1099,18 +1078,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -1243,18 +1219,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -1387,18 +1360,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -1531,18 +1501,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -1675,18 +1642,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -1819,18 +1783,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -1963,18 +1924,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -2107,18 +2065,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -2251,18 +2206,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -2395,18 +2347,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -2539,18 +2488,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -2683,18 +2629,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -2827,18 +2770,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -2971,18 +2911,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -3115,18 +3052,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -3259,18 +3193,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -3403,18 +3334,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -3547,18 +3475,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -3691,18 +3616,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -3837,18 +3759,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false
@@ -3986,18 +3905,15 @@
           },
           "jobIds": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 6550
+            "minLength": 1
           },
           "securityLabel": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "minLength": 1
           },
           "documentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "minLength": 1
           }
         },
         "additionalProperties": false,

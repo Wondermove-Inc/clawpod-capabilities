@@ -1,8 +1,8 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.9",
-  "description": "Create TTL-bounded accountless Cloudflare Quick Tunnel previews for loopback-only local services.",
+  "version": "0.1.10",
+  "description": "Create TTL-bounded accountless Cloudflare Quick Tunnel previews for local services.",
   "descriptionI18n": {
     "ko": "localhost에서 실행 중인 페이지·앱·데모에 Cloudflare 계정 없이 임시 공개 URL이 필요할 때 사용합니다. 운영 서비스 호스팅에는 쓰지 않으며, ClawPod 웹훅 설정은 clawpod-cloud-webhooks를 사용합니다."
   },
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "cloudflare-quick-tunnel-preview",
-    "version": "0.1.8"
+    "version": "0.1.9"
   },
   "descriptionSource": "skill-frontmatter"
 }

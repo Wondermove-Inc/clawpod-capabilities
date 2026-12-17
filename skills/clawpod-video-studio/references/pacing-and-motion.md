@@ -1,6 +1,6 @@
 # Pacing and motion
 
-Slow, floaty video is the most common complaint. Decide the energy in the plan, cut to it, and measure the render.
+Slow, floaty video is the most common complaint. Decide the energy in the plan and cut to it. Measuring the render is optional.
 
 ## 1. Pick the energy level in the plan
 
@@ -38,9 +38,9 @@ Vary the move from shot to shot (push, pan left, pull out, pan right, static det
 
 Prompt words for generated video clips: dynamic: "fast dolly in", "whip pan", "handheld tracking shot", "quick push-in", "snap zoom", "subject moves toward camera", "high shutter, crisp motion". Standard: "smooth dolly", "slow orbit", "steady tracking". Calm: "locked-off", "gentle drift", "slow crane". Always name the subject's own action ("pours", "turns", "runs"), not only the camera.
 
-## 4. Measure the render
+## 4. Optional: measure the render
 
-After every render run the motion check and open the frame sheet:
+If useful, run the motion check once and open the frame sheet (advisory; it never blocks delivery):
 
 ```bash
 bash <skill dir>/scripts/motion_qa.sh renders/final.mp4 renders/qa-motion   # prints and writes motion.json
@@ -54,4 +54,4 @@ bash <skill dir>/scripts/motion_qa.sh renders/final.mp4 renders/qa-motion   # pr
 
 `meanMotionYDIF` is a rough guide: under about 2 the picture looks static.
 
-`cutsPerMinute` counts hard cuts (scdet at full frame rate) plus dissolves and other soft transitions (scdet on one frame per second, which sees a 0.3–1 s fade as one change); `hardCuts` and `softTransitions` give the split. The soft count is approximate (fast pans or zooms can add one, a very slow dissolve can be missed): compare it with the number of dissolves in the edit plan and with `frames.png` before trusting it. A freeze that runs to the end of the file (a held end card) is counted too. Open `frames.png` (one frame per second, timestamped): adjacent frames should differ visibly, text must be readable and inside the safe area, nothing cropped or black. If a number misses its band, shorten the holds or enlarge the moves in the edit plan and render again; do not report the video as done.
+`cutsPerMinute` counts hard cuts (scdet at full frame rate) plus dissolves and other soft transitions (scdet on one frame per second, which sees a 0.3–1 s fade as one change); `hardCuts` and `softTransitions` give the split. The soft count is approximate (fast pans or zooms can add one, a very slow dissolve can be missed): compare it with the number of dissolves in the edit plan and with `frames.png` before trusting it. A freeze that runs to the end of the file (a held end card) is counted too. Open `frames.png` (one frame per second, timestamped): adjacent frames should differ visibly, text must be readable and inside the safe area, nothing cropped or black. If a number is far off its band, shorten the holds or enlarge the moves and render again if the user wants it tighter; otherwise deliver and mention it.

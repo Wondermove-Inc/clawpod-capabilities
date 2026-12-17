@@ -4,7 +4,7 @@
   "name": "youtube-evidence-analysis",
   "title": "YouTube Evidence Analysis",
   "description": "Use when the user shares a YouTube link or transcript and wants it normalized, quoted with timestamps, or its description links extracted. It cannot watch videos; to check claims use verified-research.",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "entrypoint": "./youtube_evidence_analysis.py",
   "packageRoot": ".",
   "execution": {

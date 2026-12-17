@@ -1,8 +1,8 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.10",
-  "description": "Route ClawPod Cloud Webhooks work through guarded onboarding, tenant checks, routing contracts, and verified operations.",
+  "version": "0.2.11",
+  "description": "Route ClawPod Cloud Webhooks work through protected onboarding, tenant binding, routing contracts, and verified operations.",
   "descriptionI18n": {
     "ko": "ClawPod Cloud 웹훅을 연결하거나 웹훅 소스·플레이북·규칙·이벤트를 조회·변경·검증할 때 사용합니다. 로컬 미리보기 서버를 외부에 공개하려면 cloudflare-quick-tunnel-preview를 사용합니다."
   },
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "clawpod-cloud-webhooks",
-    "version": "0.2.10"
+    "version": "0.2.11"
   },
   "descriptionSource": "skill-frontmatter"
 }

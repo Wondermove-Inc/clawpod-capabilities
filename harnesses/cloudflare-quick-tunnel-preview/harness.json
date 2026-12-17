@@ -4,7 +4,7 @@
   "name": "cloudflare-quick-tunnel-preview",
   "title": "Cloudflare Quick Tunnel Preview",
   "description": "Use when the user wants a temporary public URL for a page, app, or demo running on localhost, without a Cloudflare account. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "entrypoint": "./cloudflare_quick_tunnel_preview.py",
   "packageRoot": ".",
   "execution": {
@@ -13,7 +13,7 @@
     "requiresJson": true
   },
   "whenToUse": [
-    "Expose this loopback preview temporarily",
+    "Expose this local preview temporarily",
     "Start an accountless Quick Tunnel",
     "Stop the temporary preview tunnel"
   ],
@@ -67,6 +67,9 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array"
           }
         },
         "additionalProperties": false
@@ -134,6 +137,9 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array"
           }
         },
         "additionalProperties": false
@@ -234,6 +240,9 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array"
           }
         },
         "additionalProperties": false
@@ -325,6 +334,9 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array"
           }
         },
         "additionalProperties": false
@@ -381,6 +393,9 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array"
           }
         },
         "additionalProperties": false

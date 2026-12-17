@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Use when the user wants a Word document (.docx or .dotx) created, read, or edited: reports, memos, letters, tables of contents, tracked changes, comments, or images. For HWP or HWPX documents use hwp-desktop.",
   "descriptionI18n": {
     "ko": "Word 문서(.docx·.dotx)를 만들거나 읽거나 편집할 때 사용합니다: 보고서, 메모, 서신, 목차, 변경 내용 추적, 메모, 이미지. HWP·HWPX 문서는 hwp-desktop을 사용합니다."

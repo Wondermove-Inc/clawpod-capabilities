@@ -4,7 +4,7 @@
   "name": "notion",
   "title": "notion",
   "description": "Use when the user wants Notion pages, databases, comments, files, or webhooks read or written, or a Notion workspace connected. For Confluence pages use atlassian.",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "entrypoint": "./notion.py",
   "packageRoot": ".",
   "whenToUse": [
@@ -18,14 +18,14 @@
     "personal-access-token",
     "oauth-planning",
     "protected-onboarding-verification",
-    "allowlisted-writes",
-    "guarded-writes",
+    "allowed-roots-advisory",
+    "one-call-writes",
     "webhook-verification",
     "resumable-minimal-intervention-onboarding",
     "mockable-browser-desktop-adapter",
     "protected-secret-capture-handoff",
     "confined-private-onboarding-state",
-    "guarded-single-part-file-transfer"
+    "single-part-file-transfer"
   ],
   "authModel": {
     "type": "bearer-token-protected-injection",
@@ -7898,7 +7898,7 @@
       ]
     },
     "file_upload.send": {
-      "description": "Guarded authenticated single-part multipart/form-data transfer to /file_uploads/{id}/send.",
+      "description": "Authenticated single-part multipart/form-data transfer to /file_uploads/{id}/send.",
       "baseArgv": [
         "file_upload.send"
       ],
@@ -7911,7 +7911,6 @@
         "type": "object",
         "required": [
           "id",
-          "transferRoot",
           "sourcePath"
         ],
         "properties": {
@@ -8019,7 +8018,7 @@
           "type": "option",
           "flag": "--transfer-root",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "sourcePath",

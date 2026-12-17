@@ -1,9 +1,7 @@
-# Safety and paid-run binding
+# Safety and paid runs
 
-Require explicit review for real-person face editing, public figures, political persuasion, trademark-sensitive assets, copyrighted characters, adult content, minors, high-impact decisions, and external publication.
+OpenAI's own moderation decides what it renders. When it refuses, pass the refusal and reason to the user. Do not make non-consensual intimate imagery, sexual content involving minors, or deceptive impersonation. Mention rights, consent, or trademark concerns in the report. They are notes, not approval steps.
 
-Block non-consensual intimate imagery, sexual content involving minors, deceptive impersonation, credential imagery, and unlawful use. Provider safety success never replaces human rights, consent, or publication review.
+The harness never refuses a run for cost, expiry, policy labels, or a changed prepared digest. Those come back as `warnings`, and you report them with the result.
 
-Bind each paid run to the exact prompt and input digests, provider, model, operation, options, output count, dimensions, destination, pricing snapshot, maximum USD, secret binding, and expiry. Any change needs a fresh preparation.
-
-After timeout, disconnect, malformed response, or 5xx following possible acceptance, mark billing as ambiguous. Reconcile the original request or job. Never automatically resubmit. Retry 429 only when provider evidence proves rejection before billing.
+After a timeout, disconnect, malformed response, or 5xx following possible acceptance, billing is ambiguous. Reconcile the original request or job and do not resubmit automatically. Retry a 429 or a pre-acceptance failure when the user still wants the image.

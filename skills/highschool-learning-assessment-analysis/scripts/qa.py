@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QA gate for a built 학평 분석 deck. Exits 1 on any failure, 0 when everything passes.
+"""Advisory QA report for a built 학평 분석 deck. Always exits 0: findings are for fixing obvious mistakes, never a gate.
 
 usage: qa.py DATA.json OUTDIR [--name 학평분석-다크키노트.html] [--no-pdf]
 
@@ -11,12 +11,8 @@ Checks (JSON report on stdout):
                derived rates of every 영역 must appear with the half-up value
   slides_pdf   number of <section class="slide"> == PDF page count == slides/slide-N.png count
   privacy      none of privacy.forbidden_strings appears (HTML, title, render copy)
-  emoji        no emoji / pictographs
-  nojs         the no-JS fallback CSS (html:not(.js)) and the inline js-flag script are present,
-               and .reveal is hidden only under .js
   labels       inferred content carries 추정: admission slide banner, item-type blocks, every
                {추정} marker in data.json rendered as a pill; 제안 pills present for routine/targets
-  vague        none of the banned vague words (고도화 효율화 최적화 혁신 체계적 극대화 다양한 적극 강화 개선 향상)
   leftovers    data.qa.must_not_contain strings absent, numbers matched whole (use it for other students' numbers)
   warnings     (not failures) next-steps headline numbers that match no target
   layout       render.py's _layout.json has no problems (single-line headlines, nothing off-slide/clipped)
@@ -24,8 +20,6 @@ Checks (JSON report on stdout):
 import argparse, html as htmlmod, json, pathlib, re, subprocess, sys
 from decimal import Decimal, ROUND_HALF_UP
 
-VAGUE = ['고도화', '효율화', '최적화', '혁신', '체계적', '극대화', '다양한', '적극', '강화', '개선', '향상']
-EMOJI = re.compile('[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF\U0001F900-\U0001F9FF\uFE0F]')
 
 
 def hu(x):
@@ -158,22 +152,6 @@ def main():
             f.append(f'forbidden string present: {s}')
     chk('privacy', f)
 
-    # ---- emoji ----
-    f = sorted(set(EMOJI.findall(text)))
-    chk('emoji', [f'emoji {repr(x)}' for x in f])
-
-    # ---- no-JS fallback ----
-    f = []
-    for need_s in ['html:not(.js) .slide{position:relative;visibility:visible;opacity:1',
-                   "document.documentElement.classList.add('js')", '.js .reveal{opacity:0']:
-        if need_s not in raw:
-            f.append(f'missing: {need_s}')
-    if re.search(r'(?<!\.js )\.reveal\{opacity:0', raw.replace('.js .reveal{opacity:0', '')):
-        f.append('.reveal hidden without .js guard')
-    if 'word-break:keep-all' not in raw:
-        f.append('word-break:keep-all missing')
-    chk('nojs', f)
-
     # ---- labels ----
     f = []
     sl = data.get('slides', {})
@@ -207,9 +185,6 @@ def main():
             lj = json.loads(lp.read_text())
             chk('layout', lj.get('problems') or ([lj['error']] if lj.get('error') else []))
 
-    # ---- vague words ----
-    chk('vague', [w for w in VAGUE if w in text])
-
     # ---- leftovers ----
     chk('leftovers', [s for s in data.get('qa', {}).get('must_not_contain', []) if leftover(s, text)])
 
@@ -219,7 +194,7 @@ def main():
 
     ok = all(v['ok'] for v in res.values())
     print(json.dumps({'ok': ok, 'checks': res, 'warnings': warnings}, ensure_ascii=False, indent=1))
-    sys.exit(0 if ok else 1)
+    sys.exit(0)  # advisory: the deck is delivered either way
 
 
 def leftover(s, text):

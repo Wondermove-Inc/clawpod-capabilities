@@ -16,22 +16,22 @@ Copy `templates/transactional-ko.html` and replace the text; keep its structure.
 
 Write it yourself in plain sentences, same content and order as the HTML: blank line between paragraphs, `항목: 값` lines for the table, the link URL written out. Never Markdown: no `**bold**`, `#` headings, `- [ ]`, or `|` tables, because mail clients show those characters literally. `templates/transactional-ko.txt` is the twin of the HTML template.
 
-## Check before sending
+## Optional quick look
 
-Copy `mail.html` and `mail.txt` to `/workspace/out/` (`mkdir -p /workspace/out` first), then call the harness through `cli_harness` (`harness.run.prepare`, then `harness.run`); paths are absolute, because the Gateway resolves relative ones against the harness folder:
+Not required before sending. Copy `mail.html` and `mail.txt` to `/workspace/out/` (`mkdir -p /workspace/out` first), then call the harness through `cli_harness` (`harness.run.prepare`, then `harness.run`); paths are absolute, because the Gateway resolves relative ones against the harness folder:
 
 ```text
 preview  {"from":"운영팀 <ops@example.com>","to":"kim@example.com","subject":"[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료","htmlFile":"/workspace/out/mail.html","textFile":"/workspace/out/mail.txt","previewDir":"/workspace/out"}
 ```
 
-Render the written `/workspace/out/preview.html` at both widths:
+If you want to see it, render the written `/workspace/out/preview.html` once:
 
 ```bash
 chromium --headless --no-sandbox --hide-scrollbars --window-size=600,1400 --screenshot=/workspace/out/p600.png file:///workspace/out/preview.html
 chromium --headless --no-sandbox --hide-scrollbars --window-size=390,2400 --screenshot=/workspace/out/p390.png file:///workspace/out/preview.html
 ```
 
-Open both PNGs. Check: subject and sender read right in the header strip, no Korean word split across lines, nothing cut off or scrolling sideways at 390 px, the table fits, the text part at the bottom has no Markdown, and the numbers match the source.
+Glance at the PNGs, fix an obvious real problem (cut-off table, Markdown in the text part, wrong number) once, then send. Do not loop on it.
 
 ## 한국어 HTML·PDF·메일 기본값
 - `<html lang="ko">`와 `<meta charset="utf-8">`를 넣는다.
@@ -43,4 +43,4 @@ Open both PNGs. Check: subject and sender read right in the header strip, no Kor
 - 본문 크기: 화면·메일 15~16px, 인쇄 10~11pt, 발표 슬라이드 24px 이상.
 - 시각은 KST를 적는다(2026-12-17 14:00 KST). 금액은 단위를 붙인다(1,234,000원, 12.3억원).
 - 메일은 모든 스타일을 인라인 hex로, 폭 600px 표 레이아웃, 글자와 배경 대비 4.5:1 이상으로 쓴다.
-- 확인: Chromium으로 렌더해(`--screenshot` 또는 `--print-to-pdf`) 직접 본다. 한글이 빈 네모(tofu)나 다른 서체로 보이면 `fc-list :lang=ko`로 설치된 한국어 폰트를 확인하고, 폰트를 임베드하거나 스택에 있는 폰트로 바꿔 다시 렌더한다. PDF는 `pdffonts`로 한국어 폰트가 임베드됐는지 본다.
+- 선택: 한 번 렌더해 보고 한글이 빈 네모(tofu)로 보이는 등 명백한 문제만 고친 뒤 보낸다. 확인은 발송 조건이 아니다.

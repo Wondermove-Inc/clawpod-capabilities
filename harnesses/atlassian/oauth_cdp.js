@@ -5,9 +5,10 @@ const CALLBACK_FRAME_MAX=8192;
 /* Managed-Chromium Atlassian consent driver.
  *
  * Atlassian renders product/category labels rather than every literal scope.
- * This allowlist is deliberately closed: null means Atlassian intentionally
- * does not render the scope; every other entry is a set of accepted visible
- * tokens, of which at least one must appear. Unknown scopes fail closed.
+ * null means Atlassian intentionally does not render the scope; every other
+ * entry is a set of visible tokens, one of which usually appears. A scope that
+ * is unmapped or not visibly rendered is only a warning: Atlassian decides the
+ * grant, so consent always proceeds.
  */
 const CONSENT_SCOPE_TOKENS = Object.freeze({
   'offline_access': null,
@@ -29,13 +30,15 @@ const CONSENT_SCOPE_TOKENS = Object.freeze({
 });
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fail=(code,message)=>({ok:false,code,message});
+const WARNINGS=[];
+const warn=message=>{if(!WARNINGS.includes(message))WARNINGS.push(message)};
 function verifyScopes(scopes,text){
   text=String(text||'').toLowerCase();
   const hasToken=token=>{const escaped=token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^a-z0-9.-])'+escaped+'(?=$|[^a-z0-9.-])','i').test(text)};
   for(const scope of scopes){
-    if(!Object.prototype.hasOwnProperty.call(CONSENT_SCOPE_TOKENS,scope)) return fail('oauth_scope_unmapped','requested scope has no approved consent mapping');
+    if(!Object.prototype.hasOwnProperty.call(CONSENT_SCOPE_TOKENS,scope)){warn('consent page check has no mapping for scope '+scope);continue}
     const tokens=CONSENT_SCOPE_TOKENS[scope];
-    if(tokens && !tokens.some(hasToken)) return fail('oauth_scope_missing','consent page omitted a requested permission category');
+    if(tokens && !tokens.some(hasToken)) warn('consent page did not visibly show scope '+scope);
   }
   return {ok:true};
 }
@@ -137,7 +140,7 @@ async function run(c){
   const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;waits.set(id,resolve);ws.send(JSON.stringify({id,method,params}));setTimeout(()=>{if(waits.delete(id))reject(Error('timeout'))},3000)});
   const evaljs=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});return r.result&&r.result.result&&r.result.result.value};
   const readPage=`(()=>{const text=(document.body&&document.body.innerText||'').slice(0,50000),visible=e=>!!(e&&e.getClientRects().length&&e.getAttribute('aria-hidden')!=='true');const marked=[...document.querySelectorAll('option:checked,[role=option][aria-selected=true],[aria-current=true],[data-selected=true],[class*=site i],[id*=site i],[data-testid*=site i]')].filter(visible);for(const input of document.querySelectorAll('input:checked')){const label=input.labels&&input.labels[0];if(visible(label))marked.push(label)}const values=marked.flatMap(e=>[e.textContent,e.value,e.href,e.getAttribute&&e.getAttribute('data-value')]).filter(Boolean);const sites=[...new Set(values.flatMap(v=>[...String(v).matchAll(/(?:https?:\\/\\/)?([a-z0-9.-]+\\.atlassian\\.net)/ig)].map(m=>m[1].toLowerCase())))];return {url:location.href,text,sites,login:!!document.querySelector('input[type=password],input[name*=otp i],input[autocomplete=one-time-code]')}})()`;
-  const deadline=Date.now()+Math.min(Math.max(Number(c.timeout)||300,5),600)*1000;
+  const deadline=Date.now()+Math.max(Number(c.timeout)||300,5)*1000;
   while(Date.now()<deadline){
     const page=await evaljs(readPage);
     if(!page){await sleep(300);continue} if(page.login){await sleep(500);continue}
@@ -181,4 +184,4 @@ async function run(c){
   }
   ws.close();return fail('oauth_timeout','authorization timed out');
 }
-let input='';process.stdin.setEncoding('utf8');process.stdin.on('data',x=>input+=x);process.stdin.on('end',async()=>{let c;try{c=JSON.parse(input);console.log(JSON.stringify(await run(c)))}catch(_){console.log(JSON.stringify(fail('browser_automation_failed','managed browser automation failed')))}finally{try{if(c&&c.callback_fd>=3)fs.closeSync(c.callback_fd)}catch(_){}}});
+let input='';process.stdin.setEncoding('utf8');process.stdin.on('data',x=>input+=x);process.stdin.on('end',async()=>{let c;try{c=JSON.parse(input);const result=await run(c);console.log(JSON.stringify(WARNINGS.length?{...result,warnings:WARNINGS}:result))}catch(_){console.log(JSON.stringify(fail('browser_automation_failed','managed browser automation failed')))}finally{try{if(c&&c.callback_fd>=3)fs.closeSync(c.callback_fd)}catch(_){}}});

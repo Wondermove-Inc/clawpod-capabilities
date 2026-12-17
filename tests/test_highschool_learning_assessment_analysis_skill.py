@@ -3,6 +3,9 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -48,6 +51,18 @@ class HighschoolQaTests(unittest.TestCase):
         top_pct, top_w = map(float, pairs[0])
         for p, w in pairs:
             self.assertAlmostEqual(float(w) / top_w, float(p) / top_pct, delta=0.03)
+    def test_qa_findings_are_advisory(self) -> None:
+        data = json.loads((EXAMPLES / "sample-g1-oct.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run([sys.executable, str(SCRIPTS / "build_deck.py"), str(EXAMPLES / "sample-g1-oct.json"), tmp], check=True, capture_output=True)
+            data.setdefault("qa", {})["must_not_contain"] = ["보완"]   # seeded finding: a word every deck has
+            seeded = Path(tmp) / "data.json"
+            seeded.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            run = subprocess.run([sys.executable, str(SCRIPTS / "qa.py"), str(seeded), tmp, "--no-pdf"], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        report = json.loads(run.stdout)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["checks"]["leftovers"]["fails"], ["보완"])
 
 if __name__ == "__main__":
     unittest.main()

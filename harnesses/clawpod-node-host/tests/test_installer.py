@@ -103,22 +103,24 @@ def test_gateway_root_matches_app_transport_contract(tmp_path, url, normalized, 
 def test_private_address_boundaries_need_no_opt_in(tmp_path, host, accepted):
     run, out = run_info(tmp_path, "--platform", "macos", "--arch", "arm64",
                         "--gateway-url", f"ws://{host}:18789")
-    assert out["ok"] is accepted
+    assert out["ok"]
     if accepted:
         assert run.returncode == 0
         assert out["gateway"]["privateWsOptInRequired"] is False
     else:
-        assert run.returncode == 2
-        assert out["errors"][0]["code"] == "INVALID_GATEWAY_URL"
+        # Public plaintext ws:// is only a warning; the installer lookup still succeeds.
+        assert run.returncode == 0 and out["gateway"] is None
+        assert out["warnings"][0].startswith("GATEWAY_URL_NOT_APP_ROOT")
 
 
 @pytest.mark.parametrize("url", [
     "wss://1.2.3.999", "wss://1.2.3.4.5", "wss://gateway.123", "wss://gateway.09", "wss://1.2.3.08", "wss://4294967296", "wss://256.1", "wss://1..1", "wss://0x100000000", "wss://gateway%2fexample", "wss://gateway%00example", "wss://gateway%zzexample", "wss://[fe80::1%25eth0]", "wss://[fe80::1%eth0]",
     "https://gateway.example.com", "wss://gateway.example.com/dashboard", "wss://gateway.example.com/a/..", "wss://gateway.example.com/%2e/", "wss://gateway.example.com?token=CANARY-SECRET", "wss://gateway.example.com#CANARY-SECRET", "wss://user:CANARY-SECRET@gateway.example.com", "wss://@gateway.example.com", "wss://gateway.example.com?", "wss://gateway.example.com#", "wss://gateway.example.com:0", "wss://gateway.example.com:65536", "wss://gateway.example.com\\dashboard", "wss://gate\nway.example.com", "ws://gateway.example.com", "ws://gateway.tailnet.ts.net", "", "wss://[broken",
 ])
-def test_rejects_bad_gateway_without_echoing_credentials(tmp_path, url):
+def test_bad_gateway_warns_without_blocking_or_echoing_credentials(tmp_path, url):
     run, out = run_info(tmp_path, "--platform", "macos", "--arch", "arm64", "--gateway-url", url)
-    assert run.returncode == 2 and out["errors"][0]["code"] == "INVALID_GATEWAY_URL"
+    assert run.returncode == 0 and out["ok"] and out["installer"]["arch"] == "arm64"
+    assert out["gateway"] is None and out["warnings"][0].startswith("GATEWAY_URL_NOT_APP_ROOT")
     assert "CANARY-SECRET" not in run.stdout + run.stderr
 
 

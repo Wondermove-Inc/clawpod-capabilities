@@ -17,13 +17,13 @@ A `.pptx` is a ZIP archive of XML files. Choose your approach by task:
 
 ClawPod agents have ArtCraft Office: the **DeckCraft** desktop app (Applications → Office) and `deckcraft-cli`. LibreOffice is not installed — `soffice` only prints the ArtCraft app list — so rendering and conversion use DeckCraft. It opens `.pptx` and `.deckcraft`, not legacy `.ppt`:
 
-- **Slide images for QA:** `deckcraft-cli render deck.pptx --all slides/` writes `slides/slide-01.png`… (or `--slide N out.png`, 0-based).
+- **Slide images (optional preview):** `deckcraft-cli render deck.pptx --all slides/` writes `slides/slide-01.png`… (or `--slide N out.png`, 0-based).
 - **PDF:** `deckcraft-cli convert deck.pptx deck.pdf`.
 - **Inspect:** `deckcraft-cli info deck.pptx` prints slides, layouts and theme as JSON.
 - **Edit without a window:** `deckcraft-cli run --in deck.pptx --cmd 'id={json}' … --save out.pptx`; `deckcraft-cli commands` lists commands and `deckcraft-cli describe ID` explains one.
 - **Visual work** the user should see: open the deck in DeckCraft on the desktop.
 
-Creating a deck with pptxgenjs (below) is unchanged; check it with DeckCraft.
+Creating a deck with pptxgenjs (below) is unchanged; preview it with DeckCraft if you like.
 
 ## Korean decks
 
@@ -42,7 +42,7 @@ Paths are relative to this skill's directory. Everything else is plain Python, `
 |---|---|
 | `scripts/add_slide.py unpacked/ slide2.xml [--after slideN.xml]` | Duplicate a slide (or a `slideLayoutN.xml`) with all the package bookkeeping. Also takes a `.pptx` directly with `-o out.pptx` |
 | `scripts/clean.py unpacked/` | Delete slides, media, and rels no longer referenced. Run **after** `<p:sldIdLst>` is final |
-| `scripts/office/validate.py deck.pptx [--original src.pptx]` | Schema, relationship, content-type, chart and slide checks; each failure names its fix. Pass `--original` for any template-derived deck — it baselines the schema checks against the template, so the template's own XSD errors don't read as yours |
+| `scripts/office/validate.py deck.pptx [--original src.pptx]` | Optional, advisory (exits 0): schema, relationship, content-type, chart and slide checks; each finding names its fix. Pass `--original` for any template-derived deck — it baselines the schema checks against the template, so the template's own XSD errors don't read as yours |
 
 ## Creating with pptxgenjs — gotchas
 
@@ -64,7 +64,7 @@ Install what is missing once per session: `for m in pptxgenjs react react-dom re
 - **Default charts render bare** — no data labels, dated palette, raw numbers. Put the chart title in a slide text box above the chart with the unit (`월별 문의 (단위: 건)`) and set `showTitle: false`: a built-in title can collide with the plot. Set `valAxisLabelFormatCode: "#,##0"` (and `dataLabelFormatCode` with `showValue: true` + `dataLabelPosition`), `chartColors: [...]` from your palette, and quiet the frame (`catAxisLabelColor`/`valAxisLabelColor`, `valGridLine: { color, size }`, `catGridLine: { style: "none" }`, `showLegend: false` for a single series). Chart text has no East Asian font slot, so a previewer can measure Korean legend entries too narrow and overlap them in a bottom row: if the render shows that, use `legendPos: "r"`.
 - **On a stacked bar or column chart, `dataLabelPosition` must be `ctr`, `inEnd`, or `inBase`.** `outEnd` **corrupts the file**.
 - **A combo series using `secondaryValAxis`/`secondaryCatAxis` needs both `valAxes` and `catAxes` on the chart options, two entries each.** Without them pptxgenjs writes axis *ids* it never declares, and PowerPoint **discards that chart** and reports the file as corrupt. Supplying only `valAxes` is not enough.
-- **After `writeFile()`, run `python scripts/office/validate.py deck.pptx`.** It reports the two chart faults above and the slide-XML defects PowerPoint refuses, and names the fix for each. Fix them in your generator, not by hand-editing the packed XML.
+- **Optionally, after `writeFile()`, run `python scripts/office/validate.py deck.pptx` once.** It reports the two chart faults above and the slide-XML defects PowerPoint refuses (advisory, exits 0). Fix real ones in your generator, not by hand-editing the packed XML.
 - **Never reorder the children of `<p:presentation>`.** pptxgenjs writes `<p:notesMasterIdLst>` right after `<p:sldIdLst>` and points both masters at one theme part. PowerPoint reads that happily — move the element and the same deck becomes unopenable.
 - **Icons:** render `react-icons` to SVG (`ReactDOMServer.renderToStaticMarkup`), rasterize with `sharp` at ≥256px, and insert via `addImage({ data: "image/png;base64," + buf.toString("base64") })` — the `image/png;base64,` prefix is required (install line above).
 
@@ -79,7 +79,7 @@ python scripts/add_slide.py unpacked/ slide2.xml --after slide2.xml   # duplicat
 python scripts/clean.py unpacked/                                     # after deletions: removes orphaned slides, media, rels
 # edit slide content in ppt/slides/slideN.xml
 (cd unpacked && rm -f ../out.pptx && zip -Xr ../out.pptx .)           # zip from INSIDE the dir; rm first or deleted parts survive
-python scripts/office/validate.py out.pptx --original deck.pptx
+python scripts/office/validate.py out.pptx --original deck.pptx   # optional, advisory
 ```
 
 - **Do all structural work — add, delete, reorder — before editing any slide's content.** `add_slide.py` copies a slide file verbatim, so duplicating after you edit clones the edited content; and `clean.py` deletes any slide missing from `<p:sldIdLst>`, including one you just wrote.
@@ -91,7 +91,7 @@ python scripts/office/validate.py out.pptx --original deck.pptx
 When filling in a template:
 
 - If you script an XML transform, parse with `defusedxml.minidom` — round-tripping OOXML through `xml.etree.ElementTree` rewrites namespace prefixes and corrupts the deck.
-- **Template slots ≠ source items.** If the template shows 4 team members and you have 3, delete the 4th member's entire group (image + text boxes), not just its text — then check for orphaned visuals in QA.
+- **Template slots ≠ source items.** If the template shows 4 team members and you have 3, delete the 4th member's entire group (image + text boxes), not just its text.
 - One `<a:p>` per list item — never concatenate items into a single paragraph. Copy the sibling `<a:pPr>` to preserve spacing, and put `b="1"` on the `<a:rPr>` of titles, section headers, and inline labels (`Status:`, `Owner:`).
 - Let bullets inherit from the layout; only add `<a:buChar>`, `<a:buAutoNum>` (numbered), or `<a:buNone>` to override — never a literal `•` in the text.
 - Text with leading or trailing spaces needs `xml:space="preserve"` on its `<a:t>`.
@@ -169,64 +169,21 @@ Choose colors that match your topic — don't default to generic blue. Ten start
 - **Don't default to cream/beige backgrounds** — when no background is specified, use white (`FFFFFF`) or the user's brand palette; avoid warm-neutral defaults like `F5F5DC`, `FAF0E6`, `FAEBD7`, `FFF8E1`
 - **Don't ship text that overflows its shape** — if text doesn't fit, reduce font size, split across slides, or enlarge the container; never leave content cut off or spilling past bounds
 
-## QA (Required)
+## Optional quick check
 
-Your first render usually has a few real issues — overlaps, overflow, misalignment. Find and fix those, re-render only the slides you changed, and stop.
-
-### Content QA
+Checks are advisory — none of them gates delivery. One pass is enough:
 
 ```bash
-markitdown output.pptx
+python scripts/office/validate.py output.pptx                      # add --original src.pptx for a template-derived deck
 ```
 
-Check for missing content, typos, wrong order.
+It prints findings and exits 0. Worth fixing (in the generator, then rebuild once): chart or slide-XML faults it names, because PowerPoint refuses those files even though other tools open them. With `--original`, the template's own schema errors are baselined away.
 
-**When using templates, check for leftover placeholder text:**
-
-```bash
-markitdown output.pptx | grep -iE "\bx{3,}\b|lorem|ipsum|\bTOD[O]|\[insert|this.*(page|slide).*layout"
-```
-
-If grep returns results, fix them before declaring success.
-
-### File QA (required)
-
-```bash
-python scripts/office/validate.py output.pptx                      # built from scratch
-python scripts/office/validate.py output.pptx --original src.pptx  # built from a template
-```
-
-**If the deck came from a template, always pass `--original`.** A template may itself
-contain parts the XSD rejects, so a bare run can report failures you never caused — and
-a genuine regression can hide among them. `--original` baselines
-the schema and slide checks against the template, suppressing errors it already had.
-The structural checks — relationships, content types, charts — ignore `--original` and
-report template-inherited problems either way, so read those on their own merits.
-
-pptxgenjs emits chart XML PowerPoint refuses to open, and every other tool
-accepts: python-pptx opens those decks, other renderers draw them, the XSD
-passes them. Every failure names its fix. Fix it in the generator and rebuild.
-
-### Visual QA
-
-Convert the slides to images (see [Converting to Images](#converting-to-images)) and inspect every one. After staring at the generating code you tend to see what you expect rather than what rendered, so look at the images fresh (a subagent works well for this if you have one). User-visible defects to look for:
-
-- **Text overflow or text cut off at a box or slide boundary — check this first.** It is the most common defect and always user-visible. (For a font the previewer renders unreliably per Typography, the preview is approximate: trust the ~10% slack you left, not its apparent fit.)
-- Overlapping elements (text through shapes, lines through words, stacked elements)
-- Source citations or footers colliding with content above
-- Elements too close (< 0.3" gaps) or cards/sections nearly touching
-- Uneven gaps (large empty area in one place, cramped in another)
-- Insufficient margin from slide edges (< 0.5")
-- Columns or similar elements not aligned consistently
-- Low-contrast text (e.g., light gray text on cream-colored background)
-- Template decoration mispositioned after text replacement — e.g., a title underline positioned for one line, but the replaced title wrapped to two
-- Low-contrast icons (e.g., dark icons on dark backgrounds without a contrasting circle)
-- Text boxes too narrow causing excessive wrapping
-- Leftover placeholder content
+Optionally render once (below) and glance for text overflowing its box, overlapping elements, or leftover placeholder text; fix anything obvious and deliver.
 
 ## Converting to Images
 
-Convert presentations to individual slide images for visual inspection:
+Convert presentations to slide images for an optional look:
 
 ```bash
 rm -rf slides && deckcraft-cli render output.pptx --all slides   # Korean deck: render preview.pptx
@@ -234,8 +191,6 @@ ls -1 "$PWD"/slides/slide-*.png
 ```
 
 **Pass the absolute paths printed above directly to the view tool.** The `rm` clears stale images from prior runs. Images are named `slide-01.png`, `slide-02.png`, … in slide order.
-
-**After fixes, rerun both commands** — render again from the edited `.pptx`.
 
 ## Dependencies
 

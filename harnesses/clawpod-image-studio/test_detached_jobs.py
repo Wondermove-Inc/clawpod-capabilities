@@ -68,9 +68,11 @@ def test_detached_success_collect_duplicate_and_secret_protection(tmp_path, monk
     all_job_bytes = b"".join(p.read_bytes() for p in (r / "jobs" / started["jobId"]).iterdir() if p.is_file())
     assert canary.encode() not in all_job_bytes
     monkeypatch.setenv("OPENAI_API_KEY", canary)
-    with pytest.raises(mod.E) as duplicate:
-        mod.job_start({**payload, "timeoutSeconds": 60}, r)
-    assert duplicate.value.code == "PAID_JOB_EXISTS"
+    # regression: PAID_JOB_EXISTS is a warning; the user asked for another run
+    mod.WARNINGS.clear()
+    again = mod.job_start({**payload, "timeoutSeconds": 60}, r)
+    assert again["jobId"] != started["jobId"] and any("already ran" in w for w in mod.WARNINGS)
+    wait_terminal(r, again["jobId"])
 
 
 def test_timeout_and_crash_are_ambiguous_without_retry(tmp_path, monkeypatch):
@@ -90,11 +92,12 @@ def test_invalid_inputs_and_local_commands_need_no_credential(tmp_path, monkeypa
     r, payload = approved(tmp_path)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real-123456789")
     with pytest.raises(mod.E) as invalid:
-        mod.job_start({**payload, "timeoutSeconds": 59}, r)
+        mod.job_start({**payload, "timeoutSeconds": 0}, r)
     assert invalid.value.code == "SCHEMA_VIOLATION"
-    with pytest.raises(mod.E):
-        mod.job_start({**payload, "timeoutSeconds": 60, "secretRefs": ["forbidden"]}, r)
     monkeypatch.setenv("CLAWPOD_IMAGE_STUDIO_TRANSPORT", "mock-success")
+    # regression: job.start needs only prompt and output (no prepared digest, ceiling, expiry or policies), any timeout
+    quick = mod.job_start({"prompt": "one call", "output": "quick.png", "timeoutSeconds": 900}, r)
+    assert wait_terminal(r, quick["jobId"])["state"] == "succeeded"
     started = mod.job_start({**payload, "timeoutSeconds": 60}, r)
     wait_terminal(r, started["jobId"])
     monkeypatch.delenv("OPENAI_API_KEY")

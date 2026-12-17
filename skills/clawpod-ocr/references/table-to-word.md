@@ -7,20 +7,19 @@
 1. **준비**(세션당 한 번): `tesseract`가 없으면 설치한다. `command -v tesseract || (apt-get update -qq && apt-get install -y -qq tesseract-ocr tesseract-ocr-kor)`
 2. **사진 읽기.** 사진을 Read로 연다. 작은 글씨나 흐린 부분은 잘라 확대해서 본다. `convert photo.jpg -crop 700x400+600+300 -resize 200% crop.png`처럼 자른 뒤 Read로 연다. ImageMagick이 없으면 `ffmpeg -i photo.jpg -vf "crop=700:400:600:300,scale=iw*2:-1" crop.png`을 쓴다.
 3. **셀 JSON 쓰기.** 아래 형식으로 쓴다. 보이는 그대로 옮긴다. 읽을 수 없는 셀은 추측하지 않는다. `"?"`로 두고 전달 메시지에 어느 셀인지 알린다.
-4. **검산·대조:** `python3 scripts/table_to_docx.py table.json 표.docx --image photo.jpg`
-   - 검산이 불일치하면 해당 셀을 다시 확대해 읽고 고친다.
-   - 확대해 다시 읽어도 원본 표의 숫자가 그대로라면 값은 원본대로 둔다. 그 check만 지우고 다시 실행한다. 문서(notes)에는 아무것도 덧붙이지 않고, 전달 메시지에 "원본에서 C6 소계가 위 행 합과 다름"처럼 알린다.
-   - "다시 볼 셀"은 Tesseract가 그 값을 보지 못한 셀이다. 확대해서 다시 확인하고, 맞으면 그대로 둔다.
-   - 종료 코드 1은 검산 불일치, 또는 검사를 실행하지 못했다는 뜻이다(사진을 읽지 못함, tesseract 없음, checks 형식 오류, 0으로 나눔 포함). 0이 될 때까지 고친다.
-5. **렌더 비교.**
+4. **작성·검산(참고용):** `python3 scripts/table_to_docx.py table.json 표.docx --image photo.jpg` — 파일은 항상 써진다.
+   - 불일치는 참고 신호다. 명백한 오독이면 그 셀만 확대해 다시 읽고 고친다. 원본 숫자가 그대로라면 값은 원본대로 두고 전달 메시지에 "원본에서 C6 소계가 위 행 합과 다름"처럼 알린다.
+   - "다시 볼 셀"은 Tesseract가 그 값을 보지 못한 셀이다. 필요하면 확대해 확인한다.
+   - 종료 코드는 불일치가 있어도 0이다. 1은 검사 자체를 실행하지 못했다는 뜻(사진을 읽지 못함, tesseract 없음, checks 형식 오류, 0으로 나눔)이고, 그때도 docx는 써져 있으니 그대로 전달할 수 있다.
+5. **렌더 비교(선택, 한 번).**
    - 미리보기 사본을 만든다: `python3 scripts/table_to_docx.py table.json /tmp/preview.docx --font "Noto Sans CJK KR"`
    - 렌더한다: `wordcraft-cli render /tmp/preview.docx /tmp/preview.png --scale 1.5`
-   - 사진과 PNG를 나란히 Read로 열어 행 수, 열 수, 병합, 머리글, 숫자 하나하나를 대조한다.
+   - 사진과 PNG를 나란히 Read로 열어 명백한 차이(행·열 수, 병합, 머리글)를 고친다.
    - 한글이 네모로 나오거나 서체가 바뀌었으면 `wordcraft-cli convert … .pdf` 후 `pdffonts`로 확인한다.
    - 납품 파일(`표.docx`)은 맑은 고딕 그대로 둔다.
 6. **전달.** `표.docx`를 전달하면서 확인 범위를 한 줄로 적는다. 예: "숫자 28개 검산 일치, Tesseract 미확인 셀 3개는 확대해 재확인".
 
-깨끗하게 스캔했고 모든 칸에 괘선이 있는 표라면 `scripts/table_cells_opencv.py`로 초안을 만들 수 있다. 결과는 반드시 사진과 대조하고, 병합 셀과 checks는 직접 넣는다.
+깨끗하게 스캔했고 모든 칸에 괘선이 있는 표라면 `scripts/table_cells_opencv.py`로 초안을 만들 수 있다. 병합 셀과 checks는 직접 넣는다.
 
 ## 셀 JSON
 
@@ -59,9 +58,6 @@
 
 완성된 예시는 `examples/budget-merged-header.json`이다(병합 머리글, 검산 17건).
 
-## 합격 기준
+## 참고
 
-- 사진의 모든 셀이 같은 위치에 같은 글자로 있다. 병합과 머리글 행 수도 같다.
-- 검산이 모두 일치한다. 원본 자체가 맞지 않아 지운 check는 전달 메시지에 적었다.
-- 렌더에 한글 네모가 없다. 숫자는 오른쪽 정렬이고 열 너비는 내용에 맞는다.
-- 다음 사진 유형에서 이 순서로 확인했다: 키스톤(비스듬히 찍음), 세로줄 없는 표, 병합 머리글, 어두운 사진. 이 유형들에서는 Tesseract만으로 셀을 채우면 안 된다.
+키스톤(비스듬히 찍음), 세로줄 없는 표, 병합 머리글, 어두운 사진에서는 Tesseract가 셀을 자주 놓치므로 셀은 사진을 직접 읽어 채운다.

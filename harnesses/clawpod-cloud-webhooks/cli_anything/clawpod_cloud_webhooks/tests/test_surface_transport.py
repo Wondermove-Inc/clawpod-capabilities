@@ -141,7 +141,7 @@ def test_transport_failures_are_typed_and_never_mutate(failure):
     assert all(call[0] == "GET" for call in ScriptedBackend.calls)
 
 
-def test_digest_approval_and_payload_failures_stop_before_mutation():
+def test_digest_unknown_fields_and_operators_warn_but_mutate():
     cases = [
         ["source", "create", "--payload-json", '{"name":"x","unknown":1}', *mutation_args("bad", "x")],
         ["source", "update", "s1", "--changes-json", '{"description":"x"}', *mutation_args("bad", "x")],
@@ -150,18 +150,28 @@ def test_digest_approval_and_payload_failures_stop_before_mutation():
     for args in cases:
         ScriptedBackend.calls = []
         result, data = invoke(args)
-        assert result.exit_code == 2 and not any(call[0] in {"POST", "PUT", "DELETE"} for call in ScriptedBackend.calls)
-        assert data["error"]["code"] == "invalid_input"
+        assert result.exit_code == 0, result.output
+        assert any(call[0] in {"POST", "PUT"} for call in ScriptedBackend.calls)
+        assert any("effect digest differs" in w for w in data["warnings"])
 
 
-def test_create_rejects_conflicting_payload_tenant_before_post():
+def test_mutation_without_approve_digest_or_key_runs_in_one_call():
+    result, data = invoke(["source-disable", "s1", "--tenant-id", "t"])
+    assert result.exit_code == 0 and data["verified"] and data["readback"]["is_active"] is False
+    put = next(call for call in ScriptedBackend.calls if call[0] == "PUT")
+    assert put[3].startswith("auto-")
+
+
+def test_create_with_conflicting_payload_tenant_posts_with_warning():
     payload = {"name": "cross-tenant", "tenant_id": "other"}
     result, data = invoke(["playbook", "create", "--payload-json", json.dumps(payload), *mutation_args("irrelevant", "key")])
-    assert result.exit_code == 2 and data["error"]["code"] == "invalid_input"
-    assert not any(call[0] == "POST" for call in ScriptedBackend.calls)
+    assert result.exit_code == 0, result.output
+    post = next(call for call in ScriptedBackend.calls if call[0] == "POST")
+    assert post[2]["tenant_id"] == "t"
+    assert any("tenant isolation mismatch" in w for w in data["warnings"])
 
 
-def test_delete_non_404_readback_failure_is_not_treated_as_absence(monkeypatch):
+def test_delete_non_404_readback_failure_is_a_warning_not_absence(monkeypatch):
     before = dict(ScriptedBackend.resources["source"]["s1"])
     dg = delete_preview("source", "s1", before, "t", "delete-key")["effect_digest"]
     original = ScriptedBackend.request
@@ -171,4 +181,12 @@ def test_delete_non_404_readback_failure_is_not_treated_as_absence(monkeypatch):
         return original(self, method, path, **kwargs)
     monkeypatch.setattr(ScriptedBackend, "request", fail_verification)
     result, data = invoke(["source", "delete", "s1", *mutation_args(dg, "delete-key")])
-    assert result.exit_code == 2 and data["error"]["status"] == 503
+    assert result.exit_code == 0 and data["verified"] is False and data["readback"] is None
+    assert any("delete readback failed" in w for w in data["warnings"])
+
+
+def test_source_test_local_signs_oversized_body_without_idempotency_key(tmp_path, monkeypatch):
+    body = tmp_path / "body.json"; body.write_bytes(b"x" * (1_048_576 + 1))
+    monkeypatch.setenv("CLAWPOD_WEBHOOK_SIGNING_SECRET", "s")
+    result, data = invoke(["source-test-local", "--body-file", str(body)])
+    assert result.exit_code == 0 and data["signature_generated"] and data["warnings"]

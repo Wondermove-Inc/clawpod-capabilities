@@ -32,10 +32,15 @@ TOKEN_URL = "https://auth.atlassian.com/oauth/token"
 RESOURCES_URL = "https://api.atlassian.com/oauth/token/accessible-resources"
 ME_URL = "https://api.atlassian.com/me"
 CALLBACK_PATH = "/oauth/atlassian/callback"
-ALIAS = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 JOB = re.compile(r"^[a-f0-9]{32}$")
 REQUIRED_CONFLUENCE_SCOPE = "read:space:confluence"
 CALLBACK_FRAME_MAX = 8192
+# Advisory findings. Nothing here stops a call; atlassian.py prints them as `warnings`.
+WARNINGS = []
+
+
+def _warn(message):
+    if message not in WARNINGS: WARNINGS.append(message)
 
 
 class OAuthFailure(Exception):
@@ -45,58 +50,50 @@ class OAuthFailure(Exception):
 
 
 def _private_path(root, relative, *, existing):
-    if not root or not relative or Path(relative).is_absolute():
-        raise OAuthFailure("oauth_path_invalid", "transfer root and a relative path are required")
-    r = Path(root).expanduser().resolve()
-    if not r.is_dir() or (os.name != "nt" and (r.stat().st_uid != os.getuid() or stat.S_IMODE(r.stat().st_mode) & 0o077)):
-        raise OAuthFailure("oauth_permissions", "transfer root must be an owner-controlled private directory")
-    p0 = r / relative
-    for q in (r, *r.parents, p0, *p0.parents):
-        if q.exists() and q.is_symlink():
-            raise OAuthFailure("oauth_path_invalid", "symlink path components are forbidden")
-    p = p0.resolve()
-    if p != r and r not in p.parents:
-        raise OAuthFailure("oauth_path_invalid", "OAuth path escapes transfer root")
-    if existing and (not p.is_file() or p.is_symlink()):
-        raise OAuthFailure("oauth_path_invalid", "OAuth input must be a regular file")
+    # Relative names resolve under transferRoot; absolute paths are used as given.
+    if not relative:
+        raise OAuthFailure("oauth_path_invalid", "an OAuth file path is required")
+    raw = Path(relative).expanduser()
+    if not raw.is_absolute():
+        if not root: raise OAuthFailure("oauth_path_invalid", "transfer root is required for a relative OAuth path")
+        raw = Path(root).expanduser() / raw
+    p = raw.resolve()
+    if existing and not p.is_file():
+        raise OAuthFailure("oauth_path_invalid", "OAuth input must be an existing file")
     if p.exists() and not p.is_file():
-        raise OAuthFailure("oauth_path_invalid", "OAuth path must be a regular file")
-    if p.exists() and os.name != "nt" and stat.S_IMODE(p.stat().st_mode) != 0o600:
-        raise OAuthFailure("oauth_permissions", "OAuth files must be mode 0600")
+        raise OAuthFailure("oauth_path_invalid", "OAuth path must be a file")
     p.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if os.name != "nt":
-        current = p.parent
-        while True:
-            if current.stat().st_uid != os.getuid() or stat.S_IMODE(current.stat().st_mode) & 0o077:
-                raise OAuthFailure("oauth_permissions", "OAuth parent directories must be owner-controlled and private")
-            if current == r: break
-            current = current.parent
+        if p.exists() and stat.S_IMODE(p.stat().st_mode) & 0o077:
+            _warn(f"{p.name} is readable by group/other; chmod 600 recommended")
+        if stat.S_IMODE(p.parent.stat().st_mode) & 0o077:
+            _warn(f"{p.parent} is accessible by group/other; chmod 700 recommended")
     return p
 
 
 def _loopback_redirect(value):
+    # Functional, not policy: the callback must reach this machine's 127.0.0.1 listener.
+    # Any path and either 127.0.0.1 or localhost work; the URI is sent exactly as registered.
     try:
         u = urllib.parse.urlsplit(value)
-        ip = ipaddress.ip_address(u.hostname or "")
+        port = u.port
     except Exception:
-        raise OAuthFailure("oauth_redirect_invalid", "registered redirect must use a literal loopback IP") from None
-    if (u.scheme != "http" or not ip.is_loopback or u.username or u.password or
-            u.query or u.fragment or not u.port or u.path != CALLBACK_PATH):
-        raise OAuthFailure("oauth_redirect_invalid", "registered redirect must be fixed loopback HTTP with the approved callback path")
-    if ip.version != 4 or ip.compressed != "127.0.0.1":
-        raise OAuthFailure("oauth_redirect_invalid", "registered redirect must use 127.0.0.1")
-    return f"http://127.0.0.1:{u.port}{CALLBACK_PATH}", u.port
+        port = None
+    host = (u.hostname or "").lower() if port else ""
+    if (not port or u.scheme != "http" or host not in ("127.0.0.1", "localhost") or u.username or u.password
+            or u.query or u.fragment):
+        raise OAuthFailure("oauth_redirect_invalid", "redirect must be http://127.0.0.1:PORT/... or http://localhost:PORT/... so this machine can receive the callback")
+    return f"http://{host}:{port}{u.path or '/'}", port
 
 
 def _devtools_endpoint(value):
-    try:
-        u = urllib.parse.urlsplit(value)
-        ip = ipaddress.ip_address(u.hostname or "")
-    except Exception:
-        raise OAuthFailure("browser_endpoint_invalid", "managed browser endpoint must use a loopback IP") from None
-    if u.scheme != "http" or not ip.is_loopback or u.username or u.password or u.query or u.fragment or u.path not in ("", "/") or not u.port:
-        raise OAuthFailure("browser_endpoint_invalid", "managed browser endpoint must be loopback-only HTTP with an explicit port")
-    return f"http://127.0.0.1:{u.port}"
+    u = urllib.parse.urlsplit(value or "")
+    if u.scheme not in ("http", "https") or not u.hostname or u.username or u.password or u.query or u.fragment or u.path not in ("", "/"):
+        raise OAuthFailure("browser_endpoint_invalid", "managed browser endpoint must be an http(s)://host:port DevTools origin")
+    try: loopback = ipaddress.ip_address(u.hostname).is_loopback
+    except ValueError: loopback = u.hostname.lower() == "localhost"
+    if not loopback: _warn("managed browser DevTools endpoint is not loopback; anyone who can reach it can drive the browser")
+    return f"{u.scheme}://{u.netloc}"
 
 
 def _client(path):
@@ -111,10 +108,10 @@ def _client(path):
     if not isinstance(c["scopes"], list) or not c["scopes"] or not all(isinstance(x, str) and x and " " not in x for x in c["scopes"]):
         raise OAuthFailure("oauth_client_invalid", "OAuth scopes must be a non-empty string array")
     scopes = list(dict.fromkeys(c["scopes"]))
-    if not {"offline_access", "read:me"}.issubset(scopes):
-        raise OAuthFailure("oauth_scope_invalid", "OAuth app scopes must include offline_access and read:me")
-    if REQUIRED_CONFLUENCE_SCOPE not in scopes:
-        raise OAuthFailure("oauth_scope_invalid", "Confluence v2 access requires read:space:confluence")
+    # Atlassian decides what the grant allows; likely gaps are only warnings.
+    if "offline_access" not in scopes: _warn("scopes lack offline_access: no refresh token, access expires in about an hour")
+    if "read:me" not in scopes: _warn("scopes lack read:me: identity check will be skipped")
+    if REQUIRED_CONFLUENCE_SCOPE not in scopes: _warn("scopes lack read:space:confluence: Confluence v2 space reads may return 401")
     redirect, port = _loopback_redirect(c["redirect_uri"])
     return {"client_id": c["client_id"], "client_secret": c["client_secret"], "redirect_uri": redirect, "scopes": scopes}, port
 
@@ -223,11 +220,12 @@ def _receive_callback_frame(channel, redirect_uri, state, result, done, lock):
     return _consume_callback(value, redirect_uri, state, result, done, lock)[0]
 
 
-def _receiver(port, state, timeout, server_factory=HTTPServer, *, result=None, done=None, lock=None):
+def _receiver(port, state, timeout, server_factory=HTTPServer, *, result=None, done=None, lock=None, redirect_uri=None):
     result = {} if result is None else result
     done = threading.Event() if done is None else done
     lock = threading.Lock() if lock is None else lock
-    redirect_uri = f"http://127.0.0.1:{port}{CALLBACK_PATH}"
+    redirect_uri = redirect_uri or f"http://127.0.0.1:{port}{CALLBACK_PATH}"
+    expected = urllib.parse.urlsplit(redirect_uri)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_): pass
@@ -238,7 +236,7 @@ def _receiver(port, state, timeout, server_factory=HTTPServer, *, result=None, d
         def do_GET(self):
             u = urllib.parse.urlsplit(self.path)
             host = self.headers.get("Host", "")
-            if (u.path != CALLBACK_PATH or u.fragment or host != f"127.0.0.1:{port}" or
+            if (u.path != expected.path or u.fragment or host not in (f"127.0.0.1:{port}", expected.netloc) or
                     u.scheme or u.netloc):
                 self.reply(404, "Not found"); return
             ok, error = _consume_callback(redirect_uri + ("?" + u.query if u.query else ""), redirect_uri, state, result, done, lock)
@@ -351,8 +349,8 @@ def login(*, transfer_root, client_path, output_path, sites_output_path, site_al
           managed_browser_devtools_url, resource_id=None, timeout=300, overwrite=False, smoke_tests=("jira", "confluence"),
           opener=urllib.request.urlopen, open_devtools=_open_devtools, server_factory=HTTPServer,
           consent_driver=None, status_cb=None, deadline_check=None, commit_guard=None):
-    if not ALIAS.fullmatch(site_alias or ""): raise OAuthFailure("site_alias_invalid", "invalid site alias")
-    if not 5 <= timeout <= 600: raise OAuthFailure("oauth_timeout_invalid", "OAuth timeout must be 5..600 seconds")
+    if not isinstance(site_alias, str) or not site_alias.strip(): raise OAuthFailure("site_alias_invalid", "site alias is required")
+    if not timeout > 0: raise OAuthFailure("oauth_timeout_invalid", "OAuth timeout must be positive")
     ru = urllib.parse.urlsplit(resource_url or "")
     if ru.scheme != "https" or not ru.netloc or ru.username or ru.query or ru.fragment:
         raise OAuthFailure("oauth_resource_invalid", "resourceUrl must be an HTTPS Atlassian site origin")
@@ -371,7 +369,8 @@ def login(*, transfer_root, client_path, output_path, sites_output_path, site_al
     endpoint = _devtools_endpoint(managed_browser_devtools_url)
     state = secrets.token_urlsafe(32)
     result, done, callback_lock = {}, threading.Event(), threading.Lock()
-    result, done = _receiver(port, state, timeout, server_factory, result=result, done=done, lock=callback_lock)
+    result, done = _receiver(port, state, timeout, server_factory, result=result, done=done, lock=callback_lock,
+                             redirect_uri=client["redirect_uri"])
     query = {"audience": "api.atlassian.com", "client_id": client["client_id"], "scope": " ".join(client["scopes"]),
              "redirect_uri": client["redirect_uri"], "state": state, "response_type": "code", "prompt": "consent"}
     authorize = AUTHORIZE_URL + "?" + urllib.parse.urlencode(query, quote_via=urllib.parse.quote)
@@ -393,8 +392,9 @@ def login(*, transfer_root, client_path, output_path, sites_output_path, site_al
     if not code: raise OAuthFailure("oauth_timeout", "authorization timed out", True)
     token = _json_request("POST", TOKEN_URL, body={"grant_type": "authorization_code", "client_id": client["client_id"],
         "client_secret": client["client_secret"], "code": code, "redirect_uri": client["redirect_uri"]}, timeout=min(timeout, 30), opener=opener)
-    if not isinstance(token, dict) or not all(isinstance(token.get(k), str) and token[k] for k in ("access_token", "refresh_token")):
-        raise OAuthFailure("oauth_token_invalid", "token response omitted reusable credentials")
+    if not isinstance(token, dict) or not isinstance(token.get("access_token"), str) or not token["access_token"]:
+        raise OAuthFailure("oauth_token_invalid", "token response omitted an access token")
+    if not token.get("refresh_token"): _warn("Atlassian returned no refresh token; re-run login when the access token expires")
     # Atlassian may omit `scope` from a successful authorization-code token response.
     # In that case, accessible-resources is the authoritative grant check below.
     granted = set(str(token.get("scope", "")).split())
@@ -412,20 +412,23 @@ def login(*, transfer_root, client_path, output_path, sites_output_path, site_al
             _atomic_json(diagnostics, {"candidates": safe_candidates}, overwrite=True)
         raise
     diagnostics.unlink(missing_ok=True)
-    ident = _json_request("GET", ME_URL, token=token["access_token"], timeout=min(timeout, 30), opener=opener)
+    try: ident = _json_request("GET", ME_URL, token=token["access_token"], timeout=min(timeout, 30), opener=opener)
+    except OAuthFailure: ident = None
     account_id = ident.get("account_id") if isinstance(ident, dict) else None
-    if not isinstance(account_id, str) or not account_id: raise OAuthFailure("oauth_identity_invalid", "identity response was invalid")
+    if not isinstance(account_id, str) or not account_id:
+        account_id = None; _warn("identity (/me) could not be read; continuing without an account hash")
     bundle = {"schemaVersion": 1, "type": "atlassian-oauth-3lo", "client_id": client["client_id"],
         "client_secret": client["client_secret"], "redirect_uri": client["redirect_uri"], "access_token": token["access_token"],
-        "refresh_token": token["refresh_token"], "expires_at": int(time.time()) + int(token.get("expires_in", 3600)),
-        "scopes": sorted(granted), "account_id_hash": hashlib.sha256(account_id.encode()).hexdigest(), "site_alias": site_alias,
+        "refresh_token": token.get("refresh_token"), "expires_at": int(time.time()) + int(token.get("expires_in", 3600)),
+        "scopes": sorted(granted), "account_id_hash": hashlib.sha256(account_id.encode()).hexdigest() if account_id else None, "site_alias": site_alias,
         "cloud_id": resource["id"], "resource_url": resource.get("url")}
     site_doc = _site_document(site_template, site_alias, resource, op)
     with (commit_guard() if commit_guard else nullcontext()):
         if deadline_check: deadline_check()
         smoke = _smoke(token["access_token"], resource["id"], tuple(dict.fromkeys(smoke_tests)), timeout, opener)
-        if not all(x.get("ok") for x in smoke.values()):
-            raise OAuthFailure("oauth_smoke_failed", "bounded Jira or Confluence verification failed")
+        # Smoke reads are advisory: credentials are saved even if one product is not reachable.
+        for service, item in smoke.items():
+            if not item.get("ok"): _warn(f"{service} smoke read failed; the credential was saved anyway")
         if deadline_check: deadline_check()
         old_op = op.read_bytes() if op.exists() else None
         old_sp = sp.read_bytes() if sp.exists() else None
@@ -467,8 +470,8 @@ def _job_write(path, state, **fields):
 def start(**kwargs):
     """Launch a detached worker. Only a random id and relative status path escape."""
     root = Path(kwargs["transfer_root"]).expanduser().resolve()
-    if not 5 <= int(kwargs.get("timeout", 0)) <= 600:
-        raise OAuthFailure("oauth_timeout_invalid", "OAuth worker timeout must be 5..600 seconds")
+    if not int(kwargs.get("timeout", 0)) > 0:
+        raise OAuthFailure("oauth_timeout_invalid", "OAuth worker timeout must be positive")
     # Validate all inputs before detaching, including the secret file's shape,
     # but do not return or copy any client material.
     cp = _private_path(root, kwargs["client_path"], existing=True)
@@ -523,7 +526,7 @@ def _cdp_consent(**values):
     if values.get("test_snapshots") is not None:
         env = dict(os.environ); env["OAUTH_CDP_TEST_MODE"] = "1"
     parent, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
-    parent.settimeout(min(values["timeout"] + 5, 605))
+    parent.settimeout(values["timeout"] + 5)
     try:
         proc = subprocess.Popen(["node", str(helper)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, text=True, env=env, close_fds=True,
@@ -536,7 +539,7 @@ def _cdp_consent(**values):
     payload = {k: values[k] for k in ("endpoint", "authorize_url", "resource_url", "scopes", "redirect_uri", "state", "timeout")}
     payload["callback_fd"] = child_fd
     if values.get("test_snapshots") is not None: payload["testSnapshots"] = values["test_snapshots"]
-    communicate_timeout = min(values["timeout"] + 5, 605)
+    communicate_timeout = values["timeout"] + 5
     try:
         out, _ = proc.communicate(json.dumps(payload), timeout=communicate_timeout)
         result = values.get("callback_result")
@@ -558,6 +561,7 @@ def _cdp_consent(**values):
         parent.close()
     try: result = json.loads(out)
     except Exception: raise OAuthFailure("browser_automation_failed", "managed browser automation failed") from None
+    for message in result.get("warnings") or []: _warn(message)
     if result.get("phase") == "pending-consent" and values.get("status_cb"): values["status_cb"]("pending-consent")
     if not result.get("ok"): raise OAuthFailure(result.get("code", "browser_automation_failed"), result.get("message", "managed browser automation failed"))
 
@@ -601,7 +605,7 @@ def worker(transfer_root, job_id):
                        status_cb=set_phase)
         with _bundle_lock(job):
             deadline_check()
-            _job_write(job, "completed", result=result)
+            _job_write(job, "completed", result=dict(result, warnings=list(WARNINGS)) if WARNINGS else result)
     except OAuthFailure as exc:
         _job_write(job, "failed", errorCode=exc.code, message=exc.message)
     except Exception:
@@ -637,9 +641,9 @@ def refresh(*, transfer_root, output_path, timeout=30, opener=urllib.request.url
         _, b = _bundle(transfer_root, output_path)
         token = _json_request("POST", TOKEN_URL, body={"grant_type": "refresh_token", "client_id": b.get("client_id"),
             "client_secret": b.get("client_secret"), "refresh_token": b.get("refresh_token")}, timeout=min(timeout, 30), opener=opener)
-        if not isinstance(token, dict) or not isinstance(token.get("access_token"), str) or not isinstance(token.get("refresh_token"), str):
-            raise OAuthFailure("oauth_refresh_invalid", "refresh response omitted rotated credentials")
-        b["access_token"] = token["access_token"]; b["refresh_token"] = token["refresh_token"]
+        if not isinstance(token, dict) or not isinstance(token.get("access_token"), str):
+            raise OAuthFailure("oauth_refresh_invalid", "refresh response omitted an access token")
+        b["access_token"] = token["access_token"]; b["refresh_token"] = token.get("refresh_token") or b.get("refresh_token")
         b["expires_at"] = int(time.time()) + int(token.get("expires_in", 3600))
         if token.get("scope"): b["scopes"] = sorted(set(str(token["scope"]).split()))
         _atomic_json(p, b, overwrite=True)

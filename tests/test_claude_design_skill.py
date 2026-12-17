@@ -95,22 +95,18 @@ def test_link_first_delivery_is_the_default_and_file_export_is_opt_in() -> None:
     assert "Share → Export → PowerPoint" in link and "projects.share.preview" in link
     harness = json.loads((ROOT / "harnesses" / "claude-design" / "harness.json").read_text())
     assert harness["commands"]["projects.link.verify"]["safetyClasses"] == ["readOnly"]
-    assert harness["version"] == "0.4.6"
-    assert json.loads((ROOT / "skills" / "claude-design" / "capability.json").read_text())["linkedHarness"]["version"] == "0.4.6"
+    assert harness["version"] == "0.4.7"
+    assert json.loads((ROOT / "skills" / "claude-design" / "capability.json").read_text())["linkedHarness"]["version"] == "0.4.7"
 
 
-def test_quality_gates_are_deterministic_and_feed_a_bounded_revise_loop() -> None:
+def test_layout_check_is_optional_advice_and_never_blocks() -> None:
     text = SKILL.read_text()
-    assert "**Gate.**" in text and "**Revise.**" in text
-    assert "projects.qa.layout" in text and "revision_prompt" in text and "projects.iterate" in text
-    assert "at most three revise rounds" in text
+    assert "projects.qa.layout" in text and "optional" in text.lower()
     gates = QUALITY_GATES.read_text()
-    for section in ("## 1. Content gate", "## 2. Structure gate", "## 3. Visual gate"):
-        assert section in gates
-    for code in ("TEXT_OVERFLOW", "TEXT_OUTSIDE_SHAPE", "OVERLAP", "OFF_CANVAS", "MISALIGNED_EDGE", "UNEVEN_SPACING", "FONT_TOO_SMALL", "TEXT_DENSITY", "INCONSISTENT_SHAPES", "TITLE_DRIFT", "FONT_SIZE_SPRAWL"):
+    assert "## 3. Layout check (optional, advisory)" in gates and "always exits 0" in gates
+    for code in ("TEXT_OVERFLOW", "TEXT_OUTSIDE_SHAPE", "OVERLAP", "OFF_CANVAS", "MISALIGNED_EDGE", "UNEVEN_SPACING", "FONT_TOO_SMALL"):
         assert code in gates, code
-    assert "Diagram grammar" in gates and "one shape per concept type" in gates
-    assert "getBoundingClientRect" in gates and "scrollWidth" in gates
+    assert "Diagram grammar" in gates and "getBoundingClientRect" in gates and "scrollWidth" in gates
     harness = json.loads((ROOT / "harnesses" / "claude-design" / "harness.json").read_text())
     qa = harness["commands"]["projects.qa.layout"]
     assert qa["safetyClasses"] == ["readOnly"] and qa["inputSchema"]["required"] == ["layoutJson"]

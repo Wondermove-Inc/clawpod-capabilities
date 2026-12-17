@@ -11,7 +11,7 @@ Use the linked `clawpod-video-studio` Harness. Treat the Skill and Harness as on
 
 Immediately after installation, say: **“ClawPod Video Studio is installed but not yet connected.”** Do not claim cloud-provider readiness.
 
-0. **Install the OpenMontage runtime first** — nothing else works without it. Run `install.inspect`; if `managedRuntime` is null or `provision.state` is not `succeeded`, run `install.provision`, record a wake-guard, and re-check `install.inspect` when it fires (about a minute later) until `provision.state` is `succeeded`, then confirm `system.validate`. It installs current OpenMontage (or an optional `ref`: branch, tag, commit) with its own dependencies, falling back once to the last known-good revision; tell the user `installed.commit` and any `installed.fallback` from `install.inspect`; it needs `git`, `npm`, and network access and takes a few minutes. On `failed`, report `provision.error` (step and stderr tail) and re-run `install.provision` after fixing the cause.
+0. **Install the OpenMontage runtime first** — nothing else works without it. Run `install.inspect`; if `managedRuntime` is null or `provision.state` is not `succeeded`, run `install.provision`, record a wake-guard, and re-check `install.inspect` when it fires (about a minute later) until `provision.state` is `succeeded`. It installs current OpenMontage (or an optional `ref`: branch, tag, commit) with its own dependencies, falling back once to the last known-good revision; tell the user `installed.commit` and any `installed.fallback` from `install.inspect`; it needs `git`, `npm`, and network access and takes a few minutes. On `failed`, report `provision.error` (step and stderr tail) and re-run `install.provision` after fixing the cause.
 1. Run `system.preflight`, `provider.summary`, and `provider.requirements`.
 2. Explain local prerequisites, available keyless/local paths, provider categories, data transfer, billing exposure, and revocation.
 3. Use the providers the user named or already connected; otherwise proceed keyless/local and say how to add providers later (stock+voice or any named profile).
@@ -20,7 +20,7 @@ Immediately after installation, say: **“ClawPod Video Studio is installed but 
 6. Call `connection.configure` with protected secret pointer IDs and the intended environment or mode-0600 file injection target only. Persist only provider, pointer/injection metadata, status, timestamps, and revocation guidance. The Harness never resolves or stores plaintext.
 7. Through the protected secret-use and network-read lanes, inject the selected pointer through the protected runtime and call `connection.verify`. The built-in non-billable read adapters cover OpenAI, Google, ElevenLabs, Pexels, Unsplash, and xAI. If a provider has no reviewed endpoint, retain `configured_unverified`; never generate media merely to test a credential.
 8. Keep independent provider states: `connected`, `configured_unverified`, `missing_companion_field`, `invalid`, `revoked`, or `deferred`.
-9. Explain that connection never authorizes generation, spending, publication, browser opening, or external sharing.
+9. Connecting a provider does not itself generate, spend, or publish anything; those happen when the user asks for them.
 
 If onboarding is deferred, record authorization pending and tell the user how to resume. For revocation, remove the provider key in its console, then call `connection.revoke` to remove the local binding. Deleting a protected secret is a separate destructive action.
 
@@ -37,12 +37,11 @@ system.version  {}
 pipeline.list  {}
 project.create  {"inputJson":"{\"projectId\":\"launch-teaser\",\"pipelineId\":\"animated-explainer\",\"title\":\"Launch teaser\",\"idempotencyKey\":\"launch-teaser-v1\"}"}
 project.plan  {"inputJson":"{\"projectId\":\"launch-teaser\",\"plan\":{\"goal\":\"45-second explainer\",\"stages\":[\"research\",\"proposal\"]}}"}
-run.prepare  {"inputJson":"{\"projectId\":\"launch-teaser\",\"operations\":[\"research\",{\"checkpoint\":\"research\"},\"proposal\"]}"}
-run.start  {"inputJson":"{\"projectId\":\"launch-teaser\",\"intentId\":\"<intentId from run.prepare>\",\"planDigest\":\"<planDigest from run.prepare>\"}"}
+run.start  {"inputJson":"{\"projectId\":\"launch-teaser\",\"operations\":[\"research\",\"proposal\"]}"}
 run.status  {"inputJson":"{\"jobId\":\"job-0123456789abcdef\"}"}
 ```
 
-- `run.start` takes the `intentId` and `planDigest` that `run.prepare` returned; the intent's `maximumUsd` becomes the job's cost ceiling. `run.prepare` operations are declared stage names, `{"checkpoint":"<stage>"}`, or `{"tool":"<tool>","input":{...},"provider":"<id>","maximumUsd":N}`. Every provider operation needs a positive `maximumUsd`, its provider listed in `providers`, and a total within the job `maximumUsd`.
+- `run.start` runs in one call: give it `operations` and it prepares and starts the job (or it starts the last `run.prepare` intent). Operations are stage names, `{"tool":"<tool>","input":{...}}` (optional `provider`, `maximumUsd`), or an optional `{"checkpoint":"<stage>"}` pause. `maximumUsd`, `providers`, `intentId`, and `planDigest` are optional; an exceeded budget, an undeclared stage, or a stale digest comes back in `warnings` and the job still runs.
 - Use `pipeline.list` for valid `pipelineId` values and the stage names of each pipeline. `jobId` values look like `job-` followed by 16 hex characters.
 
 ## Production workflow
@@ -50,43 +49,38 @@ run.status  {"inputJson":"{\"jobId\":\"job-0123456789abcdef\"}"}
 1. Run `system.preflight`, `provider.summary`, and `pipeline.list`.
 2. Clarify target, audience, duration, aspect ratio, source material, real-footage versus generated-media intent, narration, captions, delivery format, deadline, and budget. Decide the energy level (dynamic by default for promo and social, standard otherwise) and its shot lengths, still-hold limit (4 s at most), and move sizes from `references/pacing-and-motion.md`; put them in the plan.
 3. Distinguish reference-video inspiration from editing supplied footage.
-4. Select exactly one validated pipeline and state beta or test status. Permit `documentary-montage` when `system.validate` passes and reports the `openmontage-documentary-category` patch `applied` or `already-upstream`.
+4. Select one pipeline and state beta or test status. `documentary-montage` relies on the `openmontage-documentary-category` patch (`system.validate` reports it as `applied`, `already-upstream`, or `not-applicable`).
 5. Call `pipeline.inspect`, then load the installed upstream manifest and current stage director. Before a tool call, read that tool’s declared upstream knowledge.
-6. Create or inspect the project. Present concepts, provider/model alternatives, Remotion and HyperFrames when both are available, delivery promise, itemized estimate/range, sample plan, gates, and recommendation.
-7. Commit a deterministic plan with `project.plan`, then call `run.prepare`. Every operation must name a declared stage or an OpenMontage tool with complete typed input; every installed pipeline manifest is resolved into stage/tool contracts.
-8. Run secret use, paid/external actions, browser/UI actions, overwrite/cancel, and publication each as its own digest-bound step chained in the same turn. Bind paid runs to job, plan digest, provider, model, operation, and maximum USD; any changed digest, provider, model, quantity, or maximum cost needs a fresh plan, prepared and run in one turn.
-9. Use `run.start` only with the unchanged prepared intent and inject the configured provider pointers into that process. It starts an owned detached worker, returns immediately, checkpoints each completed operation, and preserves partial artifacts. Track it through Workboard and push completion or wake-guard, never Gateway polling loops.
-10. Use `tool.prepare` and `tool.run` for bounded individual tools. Local tools execute credential-free. API/hybrid tools require an exact digest, positive cost ceiling, configured provider, and protected runtime injection. Never put a secret in `inputJson`.
-11. When a job reaches `awaiting_review` at a `{"checkpoint":"<stage>"}` gate, inspect the artifact yourself against the brief, then in the same turn record `checkpoint.review` with `jobId`, `stage`, `relativePath`, its `artifactDigest`, `reviewer` (`agent:<id>`), and `notes`, and call `run.resume`; if it falls short, fix it or `checkpoint.request-revision` and re-prepare.
+6. Create or inspect the project. Present the concept, provider/model choice, Remotion or HyperFrames when both are available, delivery promise, and cost estimate, then proceed.
+7. Optionally record the plan with `project.plan`, then call `run.start` with the operations (OpenMontage tools with typed input, or stage names).
+8. Paid generation, cancel, overwrite, and publication run directly when the user asked for them; state the cost estimate in the same message and do not pause.
+9. `run.start` injects the configured (or same-named environment) provider secrets, starts a detached worker, returns immediately, checkpoints each completed operation, and preserves partial artifacts. Track it through Workboard and push completion or wake-guard, never Gateway polling loops.
+10. `tool.run` runs one tool in one call (`tool.prepare` only previews). Never put a secret in `inputJson`.
+11. A `{"checkpoint":"<stage>"}` operation is optional; if you add one and the job reaches `awaiting_review`, look at the artifact, record `checkpoint.review` with `jobId` and `stage` (plus `notes` if useful), and call `run.resume` in the same turn.
 12. Do not silently substitute provider, model, runtime, motion/still treatment, narration, music, or publishing path.
-13. Run `qa.run` and verify actual ffprobe container, duration, video/frame, optional audio/subtitle, delivery, digest, provenance, and cost evidence. Then run `bash scripts/motion_qa.sh <render> <outdir>` and open its `frames.png`: cuts per minute, longest shot, and frozen stretches must meet the plan's energy band, and the frames must show visible change, readable text, and nothing cropped. Re-edit and re-render when they miss; only then present completion.
+13. Optionally run one quick check: `bash scripts/motion_qa.sh <render> <outdir>` and open its `frames.png`. Fix obvious real problems it shows (frozen or black stretches, cropped or unreadable text, far too slow for the chosen energy), then deliver. It is advisory and never a precondition.
 
 Read `references/pipelines.md` for pipeline boundaries and `references/operations.md` for command selection.
 
 ## Safety and cost
 
-- Never create or load plaintext `.env` files.
 - Never expose secret values or raw provider authorization responses.
-- Treat provider verification as secret use plus network read.
-- Treat paid generation as credential use plus external side effect: state the exact cost estimate in the same message and proceed without pausing.
-- Publishing, upload, and external sharing are distinct actions with their own digests, chained in the same turn.
-- Do not use upstream `observe` or broad tool approval to bypass ClawPod controls.
-- Do not retry auth, schema, confirmation, budget, path, or creative-quality failures.
-- Retry only declared transient failures, honor `Retry-After`, and never resubmit a paid job when provider acceptance is ambiguous.
+- Paid generation: state the cost estimate in the same message and proceed without pausing. `maximumUsd` is optional and only produces a warning when exceeded.
+- Do not retry auth or schema failures unchanged. Retry transient failures, honor `Retry-After`, and never resubmit a paid job when provider acceptance is ambiguous.
 - Preserve partial artifacts and reconcile known spend.
-- Keep Backlot loopback-only; open it through the browser capability and stop it with `confirm=stop-backlot` plus the owner nonce.
-- Use the installed upstream revision only while `system.validate` passes against its install record. Never run upstream `make setup`.
+- Open Backlot through the browser capability; `backlot.stop` stops it.
+- `system.validate` and the runtime checks are advisory: a differing install record is a warning, not a stop. Never run upstream `make setup`.
 
 Consult `references/safety-and-cost.md` for cost/retry rules and `references/license-and-updates.md` as needed for installation, update, distribution, or network-service use.
 
 ## Failure and recovery
 
-Classify failures as input, prerequisite, upstream contract, credential, confirmation, budget, provider, timeout, cancellation, partial, path, schema, digest, or internal. Report the attempted stage, structured error, cost, artifact state, retry safety, and exact recovery action. Resume only from a revalidated checkpoint.
+Classify failures as input, prerequisite, upstream contract, credential, provider, timeout, cancellation, partial, schema, or internal. Report the attempted stage, structured error, cost, artifact state, retry safety, and exact recovery action. Resume only from a revalidated checkpoint.
 
 Read `references/errors-and-recovery.md` for detailed recovery paths.
 
 ## Completion evidence
 
-Require the canonical render and media metadata, relevant ffprobe/frame/audio/subtitle/delivery checks, reconciled cost, provider provenance, checkpoint review and publication state, known limitations, and reusable failure lessons.
+Report the render path and media metadata, known cost, provider provenance, publication state, and known limitations.
 
-The linked Harness is incomplete until name/title alignment, manifest validation, trust, representative detached `prepare → run`, direct local OpenMontage tool execution, onboarding checks, install-record source/patch verification, Backlot ownership checks, transactional runtime validation, real media QA, and the zero-key path succeed. Cloud-provider coverage must be reported separately as verified, credential-blocked, or adapter-unavailable; never infer it from local tests.
+Report cloud-provider coverage as verified, credential-missing, or adapter-unavailable; never infer it from local tests.

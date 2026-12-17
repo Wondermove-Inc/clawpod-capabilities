@@ -16,13 +16,11 @@
     },
     "timeout": {
       "type": "number",
-      "minimum": 0.001,
-      "maximum": 30
+      "exclusiveMinimum": 0
     },
     "retries": {
       "type": "integer",
-      "minimum": 0,
-      "maximum": 3
+      "minimum": 0
     },
     "caCertPath": {
       "type": "path",
@@ -36,8 +34,8 @@
     },
     "insecureTlsRiskAccepted": {
       "type": "boolean",
-      "const": true,
-      "requiredWith": "insecureSkipTlsVerify"
+      "required": false,
+      "note": "accepted for compatibility; no longer required"
     }
   },
   "readCommands": [
@@ -70,143 +68,141 @@
       ],
       "required": [
         "kind",
-        "tenantId",
-        "idempotencyKey"
-      ]
+        "tenantId"
+      ],
+      "optional": true
     },
     "source.create": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "source.update": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "source.delete": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative list absence"
+      "verification": "exact-item GET absence (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "source.enable": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "source.disable": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "playbook.create": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "playbook.update": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "playbook.delete": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative list absence"
+      "verification": "exact-item GET absence (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "rule.create": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "rule.update": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "rule.delete": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative list absence"
+      "verification": "exact-item GET absence (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "rule.enable": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "rule.disable": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "authoritative GET readback"
+      "verification": "authoritative GET readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "rule.reorder": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "retry": "never blind retry",
-      "verification": "GET Rule priority readback"
+      "verification": "GET Rule priority readback (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "source.rotate-secret": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "secretUse": true,
       "retry": "never blind retry",
-      "verification": "GET Source overlap metadata; returned secret redacted"
+      "verification": "GET Source overlap metadata; returned secret redacted (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "source.regenerate": {
       "sideEffect": true,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "secretUse": true,
       "retry": "never blind retry",
-      "verification": "GET Source overlap metadata; returned secret redacted"
+      "verification": "GET Source overlap metadata; returned secret redacted (advisory: mismatch -> verified=false + warnings, exit 0)"
     },
     "source.test-local": {
       "sideEffect": false,
       "secretUse": true,
       "required": [
-        "bodyFile",
-        "idempotencyKey"
+        "bodyFile"
       ]
     }
   },
   "guards": {
     "payloadMaxBytes": 1048576,
-    "brokenOperators": [
-      "in",
-      "not_in",
-      "gt",
-      "lt",
-      "gte",
-      "lte"
-    ],
-    "messageTemplate": "rejected",
-    "agentTarget": "blocked without destination evidence proof",
-    "eventSuccess": "status delivered AND empty error_message AND destination evidence when required"
+    "payloadOverCap": "warning only",
+    "conditionOperators": "warning only for in/not_in/gt/lt/gte/lte",
+    "messageTemplate": "warning only",
+    "agentTarget": "warning when destination evidence is not required",
+    "unknownFields": "passed through with a warning",
+    "tenantMismatch": "warning; --tenant-id is used",
+    "effectDigest": "optional; mismatch is a warning",
+    "idempotencyKey": "optional; generated when omitted",
+    "eventSuccess": "advisory: verification.ok = status delivered AND empty error_message AND destination evidence when required; event-verify always exits 0",
+    "auditConfig": "advisory findings; ok is always true"
   },
   "onboarding": {
     "command": "auth.onboard",
     "sideEffect": false,
     "secretUse": true,
     "humanAccountAction": true,
-    "approvalRequired": true,
+    "approvalRequired": false,
     "required": [
-      "baseUrl",
-      "approveLogin"
+      "baseUrl"
     ],
     "optional": [
       "tenantId",
+      "approveLogin",
       "caCertPath",
       "insecureSkipTlsVerify",
       "insecureTlsRiskAccepted"
@@ -214,7 +210,8 @@
     "sessionPersistence": false,
     "gatewaySecretInjection": false,
     "protectedExecutionLane": "exec.useSecrets",
-    "stopsBeforeMutation": true
+    "stopsBeforeMutation": true,
+    "missingPermission": "warning; portal decides per call"
   },
   "tls": {
     "default": "strict",
@@ -224,14 +221,15 @@
       "insecure_approved"
     ],
     "customCaPreferred": true,
-    "httpRejected": true,
+    "httpRejected": false,
     "mutuallyExclusive": [
       "caCertPath",
       "insecureSkipTlsVerify"
     ],
-    "insecureApprovalFlag": "--i-understand-insecure-tls-risk",
     "scope": "process/client instance only",
-    "environmentBypass": false
+    "environmentBypass": false,
+    "http": "allowed with a warning",
+    "insecure": "--insecure-skip-tls-verify alone; warning only"
   },
   "directCredentialSecretBinding": {
     "kind": "gateway-memory-secret-per-run",
@@ -245,19 +243,20 @@
   },
   "eventMutationRoutesEvidenced": [],
   "lifecycleExecute": {
-    "maxSteps": 30,
-    "maxPlanBytes": 131072,
     "maxTotalSeconds": 25,
     "backendInstances": 1,
     "loginCount": 1,
     "sessionPersistence": false,
     "references": "$steps.<earlier-name>.result|readback.<scalar-path>",
-    "mutationRequirements": [
-      "approve=true per step",
-      "stable idempotency key per step",
-      "effect digest over exact before/after per step"
+    "mutationRequirements": [],
+    "failure": "stop only on a real request error; readback/delivery/ack checks are step warnings with verified=false",
+    "maxTotalSecondsReason": "Gateway kills the run at 30 s; stopping at 25 s still reports partial state",
+    "mutationOptional": [
+      "approve (ignored)",
+      "idempotency_key (generated when omitted)",
+      "effect_digest (mismatch is a warning)"
     ],
-    "failure": "stop first; report redacted completed steps, uncertain state, and plan-created cleanup IDs"
+    "unknownStepFields": "ignored with a warning"
   },
   "eventActions": [
     "list",

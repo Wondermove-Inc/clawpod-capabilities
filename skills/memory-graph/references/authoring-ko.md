@@ -36,7 +36,7 @@ python3 scripts/build_proposals.py pages.json seal.json spec.json > proposals.js
 semantic-validate-proposals --root W --agent-id A --workspace-id WS --input proposals.json
 ```
 
-검증된 결과(에이전트 이미지에서 실행): 엔티티 17, 관계 9, quarantine 0. 이어서 검토 매니페스트(`agent:A`, `caused`는 `causal-evidence:<claim_content_hash>`) → `semantic-approve` → `semantic-build` → `semantic-export-html --root W`로 그래프를 렌더해 노드 이름이 한글로 보이고, 노드를 누르면 주장 문장과 날짜가 나오는지 본다.
+검증된 결과(에이전트 이미지에서 실행): 엔티티 17, 관계 9, quarantine 0. 이어서 검토 매니페스트(`agent:A`) → `semantic-approve` → `semantic-build` → `semantic-export-html --root W`로 그래프를 렌더해 노드 이름이 한글로 보이고, 노드를 누르면 주장 문장과 날짜가 나오는지 본다.
 
 ## quarantine 읽는 법
 

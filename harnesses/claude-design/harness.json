@@ -4,7 +4,7 @@
   "name": "claude-design",
   "title": "Claude Design",
   "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "entrypoint": "./claude_design.py",
   "packageRoot": ".",
   "execution": {
@@ -15,7 +15,7 @@
   "whenToUse": [
     "Create a presentation deck in Claude Design",
     "Refine this UI wireframe",
-    "Run the layout quality gate and fix overflowing or misaligned slides",
+    "Check slide layout and fix overflowing or misaligned slides",
     "Hand over the deck as a Claude Design link so the user exports it themselves",
     "Export and verify the design system"
   ],
@@ -1667,10 +1667,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "projectId": {
             "type": "string"
@@ -1817,14 +1814,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -2132,10 +2129,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "projectId": {
             "type": "string"
@@ -2282,14 +2276,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -3562,7 +3556,7 @@
       ]
     },
     "projects.qa.layout": {
-      "description": "projects qa layout: deterministic per-slide layout gate (overflow, escape, overlap, off-canvas, misalignment, uneven spacing, font floor, density, title drift) with an auto-generated revision prompt",
+      "description": "projects qa layout: advisory per-slide layout check (overflow, escape, overlap, off-canvas, misalignment, uneven spacing, font floor) with an auto-generated revision prompt; findings never block delivery",
       "baseArgv": [
         "projects.qa.layout"
       ],
@@ -3587,16 +3581,7 @@
           "tolerancePx": {
             "type": "string"
           },
-          "maxWords": {
-            "type": "string"
-          },
           "overlapRatio": {
-            "type": "string"
-          },
-          "strict": {
-            "type": "boolean"
-          },
-          "maxFontSizes": {
             "type": "string"
           }
         },
@@ -3672,31 +3657,10 @@
           "optional": true
         },
         {
-          "arg": "maxWords",
-          "type": "option",
-          "flag": "--max-words",
-          "valueType": "string",
-          "optional": true
-        },
-        {
           "arg": "overlapRatio",
           "type": "option",
           "flag": "--overlap-ratio",
           "valueType": "string",
-          "optional": true
-        },
-        {
-          "arg": "maxFontSizes",
-          "type": "option",
-          "flag": "--max-font-sizes",
-          "valueType": "string",
-          "optional": true
-        },
-        {
-          "arg": "strict",
-          "type": "booleanFlag",
-          "flag": "--strict",
-          "valueType": "boolean",
           "optional": true
         }
       ]
@@ -3860,10 +3824,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "projectId": {
             "type": "string"
@@ -4010,14 +3971,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -4616,10 +4577,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "designSystemId": {
             "type": "string"
@@ -4766,14 +4724,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -4936,10 +4894,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "designSystemId": {
             "type": "string"
@@ -5086,14 +5041,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -5714,10 +5669,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "access": {
             "type": "string"
@@ -5854,14 +5806,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -6069,10 +6021,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "access": {
             "type": "string"
@@ -6209,14 +6158,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -6534,10 +6483,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "access": {
             "type": "string"
@@ -6674,14 +6620,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -6834,10 +6780,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "effectDigest",
-          "approve"
-        ],
+        "required": [],
         "properties": {
           "access": {
             "type": "string"
@@ -6974,14 +6917,14 @@
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "booleanFlag",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     }

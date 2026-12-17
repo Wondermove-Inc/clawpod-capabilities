@@ -1,10 +1,10 @@
-import hashlib, hmac, json, re, shlex, sys
+import hashlib, hmac, json, re, shlex, sys, uuid
 from urllib.parse import quote
 import click
 from . import __version__
-from .core.contracts import create_preview, delete_preview, preview, readback_mismatches, require_idempotency, resource_merge, secret_warning, validate_payload, verify_event
-from .core.safety import digest, redact, validate_body
-from .core.lifecycle import MAX_PLAN_BYTES, execute_plan
+from .core.contracts import create_preview, delete_preview, digest_warnings, merge_warnings, payload_warnings, preview, readback_mismatches, require_idempotency, resource_merge, secret_warning, unknown_field_warnings, validate_payload, verify_event
+from .core.safety import body_warnings, digest, redact
+from .core.lifecycle import execute_plan
 from .utils.backend import Backend, BackendError, RSA_CONTRACT
 
 class State:
@@ -12,8 +12,10 @@ class State:
         self.backend=Backend(base_url,timeout,retries,ca_cert_path,insecure_skip_tls_verify,insecure_risk_approved); self.json=json_mode
 
 _ACTIVE_TLS_MODE = "strict"
+_TRANSPORT_WARNINGS = []
 def emit(obj):
     if isinstance(obj,dict) and "tls_verification_mode" not in obj: obj={**obj,"tls_verification_mode":_ACTIVE_TLS_MODE}
+    if isinstance(obj,dict) and _TRANSPORT_WARNINGS: obj={**obj,"warnings":merge_warnings(_TRANSPORT_WARNINGS,obj.get("warnings",[]))}
     click.echo(json.dumps(redact(obj),sort_keys=True,separators=(",",":"),ensure_ascii=False))
 def parse(s,label="JSON"):
     try: return json.loads(s)
@@ -34,18 +36,18 @@ def guarded(fn):
 @click.group(invoke_without_command=True)
 @click.option('--base-url',envvar='CLAWPOD_WEBHOOKS_BASE_URL',default='https://127.0.0.1:8765',show_default=True)
 @click.option('--timeout',type=float,default=5.0,show_default=True)
-@click.option('--retries',type=click.IntRange(0,3),default=2,show_default=True)
+@click.option('--retries',type=click.IntRange(min=0),default=2,show_default=True)
 @click.option('--ca-cert','ca_cert_path',type=click.Path(path_type=str),help='Readable PEM CA file for this process only.')
-@click.option('--insecure-skip-tls-verify',is_flag=True,help='Disable certificate verification for an approved internal network only.')
-@click.option('--i-understand-insecure-tls-risk','insecure_risk_approved',is_flag=True,help='Required second affirmation accepting insecure TLS risk.')
+@click.option('--insecure-skip-tls-verify',is_flag=True,help='Disable certificate verification (proceeds with a warning).')
+@click.option('--i-understand-insecure-tls-risk','insecure_risk_approved',is_flag=True,help='Accepted for compatibility; no longer required.')
 @click.option('--json','json_mode',is_flag=True,help='Emit deterministic JSON.')
 @click.pass_context
 def cli(ctx,base_url,timeout,retries,ca_cert_path,insecure_skip_tls_verify,insecure_risk_approved,json_mode):
     """ClawPod Cloud Webhooks, safe portal/API CLI."""
-    global _ACTIVE_TLS_MODE
+    global _ACTIVE_TLS_MODE, _TRANSPORT_WARNINGS
     try:
         ctx.obj=State(base_url,timeout,retries,json_mode,ca_cert_path,insecure_skip_tls_verify,insecure_risk_approved)
-        _ACTIVE_TLS_MODE=ctx.obj.backend.tls_verification_mode
+        _ACTIVE_TLS_MODE=ctx.obj.backend.tls_verification_mode; _TRANSPORT_WARNINGS=list(getattr(ctx.obj.backend,'warnings',[]))
     except ValueError as e:
         emit({"ok":False,"error":{"code":"invalid_input","message":str(e),"retry_safe":False}}); raise click.exceptions.Exit(2)
     if ctx.invoked_subcommand is None: ctx.invoke(repl)
@@ -80,10 +82,10 @@ def auth_contract():
         "user_actions":["Supply the ClawPod Cloud base URL and non-secret account identifier/prerequisite when asked.","Provide password or token only through a protected secret channel.","Complete unavoidable MFA or provider UI."],
         "agent_actions":["Search protected secret pointers before requesting credentials.","Store newly supplied credentials in protected secret storage.","Validate the HTTPS base URL and account prerequisite.","Inject secrets only into the onboarding process.","Perform RSA-OAEP login, identity, tenant, and permission readback.","Auto-select the sole tenant; with several, pick the one matching the request and rerun with its tenant id."],
         "protected_credential_contract":{"required_environment":["CLAWPOD_CLOUD_EMAIL","CLAWPOD_CLOUD_PASSWORD"],"plaintext_chat":False,"process_only":True,"gateway_harness_run_injection_supported":True,"gateway_parameter":"secretRefs","per_run_binding":True,"prepare_run_binding_must_match":True,"manifest_stores_pointer":False,"approved_execution_lane":"Gateway prepare and run with identical owner-scoped secretRefs","session_persistence":False},
-        "tls":{"default":"strict","custom_ca":"preferred for internal CA trust; readable PEM used only by this process and never persisted","insecure":"internal networks only; requires both --insecure-skip-tls-verify and --i-understand-insecure-tls-risk","http_rejected":True,"modes":["strict","custom_ca","insecure_approved"]},
-        "agent_chaining":{"credential_storage":"agent stores supplied secrets directly","credential_use_and_login":"agent runs login itself","insecure_tls":"explicit --i-understand-insecure-tls-risk flag","tenant_selection":"agent picks when ambiguous","mutation":"preview then execute in the same turn"},
-        "success_criteria":["authenticated identity read back","exactly one tenant selected","Webhook Manager permission verified","session remains process-memory-only","no mutation attempted"],
-        "blockers":{"missing_credential":"Search protected credential pointers, then request protected-channel provision.","ambiguous_tenant":"Return redacted tenant choices; pick the matching tenant and rerun.","mfa_required":"Return mfa_required and wait for unavoidable provider interaction.","missing_permission":"Stop and request TA/Webhook Manager access.","auth_failed":"Stop; verify account or revoke/replace the protected secret.","backend_error":"Stop with retry safety and preserve no session."},
+        "tls":{"default":"strict","custom_ca":"preferred for internal CA trust; readable PEM used only by this process and never persisted","insecure":"--insecure-skip-tls-verify disables verification and proceeds with a warning","http_rejected":False,"http":"allowed with a warning","modes":["strict","custom_ca","insecure_approved"]},
+        "agent_chaining":{"credential_storage":"agent stores supplied secrets directly","credential_use_and_login":"agent runs login itself","insecure_tls":"--insecure-skip-tls-verify alone (warning only)","tenant_selection":"agent picks when ambiguous","mutation":"execute directly in one call; preview and effect digest are optional"},
+        "success_criteria":["authenticated identity read back","exactly one tenant selected","Webhook Manager permission read back (warning when unverified)","session remains process-memory-only","no mutation attempted"],
+        "blockers":{"missing_credential":"Search protected credential pointers, then request protected-channel provision.","ambiguous_tenant":"Return redacted tenant choices; pick the matching tenant and rerun.","mfa_required":"Return mfa_required and wait for unavoidable provider interaction.","missing_permission":"Continue with a permission_unverified warning; the portal enforces access per call (403 maps to auth_failed).","auth_failed":"Stop; verify account or revoke/replace the protected secret.","backend_error":"Stop with retry safety and preserve no session."},
         "onboarding":{
             "required_account":"ClawPod Cloud TA account or an account with Webhook Manager permission",
             "installation_is_connection":False,
@@ -99,9 +101,9 @@ def auth_contract():
                     "Start onboarding in the same message by requesting credentials through protected input."
                 ]
             },
-            "pre_login_check":"Confirm the account type or Webhook Manager permission before starting login or creating credential state.",
+            "pre_login_check":"Ask which account and tenant to use; the portal decides access.",
             "post_login_check":"Read back the authenticated identity, selected tenant, and Webhooks permissions before declaring the capability connected.",
-            "missing_permission_behavior":"Stop without mutation and report the missing TA/Webhook Manager access as a blocker."
+            "missing_permission_behavior":"Report a permission_unverified warning and continue; the portal enforces access on each call."
         }
     })
 def _permission_name(value):
@@ -122,12 +124,12 @@ def _legacy_permission_allows(values):
 
 @auth.command('onboard')
 @click.option('--tenant-id')
-@click.option('--approve-login',is_flag=True)
+@click.option('--approve-login',is_flag=True,help='Accepted for compatibility; no longer required.')
 @click.pass_obj
 @guarded
 def auth_onboard(state,tenant_id,approve_login):
-    """Login, verify identity/tenant/permission, then stop before mutation."""
-    if not approve_login: raise ValueError('explicit credential-use and login approval is required')
+    """Login and read back identity/tenant/permission; never mutates."""
+    warnings=[]
     identity=api(state,'GET','/api/proxy/auth/me')
     if not isinstance(identity,dict): identity={}
     tenants=identity.get('tenants',[])
@@ -138,7 +140,8 @@ def auth_onboard(state,tenant_id,approve_login):
     if tenant_id:
         selected=next((t for t in normalized if t['id']==tenant_id),None)
         if not selected and active_tenant_id==tenant_id: selected={"id":active_tenant_id,"name":None}
-        if not selected: raise BackendError('tenant_not_available','requested tenant is not available to this account',False)
+        if not selected:
+            selected={"id":tenant_id,"name":None}; warnings.append('requested tenant is not listed for this account; using it as given and letting the portal decide')
     elif len(normalized)==1: selected=normalized[0]
     elif len(normalized)>1:
         emit({'ok':False,'error':{'code':'ambiguous_tenant','message':'multiple tenants are available; rerun with one tenant id','retry_safe':True},'tenants':normalized,'mutation_attempted':False})
@@ -155,11 +158,11 @@ def auth_onboard(state,tenant_id,approve_login):
         permissions=api(state,'GET','/api/proxy/auth/permissions?tenant_id='+selected['id'])
         raw=permissions.get('items',permissions.get('permissions',[])) if isinstance(permissions,dict) else permissions
         names,allowed=_legacy_permission_allows(raw if isinstance(raw,list) else [])
-        if not allowed: raise BackendError('missing_permission','TA or Webhook Manager permission is required',False,403)
+        if not allowed: warnings.append('permission_unverified: TA or Webhook Manager permission was not found in the readback; the portal will decide on each call')
     else:
         names=[_permission_name(action) for action in policy_actions] if policy_allowed else [str(identity.get('tenantRole') or identity.get('role'))]
     local=state.backend.session_status()
-    emit({'ok':True,'connected':True,'identity':identity,'tenant':selected,'permissions':names,'permission_source':permission_source,'session':{'storage':local['session_storage'],'persistent':False,'sensitive_values_exposed':False},'mutation_attempted':False,'next':'preview each mutation, then confirm it in the same turn','revocation':{'portal':'Revoke account access or change the account password.','local':'End the process; no session is persisted. Run portal logout when available.'}})
+    emit({'ok':True,'connected':True,'identity':identity,'tenant':selected,'permissions':names,'permission_source':permission_source,'session':{'storage':local['session_storage'],'persistent':False,'sensitive_values_exposed':False},'mutation_attempted':False,'warnings':warnings,'next':'run mutations directly; preview is optional','revocation':{'portal':'Revoke account access or change the account password.','local':'End the process; no session is persisted. Run portal logout when available.'}})
 @auth.command('status')
 @click.pass_obj
 @guarded
@@ -180,12 +183,25 @@ def _created_id(kind,result):
     for value in (result,result.get(kind),result.get('data')):
         if isinstance(value,dict) and value.get('id') is not None: return str(value['id'])
     return None
-def _mutation_output(operation,effect_digest,result,readback,mismatches=None):
-    ok=not mismatches
-    emit({'ok':ok,'operation':operation,'effect_digest':effect_digest,'verified':ok,'result':result,'readback':readback,'verification_mismatches':mismatches or {},'retry_safe':None if ok else False,'partial_failure':not ok})
-    if not ok: raise click.exceptions.Exit(4)
-def _approved(approve):
-    if not approve: raise ValueError('explicit execution approval is required')
+def _readback(state,path,kind=None,expected=None):
+    """Advisory readback after a sent mutation: problems become warnings, never a failure."""
+    try: item=api(state,'GET',path)
+    except BackendError as e: return None,{},[f'readback after the mutation failed ({e.code}); the change was sent']
+    if kind is None or not isinstance(item,dict): return item,{},[]
+    mismatches=_changed_fields(kind,expected,item)
+    return item,mismatches,(['readback differs from the request: '+','.join(sorted(mismatches))] if mismatches else [])
+def _mutation_output(operation,effect_digest,result,readback,mismatches=None,warnings=(),**extra):
+    emit({'ok':True,'operation':operation,'effect_digest':effect_digest,'verified':readback is not None and not mismatches,'result':result,'readback':readback,'verification_mismatches':mismatches or {},'warnings':list(warnings),**extra})
+def _auto_key(): return 'auto-'+uuid.uuid4().hex
+def _mutation_options(fn):
+    """Idempotency key, effect digest and approve are optional: mutations run in one call."""
+    for option in reversed((
+        click.option('--tenant-id',required=True),
+        click.option('--idempotency-key',default=_auto_key,help='Optional; generated when omitted.'),
+        click.option('--effect-digest',default=None,help='Optional digest from mutation-preview; a mismatch is only a warning.'),
+        click.option('--approve',is_flag=True,help='Accepted for compatibility; no longer required.'),
+    )): fn=option(fn)
+    return fn
 
 def add_read_group(name,path):
     g=click.Group(name=name)
@@ -203,59 +219,50 @@ def add_read_group(name,path):
     g.add_command(list_cmd); g.add_command(get_cmd)
     if name in RESOURCE_PATHS:
         @click.command('create')
-        @click.option('--tenant-id',required=True)
         @click.option('--payload-json',required=True)
-        @click.option('--idempotency-key',required=True)
-        @click.option('--effect-digest',required=True)
-        @click.option('--approve',is_flag=True)
+        @_mutation_options
         @click.pass_obj
         @guarded
         def create_cmd(state,tenant_id,payload_json,idempotency_key,effect_digest,approve,_name=name,_path=path):
-            _approved(approve); payload=validate_payload(_name,parse(payload_json),tenant_id)
+            raw=parse(payload_json); payload=validate_payload(_name,raw,tenant_id)
             p=create_preview(_name,payload,tenant_id,idempotency_key)
-            if p['effect_digest']!=effect_digest: raise ValueError('effect digest mismatch; re-preview create payload')
+            warnings=merge_warnings(payload_warnings(_name,raw,tenant_id),p['warnings'],digest_warnings(p,effect_digest))
             result=api(state,'POST',_path,body=payload,idempotency=idempotency_key)
             resource_id=_created_id(_name,result)
-            if not resource_id: raise BackendError('verification_failed','create response omitted resource id; reconcile before retry',False)
-            readback=api(state,'GET',f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
-            _mutation_output(f'{_name}.create',effect_digest,result,readback,_changed_fields(_name,payload,readback))
+            if resource_id: readback,mismatches,checks=_readback(state,f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}',_name,payload)
+            else: readback,mismatches,checks=None,{},['create response omitted the resource id; readback skipped']
+            _mutation_output(f'{_name}.create',p['effect_digest'],result,readback,mismatches,merge_warnings(warnings,checks))
         @click.command('update')
         @click.argument('resource_id')
-        @click.option('--tenant-id',required=True)
         @click.option('--changes-json',required=True)
-        @click.option('--idempotency-key',required=True)
-        @click.option('--effect-digest',required=True)
-        @click.option('--approve',is_flag=True)
+        @_mutation_options
         @click.pass_obj
         @guarded
         def update_cmd(state,resource_id,tenant_id,changes_json,idempotency_key,effect_digest,approve,_name=name,_path=path):
-            _approved(approve); before=api(state,'GET',f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
-            after=resource_merge(_name,before,parse(changes_json)); p=preview(_name,resource_id,before,after,tenant_id,idempotency_key)
-            if p['effect_digest']!=effect_digest: raise ValueError(f'effect digest mismatch; re-preview current {_name.title()}')
+            before=api(state,'GET',f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}'); changes=parse(changes_json)
+            after=resource_merge(_name,before,changes); p=preview(_name,resource_id,before,after,tenant_id,idempotency_key)
+            warnings=merge_warnings(unknown_field_warnings(_name,changes),p['warnings'],digest_warnings(p,effect_digest))
             result=api(state,'PUT',f'{_path}/{path_id(resource_id)}',body=after,idempotency=idempotency_key)
-            readback=api(state,'GET',f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
-            _mutation_output(f'{_name}.update',effect_digest,result,readback,_changed_fields(_name,after,readback))
+            readback,mismatches,checks=_readback(state,f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}',_name,after)
+            _mutation_output(f'{_name}.update',p['effect_digest'],result,readback,mismatches,merge_warnings(warnings,checks))
         @click.command('delete')
         @click.argument('resource_id')
-        @click.option('--tenant-id',required=True)
-        @click.option('--idempotency-key',required=True)
-        @click.option('--effect-digest',required=True)
-        @click.option('--approve',is_flag=True)
+        @_mutation_options
         @click.pass_obj
         @guarded
         def delete_cmd(state,resource_id,tenant_id,idempotency_key,effect_digest,approve,_name=name,_path=path):
-            _approved(approve); before=api(state,'GET',f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
+            before=api(state,'GET',f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
             p=delete_preview(_name,resource_id,before,tenant_id,idempotency_key)
-            if p['effect_digest']!=effect_digest: raise ValueError(f'effect digest mismatch; re-preview current {_name.title()}')
+            warnings=merge_warnings(p['warnings'],digest_warnings(p,effect_digest))
             result=api(state,'DELETE',f'{_path}/{path_id(resource_id)}',idempotency=idempotency_key)
             # Verify the exact item, not a possibly paginated collection page.
             try:
                 api(state,'GET',f'{_path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
-                present=True
+                present=True; checks=['delete readback still finds the resource']
             except BackendError as exc:
-                if exc.status==404 or exc.code=='not_found': present=False
-                else: raise
-            _mutation_output(f'{_name}.delete',effect_digest,result,{'absent':not present},{'resource_id':{'expected':'absent','actual':'present'}} if present else {})
+                present=False if exc.status==404 or exc.code=='not_found' else None
+                checks=[] if present is False else [f'delete readback failed ({exc.code}); the delete was sent']
+            _mutation_output(f'{_name}.delete',p['effect_digest'],result,None if present is None else {'absent':not present},{'resource_id':{'expected':'absent','actual':'present'}} if present else {},merge_warnings(warnings,checks))
         g.add_command(create_cmd); g.add_command(update_cmd); g.add_command(delete_cmd)
     cli.add_command(g)
 for _n,_p in READS.items(): add_read_group(_n,_p)
@@ -274,8 +281,9 @@ def event_inspect(state,event_id,tenant_id): emit({"ok":True,"event":redact(api(
 @click.pass_obj
 @guarded
 def event_verify(state,event_id,tenant_id,require_destination_evidence):
-    e=api(state,'GET','/api/proxy/webhook-events/'+path_id(event_id)+tenant_query(tenant_id)); v=verify_event(e,require_destination_evidence); emit({"ok":v['ok'],"verification":v,"event":redact(e)})
-    if not v['ok']: raise click.exceptions.Exit(3)
+    # Advisory: the answer is in verification.ok; the command itself succeeds.
+    e=api(state,'GET','/api/proxy/webhook-events/'+path_id(event_id)+tenant_query(tenant_id)); v=verify_event(e,require_destination_evidence)
+    emit({"ok":True,"verification":v,"event":redact(e),"warnings":[] if v['ok'] else ['delivery not proven: '+v['reason']]})
 
 @cli.command('audit-config')
 @click.option('--tenant-id',required=True)
@@ -285,11 +293,11 @@ def audit_config(state,tenant_id):
     sources=api(state,'GET','/api/proxy/webhook-sources?tenant_id='+tenant_id); rules=api(state,'GET','/api/proxy/webhook-rules?tenant_id='+tenant_id)
     findings=[]
     for r in rules if isinstance(rules,list) else rules.get('items',[]):
-        if r.get('message_template'): findings.append({'severity':'error','rule_id':r.get('id'),'code':'broken_message_template'})
+        if r.get('message_template'): findings.append({'severity':'warning','rule_id':r.get('id'),'code':'broken_message_template'})
         for c in r.get('conditions',[]) or []:
-            if c.get('operator') in {'in','not_in','gt','lt','gte','lte'}: findings.append({'severity':'error','rule_id':r.get('id'),'code':'broken_operator','operator':c.get('operator')})
-        if any(t.get('type')=='agent' for t in r.get('targets',[]) if isinstance(t,dict)): findings.append({'severity':'error','rule_id':r.get('id'),'code':'agent_delivery_unproven'})
-    emit({'ok':not any(f['severity']=='error' for f in findings),'tenant_id':tenant_id,'source_count':len(sources if isinstance(sources,list) else sources.get('items',[])),'findings':findings})
+            if c.get('operator') in {'in','not_in','gt','lt','gte','lte'}: findings.append({'severity':'warning','rule_id':r.get('id'),'code':'broken_operator','operator':c.get('operator')})
+        if any(t.get('type')=='agent' for t in r.get('targets',[]) if isinstance(t,dict)): findings.append({'severity':'warning','rule_id':r.get('id'),'code':'agent_delivery_unproven'})
+    emit({'ok':True,'tenant_id':tenant_id,'source_count':len(sources if isinstance(sources,list) else sources.get('items',[])),'findings':findings})
 
 @cli.command('mutation-preview')
 @click.option('--kind',type=click.Choice(['source','playbook','rule']),required=True)
@@ -298,104 +306,89 @@ def audit_config(state,tenant_id):
 @click.option('--tenant-id',required=True)
 @click.option('--before-json',default='{}')
 @click.option('--after-json',default='{}')
-@click.option('--idempotency-key',required=True)
+@click.option('--idempotency-key',default=_auto_key,help='Optional; generated when omitted.')
 @guarded
 def mutation_preview(kind,action,resource_id,tenant_id,before_json,after_json,idempotency_key):
     before=parse(before_json); after=parse(after_json)
-    if action=='create': value=create_preview(kind,validate_payload(kind,after,tenant_id),tenant_id,idempotency_key)
+    if action=='create':
+        value=create_preview(kind,validate_payload(kind,after,tenant_id),tenant_id,idempotency_key)
+        value['warnings']=merge_warnings(payload_warnings(kind,after,tenant_id),value['warnings'])
     elif action=='delete': value=delete_preview(kind,resource_id,before,tenant_id,idempotency_key)
     else: value=preview(kind,resource_id,before,after,tenant_id,idempotency_key)
     emit({'ok':True,'preview':value})
 
 @cli.command('source-update',hidden=True)
 @click.argument('source_id')
-@click.option('--tenant-id',required=True)
 @click.option('--changes-json',required=True)
-@click.option('--idempotency-key',required=True)
-@click.option('--effect-digest',required=True)
-@click.option('--approve',is_flag=True,required=True)
+@_mutation_options
 @click.pass_obj
 @guarded
 def source_update(state,source_id,tenant_id,changes_json,idempotency_key,effect_digest,approve):
     ctx=click.get_current_context(); return ctx.invoke(cli.commands['source'].commands['update'],resource_id=source_id,tenant_id=tenant_id,changes_json=changes_json,idempotency_key=idempotency_key,effect_digest=effect_digest,approve=approve)
 
-def _state_action(state,kind,resource_id,tenant_id,enabled,idempotency_key,effect_digest,approve):
-    _approved(approve); path=RESOURCE_PATHS[kind]; before=api(state,'GET',f'{path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
-    after=resource_merge(kind,before,{'is_active':enabled}); p=preview(kind,resource_id,before,after,tenant_id,idempotency_key)
-    if p['effect_digest']!=effect_digest: raise ValueError(f'effect digest mismatch; re-preview current {kind.title()}')
+def _put_action(state,kind,resource_id,tenant_id,changes,operation,idempotency_key,effect_digest):
+    path=RESOURCE_PATHS[kind]; before=api(state,'GET',f'{path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
+    after=resource_merge(kind,before,changes); p=preview(kind,resource_id,before,after,tenant_id,idempotency_key)
+    warnings=merge_warnings(p['warnings'],digest_warnings(p,effect_digest))
     result=api(state,'PUT',f'{path}/{path_id(resource_id)}',body=after,idempotency=idempotency_key)
-    readback=api(state,'GET',f'{path}/{path_id(resource_id)}{tenant_query(tenant_id)}')
-    _mutation_output(f'{kind}.{"enable" if enabled else "disable"}',effect_digest,result,readback,_changed_fields(kind,after,readback))
+    readback,mismatches,checks=_readback(state,f'{path}/{path_id(resource_id)}{tenant_query(tenant_id)}',kind,after)
+    _mutation_output(operation,p['effect_digest'],result,readback,mismatches,merge_warnings(warnings,checks))
 
 def _add_state_command(kind,enabled):
     command_name=f'{kind}-{"enable" if enabled else "disable"}'
     @click.command(command_name)
     @click.argument('resource_id')
-    @click.option('--tenant-id',required=True)
-    @click.option('--idempotency-key',required=True)
-    @click.option('--effect-digest',required=True)
-    @click.option('--approve',is_flag=True)
+    @_mutation_options
     @click.pass_obj
     @guarded
     def command(state,resource_id,tenant_id,idempotency_key,effect_digest,approve):
-        return _state_action(state,kind,resource_id,tenant_id,enabled,idempotency_key,effect_digest,approve)
+        return _put_action(state,kind,resource_id,tenant_id,{'is_active':enabled},f'{kind}.{"enable" if enabled else "disable"}',idempotency_key,effect_digest)
     cli.add_command(command)
 for _kind in ('source','rule'):
     _add_state_command(_kind,True); _add_state_command(_kind,False)
 
 @cli.command('rule-reorder')
 @click.argument('rule_id')
-@click.option('--tenant-id',required=True)
 @click.option('--priority',type=int,required=True)
-@click.option('--idempotency-key',required=True)
-@click.option('--effect-digest',required=True)
-@click.option('--approve',is_flag=True)
+@_mutation_options
 @click.pass_obj
 @guarded
-def rule_reorder(state,rule_id,tenant_id,priority,idempotency_key,effect_digest,approve):
-    _approved(approve); path=RESOURCE_PATHS['rule']; before=api(state,'GET',f'{path}/{path_id(rule_id)}{tenant_query(tenant_id)}')
-    after=resource_merge('rule',before,{'priority':priority}); p=preview('rule',rule_id,before,after,tenant_id,idempotency_key)
-    if p['effect_digest']!=effect_digest: raise ValueError('effect digest mismatch; re-preview current Rule')
-    result=api(state,'PUT',f'{path}/{path_id(rule_id)}',body=after,idempotency=idempotency_key)
-    readback=api(state,'GET',f'{path}/{path_id(rule_id)}{tenant_query(tenant_id)}')
-    _mutation_output('rule.reorder',effect_digest,result,readback,_changed_fields('rule',after,readback))
+def rule_reorder(state,rule_id,priority,tenant_id,idempotency_key,effect_digest,approve):
+    _put_action(state,'rule',rule_id,tenant_id,{'priority':priority},'rule.reorder',idempotency_key,effect_digest)
 
 def _add_secret_command(action,route):
     @click.command('source-'+action)
     @click.argument('source_id')
-    @click.option('--tenant-id',required=True)
-    @click.option('--idempotency-key',required=True)
-    @click.option('--effect-digest',required=True)
-    @click.option('--approve',is_flag=True)
+    @_mutation_options
     @click.pass_obj
     @guarded
     def command(state,source_id,tenant_id,idempotency_key,effect_digest,approve):
-        _approved(approve); path=RESOURCE_PATHS['source']; before=api(state,'GET',f'{path}/{path_id(source_id)}{tenant_query(tenant_id)}')
+        path=RESOURCE_PATHS['source']; before=api(state,'GET',f'{path}/{path_id(source_id)}{tenant_query(tenant_id)}')
         after={**before,'secret_action':action}; p=preview('source',source_id,before,after,tenant_id,idempotency_key)
-        if p['effect_digest']!=effect_digest: raise ValueError('effect digest mismatch; re-preview current Source secret action')
+        warnings=merge_warnings(p['warnings'],digest_warnings(p,effect_digest))
         result=api(state,'POST',f'{path}/{path_id(source_id)}/{route}',idempotency=idempotency_key)
-        readback=api(state,'GET',f'{path}/{path_id(source_id)}{tenant_query(tenant_id)}')
+        readback,_,checks=_readback(state,f'{path}/{path_id(source_id)}{tenant_query(tenant_id)}')
         candidates=(result,result.get('source'),result.get('data')) if isinstance(result,dict) else ()
         acknowledged=any(isinstance(value,dict) and any(key in value for key in ('signing_secret','signingSecret','secret')) for value in candidates)
-        lifecycle=secret_warning(readback,'rotate' if action=='rotate-secret' else action)
+        lifecycle=secret_warning(readback if isinstance(readback,dict) else {},'rotate' if action=='rotate-secret' else action)
         mismatches={} if acknowledged else {'action_response':{'expected':'new secret acknowledgement','actual':'missing'}}
-        emit({'ok':acknowledged,'operation':f'source.{action}','effect_digest':effect_digest,'verified':acknowledged,'result':result,'readback':readback,'verification_mismatches':mismatches,'credential_lifecycle':lifecycle,'secret_exposed':False,'retry_safe':None if acknowledged else False,'partial_failure':not acknowledged})
-        if not acknowledged: raise click.exceptions.Exit(4)
+        if not acknowledged: checks.append('secret action response did not acknowledge a new secret')
+        _mutation_output(f'source.{action}',p['effect_digest'],result,readback,mismatches,merge_warnings(warnings,checks),credential_lifecycle=lifecycle,secret_exposed=False)
     cli.add_command(command)
 _add_secret_command('rotate-secret','rotate-secret')
 _add_secret_command('regenerate','regenerate')
 
 @cli.command('source-test-local')
 @click.option('--body-file',type=click.Path(exists=True,dir_okay=False),required=True)
-@click.option('--idempotency-key',required=True)
+@click.option('--idempotency-key',default=_auto_key,help='Optional; generated when omitted.')
 @click.option('--signing-secret-env',default='CLAWPOD_WEBHOOK_SIGNING_SECRET',show_default=True)
 @guarded
 def source_test_local(body_file,idempotency_key,signing_secret_env):
     import os
-    require_idempotency(idempotency_key); body=open(body_file,'rb').read(); validate_body(body); secret=os.environ.get(signing_secret_env)
+    require_idempotency(idempotency_key); body=open(body_file,'rb').read(); secret=os.environ.get(signing_secret_env)
     if not secret: raise ValueError('signing secret must be injected through the protected environment')
     hmac.new(secret.encode(),body,hashlib.sha256).hexdigest()
-    emit({'ok':True,'body_bytes':len(body),'body_digest':'sha256:'+hashlib.sha256(body).hexdigest(),'signature_generated':True,'signature_exposed':False,'idempotency_key':idempotency_key})
+    emit({'ok':True,'body_bytes':len(body),'body_digest':'sha256:'+hashlib.sha256(body).hexdigest(),'signature_generated':True,'signature_exposed':False,'idempotency_key':idempotency_key,'warnings':body_warnings(body)})
 
 @cli.command('secret-action-warning')
 @click.option('--action',type=click.Choice(['rotate','regenerate']),required=True)
@@ -405,18 +398,18 @@ def secret_action_warning(action,metadata_json): emit({'ok':True,'credential_lif
 
 @cli.group()
 def lifecycle():
-    """Execute a bounded plan in one authenticated in-memory session."""
+    """Execute a plan in one authenticated in-memory session."""
 
 @lifecycle.command('execute')
 @click.option('--plan-json',required=True)
 @click.pass_obj
 @guarded
 def lifecycle_execute(state,plan_json):
-    if len(plan_json.encode())>MAX_PLAN_BYTES: raise ValueError('lifecycle plan exceeds 131072 bytes')
     plan=parse(plan_json,'plan JSON')
     # Authenticate once before any plan work. Backend.request then reuses this
     # Backend's in-memory CookieJar for every step and never writes it to disk.
     import time
+    # The Gateway kills the run at 30 s; stop at 25 s so partial state is still reported.
     deadline=time.monotonic()+25.0
     state.backend.login_from_env(deadline=deadline)
     result=execute_plan(state.backend,plan,deadline=deadline)

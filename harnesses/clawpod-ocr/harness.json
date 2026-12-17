@@ -4,7 +4,7 @@
   "name": "clawpod-ocr",
   "title": "ClawPod OCR",
   "description": "Use when the user wants text extracted from a scanned PDF, photo, or screenshot in Korean or English, or OCR results exported as text, a searchable PDF, or a comparison DOCX. For PDFs that already contain text use pdf.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "entrypoint": "./clawpod_ocr.py",
   "packageRoot": ".",
   "execution": {
@@ -644,7 +644,7 @@
       ]
     },
     "engine.requirements": {
-      "description": "Describe required local OCR tools, versions, languages, and limits without probing.",
+      "description": "Describe required local OCR tools, versions, and languages without probing.",
       "baseArgv": [
         "engine.requirements"
       ],
@@ -2180,7 +2180,7 @@
       ]
     },
     "ollama.verify": {
-      "description": "Verify transport, auth injection, model existence, and usable vision capability.",
+      "description": "Check transport, auth injection, model existence, and vision capability; findings are returned as state and warnings, not errors.",
       "baseArgv": [
         "ollama.verify"
       ],
@@ -3411,7 +3411,7 @@
       ]
     },
     "ocr.start": {
-      "description": "Require currently and persistently verified Tesseract 5 kor/eng/osd, then OCR locally or launch an owned detached worker.",
+      "description": "OCR locally (Tesseract probe is advisory; missing tools or languages come back as warnings or Tesseract's own error) or launch an owned detached worker.",
       "baseArgv": [
         "ocr.start"
       ],
@@ -4332,7 +4332,7 @@
       ]
     },
     "job.resume": {
-      "description": "Require current persisted engine verification, then continue an interrupted or cancelled owned job from its next unfinished page.",
+      "description": "Continue an interrupted or cancelled job from its next unfinished page.",
       "baseArgv": [
         "job.resume"
       ],
@@ -4639,7 +4639,7 @@
       ]
     },
     "job.cancel": {
-      "description": "Safely terminate only the PID with the persisted owned start identity.",
+      "description": "Terminate the job's worker (SIGTERM, then SIGKILL if it does not stop) and mark it cancelled.",
       "baseArgv": [
         "job.cancel"
       ],
@@ -6175,7 +6175,7 @@
       ]
     },
     "review.prepare": {
-      "description": "Materialize bounded 200 DPI page images and persist an exact digest-bound Ollama transfer intent.",
+      "description": "Optional: materialize 200 DPI page images and return the Ollama transfer intent and digest.",
       "baseArgv": [
         "review.prepare"
       ],
@@ -6482,7 +6482,7 @@
       ]
     },
     "review.start": {
-      "description": "Transfer only the unchanged digest-bound low-confidence page-image intent to verified Ollama vision.",
+      "description": "Send low-confidence page images to Ollama in one call; review.prepare, approvalDigest and a verified model are optional (mismatches are warnings).",
       "baseArgv": [
         "review.start"
       ],
@@ -7098,7 +7098,7 @@
       ]
     },
     "correction.apply": {
-      "description": "Apply only explicitly selected correction IDs or pages into a separate corrected result.",
+      "description": "Apply selected correction IDs or pages (all corrections when none are selected) into a separate corrected result.",
       "baseArgv": [
         "correction.apply"
       ],
@@ -8020,7 +8020,7 @@
       ]
     },
     "ocr.quick": {
-      "description": "Inspect, OCR, validate, and return one local image in a single bounded invocation.",
+      "description": "Inspect, OCR, validate, and return one local image in a single invocation; PDFs and text files run the standard workflow with a warning.",
       "baseArgv": [
         "ocr.quick"
       ],
@@ -8330,7 +8330,7 @@
       ]
     },
     "report.create": {
-      "description": "Create a bounded enterprise Word comparison report from one or more completed owned OCR jobs.",
+      "description": "Create an enterprise Word comparison report from one or more OCR jobs; existing outputs are replaced with a warning.",
       "baseArgv": [
         "report.create"
       ],

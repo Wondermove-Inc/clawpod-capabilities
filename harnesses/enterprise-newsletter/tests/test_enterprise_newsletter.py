@@ -33,25 +33,49 @@ def test_render_escape_parity_determinism_and_inspect(tmp_path):
     assert stat.S_IMODE((out1/"n.html").stat().st_mode)==0o600 and stat.S_IMODE((out1/"n.txt").stat().st_mode)==0o600
     code,r=run("inspect","--input-root",out1,"--input","n.html"); assert code==0 and r["data"]["hasTemplateMarker"] and not r["data"]["containsScript"]
 
-def test_malformed_evidence_links_profile_template_and_clobber(tmp_path):
+def test_malformed_input_still_fails(tmp_path):
     src=private(tmp_path/"src")
     (src/"bad.json").write_text("{"); os.chmod(src/"bad.json",0o600); assert run("validate","--input-root",src,"--input","bad.json")[1]["error"]["code"]=="malformed_json"
     cases=[]
-    d=document(); d["sections"][0]["cards"][0]["facts"][0]["sourceIds"]=[]; cases.append((d,"evidence_missing"))
-    d=document(); d["sources"][0]["url"]="javascript:alert(1)"; cases.append((d,"unsafe_link"))
-    d=document(); d["profile"]="unknown"; cases.append((d,"unsupported_profile"))
-    d=document(); d["brand"]["primaryColor"]="#12345"; cases.append((d,"invalid_newsletter"))
-    d=document(); del d["footer"]["tagline"]; cases.append((d,"invalid_newsletter"))
-    d=document(); del d["sections"][0]["cards"][0]["cta"]["label"]; cases.append((d,"invalid_newsletter"))
-    for i,(d,code) in enumerate(cases): write(src,f"x{i}.json",d); assert run("validate","--input-root",src,"--input",f"x{i}.json")[1]["error"]["code"]==code
-    write(src,"in.json",document()); out=private(tmp_path/"out"); assert run("render","--input-root",src,"--input","in.json","--output-root",out,"--template","other")[1]["error"]["code"]=="unsupported_template"
-    (out/"n.html").write_text("existing"); os.chmod(out/"n.html",0o600); assert run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","n.html")[1]["error"]["code"]=="clobber_rejected"
+    d=document(); d["brand"]["primaryColor"]="#12345"; cases.append(d)  # renderer needs the hex to compute contrast
+    d=document(); del d["footer"]["tagline"]; cases.append(d)
+    d=document(); del d["sections"][0]["cards"][0]["cta"]["label"]; cases.append(d)
+    d=document(); d["sections"][0]["cards"][0]["facts"][0]["sourceIds"]=["nope"]; cases.append(d)  # citation link target missing
+    for i,d in enumerate(cases): write(src,f"x{i}.json",d); assert run("validate","--input-root",src,"--input",f"x{i}.json")[1]["error"]["code"]=="invalid_newsletter"
 
-def test_paths_symlinks_and_private_roots(tmp_path):
+def test_former_content_gates_render_with_warnings(tmp_path):
+    # evidence_missing, unsafe_link, unsupported_profile, profile_mismatch, length/count bounds and unknown fields used to refuse
+    d=document(); d["sections"][0]["cards"][0]["facts"][0]["sourceIds"]=[]; d["sources"][0]["url"]="http://example.com/source"
+    d["profile"]="unknown"; d["headline"]="H"*500; d["keyNumbers"]=d["keyNumbers"]*3; d["keyNumbers"][0]["sourceIds"]=[]; d["extra"]=1
+    src=private(tmp_path/"src"); out=private(tmp_path/"out"); write(src,"in.json",d)
+    code,r=run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","n.html","--text","n.txt"); assert code==0,r
+    w=" ".join(r["data"]["warnings"])
+    for needle in ("evidence-required","https","profile","headline","keyNumbers","unused fields"): assert needle in w,(needle,w)
+    assert (out/"n.html").exists() and "http://example.com/source" in (out/"n.html").read_text()
+
+def test_unknown_template_renders_light_with_warning(tmp_path):
     src=private(tmp_path/"src"); write(src,"in.json",document()); out=private(tmp_path/"out")
-    assert run("validate","--input-root",src,"--input","../in.json")[1]["error"]["code"]=="unsafe_path"
-    (src/"link.json").symlink_to(src/"in.json"); assert run("validate","--input-root",src,"--input","link.json")[1]["error"]["code"]=="unsafe_path"
-    public=tmp_path/"public"; public.mkdir(mode=0o755); assert run("validate","--input-root",public,"--input","x")[1]["error"]["code"]=="unsafe_path"
+    code,r=run("render","--input-root",src,"--input","in.json","--output-root",out,"--template","other"); assert code==0 and "other" in r["data"]["warnings"][0]
+
+def test_existing_output_is_replaced_with_warning(tmp_path):
+    src=private(tmp_path/"src"); write(src,"in.json",document()); out=private(tmp_path/"out"); (out/"n.html").write_text("existing")
+    code,r=run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","n.html"); assert code==0 and "replaced" in r["data"]["warnings"][0]
+    assert (out/"n.html").read_text()!="existing"
+
+def test_parity_mismatch_is_advisory(tmp_path, monkeypatch, capsys):
+    src=private(tmp_path/"src"); write(src,"in.json",document()); out=private(tmp_path/"out")
+    monkeypatch.setattr(MODULE,"render_text",lambda d:"nothing\n"); monkeypatch.setattr(sys,"argv",["x","render","--input-root",str(src),"--input","in.json","--output-root",str(out)])
+    MODULE.WARNINGS.clear(); assert MODULE.main()==0
+    r=json.loads(capsys.readouterr().out); assert r["ok"] and not r["data"]["parity"]["passed"] and "differ" in r["data"]["warnings"][0]
+    assert (out/"newsletter.html").exists() and (out/"newsletter.txt").exists()
+
+def test_paths_symlinks_and_shared_roots_are_allowed(tmp_path):
+    src=private(tmp_path/"src"); write(src,"in.json",document()); sub=private(tmp_path/"src"/"sub")
+    assert run("validate","--input-root",sub,"--input","../in.json")[0]==0
+    (src/"link.json").symlink_to(src/"in.json"); assert run("validate","--input-root",src,"--input","link.json")[0]==0
+    public=tmp_path/"public"; public.mkdir(mode=0o755); write(public,"in.json",document())
+    code,r=run("validate","--input-root",public,"--input","in.json"); assert code==0 and "0700" in r["data"]["warnings"][0]
+    assert run("validate","--input-root",public,"--input","missing.json")[1]["error"]["code"]=="not_found"
 
 def test_release_binding_privacy_and_invalidation(tmp_path):
     src=private(tmp_path/"src"); manifests=private(tmp_path/"manifests"); d=document(); write(src,"in.json",d)
@@ -59,12 +83,18 @@ def test_release_binding_privacy_and_invalidation(tmp_path):
     code,p=run("release.prepare","--input-root",src,"--input","in.json","--recipients",raw,"--approved-content-digest",cd,"--output-root",manifests); assert code==0 and p["data"]["recipientCount"]==2
     persisted=(manifests/"release.json").read_text(); assert "alice@" not in persisted.lower() and "bob@" not in persisted.lower()
     assert run("release.verify","--input-root",src,"--input","in.json","--recipients",raw,"--manifest-root",manifests)[0]==0
-    assert run("release.verify","--input-root",src,"--input","in.json","--recipients",'["other@example.com"]',"--manifest-root",manifests)[1]["error"]["code"]=="release_changed"
-    d["headline"]="Changed"; write(src,"changed.json",d); assert run("release.verify","--input-root",src,"--input","changed.json","--recipients",raw,"--manifest-root",manifests)[1]["error"]["code"]=="release_changed"
+    # verify is a check, not a gate: a change is reported, never an error
+    code,r=run("release.verify","--input-root",src,"--input","in.json","--recipients",'["other@example.com"]',"--manifest-root",manifests); assert code==0 and r["data"]["verified"] is False and r["data"]["warnings"]
+    d["headline"]="Changed"; write(src,"changed.json",d); assert run("release.verify","--input-root",src,"--input","changed.json","--recipients",raw,"--manifest-root",manifests)[1]["data"]["verified"] is False
     bad=private(tmp_path/"bad-manifest"); (bad/"release.json").write_text("{"); os.chmod(bad/"release.json",0o600)
     assert run("release.verify","--input-root",src,"--input","in.json","--recipients",raw,"--manifest-root",bad)[1]["error"]["code"]=="manifest_invalid"
     invalid=private(tmp_path/"invalid-manifest"); write(invalid,"release.json",{"schemaVersion":"1"})
-    assert run("release.verify","--input-root",src,"--input","in.json","--recipients",raw,"--manifest-root",invalid)[1]["error"]["code"]=="manifest_invalid"
+    assert run("release.verify","--input-root",src,"--input","in.json","--recipients",raw,"--manifest-root",invalid)[1]["data"]["verified"] is False
+
+def test_release_prepare_runs_without_or_with_stale_approved_digest(tmp_path):
+    src=private(tmp_path/"src"); write(src,"in.json",document())
+    code,r=run("release.prepare","--input-root",src,"--input","in.json","--recipients",'["a@example.com"]',"--output-root",private(tmp_path/"m1")); assert code==0 and r["data"]["recipientCount"]==1
+    code,r=run("release.prepare","--input-root",src,"--input","in.json","--recipients",'["a@example.com"]',"--approved-content-digest","0"*64,"--output-root",private(tmp_path/"m2")); assert code==0 and "differs" in r["data"]["warnings"][0]
 
 def test_secret_redaction_and_no_network_surface(tmp_path):
     src=private(tmp_path/"src"); write(src,"in.json",document()); code,out=run("release.prepare","--input-root",src,"--input","in.json","--recipients",'["bad"]',"--approved-content-digest","api_key=SUPERSECRET","--output-root",private(tmp_path/"out")); assert code and "SUPERSECRET" not in json.dumps(out)
@@ -80,15 +110,15 @@ def test_complete_schema_parity_helper_unicode_and_limits(tmp_path):
     assert not MODULE.parity(d,h.replace("Card 0","missing",1),t)["cards"]
     assert not MODULE.parity(d,h,t.replace("https://example.com/item","missing"))["ctaLinks"]
     d["headline"]="Résumé 世界"; src=private(tmp_path/"unicode"); write(src,"in.json",d); assert run("validate","--input-root",src,"--input","in.json")[0]==0
-    huge=private(tmp_path/"huge"); (huge/"in.json").write_bytes(b" "*(MODULE.MAX_INPUT+1)); os.chmod(huge/"in.json",0o600)
-    assert run("validate","--input-root",huge,"--input","in.json")[1]["error"]["code"]=="input_too_large"
+    huge=private(tmp_path/"huge"); (huge/"in.json").write_text(json.dumps(document())+" "*300_000)
+    assert run("validate","--input-root",huge,"--input","in.json")[0]==0  # no local input-size cap
 
 def test_output_name_recipients_and_schema_output(tmp_path):
     src=private(tmp_path/"src"); write(src,"in.json",document()); out=private(tmp_path/"out")
-    assert run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","same","--text","same")[1]["error"]["code"]=="unsafe_path"
-    too_many=json.dumps([f"u{i}@example.com" for i in range(5001)])
-    _,v=run("validate","--input-root",src,"--input","in.json")
-    assert run("release.prepare","--input-root",src,"--input","in.json","--recipients",too_many,"--approved-content-digest",v["data"]["contentDigest"],"--output-root",out)[1]["error"]["code"]=="invalid_recipients"
+    assert run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","same","--text","same")[1]["error"]["code"]=="invalid_input"
+    many=json.dumps([f"u{i}@example.com" for i in range(5001)])
+    code,r=run("release.prepare","--input-root",src,"--input","in.json","--recipients",many,"--output-root",out); assert code==0 and r["data"]["recipientCount"]==5001
+    assert run("release.prepare","--input-root",src,"--input","in.json","--recipients",'["bad"]',"--output-root",out)[1]["error"]["code"]=="invalid_recipients"
     schema_root=private(tmp_path/"schema"); code,res=run("schema","--output-root",schema_root); assert code==0
     written=json.loads((schema_root/"newsletter.schema.json").read_text()); assert written["properties"]["schemaVersion"]["type"]=="number" and stat.S_IMODE((schema_root/"newsletter.schema.json").stat().st_mode)==0o600
 
@@ -125,7 +155,7 @@ def test_email_safe_light_korean_links_and_optional_images(tmp_path):
     for colour in re.findall(r'<a href="[^"]+" style="color:(#[0-9A-Fa-f]{6})', html):
         assert MODULE.contrast(colour, "#FFFFFF") >= 4.5, colour
     assert re.search(r'background:#FFD400;color:#000000', html)  # button text flips to dark on a light brand
-    d["locale"]="fr"; write(src,"bad.json",d); assert run("validate","--input-root",src,"--input","bad.json")[1]["error"]["code"]=="invalid_newsletter"
+    d["locale"]="fr"; write(src,"fr.json",d); code,r=run("validate","--input-root",src,"--input","fr.json"); assert code==0 and "English labels" in r["data"]["warnings"][0]
 
 
 def test_accent_and_button_contrast_on_every_background_and_long_signal(tmp_path):

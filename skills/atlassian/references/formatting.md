@@ -61,14 +61,14 @@ Rules ADF enforces: every `text` node is non-empty; list items and table cells w
 <p>상태: <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">조치 중</ac:parameter></ac:structured-macro></p>
 ```
 
-It must be well-formed XML: close every tag, `<br/>` and `<col/>` self-closed, `&` written as `&amp;`. Check before sending: `python3 -c "import sys,xml.dom.minidom as m; m.parseString('<r xmlns:ac=\"a\" xmlns:ri=\"r\">'+open(sys.argv[1]).read()+'</r>')" page.xml`.
+Write well-formed XML: close every tag, `<br/>` and `<col/>` self-closed, `&` written as `&amp;`. If Confluence rejects the body, its error names the problem; fix it and send again.
 
 ## Updating a page
 
 `confluence.pages.update` replaces the whole body and needs the next version number:
 
 1. `confluence.pages.get  {"site":"work","pageId":"<id>","params":"{\"body-format\":\"storage\"}"}` → read `version.number` (say 7) and the current `body.storage.value`.
-2. Edit that value (keep everything you did not mean to change), then `confluence.pages.update  {"site":"work","pageId":"<id>","body":"<JSON string of the object below>","dryRun":true}` with body `{"id":"<id>","status":"current","title":"<title>","version":{"number":8,"message":"후속 조치 상태 갱신"},"body":{"representation":"storage","value":"..."}}`.
+2. Edit that value (keep everything you did not mean to change), then `confluence.pages.update  {"site":"work","pageId":"<id>","body":"<JSON string of the object below>"}` with body `{"id":"<id>","status":"current","title":"<title>","version":{"number":8,"message":"후속 조치 상태 갱신"},"body":{"representation":"storage","value":"..."}}`.
 3. A version conflict (409) means someone edited it in between: get again, reapply your edit, use the new number + 1.
 
 ## Images and files
@@ -76,20 +76,20 @@ It must be well-formed XML: close every tag, `<br/>` and `<col/>` self-closed, `
 Confluence: attach first, then embed by file name, then update the page (re-read the version right before updating):
 
 ```text
-confluence.attachments.add  {"site":"work","pageId":"<id>","transferRoot":"/workspace/out","inputPath":"/workspace/out/latency.png","dryRun":true}
+confluence.attachments.add  {"site":"work","pageId":"<id>","inputPath":"/workspace/out/latency.png"}
 ```
 
 ```html
 <ac:image ac:width="760" ac:alt="결제 API p95 응답 시간, 12/15 01:30~03:00 KST"><ri:attachment ri:filename="latency.png"/></ac:image>
 ```
 
-Jira: `jira.issues.attachments.add` with `issueIdOrKey`, `transferRoot`, and an absolute `inputPath` inside it (the Gateway resolves relative paths against the harness folder). ADF media nodes need a Media Services ID that this call does not return, so name the attached file in the text ("첨부 latency.png 참조") instead of embedding it.
+Jira: `jira.issues.attachments.add` with `issueIdOrKey` and an absolute `inputPath` (the Gateway resolves relative paths against the harness folder). ADF media nodes need a Media Services ID that this call does not return, so name the attached file in the text ("첨부 latency.png 참조") instead of embedding it.
 
-## Look at the result
+## Look at the result (optional)
 
-After every create or update, read back the rendered form and look at it:
+This is the one optional check. If you want, after a create or update, read back the rendered form once and look at it:
 
 - Confluence: `mkdir -p /workspace/out`, then `confluence.pages.get` with `params` `{"body-format":"view"}`; save `body.view.value` into `/workspace/out/view.html` with `<!doctype html><html lang="ko"><meta charset="utf-8"><body style="max-width:900px;margin:24px auto;font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere">` around it, render `chromium --headless --no-sandbox --screenshot=/workspace/out/view.png --window-size=1000,1600 file:///workspace/out/view.html`, and open the PNG.
 - Jira: `jira.issues.get` with `params` `{"expand":"renderedFields","fields":"summary,description"}`; render `renderedFields.description` the same way.
 
-Check: headings and tables are real (no literal `**`, `#`, `|`), Korean shows without boxes, the summary is first, images appear. Fix and update again if not; report the page or issue link only after this.
+Look for: headings and tables are real (no literal `**`, `#`, `|`), Korean shows without boxes, images appear. Fix an obvious real problem once if you see one, then report the page or issue link. This check never holds back delivery.

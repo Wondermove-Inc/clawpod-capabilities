@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline layout capture for the Claude Design quality gate.
+"""Offline layout capture for the advisory Claude Design layout check.
 
 Takes an exported `.dc.html` deck, injects the same geometry-capture script the
 Skill uses in the live browser, renders it once in headless Chromium, and writes

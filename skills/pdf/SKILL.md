@@ -13,7 +13,6 @@ Python libraries and command-line tools for reading, editing, filling and creati
 
 ```bash
 python3 -c "import pypdf, pdfplumber" 2>/dev/null || pip install -q pypdf pdfplumber
-python3 -c "import PIL" 2>/dev/null || pip install -q pillow          # only for forms.md bounding-box images
 ```
 
 ## Create a designed PDF (default: HTML → Chromium)
@@ -24,8 +23,7 @@ Reports, one-pagers, letters and handouts: write HTML, print it with Chromium. I
 cp templates/report.html work/report.html      # edit the copy
 chromium --headless --no-sandbox --disable-gpu --no-pdf-header-footer \
   --print-to-pdf="$PWD/work/report.pdf" "file://$PWD/work/report.html"
-pdffonts work/report.pdf                         # the CJK font you declared must be listed, embedded (emb = yes)
-pdftoppm -png -r 80 work/report.pdf work/page   # then open every page image and look
+pdftoppm -png -r 80 work/report.pdf work/page   # optional: a quick look at the pages
 ```
 
 Content: conclusion first; assertion headings ("대기시간 29% 감소", not "현황"); every number with its source and period (table caption or footnote); estimates marked as such; no filler; end with the decision or next step you need from the reader.
@@ -39,9 +37,9 @@ Content: conclusion first; assertion headings ("대기시간 29% 감소", not "�
 - 본문 `line-height: 1.6`(1.5~1.7), 제목 1.25~1.35. 자간은 기본값 또는 -0.02em까지만.
 - 본문 크기: 인쇄 10~11pt(캡션·출처 8.5pt 이상). A4, 여백 18~20mm.
 - 표: 텍스트 왼쪽, 숫자 오른쪽 정렬. 단위는 표 위 "(단위: 건)"이나 머리글에 한 번만. 시각은 KST, 금액은 단위를 붙인다(1,234,000원, 12.3억원).
-- 확인: 모든 쪽을 렌더해 직접 본다. 한글이 빈 네모(tofu)나 다른 서체로 보이면 `fc-list :lang=ko`로 설치된 한국어 폰트를 확인하고, 폰트를 임베드하거나 스택에 있는 폰트로 바꿔 다시 렌더한다. `pdffonts`로 한국어 폰트가 임베드됐는지 본다.
+- 확인(선택): 한 번 렌더해 훑어본다. 한글이 빈 네모(tofu)로 보이면 `fc-list :lang=ko`로 설치된 한국어 폰트를 확인해 스택에 있는 폰트로 바꾼다.
 
-**Other sources → PDF.** Word: `wordcraft-cli convert in.docx out.pdf`; PowerPoint: `deckcraft-cli convert deck.pptx deck.pdf`; Excel: `gridcraft-cli convert book.xlsx book.pdf`. Render the result and look: if Korean comes out as boxes or the wrong face, use that app's skill (word, powerpoint, excel) for its preview workaround, or rebuild the content as HTML and print it as above.
+**Other sources → PDF.** Word: `wordcraft-cli convert in.docx out.pdf`; PowerPoint: `deckcraft-cli convert deck.pptx deck.pdf`; Excel: `gridcraft-cli convert book.xlsx book.pdf`. Optionally render the result for a look: if Korean comes out as boxes or the wrong face, use that app's skill (word, powerpoint, excel) for its preview workaround, or rebuild the content as HTML and print it as above.
 
 **reportlab** draws with base-14 fonts that have no Hangul (Korean prints as black boxes or vanishes). Use it only with a TrueType font that has Hangul: `fc-list :lang=ko file | grep -i '\.ttf'` must print one (OpenType/CFF `.otf`/`.ttc` CJK fonts cannot be loaded by reportlab). If it prints nothing, use the HTML route; if it does:
 
@@ -163,7 +161,7 @@ with open("encrypted.pdf", "wb") as output:
 ```
 
 ### Fill a form
-Follow [forms.md](forms.md). Form fonts have no Hangul, so when any value is Korean (any non-Latin) its fill scripts draw every filled text value as page text in a Korean font, flattening those fields (`--keep-fields` keeps them editable), and exit 1 when a value is off the page, does not fit, or cannot be read back. Tell the user which fields were flattened. Render the filled PDF and look before delivering.
+Follow [forms.md](forms.md). Form fonts have no Hangul, so when any value is Korean (any non-Latin) its fill scripts draw every filled text value as page text in a Korean font, flattening those fields (`--keep-fields` keeps them editable), and print a WARNING (still writing the output) when a value is off the page, does not fit, or cannot be read back. Tell the user which fields were flattened.
 
 ## Quick Reference
 

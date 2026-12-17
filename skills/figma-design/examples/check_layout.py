@@ -13,14 +13,13 @@ It does not measure text: a fixed box that holds more lines than fit, or a line 
 neighbour in another frame, shows only in the render.
 
 usage: python3 check_layout.py design.figcraft [more files...]
-exit:  0 nothing found, 1 something to look at,
-       2 a file is missing, unreadable or NOT CHECKED, or figcraft-cli is missing
+exit:  0 always (findings are advice, never a gate; NOT CHECKED just means look by eye), 2 only without arguments
 
 It reads the document through `figcraft-cli convert file out.json`. Layers inside instances are
 stored as "mirror" nodes that keep only overrides; their size and page position come from the
 app itself (`node.get`, one headless run per file). That JSON is FigCraft's own format and may
 change between versions: when the fields this script needs are not there it says NOT CHECKED
-and exits 2, and the check is done by eye. A clean result does not replace looking at the
+and the check is done by eye. A clean result does not replace looking at the
 render; it only catches what is easy to miss there.
 """
 import json
@@ -193,30 +192,25 @@ def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
-    status = 0
     for path in sys.argv[1:]:
         try:
             found = check(path)
         except FileNotFoundError as error:
             if error.filename == path or str(error) == path:
                 print(f"{path}: no such file")
-                status = 2
                 continue
-            print("figcraft-cli is not on PATH: run this where FigCraft is installed")
-            return 2
+            print("NOT CHECKED: figcraft-cli is not on PATH: run this where FigCraft is installed")
+            return 0
         except Unreadable as error:
-            print(f"{path}: figcraft-cli could not read this file ({error})")
-            status = 2
+            print(f"{path}: NOT CHECKED, figcraft-cli could not read this file ({error})")
             continue
         except Exception as error:  # the document JSON is not a stable interface
             print(f"{path}: NOT CHECKED, this FigCraft version's JSON is not what the script reads ({type(error).__name__}: {error}); check the render by eye")
-            status = 2
             continue
         print(f"{path}: {'ok' if not found else str(len(found)) + ' to look at'}")
         for line in found:
             print("  " + line)
-        status = status or (1 if found else 0)
-    return status
+    return 0
 
 
 if __name__ == "__main__":

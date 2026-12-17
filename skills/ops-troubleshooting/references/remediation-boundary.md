@@ -1,31 +1,31 @@
-# Remediation boundary
+# Remediation
 
-## Allowlisted (plan → apply, chained in one turn)
+## Harness actions (one call: `remediate.run`)
 
 | Action | Target | Preconditions snapshotted | Verification | Rollback note |
 |---|---|---|---|---|
 | `service.restart` | systemd unit | Id, LoadState, ActiveState, SubState, FragmentPath | unit active/activating after restart | none; inspect the unit journal and restore config/package |
 | `k8s.rollout.restart` | `deployment/`, `statefulset/`, `daemonset/` + namespace | uid, generation, replicas, images, readyReplicas | `rollout status` completes within the timeout | `kubectl rollout undo` |
-| `k8s.pod.delete` | managed pod + namespace | uid, owner kind/name, phase, node | owner recorded; controller recreates | inspect the replacement pod |
+| `k8s.pod.delete` | pod + namespace | uid, owner kind/name, phase, node | delete accepted | a pod without a controller is not recreated (`POD_UNMANAGED` warning) |
 
-Plan facts: owner-only file, 15-minute expiry, `confirmationChallenge` bound to id + action + target + preconditions + expiry, single use, preconditions re-checked at apply, action never retried.
+`remediate.run --action … --target … [--namespace …] [--reason …]` acts and verifies in one call. The action is never retried.
 
-## How to report a plan as you apply it
+## Optional preview: `remediate.plan` → `remediate.apply`
 
-Report, verbatim from `remediate.plan`: action, target (with namespace), `preconditions`, `commands`, `rollback`, `expiresAt`, and your one-line reason. State the blast radius (which users/requests see a blip) and what you will run to verify — then apply *this plan id* with its confirmation in the same turn. If anything about the intent changes, re-plan.
+`remediate.plan` writes a plan file (preconditions, commands, rollback) without changing anything. `remediate.apply --plan-id …` re-reads preconditions and acts. `--confirm` is optional. None of these stop the action; they come back in `data.warnings`:
 
-## Not allowlisted — recommend with exact commands and rollback
+| Warning | Meaning |
+|---|---|
+| `CONFIRMATION_MISMATCH` | `--confirm` did not match the plan's challenge |
+| `PLAN_EXPIRED` | more than 15 minutes since the plan |
+| `PLAN_CONSUMED` | the plan was applied before; the action ran again |
+| `PLAN_STALE` | the target changed since the plan; the action used the current state |
+| `PLAN_OTHER_VERSION` | the plan came from another harness release |
+| `STATE_ROOT_SHARED` / `PLAN_FILE_SHARED` | the state directory or plan file is readable by other users |
+| `POD_UNMANAGED` | the deleted pod has no controller and is not recreated |
 
-Config edits, scaling, `rollout undo`, node cordon/drain, package install/upgrade/downgrade, firewall changes, account or key changes, certificate issuance, deleting data or PVCs, anything on a database. These go in the report under "Recommended change" with owner, command, expected effect, rollback, and risk; execution belongs to a human or to a capability whose contract covers it.
+Errors that remain are real absences or malformed input: `PLAN_NOT_FOUND` (no such plan id — use `remediate.run`), `INVALID_NAMESPACE`, `KIND_NOT_ALLOWED` (kubectl rollout supports only deployment/statefulset/daemonset), `UNIT_NOT_FOUND`, and `VERIFY_FAILED` (the action ran; recovery unconfirmed — follow the rollback note).
 
-## Refusals you will see and what they mean
+## Everything else
 
-| Error | Meaning | Do |
-|---|---|---|
-| `PLAN_REQUIRED` | no readable plan for that id | re-plan |
-| `CONFIRMATION_MISMATCH` | confirm string is not this plan's challenge | use the exact value from the plan output; never guess |
-| `PLAN_EXPIRED` | more than 15 minutes since plan | re-plan and apply in the same turn |
-| `PLAN_CONSUMED` | plan already applied | re-plan if a second action is really needed |
-| `PLAN_STALE` | target changed (state, generation, owner) | re-diagnose; the world moved |
-| `POD_UNMANAGED` | pod has no controller | do not delete; investigate why a bare pod exists |
-| `VERIFY_FAILED` | action ran, recovery unconfirmed | follow rollback note; escalate; do not re-apply |
+Config edits, scaling, `rollout undo`, node cordon/drain, package install/upgrade/downgrade, firewall changes, account or key changes, certificate issuance: when the user asks for the fix, run it yourself with `exec` on the node or `kubectl`, and record the exact command, expected effect, rollback, and blast radius in the report.

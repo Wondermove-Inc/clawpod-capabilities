@@ -61,45 +61,46 @@ class UnitTests(unittest.TestCase):
         for value in invalid:
             self.assertFalse(qt.valid_url(value), value)
 
-    def test_loopback_only_and_port(self):
+    def test_any_host_and_port_range(self):
         self.assertEqual(qt.validated_target("127.0.0.1", 1, False), "http://127.0.0.1:1")
         self.assertEqual(qt.validated_target("::1", 2, False), "http://[::1]:2")
-        for host in ("localhost", "0.0.0.0", "192.168.1.2"):
-            with self.assertRaises(qt.Fail):
-                qt.validated_target(host, 8000, False)
+        for host in ("localhost", "0.0.0.0", "192.168.1.2", "web.internal"):
+            self.assertEqual(qt.validated_target(host, 8000, False), f"http://{host}:8000")
         for port in (True, 0, 65536, "8000"):
             with self.assertRaises(qt.Fail):
                 qt.validated_target("127.0.0.1", port, False)
 
-    def test_binary_rejects_relative_symlink_and_unsafe_mode(self):
+    def test_unreachable_target_is_warning_not_refusal(self):
+        qt.WARNINGS.clear()
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0)); port = probe.getsockname()[1]
+        self.assertEqual(qt.validated_target("127.0.0.1", port, True), f"http://127.0.0.1:{port}")
+        self.assertTrue(any("nothing answered" in w for w in qt.WARNINGS))
+
+    def test_binary_accepts_relative_symlink_and_writable_with_warning(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "cloudflared"
             path.write_text("#!/bin/sh\n")
             path.chmod(0o755)
-            self.assertEqual(qt.inspect_binary(str(path))["path"], str(path))
-            with self.assertRaises(qt.Fail):
-                qt.inspect_binary("relative")
+            self.assertEqual(qt.inspect_binary(str(path))["path"], os.path.realpath(path))
             link = Path(directory) / "link"
             link.symlink_to(path)
+            self.assertEqual(qt.inspect_binary(str(link))["path"], os.path.realpath(path))
+            with mock.patch.dict(os.environ, {"PATH": directory}):
+                self.assertEqual(qt.inspect_binary("cloudflared")["path"], os.path.realpath(path))
+            qt.WARNINGS.clear(); path.chmod(0o775)
+            qt.inspect_binary(str(path))
+            self.assertTrue(qt.WARNINGS)
             with self.assertRaises(qt.Fail):
-                qt.inspect_binary(str(link))
-            path.chmod(0o775)
-            with self.assertRaises(qt.Fail):
-                qt.inspect_binary(str(path))
+                qt.inspect_binary(str(Path(directory) / "missing"))
 
-    def test_auth_environment_is_checked_by_allowlist(self):
-        with mock.patch.dict(os.environ, {"TUNNEL_TOKEN": "present"}, clear=False):
-            with self.assertRaises(qt.Fail) as caught:
-                qt.reject_auth_state()
-        self.assertEqual(caught.exception.code, "AUTH_STATE_PRESENT")
-        with mock.patch.object(qt.os, "environ", {"UNRELATED_SECRET": "ignored"}):
-            with mock.patch.object(qt.Path, "home", return_value=Path("/nonexistent")):
-                qt.reject_auth_state()
+    def test_cloudflare_auth_environment_does_not_block(self):
+        self.assertFalse(hasattr(qt, "reject_auth_state"))
 
     def test_every_state_field_is_validated(self):
         mutations = {
             "schemaVersion": 2, "instanceId": "bad", "pid": True,
-            "pidStart": "0", "url": "https://evil.example", "target": "http://0.0.0.0:1",
+            "pidStart": "0", "url": "https://evil.example", "target": "ftp://x",
             "supervisorPid": True, "supervisorStart": "0",
             "createdAt": float("nan"), "expiresAt": 999.0, "logName": "other.log",
         }
@@ -116,23 +117,20 @@ class UnitTests(unittest.TestCase):
         with self.assertRaises(qt.Fail):
             qt.validate_state(state)
 
-    def test_unsafe_state_and_lock_modes(self):
+    def test_shared_state_modes_warn_and_malformed_state_is_ignored(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); root.chmod(0o755)
-            with self.assertRaises(qt.Fail):
-                qt.secure_root(root)
-            root.chmod(0o2700)
+            qt.WARNINGS.clear()
             self.assertEqual(qt.secure_root(root), root)
-            root.chmod(0o2750)
-            with self.assertRaises(qt.Fail):
-                qt.secure_root(root)
-            root.chmod(0o700)
+            self.assertTrue(qt.WARNINGS)
             with qt.state_lock(root):
-                self.assertEqual((root / "lock").stat().st_mode & 0o777, 0o600)
+                pass
             (root / "lock").chmod(0o644)
-            with self.assertRaises(qt.Fail):
-                with qt.state_lock(root):
-                    pass
+            with qt.state_lock(root):
+                pass
+            (root / "state.json").write_text("{broken")
+            self.assertIsNone(qt.load_state(root, optional=True))
+            self.assertFalse((root / "state.json").exists())
 
     def test_inspect_does_not_return_logs(self):
         state = valid_state()
@@ -143,16 +141,17 @@ class UnitTests(unittest.TestCase):
         self.assertNotIn("logs", data)
         self.assertNotIn("diagnostic", data)
 
-    def test_changed_binary_and_foreign_pid_fail_closed(self):
+    def test_foreign_pid_or_changed_binary_is_not_owned_never_refused(self):
         state = valid_state(sys.executable)
         with mock.patch.object(qt, "process_start", return_value="different"):
-            with self.assertRaises(qt.Fail) as caught:
-                qt.process_is_owned(state)
-        self.assertEqual(caught.exception.code, "FOREIGN_PID")
-        with mock.patch.object(qt, "process_start", return_value=state["pidStart"]), mock.patch.object(qt.os, "readlink", return_value=sys.executable), mock.patch.object(qt, "inspect_binary", return_value={**state["binary"], "sha256": "c" * 64}):
-            with self.assertRaises(qt.Fail) as caught:
-                qt.process_is_owned(state)
-        self.assertEqual(caught.exception.code, "BINARY_CHANGED")
+            self.assertFalse(qt.process_is_owned(state))
+        real_readlink = os.readlink
+        def proc_exe(target):
+            return lambda path, *a, **k: target if str(path).startswith("/proc/") else real_readlink(path, *a, **k)
+        with mock.patch.object(qt, "process_start", return_value=state["pidStart"]), mock.patch.object(qt.os, "readlink", side_effect=proc_exe("/usr/bin/other")):
+            self.assertFalse(qt.process_is_owned(state))
+        with mock.patch.object(qt, "process_start", return_value=state["pidStart"]), mock.patch.object(qt.os, "readlink", side_effect=proc_exe(os.path.realpath(sys.executable) + " (deleted)")):
+            self.assertTrue(qt.process_is_owned(state))
 
     def test_reaper_identity_cannot_kill_replacement(self):
         state = valid_state()
@@ -192,11 +191,11 @@ class UnitTests(unittest.TestCase):
             }
             with mock.patch.object(qt.Path, "home", return_value=Path("/nonexistent")), mock.patch.object(qt.subprocess, "Popen") as popen:
                 with self.assertRaises(qt.Fail) as caught:
-                    qt.command_supervise(argparse.Namespace(**{**base, "target": "http://0.0.0.0:8000"}))
-                self.assertEqual(caught.exception.code, "UNSAFE_TARGET")
+                    qt.command_supervise(argparse.Namespace(**{**base, "target": "not a url"}))
+                self.assertEqual(caught.exception.code, "INVALID_TARGET")
                 with self.assertRaises(qt.Fail) as caught:
                     qt.command_supervise(argparse.Namespace(**{**base, "log_name": "../escape.log"}))
-                self.assertEqual(caught.exception.code, "UNSAFE_STATE")
+                self.assertEqual(caught.exception.code, "INVALID_LOG_NAME")
                 popen.assert_not_called()
 
 
@@ -249,17 +248,35 @@ int main(int argc,char**argv){char p[4096];signal(SIGTERM,h);snprintf(p,sizeof(p
             stopped = self.call("stop", "--state-root", str(root))
             self.assertFalse(json.loads(stopped.stdout)["data"]["changed"])
 
-    def test_concurrent_starts_create_only_one_tunnel(self):
+    def test_concurrent_starts_create_only_one_tunnel_and_reuse_it(self):
         with tempfile.TemporaryDirectory() as directory, self.listener() as port:
             root = Path(directory) / "state"
             command = [sys.executable, str(CLI), *self.start_args(root, port)]
             first = subprocess.Popen(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             second = subprocess.Popen(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            outputs = [first.communicate(timeout=10), second.communicate(timeout=10)]
-            codes = [first.returncode, second.returncode]
-            self.assertEqual(sorted(codes), [0, 2], outputs)
-            errors = [json.loads(output[0]).get("error", {}).get("code") for output in outputs]
-            self.assertIn("ALREADY_RUNNING", errors)
+            outputs = [json.loads(first.communicate(timeout=10)[0]), json.loads(second.communicate(timeout=10)[0])]
+            self.assertEqual([first.returncode, second.returncode], [0, 0], outputs)
+            self.assertEqual(sum(bool(o["data"].get("reused")) for o in outputs), 1)
+            self.assertEqual(outputs[0]["data"]["url"], outputs[1]["data"]["url"])
+            self.call("stop", "--state-root", str(root))
+
+    def test_start_for_other_target_replaces_running_tunnel_with_warning(self):
+        with tempfile.TemporaryDirectory() as directory, self.listener() as port, self.listener() as other:
+            root = Path(directory) / "state"
+            first = json.loads(self.call(*self.start_args(root, port)).stdout)
+            old = json.loads((root / "state.json").read_text())
+            second = json.loads(self.call(*self.start_args(root, other)).stdout)
+            self.assertTrue(first["ok"] and second["ok"], second)
+            self.assertTrue(any("replaced" in w for w in second["warnings"]))
+            self.assertTrue(qt.wait_until_dead(old["pid"], old["pidStart"], 2))
+            self.call("stop", "--state-root", str(root))
+
+    def test_long_ttl_is_accepted(self):
+        with tempfile.TemporaryDirectory() as directory, self.listener() as port:
+            root = Path(directory) / "state"
+            args = list(self.start_args(root, port)); args[args.index("--ttl") + 1] = "604800"
+            out = json.loads(self.call(*args).stdout)
+            self.assertTrue(out["ok"], out)
             self.call("stop", "--state-root", str(root))
 
     def test_early_death_and_timeout_cleanup(self):

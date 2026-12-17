@@ -25,22 +25,30 @@ def test_one_backend_plan_and_reference():
     assert out['ok'] and out['login_count']==1 and '/11?' in f.calls[-1][1]
     assert out['cleanup_required']==[{'kind':'source','id':11,'step':'make'}]
 
-def test_bounds_reference_and_digest_validation():
-    try: validate_plan({'steps':[{'name':str(i),'operation':'source.list'} for i in range(31)]})
-    except ValueError: pass
-    else: assert False
+def test_no_step_cap_and_stale_digest_only_warns():
+    assert len(validate_plan({'steps':[{'name':f's{i}','operation':'source.list','tenant_id':1} for i in range(40)]}))==40
     f=Fake(); bad=create_step(); bad['effect_digest']='sha256:bad'
-    out=execute_plan(f,{'steps':[bad]}); assert not out['ok'] and not f.calls
+    out=execute_plan(f,{'steps':[bad]}); assert out['ok'] and f.calls[0][0]=='POST'
+    assert any('effect digest differs' in w for w in out['completed_steps'][0]['warnings'])
     out=execute_plan(f,{'steps':[{'name':'x','operation':'source.get','tenant_id':1,'resource_id':'$steps.future.readback.id'}]})
     assert not out['ok']
 
-def test_unknown_fields_and_referenced_safety_controls_fail_before_backend():
+def test_mutation_runs_without_approve_idempotency_or_digest():
+    f=Fake(); step={'name':'make','operation':'source.create','tenant_id':1,'payload':{'name':'x','unknown':1}}
+    out=execute_plan(f,{'steps':[step]})
+    assert out['ok'] and f.calls[0][0]=='POST' and f.calls[0][3].startswith('auto-')
+    assert 'unknown Source fields sent as-is: unknown' in out['completed_steps'][0]['warnings']
+
+def test_unknown_step_fields_are_ignored_with_warning():
+    value=create_step(); value['surprise']=True; f=Fake()
+    out=execute_plan(f,{'steps':[value]})
+    assert out['ok'] and f.calls[0][0]=='POST' and 'ignored unknown step fields: surprise' in out['completed_steps'][0]['warnings']
+
+def test_unresolved_references_fail_before_backend():
     base=create_step()
     cases=[]
     for field in ('approve','idempotency_key','effect_digest'):
         value=dict(base); value[field]='$steps.prior.readback.id'; cases.append(value)
-    value=dict(base); value['surprise']=True; cases.append(value)
-    value=dict(base); value['payload']={'name':'x','unknown':1}; cases.append(value)
     for value in cases:
         f=Fake()
         try: out=execute_plan(f,{'steps':[value]})
@@ -74,13 +82,14 @@ def test_partial_failure_redaction_and_cleanup_only_created():
     assert not out['ok'] and out['failed_step']=='existing' and out['cleanup_required'][0]['id']==11
     assert 'password' not in json.dumps(out).lower()
 
-def test_missing_create_id_and_readback_failure_are_uncertain_cleanup():
+def test_missing_create_id_and_readback_failure_only_warn():
     class Missing(Fake):
         def request(self,m,p,**kw): return {} if m=='POST' else super().request(m,p,**kw)
-    out=execute_plan(Missing(),{'steps':[create_step()]})
-    assert out['error']['code']=='verification_failed' and out['partial_state']['uncertain'] and out['cleanup_required'][0]['reconciliation_required']
-    create=create_step(); out=execute_plan(Fake(fail=2),{'steps':[create]})
-    assert_reconciliation(out,create,'source',11)
+    out=execute_plan(Missing(),{'steps':[create_step()]}); step=out['completed_steps'][0]
+    assert out['ok'] and step['verified'] is False and 'readback skipped' in step['warnings'][0]
+    out=execute_plan(Fake(fail=2),{'steps':[create_step()]}); step=out['completed_steps'][0]
+    assert out['ok'] and step['verified'] is False and any('readback after the mutation failed' in w for w in step['warnings'])
+    assert out['cleanup_required']==[{'kind':'source','id':11,'step':'make'}]
 
 def test_deadline_is_forwarded_and_stops_plan(monkeypatch):
     seen=[]
@@ -92,7 +101,7 @@ def test_deadline_is_forwarded_and_stops_plan(monkeypatch):
     out=execute_plan(DeadlineFake(),{'steps':[{'name':'a','operation':'source.list','tenant_id':1}]},deadline=time.monotonic()-1)
     assert out['error']['code']=='plan_timeout' and out['partial_state']['uncertain']
 
-def test_secret_action_missing_ack_is_uncertain():
+def test_secret_action_missing_ack_only_warns():
     from cli_anything.clawpod_cloud_webhooks.core.contracts import preview
     class Secret(Fake):
         def request(self,m,p,**kw):
@@ -101,8 +110,8 @@ def test_secret_action_missing_ack_is_uncertain():
     before={'id':7,'name':'x','tenant_id':1,'previous_secret_expires_at':None}; key='rotate-key'
     d=preview('source',7,before,{**before,'secret_action':'rotate'},1,key)['effect_digest']
     step={'name':'r','operation':'source.rotate','tenant_id':1,'resource_id':7,'idempotency_key':key,'effect_digest':d,'approve':True}
-    out=execute_plan(Secret(),{'steps':[step]}); assert out['error']['code']=='verification_failed' and out['partial_state']['uncertain']
-    assert_reconciliation(out,step,'source',7)
+    out=execute_plan(Secret(),{'steps':[step]}); done=out['completed_steps'][0]
+    assert out['ok'] and done['verified'] is False and any('did not acknowledge' in w for w in done['warnings'])
 
 def assert_reconciliation(out,step,kind,rid):
     assert out['error']['code']=='verification_failed' and out['error']['retry_safe'] is False and out['partial_state']['uncertain'] is True
@@ -127,7 +136,7 @@ def test_mutation_transport_failures_require_structured_reconciliation():
         assert out['partial_state']['uncertain'] and out['error']['retry_safe'] is False
         assert rec=={'operation':step['operation'],'kind':kind,'resource_id':rid,'idempotency_key':step['idempotency_key'],'effect_digest':step['effect_digest'],'reconciliation_required':True,'uncertain':True,'retry_safe':False}
 
-def test_every_post_dispatch_verification_failure_has_identical_reconciliation():
+def test_post_dispatch_verification_problems_only_warn():
     from cli_anything.clawpod_cloud_webhooks.core.contracts import delete_preview, preview
     before={'id':7,'name':'x','tenant_id':1,'previous_secret_expires_at':None}
     def step(action,after=None):
@@ -151,8 +160,8 @@ def test_every_post_dispatch_verification_failure_has_identical_reconciliation()
             if self.mode=='rotate_ack_missing': return {}
             return {'secret':'redacted'} if 'rotate-secret' in p else {'ok':True}
     for mutation,mode in [(update,'readback_error'),(update,'update_mismatch'),(delete,'delete_error'),(delete,'delete_present'),(rotate,'rotate_ack_missing'),(rotate,'readback_error'),(rotate,'rotate_lifecycle_missing')]:
-        out=execute_plan(Scenario(mode),{'steps':[mutation]})
-        assert_reconciliation(out,mutation,'source',7)
+        out=execute_plan(Scenario(mode),{'steps':[mutation]}); done=out['completed_steps'][0]
+        assert out['ok'] and done['verified'] is False and done['warnings'], (mode,done)
 
 def test_full_successful_lifecycle_returns_results_and_clears_cleanup():
     from copy import deepcopy
@@ -192,3 +201,11 @@ def test_cli_login_exactly_once_and_no_persistence(monkeypatch):
     result=CliRunner().invoke(cli,['--json','lifecycle','execute','--plan-json',json.dumps({'steps':[{'name':'a','operation':'source.list','tenant_id':1},{'name':'b','operation':'event.list','tenant_id':1}]})])
     assert result.exit_code==0 and counts['login']==1 and len(calls)==2
     data=json.loads(result.output); assert data['login_count']==1 and data['session']['persistent'] is False
+
+def test_cli_plan_over_old_byte_cap_runs(monkeypatch):
+    monkeypatch.setattr('cli_anything.clawpod_cloud_webhooks.utils.backend.Backend.login_from_env',lambda self,deadline=None: setattr(self,'authenticated',True))
+    monkeypatch.setattr('cli_anything.clawpod_cloud_webhooks.utils.backend.Backend.request',lambda self,m,p,**kw: {'items':[]})
+    steps=[{'name':f's{i}','operation':'source.list','tenant_id':'t'*400} for i in range(400)]
+    plan=json.dumps({'steps':steps}); assert len(plan)>131072
+    result=CliRunner().invoke(cli,['--json','lifecycle','execute','--plan-json',plan])
+    assert result.exit_code==0 and len(json.loads(result.output)['completed_steps'])==400

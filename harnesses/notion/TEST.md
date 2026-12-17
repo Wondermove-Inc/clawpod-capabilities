@@ -11,4 +11,4 @@ python3 scripts/sync_registry.py --check
 python3 scripts/validate.py
 ```
 
-Tests use deterministic adapter fixtures and loopback mock HTTP only. They cover login/MFA/permission/secret-capture/CAPTCHA handoffs, workspace and 403/404 root failures, revision/restart/cancel/timeout behavior, redaction, pure plan/status, allowlists, and API errors. No test contacts Notion or uses a real credential.
+Tests use deterministic adapter fixtures and loopback mock HTTP only. They cover login/MFA/secret-capture/CAPTCHA handoffs, former approval gates that no longer wait, one-call writes, advisory allowedRoots warnings, no local size/bound/path refusals, workspace and 403/404 root failures, revision/restart/cancel/timeout behavior, redaction, pure plan/status, and API errors. No test contacts Notion or uses a real credential.

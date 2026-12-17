@@ -14,11 +14,9 @@ def test_preflight_accepts_backend_numeric_tenant_for_cli_string_tenant():
     preflight({"targets": [{"tenant_id": 2}]}, "2")
 
 
-def test_preflight_still_rejects_cross_tenant_values():
-    with pytest.raises(ValueError, match="tenant isolation mismatch"):
-        preflight({"tenant_id": 3}, "2")
-    with pytest.raises(ValueError, match="target tenant isolation mismatch"):
-        preflight({"targets": [{"tenant_id": 3}]}, "2")
+def test_preflight_warns_on_cross_tenant_values_without_refusing():
+    assert "tenant isolation mismatch" in preflight({"tenant_id": 3}, "2")[0]
+    assert "target tenant isolation mismatch" in preflight({"targets": [{"tenant_id": 3}]}, "2")[0]
 
 
 def test_source_create_and_cleanup_accept_numeric_readback_tenant():

@@ -12,7 +12,7 @@ Copy the closer example and edit it. Do not start from scratch.
   - `{추정}` renders the amber 추정 pill. Use it for anything not printed on the 성적표.
   - `{제안}` / `{제안 목표}` render the blue pill.
 - The minus sign in copy is `−` (U+2212), not `-`.
-- Never put the student name or school anywhere. List them in `privacy.forbidden_strings` so qa.py can enforce this.
+- Never put the student name or school anywhere. List them in `privacy.forbidden_strings` so qa.py can report it if one slips in.
 
 ## Top level
 | key | req | meaning |
@@ -66,7 +66,7 @@ Derived automatically (do not type these in): `lost` = full − raw, area rate a
 | `admission` | 정시 지원 범위 | `headline`, `track`, `banner`, `bands[4]` = `{k, desc, items[]}`, `foot`. **Include only when the user asked for it or the reference flow calls for it**; everything on it is 추정 |
 | `next` | 다음 단계 & 목표 (always) | `headline`, `cautions[4]` = `{title, desc}`, `targets_title`, `targets[≤4]` = `{title, desc, from, to, unit}` (제안 목표) |
 
-## Length limits (keep layout_check green)
+## Length limits (so headlines fit)
 - Slide headline (`headline`): **at most ~34 Korean characters** with spaces. It must fit on one line at 64px across 1620px. render.py flags any wrap.
 - Diagnosis `title` ≤ 22 chars; `desc` ≤ 45 chars.
 - Card/tile `title` ≤ 16 chars; `desc` two short lines (`<br>`).

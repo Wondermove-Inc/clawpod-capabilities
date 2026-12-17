@@ -7,7 +7,7 @@ needed. Tailscale installation instructions apply to the user's computer.
 | Command | Behavior |
 | --- | --- |
 | `agent.status` | Read agent Tailscale state. `NeedsLogin` asks for sign-in; `Running` advances to computer Tailscale setup. |
-| `agent.login` | Return the agent's sign-in link, then recheck status. Already connected agents are unchanged. |
+| `agent.login` | Return the agent's sign-in link, then recheck status. Already connected agents are unchanged; any other state starts sign-in. |
 | `installer.info` | Select an offline installer by the user's OS/CPU and return setup/operation guidance. |
 
 Use these commands through `cli_harness`, or invoke the Python entrypoint:
@@ -29,8 +29,8 @@ approves a request by a display name.
 state mutation. It reads `installer-manifest.json`, synchronized from
 `node/release.json`, and returns the matching installer URL/hash/size. It can run
 without Tailscale: stage ordering belongs to the Skill, not metadata lookup.
-It reports `remoteAvailability: unchecked`. An optional `--gateway-url` checks the
-app's existing root-WebSocket contract; it does not test endpoint reachability.
+It reports `remoteAvailability: unchecked`. An optional `--gateway-url` is checked against the
+app's root-WebSocket contract; a mismatch is a warning only, and endpoint reachability is not tested.
 The agent obtains actual Gateway Tailscale addresses, endpoint, and token/password
 with available authorized tools. Follow the Skill to store a missing Gateway secret,
 update the same pointer when the active value changes, and reuse it when unchanged.
@@ -43,7 +43,11 @@ The package uses Python's standard library. `scripts/install.py --bin-dir <dir>`
 creates only the local **Harness command wrapper**, for callers wanting a
 `clawpod-node-host` executable. It does not generate a node installation script.
 
-Version 0.7.20 selects Node 0.3.14 installers (Linux x64, macOS arm64, Windows x64), whose
+Version 0.7.21 removes local refusals: `agent.login` starts sign-in in any non-`Running`
+state (with a warning), an invalid or public plaintext `--gateway-url` is only a
+`GATEWAY_URL_NOT_APP_ROOT` warning while the installer is still returned, and `--json`,
+`--target`, and installer options on agent commands no longer refuse the call.
+Version 0.7.20 selected Node 0.3.14 installers (Linux x64, macOS arm64, Windows x64), whose
 setup page is redesigned: **Agents** lists each agent with its real state (**Connect an agent**
 adds one), **Save and connect** saves and connects in one step, **Connect**, **Reconnect**, and
 **Disconnect** replace Start connection, Reconnect, and Stop, and switches on **General** apply
@@ -84,7 +88,7 @@ All desktop components are included in ClawPod Node. macOS grants belong to
 ClawPod Node; Windows and Linux use their interactive desktop facilities.
 The existing automatic private/Tailscale IP `ws://` behavior, token/password
 handoff, command schemas, and exact device approval remain unchanged.
-Update both Skill and Harness to 0.7.20. Use Node 0.2.4 or later (0.3.14 current)
+Update both Skill and Harness to 0.7.21. Use Node 0.2.4 or later (0.3.14 current)
 and an updated controlling Agent for the corrected `remote_computer` behavior.
 
 Node GUI work uses `remote_computer` with an explicit `node`; CLI uses

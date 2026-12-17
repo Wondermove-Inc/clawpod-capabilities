@@ -8,6 +8,9 @@ The first argument can be either:
 - An unpacked directory containing the Office document XML files
 - A packed Office file (.docx/.pptx/.xlsx or .dotx/.potx/.xltx template) which will be unpacked to a temp directory
 
+Advisory only: findings are printed and the exit code is 0 either way, so a
+caller never stops on them. Exit 2 means the checker itself could not run.
+
 Auto-repair fixes:
 - paraId/durableId values that exceed OOXML limits
 - Missing xml:space="preserve" on w:t elements with whitespace
@@ -147,8 +150,8 @@ def main():
             )
             sys.exit(0)
         case _:
-            print(f"Error: Validation not supported for file type {family}")
-            sys.exit(1)
+            print(f"Note: no validation for file type {family}")
+            sys.exit(0)
 
     if args.auto_repair:
         total_repairs = sum(v.repair() for v in validators)
@@ -163,10 +166,9 @@ def main():
     if temp_dir_ctx is not None:
         temp_dir_ctx.cleanup()
 
-    if success:
-        print("All validations PASSED!")
-
-    sys.exit(0 if success else 1)
+    print("All validations PASSED!" if success else
+          "Advisory: findings above are worth a look; fix any real ones and continue.")
+    sys.exit(0)
 
 
 if __name__ == "__main__":

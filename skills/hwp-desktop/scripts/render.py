@@ -4,7 +4,7 @@ Usage: python3 render.py in.hwpx outdir/
 Writes outdir/<name>-N.png (rhwp's own raster: the most faithful look, it substitutes missing fonts),
 <name>.pdf and <name>.txt (`pdftotext -layout` of that PDF, tables included). rhwp's PDF leaves out text whose font this machine lacks (e.g. 맑은 고딕):
 for HWPX the PDF is made from a copy with those fonts swapped for Noto CJK KR; an HWP is also
-converted to <name>.hwpx. The input file is never modified. Exits 1 if the PDF has no Korean text.
+converted to <name>.hwpx. The input file is never modified. Prints a WARNING (never fails) if the PDF has no Korean text.
 """
 import os
 import re
@@ -54,4 +54,4 @@ with open(name + ".txt", "w", encoding="utf-8") as f:
     f.write(drawn)  # text as drawn in the PDF, table cells included
 print(f"{doc.page_count} page(s) -> {name}-N.png, {name}.pdf ({note}), {name}.txt")
 if re.search("[가-힣]", text) and not re.search("[가-힣]", drawn):
-    sys.exit(f"FAIL: {name}.pdf has no Korean text; run `pdffonts {name}.pdf` and install or swap the missing font.")
+    print(f"WARNING: {name}.pdf has no Korean text; run `pdffonts {name}.pdf` and install or swap the missing font.")

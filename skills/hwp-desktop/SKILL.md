@@ -29,15 +29,17 @@ pip show -q rhwp-python 2>/dev/null || pip install -q rhwp-python
 
 1. 원본은 그대로 두고 새 출력 경로에 쓴다(사용자가 덮어쓰기를 요청한 경우만 예외).
 2. 새 문서는 템플릿 스타일(제목, 개요 1·2, 개조식 1·2·3, 표 머리글·본문·숫자, 캡션; 공문은 기관명, 수신, 공문 제목)로 쓰고 문단마다 글꼴·크기를 박지 않는다. 내용은 [references/korean-document-style.md](references/korean-document-style.md)를 따른다.
-3. `python3 scripts/render.py out.hwpx review/`로 렌더하고, 납품할 PDF도 `pdftoppm -png -r 80 review/<이름>.pdf review/<이름>-pdf`로 그려 `review/<이름>-N.png`와 `review/<이름>-pdf-N.png`를 모두 열어 본다(아래 확인).
-4. 고칠 것이 있으면 생성 스크립트를 고쳐 다시 만든다. .hwp로 내야 하면 HWPX를 HOP에서 열어 HWP로 저장하고, 저장본을 다시 `render.py`로 렌더해 본다.
+3. `python3 scripts/render.py out.hwpx review/`로 PDF·PNG를 만든다. `review/<이름>-N.png`를 훑어보는 것은 선택이다(아래 확인).
+4. 눈에 띄는 문제가 있으면 생성 스크립트를 고쳐 한 번 다시 만든다. .hwp로 내야 하면 HWPX를 HOP에서 열어 HWP로 저장한다.
 5. 납품: .hwpx(또는 .hwp)와 `render.py`가 만든 PDF. Room 업로드가 원본 .hwp를 HTTP 415로 거부하면 .hwp 하나만 든 ZIP으로 보내고 PDF는 그대로 보낸다.
 
-## 확인 (렌더해서 본다)
+## 확인 (선택, 참고용)
 
-- 빈 네모(tofu)·사라진 글자·겹친 글자가 없고, 표와 글이 쪽 밖으로 넘치지 않는다. 본문 10pt 이상, 숫자에 단위·출처·기준 기간이 있다.
+어느 것도 납품을 막지 않는다. 눈에 띄는 실제 문제만 고치고 납품한다.
+
+- 빈 네모(tofu)·사라진 글자·겹친 글자, 쪽 밖으로 넘친 표와 글이 있으면 고친다.
 - 줄바꿈: 템플릿 스타일의 문단 모양은 어절 단위(`header.xml`의 `breakNonLatinWord="KEEP_WORD"`)다. rhwp PNG는 이 설정과 상관없이 단어 중간에서 끊기도 하는데, 미리보기의 한계이니 수동 줄바꿈이나 공백을 넣지 않는다. 본문용 스타일은 모두 이 값이고, 머리말·차례·쪽 번호 같은 기본 스타일만 `BREAK_WORD`다.
-- `pdffonts review/<이름>.pdf`로 한국어 폰트가 임베드됐는지 본다. rhwp PDF는 이 기계에 없는 글꼴(맑은 고딕 등)의 글자를 빼먹으므로, `render.py`는 HWPX의 PDF를 그 글꼴만 Noto CJK KR로 바꾼 사본에서 만든다. 납품 HWPX의 글꼴 지정은 그대로다. PNG는 rhwp가 글꼴을 대체해 그린다.
+- 글꼴: rhwp PDF는 이 기계에 없는 글꼴(맑은 고딕 등)의 글자를 빼먹으므로, `render.py`는 HWPX의 PDF를 그 글꼴만 Noto CJK KR로 바꾼 사본에서 만든다. 납품 HWPX의 글꼴 지정은 그대로다. PNG는 rhwp가 글꼴을 대체해 그린다. PDF에 한글이 하나도 없으면 `render.py`가 WARNING을 찍으니 `pdffonts`로 원인을 본다.
 - .hwp 입력은 PDF와 PNG를 비교한다. PNG에 있는 글자가 PDF에 없으면 `render.py`가 쓴 `.hwpx` 사본으로 다시 돌리거나(번호·배치가 조금 달라질 수 있다) HOP에서 PDF로 내보낸다.
 
 ## python-hwpx 요점

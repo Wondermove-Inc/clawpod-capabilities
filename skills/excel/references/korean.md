@@ -11,7 +11,7 @@ Start from `scripts/example_kpi_ko.py` (2027 사업계획 KPI: 가정 → 월별
 - 결론(KPI 요약)을 첫 시트에 두고, 입력 숫자에는 출처와 기준 기간을 옆 열에 붙인다.
 - 열 너비: 한글은 영문보다 글자당 약 2배 폭이 든다. 가장 긴 값의 글자 수 × 2 + 2에서 시작하고 머리글 행은 틀 고정한다(`ws.freeze_panes = "B4"`).
 - 제목·주석처럼 옆 칸으로 넘치는 긴 글은 그 폭만큼 셀 병합한다. 병합하지 않으면 HTML 미리보기와 일부 뷰어가 잘라 보인다.
-- 확인: 렌더해 모든 시트를 직접 본다(SKILL.md "Look at it"). 한글이 빈 네모(tofu)·물음표로 나오거나, 다른 폰트로 바뀌었거나, 열이 `###`로 잘렸으면 그 렌더 경로를 바꿔(시트 HTML → Chromium) 다시 본다. HTML 미리보기는 `###`를 쓰지 않는다: 열이 좁으면 숫자·글자가 칸 경계에서 잘리거나 옆 칸으로 넘쳐 보이니, 그것을 열 너비 부족으로 읽고 너비를 늘린다.
+- 확인(선택): 한 번 렌더해 훑어본다(SKILL.md "Look at it"). 한글이 빈 네모(tofu)·물음표로 나오면 미리보기 폰트 문제이니 시트 HTML → Chromium으로 보면 된다. HTML 미리보기는 `###`를 쓰지 않는다: 열이 좁으면 숫자·글자가 칸 경계에서 잘리거나 옆 칸으로 넘쳐 보이니, 그것을 열 너비 부족으로 읽고 너비를 늘린다.
 
 ## Charts
 - Combo for amount + rate: `BarChart` (columns) plus `LineChart` on a secondary axis (`line.y_axis.axId = 200`, `line.y_axis.crosses = "max"`, then `bar += line`).

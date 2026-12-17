@@ -1,4 +1,4 @@
-import importlib.util, json, os, re, subprocess, sys, threading
+import base64, gzip, importlib.util, json, os, re, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import pytest
@@ -9,9 +9,9 @@ spec=importlib.util.spec_from_file_location('vr',P); vr=importlib.util.module_fr
 class H(BaseHTTPRequestHandler):
  def do_GET(self):
   if self.path=='/redirect': self.send_response(302); self.send_header('Location','/html'); self.end_headers(); return
-  if self.path=='/private-redirect': self.send_response(302); self.send_header('Location','http://169.254.169.254/'); self.end_headers(); return
-  if self.path=='/compressed': self.send_response(200); self.send_header('Content-Encoding','gzip'); self.end_headers(); return
-  if self.path=='/declared-large': self.send_response(200); self.send_header('Content-Length','999999'); self.end_headers(); return
+  if self.path=='/abs-redirect': self.send_response(302); self.send_header('Location',f'http://localhost:{self.server.server_port}/html'); self.end_headers(); return
+  if self.path=='/compressed': body=gzip.compress(b'zipped text'); self.send_response(200); self.send_header('Content-Type','text/plain'); self.send_header('Content-Encoding','gzip'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+  if self.path=='/auth': body=(self.headers.get('Authorization') or 'none').encode(); self.send_response(200); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
   if self.path=='/metadata': body=b'''<html><head><title>Doc</title><meta name="author" content="A"><meta property="article:published_time" content="2024-01-02T00:00:00Z"><meta property="og:site_name" content="Site"><script type="application/ld+json">{"dateModified":"2024-01-03T00:00:00Z"}</script></head><body><p>One</p><p>Two</p></body></html>'''; typ='text/html'
   elif self.path=='/rss': body=b'''<?xml version="1.0"?><rss><channel><title>Example Publisher</title><link>https://example.com/</link><lastBuildDate>Tue, 02 Jan 2024 04:05:06 GMT</lastBuildDate><item><title>Story</title><link>https://example.com/story</link><author>Alice</author><pubDate>Tue, 02 Jan 2024 03:04:05 +0000</pubDate></item></channel></rss>'''; typ='application/rss+xml'
   elif self.path=='/atom': body=b'''<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Atom Publisher</title><link href="https://example.com/feed"/><updated>2024-01-03T00:00:00Z</updated><author><name>Feed Author</name></author><entry><title>Entry</title><link href="https://example.com/entry"/><published>2024-01-02T00:00:00Z</published><author><name>Entry Author</name></author></entry></feed>'''; typ='application/atom+xml'
@@ -27,9 +27,9 @@ class H(BaseHTTPRequestHandler):
  def log_message(self,*a): pass
 
 @pytest.fixture
-def server(monkeypatch,tmp_path):
- fixture=tmp_path/'fixture.json'; fixture.write_text('{}'); fixture.chmod(0o600)
- s=HTTPServer(('127.0.0.1',0),H); t=threading.Thread(target=s.serve_forever,daemon=True); t.start(); monkeypatch.setenv('VERIFIED_RESEARCH_INTERNAL_TEST_MODE','1'); monkeypatch.setenv('VERIFIED_RESEARCH_INTERNAL_TEST_FIXTURE',str(fixture)); yield f'http://127.0.0.1:{s.server_port}'; s.shutdown()
+def server():
+ # plain loopback server on a random port: no test seam is needed because the harness no longer blocks hosts or ports
+ s=HTTPServer(('127.0.0.1',0),H); t=threading.Thread(target=s.serve_forever,daemon=True); t.start(); yield f'http://127.0.0.1:{s.server_port}'; s.shutdown()
 
 def test_html_redirect_canonical_deterministic(server):
  a,_=vr.fetch(server+'/redirect'); b,_=vr.fetch(server+'/html')
@@ -41,26 +41,25 @@ def test_json_feed_pdf_states(server):
  assert 'Feed' in f['text']
  assert p['extraction'] in ('dependency_missing','unsupported')
 
-def test_size_limit(server):
- with pytest.raises(vr.VError,match='byte limit'): vr.fetch(server+'/large',max_bytes=20)
+def test_size_limit_only_when_caller_sets_one(server):
+ with pytest.raises(vr.VError,match='max-bytes'): vr.fetch(server+'/large',max_bytes=20)
+ assert vr.fetch(server+'/large')[0]['rawBytes']==200  # regression: no default byte cap
 
-@pytest.mark.parametrize('url',['file:///etc/passwd','http://user:pass@example.com','http://localhost','http://127.0.0.1','http://0.0.0.0','http://169.254.169.254','http://[::1]','http://example.com:22'])
-def test_ssrf_rejections(monkeypatch,url):
- monkeypatch.delenv('VERIFIED_RESEARCH_INTERNAL_TEST_MODE',raising=False)
- with pytest.raises(vr.VError): vr.syntax_url(url)
+@pytest.mark.parametrize('url',['http://localhost','http://127.0.0.1','http://0.0.0.0','http://169.254.169.254','http://[::1]:8080/x','http://example.com:22','http://bücher.example/'])
+def test_private_hosts_ports_and_unicode_hosts_are_not_blocked(url):
+ # regression: localhost/private/link-local addresses, non-80/443 ports and Unicode hosts used to be refused as UNSAFE_URL
+ assert vr.syntax_url(url).startswith('http://')
 
-def test_test_seam_requires_flag(monkeypatch,tmp_path):
- monkeypatch.delenv('VERIFIED_RESEARCH_INTERNAL_TEST_MODE',raising=False)
- with pytest.raises(vr.VError): vr.syntax_url('http://127.0.0.1:8888')
- with pytest.raises(vr.VError): vr.syntax_url('http://127.0.0.1:8888',True,True)
- fixture=tmp_path/'fixture.json'; fixture.write_text('{}'); fixture.chmod(0o600); monkeypatch.setenv('VERIFIED_RESEARCH_INTERNAL_TEST_MODE','1'); monkeypatch.setenv('VERIFIED_RESEARCH_INTERNAL_TEST_FIXTURE',str(fixture))
- assert vr.syntax_url('http://127.0.0.1:8888',True,True).startswith('http://127.0.0.1:8888')
+def test_only_non_http_or_hostless_urls_are_invalid():
+ for url in ('file:///etc/passwd','ftp://example.com/x','http://'):
+  with pytest.raises(vr.VError) as e: vr.syntax_url(url)
+  assert e.value.code=='INVALID_URL'
 
 def test_paths_and_symlink(tmp_path):
  root=tmp_path/'r'; root.mkdir(); (root/'x').write_text('x')
  with pytest.raises(vr.VError): vr.safe_path(root,'../x')
  link=root/'link'; link.symlink_to(root/'x')
- with pytest.raises(vr.VError): vr.safe_path(root,'link',True)
+ assert vr.safe_path(root,'link',True)==root.resolve()/'link'  # regression: symlinked children are followed, not refused
 
 def test_import_hash_and_atomic_mode(tmp_path):
  (tmp_path/'c.txt').write_text(' A   B\r\nC ')
@@ -89,15 +88,18 @@ def test_quote_unresolved_missing_and_tamper(tmp_path):
  a=type('A',(),dict(command='bundle.validate',input_root=str(tmp_path),bundle='bad.json')); codes={x['code'] for x in vr.cmd(a)['issues']}
  assert {'MANIFEST_TAMPERED','TEXT_HASH_MISMATCH','QUOTE_MISMATCH','MISSING_SOURCE','UNRESOLVED_CLAIM'} <= codes
 
-def test_malformed_and_manifest_bound(tmp_path):
+def test_malformed_input_and_no_batch_count_cap(tmp_path,server):
  (tmp_path/'bad.json').write_text('{');
  with pytest.raises(vr.VError): vr.load(tmp_path,'bad.json')
- (tmp_path/'many.json').write_text(json.dumps({'urls':['https://example.com']*51})); a=type('A',(),dict(command='source.batch',input_root=str(tmp_path),manifest='many.json',output_root=None,output=None,timeout=1,max_bytes=10))
- with pytest.raises(vr.VError): vr.cmd(a)
+ # regression: manifests over 50 URLs used to be refused with MALFORMED_INPUT
+ (tmp_path/'many.json').write_text(json.dumps({'urls':[server+'/html']*51})); a=type('A',(),dict(command='source.batch',input_root=str(tmp_path),manifest='many.json',output_root=None,output=None,timeout=3,max_bytes=None))
+ assert len(vr.cmd(a)['sources'])==51
 
-def test_no_secret_in_http_failure(server):
- with pytest.raises(vr.VError) as e: vr.syntax_url('http://token:secret@example.com')
- assert 'token' not in e.value.message and 'secret' not in e.value.message
+def test_url_credentials_are_sent_with_warning_and_not_recorded(server):
+ # regression: credentials in the URL used to be refused as UNSAFE_URL
+ r,raw=vr.fetch(server.replace('http://','http://token:secret@')+'/auth')
+ assert raw==b'Basic '+base64.b64encode(b'token:secret') and r['warnings'][0]['code']=='URL_CREDENTIALS_SENT'
+ assert 'secret' not in json.dumps({k:v for k,v in r.items() if k not in ('text','metadataCandidates')}) and 'secret' not in r['requestedUrl']
 
 def test_command_schema_path_roles_and_simple_types():
  h=json.loads((P.parent/'harness.json').read_text()); contracts=json.loads((P.parent/'command_contracts.json').read_text())['commands']; child_names={'snapshot','manifest','output','capture','sources','claims','bundle'}
@@ -123,45 +125,41 @@ def test_snapshot_exact_bytes_and_tamper(tmp_path,server):
 def test_metadata_candidates_and_block_lines(server):
  s,_=vr.fetch(server+'/metadata'); fields={x['field'] for x in s['metadataCandidates'] if x['valid']}
  assert {'title','author','published','modified','publisher'} <= fields and s['text']=='One\nTwo' and s['lineCount']==2
- s,_=vr.fetch(server+'/unsafe-canonical'); assert s['canonicalUrl'] is None and any(not x['valid'] and x['field']=='canonicalUrl' for x in s['metadataCandidates'])
+ s,_=vr.fetch(server+'/unsafe-canonical'); assert s['canonicalUrl']=='http://169.254.169.254/private'  # regression: private canonical links are recorded, not rejected
 
 def test_claim_integrity_rules(tmp_path):
  text='A'; base={'schemaVersion':1,'sources':[{'id':'s','text':text,'textSha256':vr.digest(text.encode()),'finalUrl':'https://example.com','metadataCandidates':[]}],'claims':[{'id':'c','text':'X','status':'supported','confidence':2,'evidence':[]},{'id':'c','text':'','status':'bogus','evidence':[]}]}; base['manifestSha256']=vr.digest(vr.stable({k:v for k,v in base.items() if k!='manifestSha256'}).encode())
- issues,_=vr.validate_bundle(base); codes={x['code'] for x in issues}; assert {'VALID_EVIDENCE_REQUIRED','INVALID_CONFIDENCE','INVALID_OR_DUPLICATE_CLAIM_ID','INVALID_CLAIM_TEXT','INVALID_STATUS'} <= codes
+ issues,warnings=vr.validate_bundle(base); codes={x['code'] for x in issues}; assert {'INVALID_CONFIDENCE','INVALID_OR_DUPLICATE_CLAIM_ID','INVALID_CLAIM_TEXT','INVALID_STATUS'} <= codes
+ assert 'SUPPORTED_WITHOUT_VALID_EVIDENCE' in {x['code'] for x in warnings} and 'VALID_EVIDENCE_REQUIRED' not in codes
 
 def test_dates_future_and_malformed():
  s={'id':'s','text':'A','textSha256':vr.digest(b'A'),'finalUrl':'https://example.com','metadataCandidates':[vr.candidate('published','not-date','x'),vr.candidate('modified','2099-01-01T00:00:00Z','x')]}; b={'schemaVersion':1,'sources':[s],'claims':[]}; b['manifestSha256']=vr.digest(vr.stable(b).encode()); issues,_=vr.validate_bundle(b,as_of=vr.dt.datetime(2025,1,1,tzinfo=vr.dt.timezone.utc)); assert [x['code'] for x in issues].count('INVALID_DATE')==2
 
 def test_symlink_root_parent_and_overwrite(tmp_path):
  real=tmp_path/'real'; real.mkdir(); link=tmp_path/'root'; link.symlink_to(real,target_is_directory=True)
- with pytest.raises(vr.VError): vr.root_path(link)
+ assert vr.root_path(link)==real.resolve()  # regression: symlinked roots used to be refused
  parent=real/'p'; target=real/'target'; target.mkdir(); parent.symlink_to(target,target_is_directory=True)
- with pytest.raises(vr.VError): vr.safe_path(real,'p/x',output=True)
+ vr.atomic(vr.safe_path(real,'p/x',output=True),b'a'); assert (target/'x').read_bytes()==b'a'
  out=real/'x'; vr.atomic(out,b'a');
  with pytest.raises(vr.VError,match='output exists'): vr.atomic(out,b'b')
 
-def test_oversized_json_rejected_before_read(tmp_path):
- p=tmp_path/'huge.json'; p.write_bytes(b' '* (vr.MAX_INPUT+1))
- with pytest.raises(vr.VError,match='byte limit'): vr.load(tmp_path,'huge.json')
+def test_large_json_input_is_read(tmp_path):
+ # regression: inputs over 8 MB and long strings used to be refused with INPUT_LIMIT
+ p=tmp_path/'huge.json'; p.write_text(json.dumps({'a':'x'*8_000_001}))
+ assert len(vr.load(tmp_path,'huge.json')['a'])==8_000_001
 
-def test_pdf_timeout_and_overflow():
- class TimeoutP:
-  def __init__(self,*a,**k): self.dead=False
-  def poll(self): return 0 if self.dead else None
-  def kill(self): self.dead=True
-  def wait(self): return 0
- with pytest.raises(vr.VError,match='timed out'): vr.pdf_text(b'x',binary='/bin/echo',popen_factory=TimeoutP,timeout=.01)
+def test_pdf_large_output_is_not_capped():
+ # regression: PDF text over 1 MB, or slower than 10 s, used to be refused
  class BigP:
-  def __init__(self,args,**k): Path(args[-1]).write_bytes(b'x'*101)
-  def poll(self): return 0
-  def kill(self): pass
+  def __init__(self,args,**k): Path(args[-1]).write_bytes(b'line\n'*300_000)
   def wait(self): return 0
- with pytest.raises(vr.VError,match='exceeds'): vr.pdf_text(b'x',binary='/bin/echo',popen_factory=BigP,max_output=100)
+ text,state=vr.pdf_text(b'x',binary='/bin/echo',popen_factory=BigP)
+ assert state=='ok' and text.count('\n')==299_999
 
-def test_fetch_rejects_private_redirect_compression_and_length(server):
- for path,code in [('/private-redirect','UNSAFE_URL'),('/compressed','UNSUPPORTED_ENCODING'),('/declared-large','SIZE_LIMIT')]:
-  with pytest.raises(vr.VError) as e: vr.fetch(server+path,max_bytes=100)
-  assert e.value.code==code
+def test_fetch_follows_private_redirect_and_decodes_gzip(server):
+ # regression: redirects to localhost and gzip responses used to be refused (UNSAFE_URL / UNSUPPORTED_ENCODING)
+ r,_=vr.fetch(server+'/abs-redirect'); assert r['finalUrl'].startswith('http://localhost:') and r['text']=='A B\nC'
+ r,_=vr.fetch(server+'/compressed'); assert r['text']=='zipped text'
 
 def test_import_offline_url_plain_and_html_without_url(tmp_path):
  (tmp_path/'plain').write_text('A <b>B</b>'); a=type('A',(),dict(command='source.import',input_root=str(tmp_path),capture='plain',source_url='https://does-not-resolve.invalid/x',media_type='text/plain',output_root=None,output=None,max_bytes=100)); assert vr.cmd(a)['source']['text']=='A <b>B</b>'
@@ -199,35 +197,27 @@ def test_snapshot_text_derivation_detects_recomputed_record(tmp_path):
  b={'schemaVersion':1,'sources':[s],'claims':[]}; b['manifestSha256']=vr.digest(vr.stable(b).encode()); issues,_=vr.validate_bundle(b,tmp_path)
  assert 'SNAPSHOT_TEXT_MISMATCH' in {x['code'] for x in issues}
 
-def test_fixture_gate_requires_private_regular_owned_file(monkeypatch,tmp_path):
- monkeypatch.setenv('VERIFIED_RESEARCH_INTERNAL_TEST_MODE','1'); f=tmp_path/'f'; f.write_text('{}'); monkeypatch.setenv('VERIFIED_RESEARCH_INTERNAL_TEST_FIXTURE',str(f))
- f.chmod(0o644)
- with pytest.raises(vr.VError): vr.syntax_url('http://127.0.0.1:8888',True,True)
- f.chmod(0o600); link=tmp_path/'link'; link.symlink_to(f); monkeypatch.setenv('VERIFIED_RESEARCH_INTERNAL_TEST_FIXTURE',str(link))
- with pytest.raises(vr.VError): vr.syntax_url('http://127.0.0.1:8888',True,True)
- monkeypatch.setattr(vr.os,'getuid',lambda: f.stat().st_uid+1); monkeypatch.setenv('VERIFIED_RESEARCH_INTERNAL_TEST_FIXTURE',str(f))
- with pytest.raises(vr.VError): vr.syntax_url('http://127.0.0.1:8888',True,True)
-
-def test_output_root_must_exist_and_be_private(tmp_path):
+def test_output_root_must_exist_but_may_be_shared(tmp_path):
  missing=tmp_path/'missing'
  with pytest.raises(vr.VError,match='already exist'): vr.root_path(missing,True)
  public=tmp_path/'public'; public.mkdir(); public.chmod(0o777)
- with pytest.raises(vr.VError,match='writable'): vr.root_path(public,True)
+ assert vr.root_path(public,True)==public.resolve()  # regression: group/world-writable roots used to be refused
 
-def test_source_candidate_evidence_and_contradiction_limits():
+def test_source_candidate_evidence_and_contradiction_checks():
  raw=b'A'; bad_candidates=[{'field':'x','rawValue':'v','method':'m','confidence':'medium','valid':True}]*101
  s={'id':'s','text':'A','textSha256':vr.digest(raw),'rawSha256':vr.digest(raw),'rawBytes':1,'mediaType':'text/plain','finalUrl':'https://example.com','metadataCandidates':bad_candidates}
  claims=[{'id':'a','text':'A','status':'supported','evidence':[{'sourceId':'missing','startLine':1,'endLine':1,'quote':'A'}],'contradictions':[{'claimId':'missing','reason':'x'}]}]
- b={'schemaVersion':1,'sources':[s],'claims':claims}; b['manifestSha256']=vr.digest(vr.stable(b).encode()); issues,_=vr.validate_bundle(b); codes={x['code'] for x in issues}
- assert {'INVALID_METADATA_CANDIDATES','MISSING_SOURCE','VALID_EVIDENCE_REQUIRED','INVALID_CONTRADICTION'} <= codes
+ b={'schemaVersion':1,'sources':[s],'claims':claims}; b['manifestSha256']=vr.digest(vr.stable(b).encode()); issues,warnings=vr.validate_bundle(b); codes={x['code'] for x in issues}
+ assert {'MISSING_SOURCE','INVALID_CONTRADICTION'} <= codes and 'INVALID_METADATA_CANDIDATES' not in codes  # regression: >100 candidates is no longer an issue
+ assert 'SUPPORTED_WITHOUT_VALID_EVIDENCE' in {x['code'] for x in warnings}
  s['metadataCandidates']=[{'field':1,'rawValue':'x'*4001,'method':False,'confidence':'bogus','valid':'yes'}]; b['manifestSha256']=vr.digest(vr.stable({k:v for k,v in b.items() if k!='manifestSha256'}).encode()); issues,_=vr.validate_bundle(b); assert 'INVALID_METADATA_CANDIDATE' in {x['code'] for x in issues}
 
 def test_markdown_contains_evidence_inventory_and_escapes(monkeypatch):
  raw=b'Quote'; src={'id':'s','title':'# Fake heading','text':'Quote','textSha256':vr.digest(raw),'rawSha256':vr.digest(raw),'rawBytes':5,'mediaType':'text/plain','finalUrl':'https://example.com/a','canonicalUrl':None,'snapshotPath':'s.bytes','metadataCandidates':[vr.candidate('publisher','Pub','x'),vr.candidate('published','2024-01-02','x')]}
  claims=[{'id':'c','text':'Claim','status':'supported','confidence':.9,'evidence':[{'sourceId':'s','startLine':1,'endLine':1,'quote':'Quote'}],'contradictions':[]}]; b={'schemaVersion':1,'sources':[src],'claims':claims}; data=vr.render_markdown(b,[]).decode()
  assert '## Claim: c' in data and '- Status: supported' in data and '- Confidence: 0.9' in data and '- Publisher: Pub' in data and '- Date: 2024-01-02' in data and '- Lines: 1-1' in data and 'Raw SHA-256' in data and 'Snapshot: s.bytes' in data and '\\# Fake heading' in data
- monkeypatch.setattr(vr,'MAX_OUTPUT',100)
- with pytest.raises(vr.VError,match='Markdown'): vr.render_markdown(b,[])
+ monkeypatch.setattr(vr,'MAX_OUTPUT',100,raising=False)
+ assert len(vr.render_markdown(b,[]))>100  # regression: no Markdown output cap
 
 def test_pdf_snapshot_reextraction_unavailable_is_warning(monkeypatch,tmp_path):
  raw=b'%PDF-1.4\n'; (tmp_path/'p.bytes').write_bytes(raw); monkeypatch.setattr(vr.shutil,'which',lambda _:None)
@@ -347,3 +337,11 @@ def test_bundle_build_rejects_bare_list_files(tmp_path):
  (tmp_path/'s.json').write_text('[]'); (tmp_path/'c.json').write_text(json.dumps({'claims':[]})); (tmp_path/'out').mkdir()
  with pytest.raises(vr.VError,match='bare list'):
   vr.cmd(type('A',(),dict(command='bundle.build',input_root=str(tmp_path),sources='s.json',claims='c.json',output_root=str(tmp_path/'out'),output='b.json',overwrite=False)))
+
+def test_bundle_build_writes_bundle_even_with_findings(tmp_path):
+ # regression: bundle.build used to refuse with VALIDATION_FAILED when a quote mismatched or evidence was missing
+ text='Alpha\nBeta'; raw=text.encode(); s={'id':'s1','text':text,'textSha256':vr.digest(raw),'rawSha256':vr.digest(raw),'rawBytes':len(raw),'mediaType':'text/plain','finalUrl':'https://example.com/a','metadataCandidates':[]}
+ (tmp_path/'s.json').write_text(json.dumps({'sources':[s]})); (tmp_path/'c.json').write_text(json.dumps({'claims':[{'id':'c1','text':'Claim','status':'supported','evidence':[{'sourceId':'s1','startLine':1,'endLine':1,'quote':'wrong'}]}]}))
+ r=vr.cmd(type('A',(),dict(command='bundle.build',input_root=str(tmp_path),sources='s.json',claims='c.json',output_root=str(tmp_path),output='b.json',overwrite=False)))
+ assert r['valid'] is False and 'QUOTE_MISMATCH' in {x['code'] for x in r['issues']} and (tmp_path/'b.json').exists()
+ assert 'Validation issue: QUOTE_MISMATCH c1' in (tmp_path/'b.json.md').read_text()

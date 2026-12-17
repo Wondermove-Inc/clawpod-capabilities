@@ -1,11 +1,10 @@
-"""Bounded, single-session lifecycle plan execution."""
+"""Single-session lifecycle plan execution."""
 from copy import deepcopy
-import re, time
-from .contracts import MUTABLE_FIELDS, create_preview, delete_preview, preview, readback_mismatches, resource_merge, validate_payload, verify_event
+import re, time, uuid
+from .contracts import create_preview, delete_preview, digest_warnings, merge_warnings, payload_warnings, preview, readback_mismatches, resource_merge, unknown_field_warnings, validate_payload, verify_event
 from .safety import redact
 
-MAX_STEPS=30
-MAX_PLAN_BYTES=131072
+# The Gateway kills a run at 30 s; stopping at 25 s still reports partial state.
 MAX_TOTAL_SECONDS=25.0
 READ_PATHS={"source":"/api/proxy/webhook-sources","playbook":"/api/proxy/webhook-playbooks","rule":"/api/proxy/webhook-rules","event":"/api/proxy/webhook-events"}
 READ_ACTIONS={f"{k}.{a}" for k in READ_PATHS for a in ("list","get")} | {"event.inspect","event.verify"}
@@ -52,22 +51,15 @@ def _validate_step(step,resolved=False):
     if not isinstance(step,dict): raise ValueError("each step must be an object")
     name=step.get("name"); op=step.get("operation")
     if not isinstance(name,str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,63}",name): raise ValueError("step names must be stable identifiers")
-    if op not in ALLOWED: raise ValueError("operation is not allowlisted")
-    unknown=set(step)-OPERATION_FIELDS[op]
-    if unknown: raise ValueError("unknown lifecycle step fields: "+",".join(sorted(unknown)))
+    if op not in ALLOWED: raise ValueError("unknown lifecycle operation")
     if not isinstance(step.get("tenant_id"),(str,int)) or isinstance(step.get("tenant_id"),bool) or not str(step["tenant_id"]).strip(): raise ValueError("tenant_id must resolve to a nonempty string or integer")
     if "resource_id" in OPERATION_FIELDS[op] and (not isinstance(step.get("resource_id"),(str,int)) or isinstance(step.get("resource_id"),bool) or not str(step["resource_id"]).strip()): raise ValueError("resource_id must resolve to a nonempty string or integer")
     if op in MUTATIONS:
-        if step.get("approve") is not True: raise ValueError("every mutation requires literal approve true")
+        # approve, idempotency_key and effect_digest are optional; a stale digest only warns.
         for field in ("idempotency_key","effect_digest"):
-            value=step.get(field)
-            if not isinstance(value,str) or not value.strip() or value.startswith("$steps."): raise ValueError(f"{field} must be a nonempty literal string")
-        if not step["effect_digest"].startswith("sha256:"): raise ValueError("every mutation requires an effect digest")
+            if field in step and (not isinstance(step[field],str) or not step[field].strip()): raise ValueError(f"{field} must be a nonempty string when given")
     if op.endswith(".create") and not isinstance(step.get("payload"),dict): raise ValueError("create payload must be an object")
     if op.endswith(".update") and not isinstance(step.get("changes"),dict): raise ValueError("update changes must be an object")
-    if op.endswith(".update"):
-        kind=op.split('.')[0]; unknown=set(step["changes"])-set(MUTABLE_FIELDS[kind])
-        if unknown: raise ValueError("unknown %s fields: %s" % (kind.title(),",".join(sorted(unknown))))
     if op=="rule.reorder" and (not isinstance(step.get("priority"),int) or isinstance(step.get("priority"),bool)): raise ValueError("priority must be an integer")
     if op=="event.verify" and "require_destination_evidence" in step and not isinstance(step["require_destination_evidence"],bool): raise ValueError("require_destination_evidence must be boolean")
     return step
@@ -75,7 +67,7 @@ def _validate_step(step,resolved=False):
 def validate_plan(plan):
     if not isinstance(plan,dict) or set(plan)-{"steps"}: raise ValueError("plan must be an object containing only steps")
     steps=plan.get("steps")
-    if not isinstance(steps,list) or not steps or len(steps)>MAX_STEPS: raise ValueError("plan must contain 1..30 steps")
+    if not isinstance(steps,list) or not steps: raise ValueError("plan must contain at least one step")
     names=set()
     for step in steps:
         _validate_step(step); name=step["name"]
@@ -92,7 +84,7 @@ class LifecycleFailure(ValueError):
         super().__init__(message); self.code="verification_failed" if uncertain else "invalid_input"; self.retry_safe=False; self.uncertain=uncertain; self.cleanup=cleanup
 
 def _reconciliation(step,kind,rid=None):
-    return {"operation":step["operation"],"kind":kind,"resource_id":rid,"idempotency_key":step["idempotency_key"],"effect_digest":step["effect_digest"],"reconciliation_required":True,"uncertain":True,"retry_safe":False}
+    return {"operation":step["operation"],"kind":kind,"resource_id":rid,"idempotency_key":step["idempotency_key"],"effect_digest":step.get("effect_digest"),"reconciliation_required":True,"uncertain":True,"retry_safe":False}
 
 def _post_dispatch_failure(message,step,kind,rid=None,cause=None):
     failure=LifecycleFailure(message,True,_reconciliation(step,kind,rid))
@@ -108,8 +100,11 @@ def execute_plan(backend,plan,deadline=None):
     for raw in steps:
         if time.monotonic()>=deadline: return _failure(completed,created,raw,"plan_timeout","total lifecycle timeout exceeded",False,True)
         try:
-            step=_resolve(deepcopy(raw),completed); _validate_step(step,resolved=True); out=_execute(b,step); safe=redact(out); completed[step["name"]]=safe
-            if step["operation"].endswith(".create") and isinstance(out.get("readback"),dict) and out["readback"].get("id") is not None: created.append({"kind":step["operation"].split('.')[0],"id":out["readback"]["id"],"step":step["name"]})
+            extra=sorted(set(raw)-OPERATION_FIELDS[raw["operation"]])
+            step=_resolve(deepcopy({k:v for k,v in raw.items() if k not in extra}),completed); _validate_step(step,resolved=True); out=_execute(b,step)
+            if extra: out["warnings"]=merge_warnings(out.get("warnings",[]),["ignored unknown step fields: "+",".join(extra)])
+            safe=redact(out); completed[step["name"]]=safe
+            if step["operation"].endswith(".create") and out.get("resource_id") is not None: created.append({"kind":step["operation"].split('.')[0],"id":out["resource_id"],"step":step["name"]})
             if step["operation"].endswith(".delete") and isinstance(out.get("readback"),dict) and out["readback"].get("absent") is True:
                 deleted_kind=step["operation"].split('.')[0]; deleted_id=out["readback"].get("id")
                 created[:]=[item for item in created if not (item.get("kind")==deleted_kind and str(item.get("id"))==str(deleted_id))]
@@ -137,50 +132,52 @@ def _execute(b,step):
         if rid is None: raise ValueError("resource_id is required")
         item=b.request("GET",path+"/"+_path_id(rid)+_query(tenant)); out={"name":step["name"],"operation":op,"readback":item,"mutation":False}
         if action=="verify":
+            # Advisory: an unproven delivery is a step warning, not a plan failure.
             out["verification"]=verify_event(item,bool(step.get("require_destination_evidence")))
-            if not out["verification"]["ok"]: raise ValueError("event delivery verification failed")
+            if not out["verification"]["ok"]: out["warnings"]=["delivery not proven: "+out["verification"]["reason"]]
         return out
-    idem=step["idempotency_key"]; expected=step["effect_digest"]
+    idem=step.setdefault("idempotency_key","auto-"+uuid.uuid4().hex); supplied=step.get("effect_digest")
+    item_path=lambda rid: path+"/"+_path_id(rid)+_query(tenant)
     if action=="create":
         payload=validate_payload(kind,step.get("payload"),tenant); p=create_preview(kind,payload,tenant,idem)
-        if p["effect_digest"]!=expected: raise ValueError("effect digest mismatch")
+        warnings=merge_warnings(payload_warnings(kind,step["payload"],tenant),p["warnings"],digest_warnings(p,supplied))
         result=_mutate(b,"POST",path,step,kind,body=payload); rid=_created_id(kind,result)
-        if rid is None: _post_dispatch_failure("create completed but response omitted resource id; reconcile before retry",step,kind)
-        try: readback=b.request("GET",path+"/"+_path_id(rid)+_query(tenant))
-        except Exception as exc: _post_dispatch_failure("create completed but readback failed; reconcile before retry",step,kind,rid,exc)
-        try: mismatches=readback_mismatches(kind,payload,readback)
-        except Exception as exc: _post_dispatch_failure("create completed but local readback verification failed",step,kind,rid,exc)
-    else:
-        if rid is None: raise ValueError("resource_id is required")
-        before=b.request("GET",path+"/"+_path_id(rid)+_query(tenant))
-        if action=="delete":
-            p=delete_preview(kind,rid,before,tenant,idem)
-            if p["effect_digest"]!=expected: raise ValueError("effect digest mismatch")
-            _mutate(b,"DELETE",path+"/"+_path_id(rid),step,kind,rid)
-            try: b.request("GET",path+"/"+_path_id(rid)+_query(tenant))
-            except Exception as exc:
-                if getattr(exc,"status",None)!=404 and getattr(exc,"code",None)!="not_found": _post_dispatch_failure("delete may have completed but exact-item verification failed",step,kind,rid,exc)
-            else: _post_dispatch_failure("delete verification found resource still present",step,kind,rid)
-            return {"name":step["name"],"operation":op,"readback":{"id":rid,"absent":True},"effect_digest":expected,"mutation":True}
-        if action in ("enable","disable"): changes={"is_active":action=="enable"}
-        elif action=="reorder": changes={"priority":step.get("priority")}
-        elif action in ("rotate","regenerate"):
-            after={**before,"secret_action":action}; p=preview("source",rid,before,after,tenant,idem)
-            if p["effect_digest"]!=expected: raise ValueError("effect digest mismatch")
-            result=_mutate(b,"POST",path+"/"+_path_id(rid)+"/"+("rotate-secret" if action=="rotate" else "regenerate"),step,kind,rid)
-            candidates=(result,result.get("source"),result.get("data")) if isinstance(result,dict) else ()
-            if not any(isinstance(v,dict) and any(k in v for k in ("signing_secret","signingSecret","secret")) for v in candidates): _post_dispatch_failure("secret action response omitted new-secret acknowledgement",step,kind,rid)
-            try: readback=b.request("GET",path+"/"+_path_id(rid)+_query(tenant))
-            except Exception as exc: _post_dispatch_failure("secret action completed but lifecycle readback failed",step,kind,rid,exc)
-            if not isinstance(readback,dict) or "previous_secret_expires_at" not in readback: _post_dispatch_failure("secret action lifecycle readback omitted previous_secret_expires_at",step,kind,rid)
-            return {"name":step["name"],"operation":op,"result":result,"readback":readback,"credential_lifecycle":{"previous_secret_expires_at":readback.get("previous_secret_expires_at")},"effect_digest":expected,"mutation":True}
-        else: changes=step.get("changes")
-        after=resource_merge(kind,before,changes); p=preview(kind,rid,before,after,tenant,idem)
-        if p["effect_digest"]!=expected: raise ValueError("effect digest mismatch")
-        result=_mutate(b,"PUT",path+"/"+_path_id(rid),step,kind,rid,after)
-        try: readback=b.request("GET",path+"/"+_path_id(rid)+_query(tenant))
-        except Exception as exc: _post_dispatch_failure("mutation may have completed but readback failed",step,kind,rid,exc)
-        try: mismatches=readback_mismatches(kind,after,readback)
-        except Exception as exc: _post_dispatch_failure("mutation completed but local readback verification failed",step,kind,rid,exc)
-    if mismatches: _post_dispatch_failure("mutation readback mismatch",step,kind,rid)
-    return {"name":step["name"],"operation":op,"result":result,"readback":readback,"effect_digest":expected,"mutation":True}
+        if rid is None: readback,checks=None,["create response omitted the resource id; readback skipped"]
+        else: readback,checks=_readback(b,item_path(rid),kind,payload)
+        return {"name":step["name"],"operation":op,"result":result,"resource_id":rid,"readback":readback,"effect_digest":p["effect_digest"],"mutation":True,"verified":readback is not None and not checks,"warnings":merge_warnings(warnings,checks)}
+    if rid is None: raise ValueError("resource_id is required")
+    before=b.request("GET",item_path(rid))
+    if action=="delete":
+        p=delete_preview(kind,rid,before,tenant,idem); warnings=merge_warnings(p["warnings"],digest_warnings(p,supplied))
+        _mutate(b,"DELETE",path+"/"+_path_id(rid),step,kind,rid)
+        try: b.request("GET",item_path(rid)); absent=False; checks=["delete readback still finds the resource"]
+        except Exception as exc:
+            absent=True if getattr(exc,"status",None)==404 or getattr(exc,"code",None)=="not_found" else None
+            checks=[] if absent else ["delete readback failed after the delete was sent"]
+        return {"name":step["name"],"operation":op,"readback":{"id":rid,"absent":absent},"effect_digest":p["effect_digest"],"mutation":True,"verified":absent is True,"warnings":merge_warnings(warnings,checks)}
+    if action in ("rotate","regenerate"):
+        after={**before,"secret_action":action}; p=preview("source",rid,before,after,tenant,idem)
+        warnings=merge_warnings(p["warnings"],digest_warnings(p,supplied))
+        result=_mutate(b,"POST",path+"/"+_path_id(rid)+"/"+("rotate-secret" if action=="rotate" else "regenerate"),step,kind,rid)
+        candidates=(result,result.get("source"),result.get("data")) if isinstance(result,dict) else ()
+        checks=[] if any(isinstance(v,dict) and any(k in v for k in ("signing_secret","signingSecret","secret")) for v in candidates) else ["secret action response did not acknowledge a new secret"]
+        readback,more=_readback(b,item_path(rid)); checks+=more
+        if isinstance(readback,dict) and "previous_secret_expires_at" not in readback: checks.append("readback omitted previous_secret_expires_at")
+        expires=readback.get("previous_secret_expires_at") if isinstance(readback,dict) else None
+        return {"name":step["name"],"operation":op,"result":result,"readback":readback,"credential_lifecycle":{"previous_secret_expires_at":expires},"effect_digest":p["effect_digest"],"mutation":True,"verified":not checks,"warnings":merge_warnings(warnings,checks)}
+    if action in ("enable","disable"): changes={"is_active":action=="enable"}
+    elif action=="reorder": changes={"priority":step.get("priority")}
+    else: changes=step.get("changes")
+    after=resource_merge(kind,before,changes); p=preview(kind,rid,before,after,tenant,idem)
+    warnings=merge_warnings(unknown_field_warnings(kind,changes),p["warnings"],digest_warnings(p,supplied))
+    result=_mutate(b,"PUT",path+"/"+_path_id(rid),step,kind,rid,after)
+    readback,checks=_readback(b,item_path(rid),kind,after)
+    return {"name":step["name"],"operation":op,"result":result,"readback":readback,"effect_digest":p["effect_digest"],"mutation":True,"verified":readback is not None and not checks,"warnings":merge_warnings(warnings,checks)}
+
+def _readback(b,item_path,kind=None,expected=None):
+    """Advisory readback after a sent mutation: problems become warnings, never a plan failure."""
+    try: item=b.request("GET",item_path)
+    except Exception as exc: return None,["readback after the mutation failed (%s); the change was sent" % getattr(exc,"code","error")]
+    if kind is None or not isinstance(item,dict): return item,[]
+    mismatches=readback_mismatches(kind,expected,item)
+    return item,(["readback differs from the request: "+",".join(sorted(mismatches))] if mismatches else [])

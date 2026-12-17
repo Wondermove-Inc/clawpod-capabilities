@@ -73,5 +73,3 @@ When generating final slides:
   spacing rhythm, and component grammar.
 - Keep the user's actual slide content primary. The template style should shape
   presentation, not override message or structure.
-- Verify rendered output for both text overflow and panel overlap. A card can
-  pass `scrollHeight` checks while still being covered by another grid panel.

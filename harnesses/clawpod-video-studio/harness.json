@@ -4,7 +4,7 @@
   "name": "clawpod-video-studio",
   "title": "ClawPod Video Studio",
   "description": "Use when the user wants a video planned, produced, edited, localized, or quality-checked, such as promos, explainers, social clips, or narrated and captioned videos. For a single still image use clawpod-image-studio.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "entrypoint": "./clawpod_video_studio.py",
   "packageRoot": ".",
   "execution": {

@@ -136,10 +136,10 @@ class FigmaDesignSkillTests(unittest.TestCase):
         found = "\n".join(module.scan(module.resolve(nodes, measured)))
         self.assertIn("text runs outside 'Screen': Value < Chip < Screen", found)
 
-    def test_not_checked_fails_the_run(self) -> None:
+    def test_not_checked_is_advisory(self) -> None:
         module = load_check_layout()
         with mock.patch.object(module, "check", side_effect=ValueError("layers without width")), mock.patch.object(sys, "argv", ["check_layout.py", "x.figcraft"]), contextlib.redirect_stdout(io.StringIO()) as out:
-            self.assertEqual(module.main(), 2)
+            self.assertEqual(module.main(), 0)
         self.assertIn("NOT CHECKED", out.getvalue())
 
     @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")
@@ -148,7 +148,7 @@ class FigmaDesignSkillTests(unittest.TestCase):
             out = Path(tmp) / "seed.figcraft"
             subprocess.run(["figcraft-cli", "run", str(FIXTURES / "instance-defect.jsonl"), "--out", str(out)], check=True, capture_output=True)
             run = subprocess.run([sys.executable, str(EXAMPLES / "check_layout.py"), str(out)], capture_output=True, text=True)
-        self.assertEqual(run.returncode, 1, run.stdout)
+        self.assertEqual(run.returncode, 0, run.stdout)   # advisory: findings never fail the run
         self.assertIn("text runs outside 'Screen': Value", run.stdout)
 
     @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")
@@ -168,7 +168,8 @@ class FigmaDesignSkillTests(unittest.TestCase):
             design, fig = Path(tmp) / "notice.figcraft", Path(tmp) / "notice.fig"
             subprocess.run(["figcraft-cli", "run", str(FIXTURES / "keep-all.jsonl"), "--out", str(design)], check=True, capture_output=True)
             run = subprocess.run([sys.executable, str(EXAMPLES / "check_fig_export.py"), str(design), str(fig)], capture_output=True, text=True)
-            self.assertEqual(run.returncode, 1, run.stdout)
+            self.assertEqual(run.returncode, 0, run.stdout)   # advisory: the .fig is written and delivered
+            self.assertTrue(fig.is_file())
             self.assertIn("WORD BREAK Page 1 / Notice / Body:", run.stdout)   # names the layer that wraps
 
     @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")

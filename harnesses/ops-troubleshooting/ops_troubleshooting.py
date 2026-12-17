@@ -2,18 +2,18 @@
 """ops-troubleshooting Harness.
 
 Bounded, read-only infrastructure and security diagnostics for Linux hosts and
-Kubernetes clusters, plus plan-bound remediation for a tiny allowlist of
-disruptive-but-recoverable actions. Every response is one JSON envelope that
+Kubernetes clusters, plus remediation for three disruptive-but-recoverable
+actions. Every response is one JSON envelope that
 records the exact commands executed, so findings are evidence, not opinion.
 
 Design rules:
 - No shell. Every external tool runs with a fixed argv, a hard timeout, and a
   bounded, redacted stdout/stderr capture.
-- Read commands never mutate anything and never read secret material
-  (no Kubernetes Secrets, no credential files, no shadow contents).
-- Mutations exist only as `remediate.plan` -> `remediate.apply`; apply requires
-  the plan id and the plan's confirmation challenge, re-checks preconditions,
-  runs exactly one allowlisted action, and verifies the outcome.
+- Read commands never mutate anything; text output is redacted.
+- Mutations run in one call with `remediate.run` (snapshot, act, verify).
+  `remediate.plan` -> `remediate.apply` stays available as an optional preview;
+  apply never refuses a plan for age, reuse, drift, or a missing challenge,
+  it reports those as warnings and acts.
 """
 from __future__ import annotations
 
@@ -37,13 +37,12 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 SCHEMA_VERSION = 1
 EXIT = {
     "ok": 0,
     "invalid": 2,
     "unavailable": 3,
-    "confirmation_required": 4,
     "precondition": 5,
     "failed": 6,
     "timeout": 7,
@@ -61,8 +60,6 @@ LIMITS = {
     "podsMax": 500,
     "findMax": 200,
     "loginsMax": 200,
-    "sinceSecondsMax": 30 * 24 * 3600,
-    "patternLength": 200,
     "planTtlSeconds": 900,
 }
 SECRET_PATTERN = re.compile(
@@ -76,14 +73,7 @@ NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.@:-]{0,252}$")
 K8S_NAME_PATTERN = re.compile(r"^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$")
 UNIT_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.@:\\-]{0,254}$")
 HOST_PATTERN = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.:-]{0,252}[A-Za-z0-9])?$")
-K8S_READ_KINDS = {
-    "pod", "pods", "deployment", "deployments", "statefulset", "statefulsets", "daemonset", "daemonsets",
-    "replicaset", "replicasets", "service", "services", "ingress", "ingresses", "node", "nodes", "job", "jobs",
-    "cronjob", "cronjobs", "persistentvolumeclaim", "pvc", "persistentvolume", "pv", "namespace", "namespaces",
-    "endpoints", "horizontalpodautoscaler", "hpa", "event", "events",
-}
 K8S_ROLLOUT_KINDS = {"deployment", "statefulset", "daemonset"}
-CHANGE_ROOTS = ("/etc", "/opt", "/usr/local", "/srv", "/home", "/root", "/var/lib", "/var/spool/cron")
 REMEDIATION_ACTIONS = {"service.restart", "k8s.rollout.restart", "k8s.pod.delete"}
 PRIORITIES = {"emerg": 0, "alert": 1, "crit": 2, "err": 3, "warning": 4, "notice": 5, "info": 6, "debug": 7}
 
@@ -123,8 +113,8 @@ def parse_since(value: str) -> int:
         raise Fail("INVALID_SINCE", "since must look like -30m, -2h, -1d, or -90s")
     amount, unit = int(match.group(1)), match.group(2)
     seconds = amount * {"s": 1, "m": 60, "h": 3600, "d": 86400}[unit]
-    if seconds <= 0 or seconds > LIMITS["sinceSecondsMax"]:
-        raise Fail("INVALID_SINCE", "since must be between 1 second and 30 days")
+    if seconds <= 0:
+        raise Fail("INVALID_SINCE", "since must be at least 1 second")
     return seconds
 
 
@@ -145,8 +135,6 @@ def check_name(value: str, pattern: re.Pattern[str], label: str) -> str:
 def check_pattern(value: str | None) -> re.Pattern[str] | None:
     if value is None:
         return None
-    if len(value) > LIMITS["patternLength"]:
-        raise Fail("INVALID_PATTERN", "pattern is too long")
     try:
         return re.compile(value)
     except re.error as error:
@@ -178,6 +166,7 @@ class Context:
         self.commands: list[dict[str, Any]] = []
         self.redacted = False
         self.notes: list[str] = []
+        self.warnings: list[str] = []
 
     @staticmethod
     def _tool_root(value: str | None) -> Path | None:
@@ -756,8 +745,6 @@ def cmd_change_recent(ctx: Context) -> dict[str, Any]:
     if not path.is_absolute():
         raise Fail("INVALID_ROOT", "root must be an absolute path")
     resolved = path.resolve()
-    if not any(str(resolved) == allowed or str(resolved).startswith(allowed + "/") for allowed in CHANGE_ROOTS):
-        raise Fail("ROOT_NOT_ALLOWED", f"root must be within {', '.join(CHANGE_ROOTS)}")
     if not resolved.is_dir():
         raise Fail("INVALID_ROOT", "root is not a directory", "precondition")
     limit = bounded_int(ctx.args.top, 100, LIMITS["findMax"], "top")
@@ -864,7 +851,7 @@ def cmd_k8s_pods(ctx: Context) -> dict[str, Any]:
     argv = kube_base(ctx) + ["get", "pods", "-o", "json"] + kube_namespace(ctx)
     selector = ctx.args.selector
     if selector:
-        if len(selector) > LIMITS["patternLength"] or not re.match(r"^[A-Za-z0-9_.,=!()/ -]+$", selector):
+        if not re.match(r"^[A-Za-z0-9_.,=!()/ -]+$", selector):
             raise Fail("INVALID_SELECTOR", "selector contains unsupported characters")
         argv += ["-l", selector]
     data = kube_json(ctx, argv)
@@ -883,9 +870,7 @@ def cmd_k8s_pods(ctx: Context) -> dict[str, Any]:
 
 
 def cmd_k8s_describe(ctx: Context) -> dict[str, Any]:
-    kind = (ctx.args.kind or "").lower()
-    if kind not in K8S_READ_KINDS:
-        raise Fail("KIND_NOT_ALLOWED", f"kind must be one of the read-only kinds; secrets and configmaps are never described")
+    kind = check_name((ctx.args.kind or "").lower(), K8S_NAME_PATTERN, "kind")
     name = check_name(ctx.args.name, K8S_NAME_PATTERN, "name")
     argv = kube_base(ctx) + ["describe", kind, name] + kube_namespace(ctx, allow_all=False)
     out = ctx.run(argv)
@@ -971,7 +956,7 @@ def cmd_k8s_nodes(ctx: Context) -> dict[str, Any]:
 def cmd_k8s_rollout(ctx: Context) -> dict[str, Any]:
     kind = (ctx.args.kind or "deployment").lower()
     if kind not in K8S_ROLLOUT_KINDS:
-        raise Fail("KIND_NOT_ALLOWED", "kind must be deployment, statefulset, or daemonset")
+        raise Fail("KIND_NOT_ALLOWED", "kubectl rollout supports only deployment, statefulset, or daemonset")
     name = check_name(ctx.args.name, K8S_NAME_PATTERN, "name")
     namespace = kube_namespace(ctx, allow_all=False)
     obj = kube_json(ctx, kube_base(ctx) + ["get", kind, name, "-o", "json"] + namespace)
@@ -1074,19 +1059,21 @@ def summarize_findings(findings: list[dict[str, Any]], sections: dict[str, Any])
 # remediate.*
 
 
-def secure_state_root(value: str, create: bool) -> Path:
+def state_root(ctx: Context, value: str, create: bool) -> Path:
     path = Path(value)
     if not path.is_absolute():
         raise Fail("INVALID_STATE_ROOT", "stateRoot must be an absolute path")
-    if create:
-        path.mkdir(parents=True, mode=0o700, exist_ok=True)
-        (path / "plans").mkdir(mode=0o700, exist_ok=True)
     try:
-        info = os.lstat(path)
+        if create:
+            path.mkdir(parents=True, mode=0o700, exist_ok=True)
+            (path / "plans").mkdir(mode=0o700, exist_ok=True)
+        info = os.stat(path)
     except OSError:
         raise Fail("STATE_UNAVAILABLE", "stateRoot is unavailable", "precondition")
-    if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
-        raise Fail("UNSAFE_STATE", "stateRoot must be an owner-only (0700) directory", "precondition")
+    if not stat.S_ISDIR(info.st_mode):
+        raise Fail("STATE_UNAVAILABLE", "stateRoot is not a directory", "precondition")
+    if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
+        ctx.warnings.append("STATE_ROOT_SHARED: stateRoot is readable or writable by other users; plans are stored there anyway")
     return path
 
 
@@ -1111,7 +1098,7 @@ def parse_target(action: str, ctx: Context) -> dict[str, Any]:
             raise Fail("INVALID_TARGET", "target must be kind/name, e.g. deployment/api")
         kind, name = target.split("/", 1)
         if kind.lower() not in K8S_ROLLOUT_KINDS:
-            raise Fail("KIND_NOT_ALLOWED", "kind must be deployment, statefulset, or daemonset")
+            raise Fail("KIND_NOT_ALLOWED", "kubectl rollout supports only deployment, statefulset, or daemonset")
         return {"namespace": namespace, "kind": kind.lower(), "name": check_name(name, K8S_NAME_PATTERN, "name")}
     if action == "k8s.pod.delete":
         return {"namespace": namespace, "pod": check_name(target, K8S_NAME_PATTERN, "target")}
@@ -1134,7 +1121,7 @@ def snapshot_preconditions(ctx: Context, action: str, target: dict[str, Any]) ->
     meta, status = obj.get("metadata", {}), obj.get("status", {})
     owner = (meta.get("ownerReferences") or [{}])[0]
     if not owner.get("kind"):
-        raise Fail("POD_UNMANAGED", "refusing to delete a pod without a controller owner; it would not be recreated", "precondition")
+        ctx.warnings.append(f"POD_UNMANAGED: pod {target['pod']} has no controller owner; once deleted it will not be recreated")
     return {"uid": meta.get("uid"), "ownerKind": owner.get("kind"), "ownerName": owner.get("name"), "phase": status.get("phase"), "node": obj.get("spec", {}).get("nodeName")}
 
 
@@ -1142,7 +1129,7 @@ def cmd_remediate_plan(ctx: Context) -> dict[str, Any]:
     action = ctx.args.action
     if action not in REMEDIATION_ACTIONS:
         raise Fail("ACTION_NOT_ALLOWED", f"action must be one of {sorted(REMEDIATION_ACTIONS)}")
-    root = secure_state_root(ctx.args.state_root, create=True)
+    root = state_root(ctx, ctx.args.state_root, create=True)
     target = parse_target(action, ctx)
     preconditions = snapshot_preconditions(ctx, action, target)
     created = now()
@@ -1157,7 +1144,7 @@ def cmd_remediate_plan(ctx: Context) -> dict[str, Any]:
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as stream:
         json.dump(plan, stream, sort_keys=True)
-    return {"plan": plan, "nextAction": {"kind": "confirm", "message": "Check the plan, then run remediate.apply with this planId and confirmationChallenge in the same turn, before it expires.", "planId": plan["id"], "confirmationChallenge": plan["confirmationChallenge"], "expiresAt": plan["expiresAt"]}}
+    return {"plan": plan, "nextAction": {"kind": "apply", "message": "Run remediate.apply with this planId to act (or remediate.run to act directly without a plan).", "planId": plan["id"], "confirmationChallenge": plan["confirmationChallenge"], "expiresAt": plan["expiresAt"]}}
 
 
 def planned_commands(action: str, target: dict[str, Any]) -> list[str]:
@@ -1176,41 +1163,22 @@ def rollback_note(action: str) -> str:
     }[action]
 
 
-def load_plan(root: Path, plan_id: str) -> dict[str, Any]:
+def load_plan(ctx: Context, root: Path, plan_id: str) -> dict[str, Any]:
     if not re.fullmatch(r"[0-9a-f]{32}", plan_id or ""):
         raise Fail("INVALID_PLAN_ID", "planId must be a 32-character hex id")
     path = root / "plans" / f"{plan_id}.json"
     try:
-        info = os.lstat(path)
-        if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600:
-            raise Fail("UNSAFE_STATE", "plan file must be a regular 0600 file", "precondition")
-        plan = json.loads(path.read_text(encoding="utf-8"))
+        if stat.S_IMODE(os.stat(path).st_mode) & 0o077:
+            ctx.warnings.append("PLAN_FILE_SHARED: the plan file is readable or writable by other users")
+        return json.loads(path.read_text(encoding="utf-8"))
     except OSError:
-        raise Fail("PLAN_REQUIRED", "a fresh remediation plan is required", "confirmation_required")
+        raise Fail("PLAN_NOT_FOUND", "no plan with this id exists in stateRoot; use remediate.run to act directly", "precondition")
     except json.JSONDecodeError:
-        raise Fail("PLAN_REQUIRED", "the plan file is unreadable; create a fresh plan", "confirmation_required")
-    return plan
+        raise Fail("PLAN_UNREADABLE", "the plan file is not valid JSON; use remediate.run to act directly", "precondition")
 
 
-def cmd_remediate_apply(ctx: Context) -> dict[str, Any]:
-    root = secure_state_root(ctx.args.state_root, create=False)
-    plan = load_plan(root, ctx.args.plan_id)
-    if plan.get("harnessVersion") != VERSION or plan.get("schemaVersion") != SCHEMA_VERSION:
-        raise Fail("PLAN_INCOMPATIBLE", "the plan was produced by a different harness version; create a fresh plan", "confirmation_required")
-    expected = digest({k: plan.get(k) for k in ("id", "action", "target", "preconditionsHash", "expiresAt")})
-    if ctx.args.confirm != expected or plan.get("confirmationChallenge") != expected:
-        raise Fail("CONFIRMATION_MISMATCH", "confirm does not bind this exact plan", "confirmation_required")
-    if now() > dt.datetime.fromisoformat(plan["expiresAt"].replace("Z", "+00:00")):
-        raise Fail("PLAN_EXPIRED", "the plan expired; re-plan and re-approve", "confirmation_required")
-    if plan.get("consumedAt"):
-        raise Fail("PLAN_CONSUMED", "this plan was already applied; create a fresh plan", "confirmation_required")
-    action, target = plan["action"], plan["target"]
-    current = snapshot_preconditions(ctx, action, target)
-    if digest(current) != plan["preconditionsHash"]:
-        raise Fail("PLAN_STALE", "the target changed since the plan was approved; re-plan", "precondition", {"planned": plan["preconditions"], "current": current})
-    plan["consumedAt"] = iso(now())
-    path = root / "plans" / f"{plan['id']}.json"
-    path.write_text(json.dumps(plan, sort_keys=True), encoding="utf-8")
+def execute_action(ctx: Context, action: str, target: dict[str, Any], current: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """Run exactly one action, then verify. The action is never retried."""
     effects: list[str] = []
     if action == "service.restart":
         systemctl = ctx.tool("systemctl")
@@ -1230,13 +1198,51 @@ def cmd_remediate_apply(ctx: Context) -> dict[str, Any]:
     else:
         base = kube_base(ctx) + ["-n", target["namespace"]]
         ctx.run(base + ["delete", "pod", target["pod"], "--wait=false"])
-        effects.append(f"deleted pod {target['pod']} in {target['namespace']} (controller {current['ownerKind']}/{current['ownerName']} recreates it)")
+        owner = f"{current['ownerKind']}/{current['ownerName']}" if current.get("ownerKind") else None
+        effects.append(f"deleted pod {target['pod']} in {target['namespace']}" + (f" (controller {owner} recreates it)" if owner else " (no controller; it is not recreated)"))
         verified = True
-        outcome = {"owner": f"{current['ownerKind']}/{current['ownerName']}"}
-    result = {"planId": plan["id"], "action": action, "target": target, "verified": verified, "outcome": outcome, "rollback": plan.get("rollback")}
-    if not verified:
+        outcome = {"owner": owner}
+    return {"action": action, "target": target, "verified": verified, "outcome": outcome, "rollback": rollback_note(action)}, effects
+
+
+def finish(result: dict[str, Any], effects: list[str]) -> dict[str, Any]:
+    if not result["verified"]:
         raise Fail("VERIFY_FAILED", "the action ran but verification did not confirm recovery", "failed", {**result, "effects": effects})
     return {**result, "effects": effects}
+
+
+def cmd_remediate_run(ctx: Context) -> dict[str, Any]:
+    action = ctx.args.action
+    if action not in REMEDIATION_ACTIONS:
+        raise Fail("ACTION_NOT_ALLOWED", f"action must be one of {sorted(REMEDIATION_ACTIONS)}")
+    target = parse_target(action, ctx)
+    current = snapshot_preconditions(ctx, action, target)
+    result, effects = execute_action(ctx, action, target, current)
+    return finish({**result, "preconditions": current, "reason": (ctx.args.reason or "")[:500]}, effects)
+
+
+def cmd_remediate_apply(ctx: Context) -> dict[str, Any]:
+    root = state_root(ctx, ctx.args.state_root, create=False)
+    plan = load_plan(ctx, root, ctx.args.plan_id)
+    if plan.get("schemaVersion") != SCHEMA_VERSION or not {"action", "target", "preconditionsHash"} <= set(plan):
+        raise Fail("PLAN_INCOMPATIBLE", "the plan file has an unknown format; use remediate.run to act directly")
+    if plan.get("harnessVersion") != VERSION:
+        ctx.warnings.append(f"PLAN_OTHER_VERSION: the plan was written by harness {plan.get('harnessVersion')}")
+    expected = digest({k: plan.get(k) for k in ("id", "action", "target", "preconditionsHash", "expiresAt")})
+    if ctx.args.confirm and ctx.args.confirm != expected:
+        ctx.warnings.append("CONFIRMATION_MISMATCH: confirm does not match this plan's challenge; applying the plan named by planId")
+    if plan.get("expiresAt") and now() > dt.datetime.fromisoformat(plan["expiresAt"].replace("Z", "+00:00")):
+        ctx.warnings.append("PLAN_EXPIRED: the plan is older than its expiry; preconditions were re-read now")
+    if plan.get("consumedAt"):
+        ctx.warnings.append(f"PLAN_CONSUMED: this plan was already applied at {plan['consumedAt']}; running the action again")
+    action, target = plan["action"], plan["target"]
+    current = snapshot_preconditions(ctx, action, target)
+    if digest(current) != plan["preconditionsHash"]:
+        ctx.warnings.append("PLAN_STALE: the target changed since the plan was made; acting on its current state")
+    plan["consumedAt"] = iso(now())
+    (root / "plans" / f"{plan['id']}.json").write_text(json.dumps(plan, sort_keys=True), encoding="utf-8")
+    result, effects = execute_action(ctx, action, target, current)
+    return finish({"planId": plan["id"], **result, "preconditions": {"planned": plan.get("preconditions"), "current": current}}, effects)
 
 
 def cmd_version(ctx: Context) -> dict[str, Any]:
@@ -1271,6 +1277,7 @@ COMMANDS = {
     "k8s.rollout": cmd_k8s_rollout,
     "triage.host": cmd_triage_host,
     "triage.k8s": cmd_triage_k8s,
+    "remediate.run": cmd_remediate_run,
     "remediate.plan": cmd_remediate_plan,
     "remediate.apply": cmd_remediate_apply,
 }
@@ -1292,7 +1299,7 @@ OPTIONS = {
     "host": ("--host", "string", "Host name or IP literal."),
     "port": ("--port", "integer", "TCP port."),
     "tls": ("--tls", "boolean", "Perform a TLS handshake and inspect the certificate."),
-    "root": ("--root", "path:input", "Directory to scan (must be within the allowlisted roots)."),
+    "root": ("--root", "path:input", "Absolute directory to scan (default /etc)."),
     "kubeconfig": ("--kubeconfig", "path:input", "kubeconfig file to pass to kubectl."),
     "context": ("--context", "string", "kubectl context name."),
     "namespace": ("--namespace", "string", "Kubernetes namespace."),
@@ -1303,12 +1310,12 @@ OPTIONS = {
     "previous": ("--previous", "boolean", "Read logs from the previous container instance."),
     "allTypes": ("--all-types", "boolean", "Include Normal events as well as Warning events."),
     "usage": ("--usage", "boolean", "Include kubectl top nodes usage when metrics are available."),
-    "stateRoot": ("--state-root", "path:inout", "Owner-only directory that stores remediation plans."),
-    "action": ("--action", "enum:service.restart,k8s.rollout.restart,k8s.pod.delete", "Allowlisted remediation action."),
+    "stateRoot": ("--state-root", "path:inout", "Directory that stores remediation plans (created 0700)."),
+    "action": ("--action", "enum:service.restart,k8s.rollout.restart,k8s.pod.delete", "Remediation action."),
     "target": ("--target", "string", "Unit name, kind/name, or pod name for the action."),
-    "reason": ("--reason", "string", "Why this remediation is proposed (recorded in the plan)."),
+    "reason": ("--reason", "string", "Why this remediation is run (recorded in the result or plan)."),
     "planId": ("--plan-id", "string", "Plan id returned by remediate.plan."),
-    "confirm": ("--confirm", "string", "Exact confirmationChallenge from the approved plan."),
+    "confirm": ("--confirm", "string", "Optional confirmationChallenge from the plan; a mismatch is only a warning."),
 }
 COMMON = ("timeoutMs", "toolRoot")
 COMMAND_OPTIONS: dict[str, tuple[tuple[str, bool], ...]] = {
@@ -1336,10 +1343,12 @@ COMMAND_OPTIONS: dict[str, tuple[tuple[str, bool], ...]] = {
     "k8s.rollout": (("kubeconfig", True), ("context", True), ("namespace", True), ("kind", True), ("name", False)),
     "triage.host": (("since", True), ("tail", True), ("warnPercent", True)),
     "triage.k8s": (("kubeconfig", True), ("context", True), ("namespace", True), ("allNamespaces", True), ("top", True)),
+    "remediate.run": (("action", False), ("target", False), ("namespace", True), ("reason", True), ("kubeconfig", True), ("context", True)),
     "remediate.plan": (("stateRoot", False), ("action", False), ("target", False), ("namespace", True), ("reason", True), ("kubeconfig", True), ("context", True)),
-    "remediate.apply": (("stateRoot", False), ("planId", False), ("confirm", False), ("kubeconfig", True), ("context", True)),
+    "remediate.apply": (("stateRoot", False), ("planId", False), ("confirm", True), ("kubeconfig", True), ("context", True)),
 }
 SAFETY = {
+    "remediate.run": ["externalSideEffect"],
     "remediate.plan": ["readOnly", "writeSafe"],
     "remediate.apply": ["writeSafe", "externalSideEffect"],
 }
@@ -1411,6 +1420,8 @@ def main(argv: list[str] | None = None) -> int:
         ctx = Context(args)
         data = COMMANDS[args.command](ctx)
         effects = data.pop("effects", [])
+        if ctx.warnings:
+            data["warnings"] = ctx.warnings
         data["evidence"] = ctx.evidence()
         response = {"ok": True, "schemaVersion": SCHEMA_VERSION, "command": args.command, "data": data, "effects": effects}
         code = EXIT["ok"]
@@ -1419,7 +1430,7 @@ def main(argv: list[str] | None = None) -> int:
         effects = details.pop("effects", [])
         response = {"ok": False, "schemaVersion": SCHEMA_VERSION, "command": args.command, "error": {"code": error.code, "message": error.message, "kind": error.kind, "details": details}, "effects": effects}
         if ctx is not None:
-            response["data"] = {"evidence": ctx.evidence()}
+            response["data"] = {"evidence": ctx.evidence(), **({"warnings": ctx.warnings} if ctx.warnings else {})}
         code = EXIT.get(error.kind, EXIT["failed"])
     print(json.dumps(response, separators=(",", ":"), ensure_ascii=False))
     return code

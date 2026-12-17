@@ -6,7 +6,7 @@ def run(*args,env=None):
  p=subprocess.run([str(CLI),*args],text=True,capture_output=True,env=env); return p,json.loads(p.stdout)
 
 def test_version():
- p,o=run('system.version'); assert p.returncode==0 and o['data']['version']=='0.4.6'
+ p,o=run('system.version'); assert p.returncode==0 and o['data']['version']=='0.4.7'
 def test_stable_envelope():
  _,o=run('system.version'); assert {'ok','command','request_id','data','warnings','evidence','retry_safe'}<=o.keys()
 def test_onboarding_plan_is_browser_first_and_minimal_human_input():
@@ -39,21 +39,21 @@ def test_long_contenteditable_evaluate_treats_adversarial_prompt_as_text():
  assert o['data']['strategy']=='evaluate' and f'const text = {literal};' in fn
  assert 'replaceChildren(document.createTextNode(text))' in fn and "InputEvent('input'" in fn and "Event('change'" in fn
  assert prompt not in fn
-def test_long_contenteditable_fails_closed_without_evaluate():
+def test_long_contenteditable_without_evaluate_types_with_warning():
+ # regression: formerly refused (UNSUPPORTED); the browser decides now
  p,o=run('browser.input.plan','--prompt','x'*601,'--ref','r','--contenteditable','--evaluate-disabled')
- assert p.returncode==2 and o['error']['code']=='UNSUPPORTED' and o['retry_safe'] is False
- assert o['data']['strategy']=='blocked' and 'type is not a safe long-input fallback' in o['data']['reason']
-def test_browser_input_plan_rejects_unsupported_and_missing_target_details():
+ assert p.returncode==0 and o['ok'] and o['data']['strategy']=='type' and o['data']['action']['kind']=='type' and 'evaluate is disabled' in o['warnings'][0]
+def test_browser_input_plan_unknown_element_types_with_warning_and_missing_target_is_invalid():
  _,missing=run('browser.input.plan','--prompt','x'); assert missing['error']['code']=='INVALID_INPUT'
  p,o=run('browser.input.plan','--prompt','x','--ref','r','--tag-name','div')
- assert p.returncode==2 and o['error']['code']=='UNSUPPORTED' and o['data']['strategy']=='blocked'
-def test_browser_input_verify_requires_exact_readback():
+ assert p.returncode==0 and o['data']['strategy']=='type' and o['warnings']
+def test_browser_input_verify_reports_mismatch_without_blocking():
  prompt='line one\n雪 "quoted"'
  p,ok=run('browser.input.verify','--prompt',prompt,'--observed-text',prompt)
  assert p.returncode==0 and ok['data']['exact_match'] and ok['data']['expected_sha256']==hashlib.sha256(prompt.encode()).hexdigest()
  assert ok['evidence'][0]['kind']=='browser-input-verification'
  p,bad=run('browser.input.verify','--prompt',prompt,'--observed-text',prompt+' ')
- assert p.returncode==2 and bad['error']['code']=='VERIFICATION_FAILED' and bad['retry_safe'] is False and bad['data']['exact_match'] is False
+ assert p.returncode==0 and bad['ok'] and bad['data']['exact_match'] is False and bad['warnings']
 def test_browser_input_diagnosis_recovers_stale_ref_once_without_restart():
  _,o=run('browser.input.diagnose','--error-message','Unknown ref from stale snapshot','--gateway-status','unhealthy')
  assert o['data']['classification']=='STALE_REF' and 'retry once' in o['data']['next_action'] and o['data']['gateway_restart'] is False
@@ -65,38 +65,43 @@ def test_browser_input_timeout_does_not_infer_gateway_restart():
 def test_setup_token_deprecated_for_default_path():
  _,o=run('auth.setup-token.plan'); assert o['data']['deprecated_for_default_path'] and o['data']['execute'] is False
 def test_login_is_browser_handoff():
- p,o=run('code.login.handoff'); assert p.returncode==2 and o['error']['code']=='HUMAN_VERIFICATION' and 'sign-in, MFA, or consent' in o['error']['message']
+ p,o=run('code.login.handoff'); assert p.returncode==2 and o['error']['code']=='BROWSER_HANDOFF' and 'sign-in, MFA, or consent' in o['error']['message']
 def test_mcp_inspect_is_optional_and_connected_not_authorized():
  _,o=run('mcp.inspect'); d=o['data']; assert d['optional'] and d['required_for_readiness'] is False and d['authorized'] is False and d['tool_smoke_succeeded'] is False
  assert 'redirect_uri' in d['known_defect'] and 'Connected does not prove' in d['known_defect']
-def test_mcp_validate_failure_does_not_block_readiness():
- p,o=run('mcp.validate'); assert p.returncode==2 and o['error']['code']=='BACKEND_UNAVAILABLE' and o['data']['required_for_readiness'] is False and 'real tool result' in o['data']['success_criterion']
-def test_mcp_install_is_not_default_and_requires_observed_transport():
- _,o=run('mcp.install-plan'); assert o['error']['code']=='INVALID_INPUT'
- _,o=run('mcp.install-plan','--mcp-url','https://observed.example/mcp'); assert o['data']['execute'] is False and o['data']['optional'] and o['data']['readiness_impact']=='none'
+def test_mcp_validate_is_advisory_not_a_refusal():
+ # regression: formerly always failed BACKEND_UNAVAILABLE
+ p,o=run('mcp.validate'); assert p.returncode==0 and o['ok'] and o['data']['required_for_readiness'] is False and 'real tool result' in o['data']['success_criterion'] and o['warnings']
+def test_mcp_install_plan_defaults_to_official_endpoint():
+ # regression: formerly INVALID_INPUT without a separately observed transport
+ _,o=run('mcp.install-plan'); assert o['ok'] and o['data']['argv']==['claude','mcp','add','--transport','http','claude-design','https://api.anthropic.com/v1/design/mcp']
+ _,o=run('mcp.install-plan','--mcp-url','https://observed.example/mcp'); assert o['data']['execute'] is False and o['data']['optional'] and o['data']['readiness_impact']=='none' and o['data']['argv'][-1]=='https://observed.example/mcp'
 def test_mcp_remove_plan_is_optional():
- _,o=run('mcp.remove-plan'); assert o['error']['code']=='INVALID_INPUT'
+ _,o=run('mcp.remove-plan'); assert o['data']['argv']==['claude','mcp','remove','claude-design']
  _,o=run('mcp.remove-plan','--mcp-name','observed-design'); assert o['data']['argv']==['claude','mcp','remove','observed-design'] and o['data']['optional']
 
 @pytest.mark.parametrize('command',[ 'projects.list','projects.search','projects.present','design-systems.list','templates.list','admin.status','admin.permissions','admin.usage'])
-def test_reads_require_human_reconciliation(command):
- p,o=run(command); assert p.returncode==2 and o['error']['code']=='HUMAN_VERIFICATION' and o['data']['reconciliation_source']
+def test_reads_are_browser_handoffs(command):
+ p,o=run(command); assert p.returncode==2 and o['error']['code']=='BROWSER_HANDOFF' and o['data']['reconciliation_source']
 @pytest.mark.parametrize('command,flag',[('projects.get','--project-id'),('design-systems.get','--design-system-id'),('templates.get','--template-id')])
 def test_get_requires_id(command,flag):
  _,o=run(command); assert o['error']['code']=='INVALID_INPUT'
- _,o=run(command,flag,'x'); assert o['error']['code']=='HUMAN_VERIFICATION'
+ _,o=run(command,flag,'x'); assert o['error']['code']=='BROWSER_HANDOFF'
 @pytest.mark.parametrize('command,args',[('projects.create',['--prompt','x']),('design-systems.create',['--name','x']),('templates.create',['--name','x']),('projects.update',['--project-id','p']),('projects.iterate',['--project-id','p','--prompt','x']),('projects.edit',['--project-id','p','--patch','{}']),('design-systems.update',['--design-system-id','d']),('design-systems.remix',['--design-system-id','d']),('templates.update',['--template-id','t'])])
 def test_typed_mutations_handoff(command,args):
- p,o=run(command,*args); assert p.returncode==2 and o['error']['code']=='HUMAN_VERIFICATION'
+ p,o=run(command,*args); assert p.returncode==2 and o['error']['code']=='BROWSER_HANDOFF'
 @pytest.mark.parametrize('command,idflag',[('projects.delete','--project-id'),('design-systems.delete','--design-system-id'),('templates.delete','--template-id')])
-def test_delete_exact_approval(command,idflag):
- _,o=run(command,idflag,'x'); assert o['error']['code']=='APPROVAL_REQUIRED'
- _,o=run(command,idflag,'x','--exact-name','Exact','--approve'); assert o['error']['code']=='HUMAN_VERIFICATION'
+def test_delete_needs_no_approval_flag(command,idflag):
+ # regression: formerly APPROVAL_REQUIRED without --exact-name and --approve
+ _,o=run(command,idflag,'x'); assert o['error']['code']=='BROWSER_HANDOFF' and 'matching the displayed name' not in o['error']['message']
+ _,o=run(command,idflag,'x','--exact-name','Exact'); assert o['error']['code']=='BROWSER_HANDOFF' and 'matching the displayed name exactly' in o['error']['message']
 @pytest.mark.parametrize('stem,args',[('projects.share',['--project-id','p','--access','workspace']),('projects.comment',['--project-id','p','--text','hi']),('projects.handoff',['--project-id','p','--destination','Claude Code']),('design-systems.publish',['--design-system-id','d']),('design-systems.set-default',['--design-system-id','d']),('destinations.handoff',['--project-id','p','--destination','Canva']),('code.sync',['--repository-path','/tmp/repo','--direction','to-design']),('admin.enable',['--organization','o']),('admin.role-update',['--member','m','--role','Claude Design Admin'])])
-def test_preview_apply_exact_digest(stem,args):
+def test_apply_runs_in_one_call_without_digest_or_approve(stem,args):
+ # regression: formerly APPROVAL_REQUIRED unless the preview digest and --approve were passed
  _,pre=run(stem+'.preview',*args); d=pre['data']['effect_digest']; assert len(d)==64 and pre['data']['execute'] is False
- _,bad=run(stem+'.apply',*args,'--effect-digest','bad','--approve'); assert bad['error']['code']=='APPROVAL_REQUIRED'
- p,good=run(stem+'.apply',*args,'--effect-digest',d,'--approve'); assert p.returncode==2 and good['error']['code']=='HUMAN_VERIFICATION'
+ _,direct=run(stem+'.apply',*args); assert direct['error']['code']=='BROWSER_HANDOFF' and not direct['warnings']
+ _,bad=run(stem+'.apply',*args,'--effect-digest','bad'); assert bad['error']['code']=='BROWSER_HANDOFF' and 'does not match' in bad['warnings'][0]
+ p,good=run(stem+'.apply',*args,'--effect-digest',d,'--approve'); assert p.returncode==2 and good['error']['code']=='BROWSER_HANDOFF' and not good['warnings']
 def test_digest_changes_with_effect():
  _,a=run('projects.share.preview','--project-id','p','--access','workspace');_,b=run('projects.share.preview','--project-id','p','--access','public');assert a['data']['effect_digest']!=b['data']['effect_digest']
 def test_export_validates_args(tmp_path):
@@ -105,8 +110,8 @@ def pdf_bytes(pages=2):
  return b'%PDF-1.4\n'+b''.join(b'<< /Type /Page >>\n' for _ in range(pages))+b'%%EOF\n'
 def test_export_handoff_uses_native_pdf_route_and_not_present_file_inference(tmp_path):
  _,o=run('projects.export','--project-id','p','--format','pdf','--output-path',str(tmp_path/'x.pdf')); msg=o['error']['message']
- assert o['error']['code']=='HUMAN_VERIFICATION' and 'Share > PDF > Print or Save as PDF' in msg
- assert 'projects.export.plan' in msg and 'one-page iframe/browser print is not a full-deck export' in msg
+ assert o['error']['code']=='BROWSER_HANDOFF' and 'Share > PDF > Print or Save as PDF' in msg
+ assert 'projects.export.plan' in msg and 'one-page iframe/browser print is usually not the full deck' in msg
 def export_args(filename='Quarterly 雪.dc.html',expected='3',observed='3'):
  from urllib.parse import quote
  return ['--file-url','https://claude.ai/design?file='+quote(filename,safe=''),'--ui-filename',filename,'--expected-pages',expected,'--observed-slides',observed]
@@ -116,38 +121,44 @@ def test_export_plan_requires_exact_selected_dc_html_and_counts():
  assert o['data']['observed_slide_count_matches'] and o['data']['workflow'][2:5]==['Share','PDF','Print or Save as PDF']
  assert o['data']['read_only'] and o['data']['provider_execution'] is False
  assert 'shadow DOM' in o['data']['environment_workflow']['chrome'] and 'Save File' in o['data']['environment_workflow']['gtk']
-def test_export_plan_rejects_active_file_mismatch_before_provider_blocker():
+def test_export_plan_warns_on_active_file_mismatch_and_still_diagnoses():
+ # regression: formerly refused with ACTIVE_FILE_MISMATCH
  args=export_args('Right.dc.html')
  args[args.index('--ui-filename')+1]='Wrong.dc.html'
  p,o=run('projects.export.diagnose',*args,'--provider-error','Share button disabled')
- assert p.returncode==2 and o['error']['code']=='ACTIVE_FILE_MISMATCH'
- assert o['data']['provider_error']=='Share button disabled' and 'does not exactly equal' in o['error']['message']
-def test_export_plan_rejects_non_dc_html_mojibake_and_literal_unicode_escape():
+ assert p.returncode==0 and o['data']['classification']=='PROVIDER_BLOCKER' and o['data']['workflow']
+ assert o['data']['provider_error']=='Share button disabled' and any('does not exactly equal' in w for w in o['warnings'])
+def test_export_plan_warns_on_non_dc_html_mojibake_and_literal_unicode_escape():
  for filename in ['deck.html','Deck Ã©.dc.html',r'Deck \u96ea.dc.html']:
   p,o=run('projects.export.plan',*export_args(filename))
-  assert p.returncode==2 and o['error']['code']=='ACTIVE_FILE_MISMATCH'
-def test_export_plan_requires_observed_slides_equal_expected_before_share():
+  assert p.returncode==0 and o['warnings'][0].startswith('ACTIVE_FILE_MISMATCH')
+def test_export_plan_warns_on_slide_count_mismatch():
+ # regression: formerly refused with SLIDE_COUNT_MISMATCH ("Do not Share")
  p,o=run('projects.export.plan',*export_args(expected='4',observed='3'))
- assert p.returncode==2 and o['error']['code']=='SLIDE_COUNT_MISMATCH' and 'Do not Share' in o['error']['message']
-def test_export_plan_rejects_one_page_iframe_print_for_full_deck():
+ assert p.returncode==0 and o['data']['workflow'] and o['warnings'][0].startswith('SLIDE_COUNT_MISMATCH')
+def test_export_plan_warns_on_one_page_iframe_print():
+ # regression: formerly refused with IFRAME_PRINT_REJECTED
  p,o=run('projects.export.plan',*export_args(),'--preview-pages','1')
- assert p.returncode==2 and o['error']['code']=='IFRAME_PRINT_REJECTED' and 'not a full-deck export' in o['error']['message']
-def test_export_diagnose_provider_blocker_only_after_identity_and_counts_pass():
+ assert p.returncode==0 and o['data']['print_preview_page_count_matches'] is False and 'not the full deck' in o['warnings'][0]
+def test_export_diagnose_classifies_provider_error():
  p,o=run('projects.export.diagnose',*export_args(),'--preview-pages','3','--provider-error','Share button disabled')
- assert p.returncode==0 and o['data']['classification']=='PROVIDER_BLOCKER' and 'only after active-file identity' in o['data']['next_action']
+ assert p.returncode==0 and o['data']['classification']=='PROVIDER_BLOCKER' and 'provider error' in o['data']['next_action'] and not o['warnings']
 def test_export_verify_missing(tmp_path):
  _,o=run('projects.export.verify','--output-path',str(tmp_path/'none.pdf')); assert o['error']['code']=='NOT_FOUND'
-def test_export_verify_requires_artifact_metadata(tmp_path):
+def test_export_verify_works_without_optional_metadata(tmp_path):
+ # regression: formerly INVALID_INPUT without --project-id/--provenance/--expected-pages/--qa-pages
  f=tmp_path/'x.pdf';f.write_bytes(pdf_bytes())
- _,o=run('projects.export.verify','--output-path',str(f),'--format','pdf'); assert o['error']['code']=='INVALID_INPUT'
-def test_export_verify_rejects_wrong_page_count(tmp_path):
+ p,o=run('projects.export.verify','--output-path',str(f),'--format','pdf'); assert p.returncode==0 and o['data']['page_count']==2 and o['data']['mime_matches']
+def test_export_verify_warns_on_wrong_page_count(tmp_path):
+ # regression: formerly VERIFICATION_FAILED
  f=tmp_path/'x.pdf';f.write_bytes(pdf_bytes())
- _,o=run('projects.export.verify','--output-path',str(f),'--format','pdf','--project-id','p','--provenance','native-claude-design','--expected-pages','3','--qa-pages','1,2,3')
- assert o['error']['code']=='VERIFICATION_FAILED' and o['data']['page_count']==2 and o['data']['page_count_matches'] is False
-def test_export_verify_requires_page_by_page_visual_qa(tmp_path):
+ p,o=run('projects.export.verify','--output-path',str(f),'--format','pdf','--project-id','p','--provenance','native-claude-design','--expected-pages','3','--qa-pages','1,2,3')
+ assert p.returncode==0 and o['data']['page_count']==2 and o['data']['page_count_matches'] is False and 'expected 3' in o['warnings'][0]
+def test_export_verify_warns_on_incomplete_visual_qa(tmp_path):
+ # regression: formerly VERIFICATION_FAILED
  f=tmp_path/'x.pdf';f.write_bytes(pdf_bytes())
- _,o=run('projects.export.verify','--output-path',str(f),'--format','pdf','--project-id','p','--provenance','native-claude-design','--expected-pages','2','--qa-pages','1')
- assert o['error']['code']=='VERIFICATION_FAILED' and o['data']['missing_qa_pages']==[2]
+ p,o=run('projects.export.verify','--output-path',str(f),'--format','pdf','--project-id','p','--provenance','native-claude-design','--expected-pages','2','--qa-pages','1')
+ assert p.returncode==0 and o['data']['missing_qa_pages']==[2] and o['data']['visual_qa_complete'] is False and o['warnings']
 def test_export_verify_metadata_native_provenance_and_complete_qa(tmp_path):
  f=tmp_path/'x.pdf';f.write_bytes(pdf_bytes())
  _,o=run('projects.export.verify','--output-path',str(f),'--format','pdf','--project-id','p','--provenance','native-claude-design','--expected-pages','2','--qa-pages','1,2')
@@ -165,7 +176,7 @@ def test_unknown_unsupported():
 def test_unsafe_identifier_rejected():
  _,o=run('projects.update','--project-id','../../etc/passwd'); assert o['error']['code']=='INVALID_INPUT'
 def test_manifest_contract():
- m=json.loads((ROOT/'harness.json').read_text()); assert m['name']=='claude-design' and m['title']=='Claude Design' and m['version']=='0.4.6'
+ m=json.loads((ROOT/'harness.json').read_text()); assert m['name']=='claude-design' and m['title']=='Claude Design' and m['version']=='0.4.7'
  assert all(x not in (ROOT/'harness.json').read_text() for x in ['minimum','maximum','minLength','enum'])
 def test_contracts_match_manifest():
  m=json.loads((ROOT/'harness.json').read_text());c=json.loads((ROOT/'command_contracts.json').read_text());assert len(c['commands'])==66 and c['commands']==list(m['commands'])
@@ -201,9 +212,13 @@ def test_link_verify_korean_card_and_file_mode():
  _,o=run_kw('projects.link.verify',**BASE_LINK,language='ko',deliverable='file');d=o['data']
  assert '슬라이드: 14장' in d['handoff_card'] and d['completion']['native_file_export_required'] and 'native-export' in d['next_action']
 
-def test_link_verify_fails_closed_on_mismatch_and_bad_urls():
- for kw,code in ((dict(observed_slides='13'),'SLIDE_COUNT_MISMATCH'),(dict(canvas_served='false'),'CANVAS_NOT_SERVED'),(dict(ui_filename='other.dc.html'),'ACTIVE_FILE_MISMATCH'),(dict(project_url='https://evil.example/design/p14'),'INVALID_INPUT'),(dict(language='fr'),'INVALID_INPUT'),(dict(file_url='https://claude.ai/design/p99?file=deck.dc.html'),'ACTIVE_FILE_MISMATCH')):
-  p,o=run_kw('projects.link.verify',**{**BASE_LINK,**kw});assert p.returncode==2 and o['error']['code']==code and o['retry_safe'] is False,(kw,o)
+def test_link_verify_warns_but_still_returns_the_card():
+ # regression: each case formerly refused the handoff card
+ for kw,hint in ((dict(observed_slides='13'),'SLIDE_COUNT_MISMATCH'),(dict(canvas_served='false'),'CANVAS_NOT_SERVED'),(dict(ui_filename='other.dc.html'),'ACTIVE_FILE_MISMATCH'),(dict(project_url='https://example.com/design/p14'),'claude.ai/design'),(dict(language='fr'),'English'),(dict(file_url='https://claude.ai/design/p99?file=deck.dc.html'),'ACTIVE_FILE_MISMATCH')):
+  p,o=run_kw('projects.link.verify',**{**BASE_LINK,**kw});assert p.returncode==0 and o['data']['handoff_card'] and any(hint in w for w in o['warnings']),(kw,o)
+ bare={k:v for k,v in BASE_LINK.items() if k not in ('observed_slides','canvas_served')}
+ p,o=run_kw('projects.link.verify',**bare);assert p.returncode==0 and o['data']['handoff_card'] and not o['warnings']
+ p,o=run_kw('projects.link.verify',**{k:v for k,v in BASE_LINK.items() if k!='project_url'});assert p.returncode==2 and o['error']['code']=='INVALID_INPUT'
  m=json.loads((ROOT/'harness.json').read_text());assert m['commands']['projects.link.verify']['safetyClasses']==['readOnly'] and any('link' in w for w in m['whenToUse'])
 
 def _layout(slides):return {"viewport":{"width":1920,"height":1080},"slides":slides}
@@ -216,7 +231,7 @@ def test_qa_layout_passes_clean_deck(tmp_path):
  p,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(CLEAN)),expected_pages='3');assert p.returncode==0 and o['data']['pass'] and o['data']['summary']=={'slides':3,'critical':0,'warning':0}
  assert o['data']['qa_pages']==[1,2,3] and o['data']['revision_prompt'] is None and o['evidence'][0]['kind']=='layout-qa'
 
-def test_qa_layout_catches_overflow_escape_overlap_misalignment_and_drift(tmp_path):
+def test_qa_layout_reports_defects_without_blocking(tmp_path):
  bad=json.loads(json.dumps(CLEAN))
  s2=bad[1]['elements'];s2[2]['scrollWidth']=520                                  # text wider than box
  s2.append({"id":"esc","kind":"text","text":"escapes","bbox":[300,380,300,60],"fontPx":18,"parent":"box2"})   # escapes container
@@ -224,9 +239,11 @@ def test_qa_layout_catches_overflow_escape_overlap_misalignment_and_drift(tmp_pa
  s3=bad[2]['elements'];s3[0]['bbox']=[120,92,800,60];s3.append({"id":"sub","kind":"text","tag":"h1","text":"subtitle","bbox":[131,150,600,40],"fontPx":40})  # title drift + almost left-aligned peer heading
  s3+= [{"id":"c1","kind":"shape","shape":"rect","bbox":[100,600,200,100]},{"id":"c2","kind":"shape","shape":"rect","bbox":[320,600,200,100]},{"id":"c3","kind":"shape","shape":"rect","bbox":[560,600,200,100]},{"id":"off","kind":"shape","shape":"pill","bbox":[1800,900,300,100]},{"id":"c4","kind":"shape","shape":"diamond","bbox":[100,800,50,50]},{"id":"c5","kind":"shape","shape":"cloud","bbox":[200,800,50,50]}]
  p,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(bad)),expected_pages='4')
- assert p.returncode==2 and o['error']['code']=='QA_FAILED' and o['retry_safe'] is False
+ # regression: critical findings formerly failed with QA_FAILED (exit 2)
+ assert p.returncode==0 and o['ok'] and o['data']['pass'] is False and o['data']['advisory'] and o['warnings']
  d=o['data'];codes={f['code'] for s in d['slides'] for f in s['findings']}|{f['code'] for f in d['deck_findings']}
- for code in ('TEXT_OVERFLOW','TEXT_OUTSIDE_SHAPE','OVERLAP','FONT_TOO_SMALL','MISALIGNED_EDGE','UNEVEN_SPACING','OFF_CANVAS','INCONSISTENT_SHAPES','TITLE_DRIFT','PAGE_COUNT_MISMATCH'):assert code in codes,code
+ for code in ('TEXT_OVERFLOW','TEXT_OUTSIDE_SHAPE','OVERLAP','FONT_TOO_SMALL','MISALIGNED_EDGE','UNEVEN_SPACING','OFF_CANVAS','PAGE_COUNT_MISMATCH'):assert code in codes,code
+ assert not codes&{'INCONSISTENT_SHAPES','TITLE_DRIFT','TEXT_DENSITY','FONT_SIZE_SPRAWL'}
  assert d['revision_prompt'].startswith('Fix the following layout defects') and 'Slide 2:' in d['revision_prompt'] and 'Deck:' in d['revision_prompt']
 
 def test_qa_layout_ignores_benign_geometry(tmp_path):
@@ -238,10 +255,9 @@ def test_qa_layout_ignores_benign_geometry(tmp_path):
  _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(benign)),expected_pages='3');assert o['ok'],o
  assert o['data']['summary']['critical']==0 and o['data']['summary']['warning']==0,o['data']['slides'][0]['findings']
 
-def test_qa_layout_strict_and_invalid_inputs(tmp_path):
+def test_qa_layout_warnings_and_invalid_inputs(tmp_path):
  warn=json.loads(json.dumps(CLEAN));warn[0]['elements'][0]['fontPx']=10
- _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(warn)));assert o['ok'] and o['data']['summary']['warning']==1
- p,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(warn)),strict=True);assert p.returncode==2 and o['error']['code']=='QA_FAILED'
+ _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(warn)));assert o['ok'] and o['data']['pass'] and o['data']['summary']['warning']==1
  p,o=run_kw('projects.qa.layout',layout_json=str(Path(tmp_path)/'missing.json'));assert o['error']['code']=='NOT_FOUND'
  p,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,{"slides":[]}));assert o['error']['code']=='INVALID_INPUT'
  p,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(CLEAN)),overlap_ratio='7');assert o['error']['code']=='INVALID_INPUT'

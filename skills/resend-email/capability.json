@@ -1,8 +1,8 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.12",
-  "description": "Route per-run Gateway memory-secret-backed Resend onboarding and verified-sender transactional delivery.",
+  "version": "0.1.13",
+  "description": "Route per-run Gateway memory-secret-backed Resend onboarding and transactional delivery.",
   "descriptionI18n": {
     "ko": "알림, 보고서, 뉴스레터, 첨부파일, 수신자별 대량 발송처럼 Resend로 메일을 보내거나 Resend 발신자를 연결할 때 사용합니다. Gmail 받은편지함 조회는 google-workspace를 사용합니다."
   },
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "resend-email",
-    "version": "0.1.12"
+    "version": "0.1.13"
   },
   "descriptionSource": "skill-frontmatter"
 }

@@ -1,7 +1,9 @@
-"""Regression: the pdf skill's form scripts must leave Korean values visible and in place, and fail when they are not."""
+"""Regression: the pdf skill's form scripts leave Korean values visible and in place, and only warn (never refuse) when they are not."""
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import re
 import shutil
@@ -103,13 +105,15 @@ class Base(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_PDF, NEEDS)
 class VisibilityCheckTests(Base):
-    def test_invisible_text_fails_loudly(self) -> None:
+    def test_invisible_text_warns_without_exiting(self) -> None:
         sys.path.insert(0, str(SCRIPTS))
         self.addCleanup(sys.path.remove, str(SCRIPTS))
         from text_overlay import check_visible
 
-        with self.assertRaises(SystemExit):
-            check_visible(self.form, ["김민지"])  # seeded defect: the value was never drawn
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            missing = check_visible(self.form, ["김민지"])  # seeded defect: the value was never drawn
+        self.assertEqual(missing, ["김민지"])
+        self.assertIn("WARNING", out.getvalue())
 
 
 @unittest.skipUnless(HAVE_PDF and HAVE_CHROMIUM, NEEDS + " and Chromium")
@@ -156,10 +160,20 @@ class PdfKoreanFormTests(Base):
         self.assertAlmostEqual(x, 152, delta=2)                 # 2pt padding from the box's left edge
         self.assertTrue(H - 722 + 5 <= y <= H - 700 - 5, y)     # middle of the name box
 
-    def test_value_that_cannot_fit_fails(self) -> None:
-        result, _ = self.fill({"address": "서울특별시 강남구 테헤란로 " * 12})
-        self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn("does not fit", result.stdout + result.stderr)
+    def test_value_that_cannot_fit_warns_and_writes(self) -> None:
+        result, out = self.fill({"address": "서울특별시 강남구 테헤란로 " * 12})
+        self.assertOk(result)
+        self.assertIn("WARNING: does not fit", result.stdout)
+        self.assertTrue(out.exists())
+
+    def test_unknown_field_and_bad_choice_warn_and_fill_the_rest(self) -> None:
+        result, out = self.fill({"nope": "x", "shift": "Evening", "email": "minji@example.com"})
+        self.assertOk(result)
+        self.assertIn("`nope` is not a field", result.stdout)
+        self.assertIn("WARNING: Invalid value", result.stdout)
+        from pypdf import PdfReader
+
+        self.assertEqual(PdfReader(out).get_fields()["email"].get("/V"), "minji@example.com")
 
     def test_multiline_reason_wraps_top_aligned(self) -> None:
         reason = "데이터 분석 심화 과정을 수강한 뒤 주간 운영 보고를 자동화하고, 팀의 반복 집계 업무를 줄여 상담 품질 분석에 시간을 쓰려 합니다. 수료 후 사내 공유 세션을 두 차례 엽니다."
@@ -201,10 +215,12 @@ class PdfKoreanFormTests(Base):
         subtypes = [a.get_object()["/Subtype"] for a in PdfReader(out).pages[0]["/Annots"]]
         self.assertIn("/FreeText", subtypes)
 
-    def test_annotation_box_off_page_fails(self) -> None:
-        result, _ = self.annotate([("박서연", [700, 119, 860, 140])])
-        self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn("outside", result.stdout + result.stderr)
+    def test_annotation_box_off_page_warns_and_writes(self) -> None:
+        result, out = self.annotate([("박서연", [700, 119, 860, 140])])
+        self.assertOk(result)
+        self.assertIn("WARNING", result.stdout)
+        self.assertIn("outside", result.stdout)
+        self.assertTrue(out.exists())
 
 
 if __name__ == "__main__":

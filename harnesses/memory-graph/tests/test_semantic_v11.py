@@ -276,6 +276,7 @@ class SemanticV11(unittest.TestCase):
   why=m.decision_lookup(snapshot,'why',api,decision_id='decision:ship'); self.assertEqual([x['entity_id'] for x in why['entities']],['cause:review'])
   impacts=m.decision_lookup(snapshot,'impacts',api,decision_id='decision:ship'); self.assertEqual({x['type'] for x in impacts['entities']},{'Effect','Project'})
   evidence=m.decision_lookup(snapshot,'evidence',api,decision_id='decision:ship'); self.assertTrue(evidence['locator_only']); self.assertTrue(evidence['hydration_locators'])
+  self.assertEqual(len(m.decision_lookup(snapshot,'by-person',api,person_id='person:mina',limit=1000)['entities']),1)  # no 100-result cap
   for result in (by,why,impacts,evidence):
    self.assertTrue(all(set(x)<={'semantic_id','entity_id','type'} for x in result['entities']))
    self.assertTrue(all(set(x)=={'semantic_id','subject','predicate','object'} for x in result['assertions']))

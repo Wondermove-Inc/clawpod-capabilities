@@ -15,9 +15,9 @@ class OAuthAsyncTests(unittest.TestCase):
   t=tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); p=Path(t.name); os.chmod(p,0o700); return p
  def client(self,r,scopes=SCOPES):
   p=r/'client.json'; p.write_text(json.dumps({"oauth2":{"client_id":"fixture-client","client_secret":"fixture-secret","redirect_uri":getattr(self,'redirect_uri','http://127.0.0.1:43119/oauth/atlassian/callback'),"scopes":scopes}})); os.chmod(p,0o600); return p
- def test_confluence_granular_scope_required(self):
-  r=self.root(); p=self.client(r,["offline_access","read:me","read:page:confluence"])
-  with self.assertRaisesRegex(oauth3lo.OAuthFailure,"read:space:confluence"): oauth3lo._client(p)
+ def test_confluence_granular_scope_missing_only_warns(self):
+  oauth3lo.WARNINGS.clear(); r=self.root(); p=self.client(r,["offline_access","read:me","read:page:confluence"])
+  oauth3lo._client(p); self.assertTrue(any("read:space:confluence" in w for w in oauth3lo.WARNINGS))
  def test_duplicate_resources_coalesce_and_union(self):
   rows=[{"id":"one","url":"https://acme.atlassian.net","scopes":["a"]},{"id":"one","url":"https://acme.atlassian.net/","scopes":["b"]}]
   got=oauth3lo._select_resource(rows,"https://acme.atlassian.net")
@@ -53,6 +53,12 @@ class OAuthAsyncTests(unittest.TestCase):
   url=f'http://127.0.0.1:{port}{oauth3lo.CALLBACK_PATH}?state=wanted&code=secret-code'
   with urllib.request.urlopen(url) as response: self.assertEqual(response.status,200)
   self.assertTrue(done.wait(.5)); self.assertEqual(result.pop('code'),'secret-code'); self.assertEqual(result,{})
+ def test_receiver_accepts_registered_localhost_custom_path(self):
+  server=ThreadingHTTPServer(('127.0.0.1',0),BaseHTTPRequestHandler); port=server.server_address[1]; server.server_close()
+  result,done=oauth3lo._receiver(port,'wanted',1,ThreadingHTTPServer,redirect_uri=f'http://localhost:{port}/callback')
+  req=urllib.request.Request(f'http://127.0.0.1:{port}/callback?state=wanted&code=c1',headers={'Host':f'localhost:{port}'})
+  with urllib.request.urlopen(req) as response: self.assertEqual(response.status,200)
+  self.assertTrue(done.wait(.5)); self.assertEqual(result.get('code'),'c1')
  def test_node_relays_only_valid_exact_callback_without_exporting_code(self):
   class Callback(BaseHTTPRequestHandler):
    received=threading.Event()
@@ -175,11 +181,10 @@ class OAuthAsyncTests(unittest.TestCase):
  def test_node_abbreviated_classic_and_granular_scope_tokens(self):
   for scope,text in [('read:confluence-space.summary','acme.atlassian.net confluence-space.summary'),('read:space:confluence','acme.atlassian.net view spaces')]:
    got=self.node([scope],text); self.assertTrue(got['ok']); self.assertTrue(got['accepted'])
- def test_node_missing_scope_wrong_site_and_unmapped_fail_closed(self):
-  self.assertEqual(self.node(['read:space:confluence'],'acme.atlassian.net profile')['code'],'oauth_scope_missing')
+ def test_node_missing_or_unmapped_scope_warns_and_accepts_but_wrong_site_stops(self):
+  for scopes,text in ((['read:space:confluence'],'acme.atlassian.net profile'),(['unknown:scope'],'acme.atlassian.net unknown'),(['read:me'],'acme.atlassian.net something')):
+   got=self.node(scopes,text); self.assertTrue(got['ok']); self.assertTrue(got['accepted']); self.assertTrue(got['warnings'])
   self.assertEqual(self.node(['read:space:confluence'],'other.atlassian.net spaces',siteOrigins=['other.atlassian.net'])['code'],'oauth_site_mismatch')
-  self.assertEqual(self.node(['unknown:scope'],'acme.atlassian.net unknown')['code'],'oauth_scope_unmapped')
-  self.assertEqual(self.node(['read:me'],'acme.atlassian.net something')['code'],'oauth_scope_missing')
  def test_live_scope_fixture_and_all_site_states_through_node(self):
   captured='acme.atlassian.net me jira-user jira-work confluence-content.all confluence-space.summary confluence confluence-content confluence-file spaces'
   self.assertTrue(self.node(LIVE_SCOPES,captured,siteOrigins=['acme.atlassian.net'])['ok'])
