@@ -6,7 +6,7 @@ UTF-8 JSON. Required top-level fields: `schemaVersion` (number `1`), `profile`, 
 |---|---|
 | `profile` | `brief` (1–4 sections, 2–8 cards), `newsletter` (2–6 sections, 3–12 cards), or `capability-catalog` (1–6 sections, 4–24 cards) |
 | `locale` | `en` (default) or `ko`. Sets `<html lang>` and every built-in label (핵심 요약, 한눈에 보기, 주요 수치, 섹션, 주요 사실, 왜 중요한가, 종합, 작성 기준, 출처, 수신 거부) |
-| `brand` | `name` (≤80), `primaryColor` exactly `#RRGGBB`, optional `tagline` (≤160, shown under the name). The colour fills the top bar, buttons, and rules; link and label text use it darkened until it reads at 4.5:1 on the white card, the page, and the tinted boxes; button text is white or black, whichever contrasts more |
+| `brand` | `name` (≤80), `primaryColor` exactly `#RRGGBB`, optional `tagline` (≤160, shown under the name). The colour fills the top bar, buttons, and rules; link and label text use it darkened until it reads at 4.5:1 on the white card, the page, and the tinted boxes; buttons are filled with that darkened colour and white text, except a very light brand colour, which keeps its own fill with black text |
 | `edition` | `label` (≤80, e.g. `2026년 12월호 · 제14호`) and ISO `date` (`YYYY-MM-DD`) |
 | `headline` / `preheader` | ≤180 / ≤220 characters. The preheader is the inbox preview line |
 | `executiveLead` | ≤2000 characters; 2–4 sentences that state the decision or news first |

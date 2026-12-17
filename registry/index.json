@@ -390,7 +390,7 @@
         },
         {
           "path": "references/pacing-and-motion.md",
-          "sha256": "e49f2469d0aa9fbfc974c9f96996b41bdb9832644e638253bd88f75a95410a2a"
+          "sha256": "60519cc415f36ef5c318e8ff64d2226ed3bc1fc16014c5cb78721e3147d744c8"
         },
         {
           "path": "references/pipelines.md",
@@ -402,7 +402,7 @@
         },
         {
           "path": "scripts/motion_qa.sh",
-          "sha256": "dca49f3af5458acbaad28e9a3f5f665e3103a085473f850236e8bef7c9ed6feb"
+          "sha256": "cd1f86f159734443f8c037a8a675dc84e0737b6f7dc535a5d19e7c56f773cfac"
         }
       ],
       "descriptionI18n": {
@@ -474,7 +474,7 @@
         },
         {
           "path": "references/newsletter-contract.md",
-          "sha256": "21abab92e81eb7d6fddd81577cf928f58511c7aad17dbb3a8fb334ac44da938a"
+          "sha256": "3d7daa453ded99dc465a9d14505735014bd639224b31506252840c394af91c9d"
         },
         {
           "path": "references/operations.md",
@@ -1902,7 +1902,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "37f56c7d5ac75740a9b29e8d30631e2ed86cb60ce9ee5784694a262e87ed71d5"
+          "sha256": "4cf56138e987433acad52d8a57c9f25abf31f5f7317c0b7885047e9014f57f0f"
         },
         {
           "path": "assets/deck.js",
@@ -1918,15 +1918,15 @@
         },
         {
           "path": "examples/sample-g1-oct.json",
-          "sha256": "ef8832837fbd84e8e6e4f90a1edd09de044350e834fd5d66f88ffafa516851c0"
+          "sha256": "201968b169876a779113945376e28be39e47ebb0c349032eedb48895df2d8b48"
         },
         {
           "path": "examples/sample-g2-jun.json",
-          "sha256": "9a46a02f3724fa945e6732868fbc83f8f2d83a6ae5b055352a635c786d223c85"
+          "sha256": "4f257f4917fa0e41b637d57ad435c1b0af738f8a7c842598697f06199ac8922b"
         },
         {
           "path": "references/analysis-rules.md",
-          "sha256": "240b6b3af28ddeda861c1be4b0fbcf0af4f00895eaa78323567dc4bef79f48c3"
+          "sha256": "5ada3a319d0f9ec92f624f8074566b72a1105b4513339586ef04679b0affb609"
         },
         {
           "path": "references/data-schema.md",
@@ -1950,7 +1950,7 @@
         },
         {
           "path": "scripts/qa.py",
-          "sha256": "2593d1cd994c4a24ea683a1bfa6ef7f5c1d25e70b9e17f3acb555628f92da4f9"
+          "sha256": "ca55f5684d9be7db39e37ae271ab2f7651ef5c72d6eb93cd93bf5cbbd3b50a32"
         },
         {
           "path": "scripts/render.py",
@@ -3478,7 +3478,7 @@
       "files": [
         {
           "path": "enterprise_newsletter.py",
-          "sha256": "2d706646b8ea17feb0f1e621217a120455dd1c37454b323d22b1252b26328957"
+          "sha256": "7946ee36c52172b7c74578ef09dbe91b69605db206f1c7d4f4db42977de9eb46"
         },
         {
           "path": "harness.json",

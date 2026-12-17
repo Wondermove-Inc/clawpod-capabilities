@@ -136,7 +136,7 @@ def test_accent_and_button_contrast_on_every_background_and_long_signal(tmp_path
         assert run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","n.html","--text","n.txt")[0]==0
         html=(out/"n.html").read_text(); accent=MODULE.readable(brand)
         for bg in (MODULE.CARD, MODULE.PAGE, MODULE.TINT): assert MODULE.contrast(accent,bg)>=4.5,(brand,bg)
-        button=re.search(r'background:'+brand+r';color:(#[0-9A-F]{6})', html).group(1)
-        assert MODULE.contrast(button,brand)==max(MODULE.contrast("#FFFFFF",brand),MODULE.contrast("#000000",brand))
+        fill,text=re.search(r'display:inline-block;padding:11px 18px;background:(#[0-9A-F]{6});color:(#[0-9A-F]{6})', html).groups()
+        assert MODULE.contrast(fill,text)>=4.5 and (text=="#000000")==(brand=="#FFD400"),(brand,fill,text)
         assert "nowrap" not in html
     assert run("render","--input-root",src,"--input","in.json","--output-root",private(tmp_path/"alias"),"--template","enterprise-dark-v1")[0]==0

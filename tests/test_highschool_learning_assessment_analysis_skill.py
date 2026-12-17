@@ -48,9 +48,6 @@ class HighschoolQaTests(unittest.TestCase):
         top_pct, top_w = map(float, pairs[0])
         for p, w in pairs:
             self.assertAlmostEqual(float(w) / top_w, float(p) / top_pct, delta=0.03)
-        self.assertEqual(qa.priority_warnings(data), [])
-        data["slides"]["priorities"]["items"].reverse()
-        self.assertEqual(len(qa.priority_warnings(data)), 1)
 
 if __name__ == "__main__":
     unittest.main()

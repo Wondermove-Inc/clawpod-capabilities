@@ -27,7 +27,8 @@ dur, out, video = float(sys.argv[1]), sys.argv[2], sys.argv[3]
 read = lambda f: [float(x) for x in open(f"{out}/{f}").read().split()]
 hard, ydif = read("cuts-hard.txt"), read("ydif.txt")
 # a 1 fps change more than 1 s from every hard cut is a dissolve or other soft transition
-soft = [t for t in read("cuts-soft.txt") if all(abs(t - h) > 1.0 for h in hard)]
+# (t <= 1 s is skipped: the first 1 fps comparison flags any clip that opens on motion)
+soft = [t for t in read("cuts-soft.txt") if t > 1.0 and all(abs(t - h) > 1.0 for h in hard)]
 cuts = sorted(hard + soft)
 starts, freezes = [], []
 for line in open(f"{out}/freezes.txt"):

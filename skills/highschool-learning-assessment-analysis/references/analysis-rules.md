@@ -7,7 +7,7 @@ The approved v2 deck (고1 10월, 2026-11-06) is the quality bar. Every new deck
 - **득점률** = 득점/배점 × 100. **전국 득점률** = 전국평균/배점 × 100. **격차** = 내 득점률 − 전국 득점률, in **%p**.
 - **Weakest area** per subject = lowest 득점률 (ties go to more points lost). It is highlighted amber on its detail slide.
 - **전국 상위 %** = 100 − 백분위 (1 decimal). **교내 상위 %** = 석차 ÷ 응시자 × 100 (1 decimal).
-- **보완할 점 순서** (built automatically): every subject that lost points, ranked by its whole-subject loss ÷ 만점 (수학 −32/100 = 32% outranks 한국사 −9/50 = 18%; 통합사회 −6/50 = 12% outranks 영어 −8/100 = 8%). The bar and the big number show that percentage; the weakest area is a sub-label. Write `slides.priorities` in the same order unless grade risk justifies a change, and say why in the headline.
+- **보완할 점 순서** (built automatically): every subject that lost points, ranked by its whole-subject loss ÷ 만점 (수학 −32/100 = 32% outranks 한국사 −9/50 = 18%; 통합사회 −6/50 = 12% outranks 영어 −8/100 = 8%). The bar and the big number show that percentage; the weakest area is a sub-label.
 - **보완 우선순위**: start from that order, then weigh grade risk (a grade just above a cut, such as 영어 81 vs 80; or the lowest grade/백분위 among subjects). Usually the top 3–4 are: biggest area loss, the borderline 절대평가 subject, the lowest-grade subject, then the next biggest area loss.
 - **목표 (제안 목표)**: next exam, realistic steps. Every number in the 다음 단계 headline ("수학 3등급", "영어 85점") must be one of `next.targets` (same subject word, `to`, and unit); qa.py prints a WARNING otherwise. Weakest area +4~6 points; borderline 절대평가 subject = cut + 5; lowest grade −1 등급.
 

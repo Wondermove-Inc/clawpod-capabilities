@@ -174,7 +174,8 @@ def readable(color: str, backgrounds: tuple = (CARD, PAGE, TINT)) -> str:
 def render_html(d: dict) -> str:
     L = LABELS[d.get("locale", "en")]; lang = d.get("locale", "en")
     brand = d["brand"]["primaryColor"].upper(); accent = readable(brand)
-    on_brand = max(("#FFFFFF", "#000000"), key=lambda t: contrast(t, brand))
+    # buttons: white on the darkened accent; only a truly light brand keeps its own fill with black text
+    button, on_brand = (brand, "#000000") if contrast("#000000", brand) >= 10 else (accent, "#FFFFFF")
     base = f"font-family:{FONT};word-break:keep-all;overflow-wrap:anywhere;"
     p = f"margin:0 0 12px;font-size:16px;line-height:1.6;color:{INK};{base}"
     eyebrow = lambda t: f'<div style="margin:0 0 10px;font-size:13px;line-height:1.4;font-weight:700;color:{accent};{base}">{esc(t)}</div>'
@@ -192,7 +193,7 @@ def render_html(d: dict) -> str:
         for c in sec["cards"]:
             facts = "".join(f'<li style="margin:0 0 8px;font-size:16px;line-height:1.6;color:{INK};{base}">{esc(f["text"])}' + "".join(f' <a href="{esc(next(s["url"] for s in d["sources"] if s["id"] == x))}" style="{link}font-size:13px">[{numbers[x]}]</a>' for x in f["sourceIds"]) + "</li>" for f in c["facts"])
             image = f'<img src="{esc(c["imageUrl"])}" alt="{esc(c["imageAlt"])}" width="554" style="display:block;width:100%;max-width:554px;height:auto;border:0;margin:0 0 16px;border-radius:6px">' if "imageUrl" in c else ""
-            cards.append(box(f'{image}<h3 style="margin:0 0 12px;font-size:19px;line-height:1.35;color:{INK};{base}">{esc(c["title"])}</h3>{eyebrow(L["facts"])}<ul style="margin:0 0 14px;padding:0 0 0 20px">{facts}</ul>{eyebrow(L["why"])}<p style="margin:0 0 16px;padding:12px 14px;background:{TINT};border-left:3px solid {brand};font-size:16px;line-height:1.6;color:{INK};{base}">{esc(c["whyItMatters"])}</p><p style="margin:0 0 12px"><a href="{esc(c["cta"]["url"])}" style="display:inline-block;padding:11px 18px;background:{brand};color:{on_brand};font-size:15px;font-weight:700;text-decoration:none;border-radius:6px;{base}">{esc(c["cta"]["label"])}</a></p>'))
+            cards.append(box(f'{image}<h3 style="margin:0 0 12px;font-size:19px;line-height:1.35;color:{INK};{base}">{esc(c["title"])}</h3>{eyebrow(L["facts"])}<ul style="margin:0 0 14px;padding:0 0 0 20px">{facts}</ul>{eyebrow(L["why"])}<p style="margin:0 0 16px;padding:12px 14px;background:{TINT};border-left:3px solid {brand};font-size:16px;line-height:1.6;color:{INK};{base}">{esc(c["whyItMatters"])}</p><p style="margin:0 0 12px"><a href="{esc(c["cta"]["url"])}" style="display:inline-block;padding:11px 18px;background:{button};color:{on_brand};font-size:15px;font-weight:700;text-decoration:none;border-radius:6px;{base}">{esc(c["cta"]["label"])}</a></p>'))
         sections.append(f'<div style="margin:30px 0 14px;padding:0 0 8px;border-bottom:2px solid {brand}"><div style="font-size:13px;font-weight:700;color:{accent};{base}">{esc(L["section"])} {si:02d}</div><h2 style="margin:4px 0 0;font-size:22px;line-height:1.3;color:{INK};{base}">{esc(sec["title"])}</h2></div>{"".join(cards)}')
     synth = "".join(f'<p style="{p}">{esc(x)}</p>' for x in d["synthesis"])
     sources = "".join(f'<li style="margin:0 0 6px;font-size:14px;line-height:1.5;color:{MUTED};{base}"><a href="{esc(x["url"])}" style="{link}">{esc(x["title"])}</a> · {esc(x["publisher"])} · {esc(x["publishedAt"])}</li>' for x in d["sources"])
