@@ -357,7 +357,7 @@
     {
       "id": "clawpod-video-studio",
       "type": "skill",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Use when the user wants a video planned, produced, edited, localized, or quality-checked, such as promos, explainers, social clips, or narrated and captioned videos. For a single still image use clawpod-image-studio.",
       "path": "skills/clawpod-video-studio",
       "compatibility": {
@@ -370,7 +370,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "13e8922fcba97a7e6fef6822cff57ddbdae242875ce41941d1fe1cf0c0b5281e"
+          "sha256": "0dad8cdcce11a82d29fe23e61424851e9734c24e19827b6717cd039cf9bf1485"
         },
         {
           "path": "references/errors-and-recovery.md",
@@ -378,7 +378,7 @@
         },
         {
           "path": "references/license-and-updates.md",
-          "sha256": "49c45126f96232794b9f3ed0ed0dbdcd7713edce8b5138196cfd040955b2d873"
+          "sha256": "1373799c85effbd25b7aaa4158174fd2e1146cbf430e9b196680160d07c42fa9"
         },
         {
           "path": "references/onboarding.md",
@@ -386,7 +386,7 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "df65c513fb3e989432fcd447b3150232e4e4ff4e56a3f5b7bc97bfd3b3be666c"
+          "sha256": "73e3f77f75521ed9ff4ed586173c255ab2dd9640ea4e8d173a12f4b3a0d9b238"
         },
         {
           "path": "references/pacing-and-motion.md",
@@ -394,7 +394,7 @@
         },
         {
           "path": "references/pipelines.md",
-          "sha256": "fc5698812f845fd4578669067969f1b0359fc9f488a911c60316eb5642e07347"
+          "sha256": "c89b43f365509bf625ae5434ca99aba1a2d796e6421f1a33029c95a45123b873"
         },
         {
           "path": "references/safety-and-cost.md",
@@ -411,7 +411,7 @@
       },
       "linkedHarness": {
         "id": "clawpod-video-studio",
-        "version": "0.2.8"
+        "version": "0.3.0"
       }
     },
     {
@@ -2041,7 +2041,7 @@
     {
       "id": "memory-graph",
       "type": "skill",
-      "version": "0.11.10",
+      "version": "0.12.0",
       "description": "Use when a question needs connected history across memories: why a decision was made, who was involved, what it caused, or how projects and events relate over time. For a single remembered fact use Memory Search.",
       "path": "skills/memory-graph",
       "compatibility": {
@@ -2074,7 +2074,7 @@
         },
         {
           "path": "references/changelog.md",
-          "sha256": "2ee9c640e1e721e42977388a01cccf3dab5201bb56e8b91143ae135e6549c12e"
+          "sha256": "3234a16db35b9c586e6c6dfcd0d110d5b590c6e79e59c8daec077fb392e9e898"
         },
         {
           "path": "scripts/build_proposals.py",
@@ -2087,7 +2087,7 @@
       },
       "linkedHarness": {
         "id": "memory-graph",
-        "version": "0.11.10"
+        "version": "0.12.0"
       }
     },
     {
@@ -2673,8 +2673,8 @@
     {
       "id": "typesafe-ai",
       "type": "skill",
-      "version": "0.1.3",
-      "description": "Must call before selection, classification, or decision-making. Compare per-choice probabilities. Use the default model for simple responses and command execution.",
+      "version": "0.1.4",
+      "description": "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers.",
       "path": "skills/typesafe-ai",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -2686,12 +2686,12 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3afcdc99a6affd055331405b13d6e299c711be32186c929730bd1bf6e07d6b02"
+          "sha256": "60adefed1436376c49cb450377aa252ff07cdc5badec2bba1aae3cacaf434563"
         }
       ],
       "descriptionI18n": {
-        "en": "Must call before selection, classification, or decision-making. Compare per-choice probabilities. Use the default model for simple responses and command execution.",
-        "ko": "선택·분류·의사결정 전 반드시 호출. 선택지별 확률 비교. 단순 응답·명령 실행은 기본 모델."
+        "en": "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers.",
+        "ko": "사용자가 주어진 선택지 중에서 선택지별 확률과 함께 분류·선택을 요청할 때(예: 적힌 사실로 문의를 담당 팀에 배정) TypeSafe로 처리합니다. 에이전트 자신의 작업 계획 결정이나 단순 답변에는 쓰지 않습니다."
       }
     },
     {
@@ -3453,7 +3453,7 @@
     {
       "id": "clawpod-video-studio",
       "type": "harness",
-      "version": "0.2.8",
+      "version": "0.3.0",
       "description": "Execute guarded OpenMontage tools, pipelines, detached jobs, provider verification, media QA, and transactional runtime lifecycle operations.",
       "path": "harnesses/clawpod-video-studio",
       "compatibility": {
@@ -3470,23 +3470,19 @@
         },
         {
           "path": "LICENSES/THIRD_PARTY-NOTICES.md",
-          "sha256": "e11de5d9a83d2ff86b89999346c5538a8d556ecbe775f28350b42d1d176e9cfa"
+          "sha256": "3ad76d7dc3e4e0e2535e37efd8f14547442b98d8afdc59b598168dcb96afd62d"
         },
         {
           "path": "clawpod_video_studio.py",
-          "sha256": "58f333f4ffbc9f5d4578e0cdbbb2a8faf41fe26f579ebcbc5f8454b29e42a472"
+          "sha256": "30b822c27bc23bef1ab3a10c273f046fe70b81ac1ebd7a4bd603aea8d53ae529"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "17efe02625352f1f769ea347824ebbc465ae85f1ecec5f8d8bcddda0a93c30ac"
-        },
-        {
-          "path": "dependencies.lock.json",
-          "sha256": "110974af463a46e5f630d8153d027be08f4ce27702b97c00c2a859514111ddc7"
+          "sha256": "014e14a6d267bc9903f9590b16f3f7867ce0bf5c670c000939c695f130be9e9b"
         },
         {
           "path": "harness.json",
-          "sha256": "c8190a95c5b686062e7e4f9d41ad1c6368c3f3c12986896dc376653d1e00917c"
+          "sha256": "6ed36c39858b1539a3585618df0d50066eb6c5e83b6a6d170dd562313baa1ea0"
         },
         {
           "path": "patches/openmontage-documentary-category.patch",
@@ -3498,7 +3494,7 @@
         },
         {
           "path": "upstream.lock.json",
-          "sha256": "4298a5eb08c3efcedb440f8c3141a65b6fe98d1a46095b7884bd143c3589a9f2"
+          "sha256": "ee37ea32f88c4df37fe9c6ae6fe6cd385a718671c6e22a0986d68610822a7aaf"
         }
       ],
       "descriptionI18n": {
@@ -3725,7 +3721,7 @@
     {
       "id": "memory-graph",
       "type": "harness",
-      "version": "0.11.10",
+      "version": "0.12.0",
       "description": "Deterministically export validated inert candidates or approved causal snapshots as fully offline interactive SVG node-link HTML.",
       "path": "harnesses/memory-graph",
       "compatibility": {
@@ -3738,7 +3734,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "6ce296519ddd32340a95878b03c54482471d8aaeb9cb6d3d5cca2bcdb6991664"
+          "sha256": "d2dd23134628f0903a0bad1d0fe02fa887dee1b92c9aed1ed5efc972c561e81f"
         },
         {
           "path": "agent_authoring_driver.py",
@@ -3746,11 +3742,11 @@
         },
         {
           "path": "harness.json",
-          "sha256": "41e762a218ecc3fe61716855ea7aa4df33960e7a73a33b9fdcefa9a9c1f835f1"
+          "sha256": "d409ffb204c32e7986410c8826b9b02687f3555e885d2669674073fd17ddac20"
         },
         {
           "path": "memory_graph.py",
-          "sha256": "1233e52d349fb4fc4fe30398b3cff46268ede69300f08bfb25a3334d1a44aa3f"
+          "sha256": "6181f5a53e45e20634e6de9de886f490693d82833669837546d98e7985c59a67"
         },
         {
           "path": "ontology.py",
