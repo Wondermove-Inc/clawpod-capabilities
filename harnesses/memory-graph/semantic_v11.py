@@ -30,7 +30,7 @@ EXTRACTOR_ALLOWLIST={
 # Closed causal phrases.  Bare Korean nouns such as "원인" and English words
 # such as "result" are not evidence that the claim asserts a directed cause.
 CAUSAL=re.compile(r"(?i)(?:\b(?:directly\s+)?caused\b|\bbecause\s+of\b|\bbecause\b|\bled\s+to\b|\bresulted\s+in\b|\bdue\s+to\b|\bblocked\s+(?:because|by)\b|(?:직접\s*)?원인이\s*(?:되어|돼|되었|됐다)|때문에|왜냐하면|초래(?:했|하였|하여|함)|(?:로|으로)\s*인해)")
-DECISION=re.compile(r"(?i)(?:\bdecid(?:e|ed|es|ing)\b|\bchose\b|\b(?:stopped|cancelled|canceled|abandoned|approved|prohibited|required|adopted|updated)\b|\bprohibits\b|\brequires?\b|\bmust\b|\bshould\b|\bstanding rule\b|결정|선택|중단|취소|포기|승인|금지|요구한다|채택|수정|업데이트|해야\s*한다|허용하지)")
+DECISION=re.compile(r"(?i)(?:\bdecid(?:e|ed|es|ing)\b|\bchose\b|\b(?:stopped|cancelled|canceled|abandoned|approved|prohibited|required|adopted|updated)\b|\bprohibits\b|\brequires?\b|\bmust\b|\bshould\b|\bstanding rule\b|결정|선택|중단|취소|포기|승인|금지|요구한다|채택|수정|업데이트|연기|보류|도입|변경|확정|해야\s*한다|허용하지)")
 EFFECT=re.compile(r"(?i)(?:\bresult(?:ed)?\b|\boutcome\b|\bimpact(?:ed)?\b|\baffect(?:ed)?\b|\bblocked\b|\bfailed\b|\bsucceeded\b|\bmerged\b|\binstalled\b|\bpublished\b|\bremoved\b|결과|영향|차단|실패|성공|병합|설치|발행|삭제)")
 PARTICIPATION=re.compile(r"(?i)(?:\bowns?\b|\bowned by\b|\bworks? on\b|\bparticip(?:ate|ates|ated|ating|ation|ant|ants)\b|\bleads?\b|\bmaintains?\b|담당|참여|소유)")
 SUPERSESSION=re.compile(r"(?i)(?:\bsupersed(?:e|es|ed|ing)\b|\breplac(?:e|es|ed|ing)\b|\bobsolet(?:e|es|ed|ing)\b|대체|폐기)")
@@ -812,6 +812,16 @@ def export_html(bundle,output,api,include_candidates=False,claims=None):
   return {"path":locator,"line_start":start if isinstance(start,int) and not isinstance(start,bool) and start>0 else None,"line_end":end if isinstance(end,int) and not isinstance(end,bool) and end>0 else None}
  namespace=str(bundle.get("namespace",""))[:256]
  def opaque(prefix,value): return prefix+"-"+sha({"namespace":namespace,"value":str(value)})[:16]
+ # One entity may appear in several claims (a person, a project); draw it once, from its earliest claim in the source.
+ def source_order(x):
+  src=x.get("source") if isinstance(x.get("source"),dict) else {}
+  line=src.get("line_start")
+  return (str(src.get("path") or ""),line if isinstance(line,int) and not isinstance(line,bool) else 0)
+ first={}
+ for x in entities:
+  key=payload(x).get("entity_id") if isinstance(x,dict) else None
+  if key and (key not in first or source_order(x)<source_order(first[key])):first[key]=x
+ entities=[x for x in entities if not isinstance(x,dict) or not payload(x).get("entity_id") or first[payload(x)["entity_id"]] is x]
  raw_node_ids=[payload(x).get("entity_id") for x in entities if isinstance(x,dict)]
  if None in raw_node_ids or "" in raw_node_ids or len(set(raw_node_ids))!=len(entities): fail(api,"invalid_visualization_entity","entities require unique stable IDs")
  node_ids={raw:opaque("node",raw) for raw in raw_node_ids}

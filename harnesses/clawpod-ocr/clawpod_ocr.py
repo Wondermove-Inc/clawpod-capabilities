@@ -89,8 +89,8 @@ def presentation_lines(raw):
    if rows and not blank:rows.append(("blank",None,None))
    blank=True;continue
   blank=False
-  m=re.fullmatch(r"([^:\t]{1,40}?)\s*:\s*(\S(?:.*\S)?)",stripped)
-  if not m:m=re.fullmatch(r"([^:\t]{1,32}?)[ \t]{2,}(\S(?:.*\S)?)",stripped)
+  m=None if stripped.startswith("(") and stripped.endswith(")") else re.fullmatch(r"([^:\t]{1,40}?)\s*:\s*(\S(?:.*\S)?)",stripped)  # keep "(단위: 백만원)" whole
+  if not m and not stripped.startswith("("):m=re.fullmatch(r"([^:\t]{1,32}?)[ \t]{2,}(\S(?:.*\S)?)",stripped)
   if m and m.group(1).strip() and m.group(2).strip():
    label=m.group(1).strip()+(":" if ":" in stripped[:m.end(1)+2] else "")
    rows.append(("kv",label,m.group(2).strip()))
@@ -334,7 +334,7 @@ def run(args):
    _,d=inspect_doc(inp,args.input);key=hashlib.sha256((d["sha256"]+VERSION+args.language+args.preprocess).encode()).hexdigest();return out(cmd,{"planId":key,"document":d,"workers":1,"cacheKey":key})
   if cmd=="ocr.quick":
    require_local_engine(state,timeout);p,d=inspect_doc(inp,args.input)
-   if d["type"] not in {"png","jpeg","ppm","pgm"} or d["pages"]!=1:raise ValueError("ocr.quick accepts one local image only; use the standard workflow for PDFs or multi-page inputs")
+   if d["type"] not in {"png","jpg","jpeg","ppm","pgm"} or d["pages"]!=1:raise ValueError("ocr.quick accepts one local image only; use the standard workflow for PDFs or multi-page inputs")
    jid=args.job_id or uuid.uuid4().hex;jd=work/jid
    if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}",jid):raise ValueError("invalid job id")
    if jd.exists():raise ValueError("job already exists")

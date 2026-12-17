@@ -1,4 +1,4 @@
-import importlib.util, io, json, os, pathlib, socket, tempfile, threading, time, unittest, zipfile
+import importlib.util, io, json, os, pathlib, socket, struct, tempfile, threading, time, unittest, zipfile
 from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from unittest.mock import patch
@@ -47,6 +47,10 @@ class Tests(unittest.TestCase):
   (self.i/'huge.ppm').write_bytes(b'P6\n50000 50000\n255\n');_,x=call(args('document.inspect',state_root=str(self.s),input_root=str(self.i),input='huge.ppm'));self.assertFalse(x['ok']);(self.i/'bad.png').write_bytes(b'x');_,x=call(args('document.inspect',state_root=str(self.s),input_root=str(self.i),input='bad.png'));self.assertFalse(x['ok'])
  def test_quick_single_image_returns_validated_text_and_cache(self):
   (self.i/'quick.ppm').write_bytes(ppm());_,first=call(args('ocr.quick',state_root=str(self.s),input_root=str(self.i),input='quick.ppm',job_id='quick-1'));self.assertTrue(first['ok']);self.assertTrue(first['data']['valid']);self.assertTrue(first['data']['rawPreserved']);self.assertFalse(first['data']['cacheHit']);self.assertIn('page-',first['data']['text']);_,second=call(args('ocr.quick',state_root=str(self.s),input_root=str(self.i),input='quick.ppm',job_id='quick-2'));self.assertTrue(second['data']['cacheHit']);self.assertEqual(second['data']['sourceDigest'],first['data']['sourceDigest']);(self.i/'quick.pdf').write_bytes(b'%PDF-1.4 synthetic');_,bad=call(args('ocr.quick',state_root=str(self.s),input_root=str(self.i),input='quick.pdf',job_id='quick-pdf'));self.assertFalse(bad['ok'])
+ def test_quick_accepts_jpg_extension(self):
+  sof=b'\xff\xc0'+struct.pack('>HBHHB',8,8,2,3,1)
+  for name in ('a.jpg','b.jpeg'):
+   (self.i/name).write_bytes(b'\xff\xd8'+sof+b'\xff\xd9');_,x=call(args('ocr.quick',state_root=str(self.s),input_root=str(self.i),input=name,job_id=name.replace('.','-')));self.assertTrue(x['ok'],x);self.assertEqual((x['data']['dimensions']['width'],x['data']['dimensions']['height']),(3,2))
  def test_multipage_checkpoint_and_resume(self):
   self.engines();(self.i/'a.pdf').write_bytes(b'%PDF-1.4 synthetic');_,x=call(args('ocr.start',state_root=str(self.s),input_root=str(self.i),input='a.pdf',job_id='p'));self.assertTrue(x['ok']);m=json.loads((self.s/'jobs/p/job.json').read_text());self.assertEqual(m['completedPages'],3);self.assertEqual(len(json.loads((self.s/'jobs/p/result.json').read_text())['pages']),3);self.assertFalse((self.s/'jobs/p/tmp').exists())
   r=json.loads((self.s/'jobs/p/result.json').read_text());m['status']='interrupted';m['pages']=r['pages'][:2];m['completedPages']=2;(self.s/'jobs/p/result.json').unlink();M.atomic(self.s/'jobs/p/job.json',m);_,x=call(args('job.resume',state_root=str(self.s),job_id='p'));self.assertEqual(x['data']['status'],'completed');self.assertEqual(len(json.loads((self.s/'jobs/p/result.json').read_text())['pages']),3)

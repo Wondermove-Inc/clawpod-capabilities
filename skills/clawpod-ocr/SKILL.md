@@ -23,7 +23,7 @@ Use the linked `clawpod-ocr` Harness. Treat the Skill and Harness as one install
 
 ## Installation and onboarding
 
-The agent image has no Tesseract. Install it once per session without pausing: `command -v tesseract || (apt-get update -qq && apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-kor tesseract-ocr-eng tesseract-ocr-osd)` (about 7 seconds). `ocrmypdf` is optional. Then run `engine.verify` and `system.preflight` once; do not repeat the verification chain on ordinary use, and trust the installed state until a command fails. Recommend local-only by default. Ollama remains optional; once its endpoint and secret are configured, use it without per-document pauses. Never persist plaintext tokens.
+If `tesseract` is missing, install it once per session without pausing: `command -v tesseract || (apt-get update -qq && apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-kor tesseract-ocr-eng tesseract-ocr-osd)` (about 7 seconds). `ocrmypdf` is optional. Then run `engine.verify` and `system.preflight` once; do not repeat the verification chain on ordinary use, and trust the installed state until a command fails. Recommend local-only by default. Ollama remains optional; once its endpoint and secret are configured, use it without per-document pauses. Never persist plaintext tokens.
 
 ## Standard OCR workflow
 
@@ -44,7 +44,7 @@ The agent image has no Tesseract. Install it once per session without pausing: `
 - Per file: extracted text (line boundaries only, no character changes), a separate corrected section only when `result.corrected.json` exists, then the original image at full text width.
 - Appendix A: raw OCR exactly as in `result.json`, with SHA-256, size/pages, language/engine, cache, validation, and raw-preservation state.
 
-Never alter `result.json`; never overwrite an existing report. Render the DOCX (`wordcraft-cli render report.docx p1.png`) and look at page 1 before delivering. Read `references/operations.md` for command contracts and `references/errors-and-recovery.md` for recovery.
+Never alter `result.json`; never overwrite an existing report. Render a preview copy and look at page 1 before delivering: `python3 scripts/preview_font.py report.docx /tmp/preview.docx` then `wordcraft-cli render /tmp/preview.docx p1.png` (the delivered file keeps Malgun Gothic). Read `references/operations.md` for command contracts and `references/errors-and-recovery.md` for recovery.
 
 ## Optional Ollama review
 

@@ -71,7 +71,7 @@ def bundle(status="supported", timestamp=True):
 
 def test_bundle_validation_success_partial_and_security(tmp_path):
     good = bundle(); (tmp_path / "good.json").write_text(json.dumps(good))
-    (tmp_path / "t.json").write_text(json.dumps({"segments": [{"start": 65, "end": 70, "text": "a claim here"}]}))
+    (tmp_path / "t.json").write_text(json.dumps({"videoId": VID, "segments": [{"start": 65, "end": 70, "text": "a claim here"}]}))
     assert yea.validate_bundle(tmp_path, "good.json", "t.json")["status"] == "complete"
     assert yea.validate_bundle(tmp_path, "good.json")["status"] == "partial"  # quotes unchecked without a transcript
     partial = bundle("ambiguous"); (tmp_path / "partial.json").write_text(json.dumps(partial))
@@ -154,3 +154,22 @@ def test_bundle_validate_checks_quotes_and_timestamps_against_transcript(tmp_pat
         result = yea.validate_bundle(tmp_path, "bad.json", transcript)
         assert not result["valid"] and {"QUOTE_NOT_IN_TRANSCRIPT", "TIMESTAMP_OUTSIDE_TRANSCRIPT"} <= {x["code"] for x in result["issues"]}
     assert yea.validate_bundle(tmp_path, "bad.json")["warnings"][-1]["code"] == "QUOTES_NOT_CHECKED"
+
+
+def test_fragmentary_quotes_and_other_video_with_raw_capture_fail(tmp_path):
+    # Reviewer cases: quote "…" validated (empty fragments match anything); a raw capture has no videoId, so evidence from another video passed.
+    capture = {"segments": [{"start": "0:00", "end": "0:07", "text": "안녕하세요, 오늘은 물 마시기에 대해 이야기합니다."}, {"start": "0:07", "end": "0:16", "text": "흔히 성인은 하루에 물을 2리터 마셔야 한다고 알려져 있죠."}]}
+    (tmp_path / "capture.json").write_text(json.dumps(capture), encoding="utf-8")
+    other = "M7lc1UVf-VE"
+    def ev(quote, vid=VID):
+        url = f"https://www.youtube.com/watch?v={vid}"
+        return {"url": url, "start": "0:07", "end": "0:16", "quote": quote, "timestampUrl": f"{url}&t=7s"}
+    def codes(*evidence):
+        (tmp_path / "b.json").write_text(json.dumps({"claims": [{"id": f"c{i}", "kind": "fact", "text": "x", "status": "supported", "evidence": [e]} for i, e in enumerate(evidence)]}), encoding="utf-8")
+        result = yea.validate_bundle(tmp_path, "b.json", "capture.json")
+        return {x["code"] for x in result["issues"]}, {x["code"] for x in result["warnings"]}
+    for quote in ("…", "...", "물 … 2 … 마셔야"):
+        assert "QUOTE_TOO_FRAGMENTARY" in codes(ev(quote))[0]
+    issues, warnings = codes(ev("하루에 물을 2리터"))
+    assert not issues and "TRANSCRIPT_VIDEO_UNKNOWN" in warnings
+    assert "TRANSCRIPT_VIDEO_MISMATCH" in codes(ev("하루에 물을 2리터"), ev("하루에 물을 2리터", other))[0]

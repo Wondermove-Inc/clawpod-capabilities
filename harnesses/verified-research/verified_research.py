@@ -349,7 +349,7 @@ def validate_bundle(b,root=None,as_of=None):
   if conf is not None and conf not in ('high','medium','low') and (not isinstance(conf,(int,float)) or isinstance(conf,bool) or not 0<=conf<=1): issues.append({'code':'INVALID_CONFIDENCE','claimId':cid})
   contradictions=c.get('contradictions',[])
   if not isinstance(contradictions,list) or len(contradictions)>50: issues.append({'code':'INVALID_CONTRADICTIONS','claimId':cid}); contradictions=[]
-  if statusv=='conflicted': conflicted.append((cid,[x.get('claimId') for x in contradictions if isinstance(x,dict)]))
+  if statusv=='conflicted': conflicted.append((cid,[x.get('claimId') for x in contradictions if isinstance(x,dict) and isinstance(x.get('claimId'),str)]))
   for x in contradictions:
    if not isinstance(x,dict) or not isinstance(x.get('claimId'),str) or x.get('claimId') not in claimids or x.get('claimId')==cid or not isinstance(x.get('reason'),str) or not x['reason'].strip() or len(x['reason'])>4000: issues.append({'code':'INVALID_CONTRADICTION','claimId':cid})
   seen=set(); valid_evidence=0
@@ -454,7 +454,10 @@ def cmd(a):
   return {'source':r}
  if c=='bundle.build':
   if not getattr(a,'output_root',None) or not getattr(a,'output',None): raise VError('MALFORMED_INPUT','bundle output requires both root and relative child name')
-  src=load(a.input_root,a.sources); cl=load(a.input_root,a.claims); sources=src.get('sources',src if isinstance(src,list) else []); claims=cl.get('claims',cl if isinstance(cl,list) else [])
+  src=load(a.input_root,a.sources); cl=load(a.input_root,a.claims)
+  for doc,key in ((src,'sources'),(cl,'claims')):
+   if not isinstance(doc,dict) or not isinstance(doc.get(key),list): raise VError('MALFORMED_INPUT',f'the {key} file must be an object {{"{key}": [...]}}, not a bare list or other shape')
+  sources=src['sources']; claims=cl['claims']
   core={'schemaVersion':1,'sources':sources,'claims':claims}; probe=dict(core); probe['manifestSha256']=digest(stable(core).encode()); issues,warnings=validate_bundle(probe,a.input_root,None)
   unresolved=[x for x in issues if x.get('code')=='UNRESOLVED_CLAIM']; fatal=[x for x in issues if x.get('code')!='UNRESOLVED_CLAIM']; warnings += unresolved
   if fatal: raise VError('VALIDATION_FAILED',stable(fatal)[:4000])

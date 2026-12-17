@@ -322,11 +322,15 @@ def squash(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def quote_parts(quote):
+    return [part for part in re.split(r"\s*(?:…|\.\.\.)\s*", squash(quote)) if part]
+
+
 def quote_in_transcript(segments, start, end, quote):
     window = [text for a, b, text in segments if a < end + 1 and b > start - 1]  # 1 s slack for rounded panel timestamps
     if not window: return "TIMESTAMP_OUTSIDE_TRANSCRIPT"
     text = " ".join(window); pos = 0
-    for part in re.split(r"\s*(?:…|\.\.\.)\s*", squash(quote)):  # an ellipsis may join quoted fragments in order
+    for part in quote_parts(quote):  # an ellipsis may join quoted fragments in order
         pos = text.find(part, pos)
         if pos < 0: return "QUOTE_NOT_IN_TRANSCRIPT"
         pos += len(part)
@@ -364,6 +368,10 @@ def validate_bundle(root, name, transcript=None):
             if end <= start or not isinstance(quote, str) or not quote.strip() or len(quote) > 10_000: issues.append({"code": "INVALID_EVIDENCE", "claimId": label}); continue
             timestamp_url = norm["canonicalUrl"] + "&t=" + str(int(start)) + "s"
             if item.get("timestampUrl") != timestamp_url: issues.append({"code": "TIMESTAMP_URL_MISMATCH", "claimId": label}); continue
+            parts = quote_parts(quote)
+            if not parts or any(len(part) < 2 for part in parts): issues.append({"code": "QUOTE_TOO_FRAGMENTARY", "claimId": label}); continue
+            if segments and transcript_video is None:  # raw capture without videoId: one transcript backs one video
+                transcript_video = norm["videoId"]; warnings.append({"code": "TRANSCRIPT_VIDEO_UNKNOWN", "message": f"transcript has no videoId; assumed {transcript_video} from the first evidence item. Import it with transcript.import to bind it."})
             if transcript_video and norm["videoId"] != transcript_video: issues.append({"code": "TRANSCRIPT_VIDEO_MISMATCH", "claimId": label}); continue
             problem = quote_in_transcript(segments, start, end, quote) if segments else None
             if problem: issues.append({"code": problem, "claimId": label, "start": stamp(start)}); continue

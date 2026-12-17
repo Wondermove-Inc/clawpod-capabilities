@@ -246,7 +246,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "e0b1221f1940d55c5bb472b8950db395b964d30a9607482e12885695563c590f"
+          "sha256": "58a9b70be68aecd48a4070d8a498860719c7c512df98f196c68101044f826c03"
         },
         {
           "path": "examples/budget-merged-header.json",
@@ -270,7 +270,11 @@
         },
         {
           "path": "references/table-to-word.md",
-          "sha256": "83cc7e8c871fe3ac62fe0dd48f5336026b37cb48396381a3695f69ad045ff724"
+          "sha256": "481ca999b5d2226e7a0d465dc588b2e0784bd2c9dfcce0cbf54344d6e19164cc"
+        },
+        {
+          "path": "scripts/preview_font.py",
+          "sha256": "9f2aa6f00f4e4c32f42ab9d8ec2f262bed6eae36a573d59d02122a5220a42fc4"
         },
         {
           "path": "scripts/table_cells_opencv.py",
@@ -278,7 +282,7 @@
         },
         {
           "path": "scripts/table_to_docx.py",
-          "sha256": "13ff24ced94187ffa8556bf9efb3d938ec0c7cc98ce2b806b09730d0d7b91363"
+          "sha256": "5217d562a90761408ac239201eccb26771b124526e9ce662e8a7ae06ffcfda36"
         }
       ],
       "descriptionI18n": {
@@ -1990,15 +1994,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "2c438bbcb2c29b233ca814fa822a110999f4f4da64b71a48f8ace21a49b9c4ea"
+          "sha256": "f907bf7e53266bd60c315455f723df1e24aaabac4a3009e41d84a87029078312"
         },
         {
           "path": "examples/memory/topic-decisions.md",
-          "sha256": "0ef9403ccc45ae857c4ca182952c6feccab2f90b38732742a4c2b4cf626fe091"
+          "sha256": "9eec65403470885ebfe84110009f9c21dbf790476d80920928db224df189810b"
         },
         {
           "path": "examples/spec-ko.json",
-          "sha256": "9551cc986e033c9ff156245aff4cf032cf8ed5ffbcf2b34334ec25fe9917f802"
+          "sha256": "9f0a8cb50c7a0dc08b038a2cd5cb236978bd2636c94b066cfd377d764e529987"
         },
         {
           "path": "references/advanced.md",
@@ -2006,15 +2010,15 @@
         },
         {
           "path": "references/authoring-ko.md",
-          "sha256": "db4a3a86b1add8eca6f91db37ff07b0d4980e56ccf55859b2e63ac7385c706b1"
+          "sha256": "bc8395a669c42e520e7af9a749e86569bcb982c6d60f6c6ae2d80faedd22c499"
         },
         {
           "path": "references/changelog.md",
-          "sha256": "4d905cc6bd5077620d84763255c6a77d5387edfd6ffb203a92373c2fccd49120"
+          "sha256": "2ee9c640e1e721e42977388a01cccf3dab5201bb56e8b91143ae135e6549c12e"
         },
         {
           "path": "scripts/build_proposals.py",
-          "sha256": "fab7eed2b717b8daf47ce7a26329a70d2f74f5b9faa4ef782e7a990034c7f5af"
+          "sha256": "aa6c1d707bb6f3a2b32b77defb438b9bb5b926625aa31a47ca52d3d3835e9427"
         }
       ],
       "descriptionI18n": {
@@ -2158,7 +2162,7 @@
         },
         {
           "path": "references/running-on-node.md",
-          "sha256": "b94b5420fcc9f63aef93b1e24921ee5788a47121298189075d096c9f948354b2"
+          "sha256": "2e842fc83014256d2f3455714598b4c192b80bc008907d24bcc06bb3252d1ab1"
         }
       ],
       "descriptionI18n": {
@@ -2626,7 +2630,7 @@
         },
         {
           "path": "references/harness-operations.md",
-          "sha256": "8624d5d4cf53e7972d6076759d8e8d093cf7bb7cdd601f7199f7a84fb0bb51e6"
+          "sha256": "507a1a8344e9555307b0c462c6a0d308ebdfc36ceca25619b1d53a88eea8924a"
         },
         {
           "path": "references/onboarding.md",
@@ -2962,11 +2966,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f24b3fa49e7f4d55626c68d52e1b0395991d6bf96a82630a68aa8ad6877237b1"
+          "sha256": "0ca386d1fc35a3095e55b9b193e45468f02d316cc46d3e374c3e08e3cd5ffb92"
         },
         {
           "path": "references/operations.md",
-          "sha256": "8a08c910d89f77fd51eef7c21183aefb8cbb4843095cf3317fbff630314e1863"
+          "sha256": "561b1b8f99f7372d1f7139a122fe5090bfcb3c3b43e7989b01d432192200badd"
         },
         {
           "path": "references/report-example.md",
@@ -3322,7 +3326,7 @@
         },
         {
           "path": "clawpod_ocr.py",
-          "sha256": "d257e3f50a3e247dc04435fb6b0d63eed81238d1415dea9a157aa2c753cc1cc8"
+          "sha256": "ea75adf16059376d288e478e4f5bb00dd24727b9236fa472e77efa99a42ebcff"
         },
         {
           "path": "command_contracts.json",
@@ -3334,7 +3338,7 @@
         },
         {
           "path": "test_clawpod_ocr.py",
-          "sha256": "10ba81bc69c7827a30651f6a98fe3ecaa81c681d252975301ac175592f76be92"
+          "sha256": "86e5dc3c6f152bb00d437b48ff4f6d7e17a638c5904a8f85f463d031734321c1"
         }
       ],
       "descriptionI18n": {
@@ -3630,7 +3634,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "02c4dcd307345b461934e7126538175f8f80598586a8722ae12880a2ae67cb0d"
+          "sha256": "6ce296519ddd32340a95878b03c54482471d8aaeb9cb6d3d5cca2bcdb6991664"
         },
         {
           "path": "agent_authoring_driver.py",
@@ -3666,7 +3670,7 @@
         },
         {
           "path": "semantic_v11.py",
-          "sha256": "b656cbb6f322dd661dca872b92e8a5d98ddb48b634e3e5b74606dbce60fbb934"
+          "sha256": "03a1463499f22f70d94911a13a61a0f2991b8200e99b22c3f19240a0a7fa4962"
         }
       ],
       "descriptionI18n": {
@@ -3774,7 +3778,7 @@
         },
         {
           "path": "TEST.md",
-          "sha256": "0e20e82aa3c0e0ec95f76436b97c910f4a6e9e431a01d026d766069cd98b3c6b"
+          "sha256": "e47082ee0af741253eabb2fc800c3c1ca123306dac73c64caad7dc334dfa2e73"
         },
         {
           "path": "harness.json",
@@ -3782,7 +3786,7 @@
         },
         {
           "path": "ops_troubleshooting.py",
-          "sha256": "b4bc22c502fc335c3627bce7a0e31a1b9abde4b8f578a8e3edba24c9f78f856f"
+          "sha256": "bc36b316163c11d583f354f5e3ade7406f74e61d84d7f76ea337b88d55532cf2"
         },
         {
           "path": "scripts/generate_manifest.py",
@@ -3906,7 +3910,7 @@
         },
         {
           "path": "verified_research.py",
-          "sha256": "38a799bf887121356b08fbf64685f63a1bf432ffd59f0b371205564b4a200f0c"
+          "sha256": "f6807572511b8f1ad0b09f63527669df95eb3a47ca61dd70af1322d0a2821f2b"
         }
       ],
       "descriptionI18n": {
@@ -3950,7 +3954,7 @@
         },
         {
           "path": "youtube_evidence_analysis.py",
-          "sha256": "66c410ea62358840cb3883ca6e053b5fc30a69a4ee0d21e1acb5363edf709103"
+          "sha256": "45c279b50d88bd7f3af78a6b91a238b8d3d857c609327d592973cbb8e43b1427"
         }
       ],
       "descriptionI18n": {

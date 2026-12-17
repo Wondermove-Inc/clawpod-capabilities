@@ -69,3 +69,13 @@
 - Confidence: 1
 - Evidence: memory/2025-10-03.md (ev_cl_meeting)
 - Updated: 2025-10-03T00:00:00.000Z
+
+## project.payments-member
+
+<!-- openclaw-memory-claim:cl_join -->
+<!-- openclaw-memory-claim-json:{"claim_id": "cl_join", "claim_key": "project.payments-member", "status": "current", "created_at": "2025-10-03T00:00:00.000Z", "updated_at": "2025-10-03T00:00:00.000Z", "supersedes": [], "superseded_by": [], "contradicts": [], "evidence": [{"evidence_id": "ev_cl_join", "path": "memory/2025-10-03.md", "anchor_id": "cl_join", "content_hash": "23747dbb682dee7a71f945c3b7fabf339fec78fc658b1b973206aa128f2a58b3", "source_document_hash": "23747dbb682dee7a71f945c3b7fabf339fec78fc658b1b973206aa128f2a58b3", "captured_at": "2025-10-03T00:00:00.000Z", "source_type": "conversation", "source_actor": "agent"}], "writer_version": "memory-writer-contract-v1", "extraction_version": "claim-extraction-contract-v1"} -->
+- Status: current
+- Claim: 김민수는 Payments Revamp 프로젝트에 참여한다.
+- Confidence: 1
+- Evidence: memory/2025-10-03.md (ev_cl_join)
+- Updated: 2025-10-03T00:00:00.000Z

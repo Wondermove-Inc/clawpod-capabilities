@@ -161,6 +161,21 @@ class InteractiveExportTests(unittest.TestCase):
         self.assertEqual(edge["detail"]["claim"], claim)
         self.assertIn('lang="ko"', output.read_text())
 
+    def test_entity_shared_across_claims_renders_once(self):
+        # The skill tells agents to reuse one entity (a person, a project) across claims; export must not reject it.
+        bundle, _ = self.korean_validated()
+        again = json.loads(json.dumps(bundle["entity_proposals"][0]))
+        again.update(proposal_id="k-e-0-again", claim_id="k2")
+        bundle["entity_proposals"].append(again)
+        bundle["assertion_proposals"].append({**json.loads(json.dumps(bundle["assertion_proposals"][0])), "proposal_id": "k-a2", "claim_id": "k2"})
+        bundle.pop("validated_hash"); bundle["validated_hash"] = M.sha(bundle)
+        output = self.out / "shared.html"
+        result = M.export_html(bundle, output, API)
+        graph = self.graph_data(output)
+        self.assertEqual([n["label"] for n in graph["nodes"]].count("김민수"), 1)
+        self.assertEqual(result["node_count"], len(bundle["entity_proposals"]) - 1)
+        self.assertEqual(len(graph["edges"]), 2)
+
     def test_layout_positions_never_overlap_node_label_boxes(self):
         bundle, _ = self.korean_validated()
         output = self.out / "layout.html"

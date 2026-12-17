@@ -22,7 +22,7 @@ Run each read-only check through the same `exec host:"node"`. On Linux these map
 | overview | `uptime; free -b; nproc; ps -eo pid,user,stat,pcpu,pmem,etimes,comm --sort=-pcpu \| head -15` | — |
 | disk | `df -P -k -l; df -P -i -l` | — |
 | services | `systemctl list-units --type=service --state=failed --no-pager --plain --no-legend` | stderr says "not been booted with systemd" or "Failed to connect to bus" |
-| journalErrors | `journalctl --no-pager -o short-iso --since -1h -n 100 -p err` | stderr says "No journal files were found" (do not add `-q`: it hides this) |
+| journalErrors | `journalctl --no-pager -o short-iso --since -1h -n 100 -p err` | stderr says "No journal files were found", or "No journal files were opened due to insufficient permissions" (rc 1; rerun with `sudo` or as a member of adm/systemd-journal). Do not add `-q`: it hides both. Any line returned is a `JOURNAL_ERRORS` warning finding, not a healthy result |
 | ports | `ss -H -tulpn` | `ss` missing |
 | one unit | `systemctl status <unit> --no-pager; journalctl -u <unit> --since -1h -n 200 --no-pager` | as above |
 

@@ -120,6 +120,9 @@ def systemctl(args: list[str], state: dict) -> int:
 
 
 def journalctl(args: list[str], state: dict) -> int:
+    if state.get("journalDenied"):  # non-root user outside adm/systemd-journal on a real host
+        sys.stderr.write("No journal files were opened due to insufficient permissions.\n")
+        return 1
     if state.get("noSystemd"):
         sys.stderr.write("No journal files were found.\n")
         return out("" if "-q" in args else "-- No entries --\n")

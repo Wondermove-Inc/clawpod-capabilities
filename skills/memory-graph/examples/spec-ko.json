@@ -7,7 +7,8 @@
  {"claim_id": "cl_policy", "subject": ["Person", "이서연"], "predicate": "decided", "cue": "요구한다", "object": ["Decision", "모든 DB 마이그레이션에 2인 리뷰"]},
  {"claim_id": "cl_en_decision", "subject": ["Person", "Alex"], "predicate": "decided", "cue": "decided", "object": ["Decision", "adopt Redis for session caching"]},
  {"claim_id": "cl_en_decision", "subject": ["Decision", "adopt Redis for session caching"], "predicate": "motivated_by", "cue": "because", "object": ["Cause", "login latency was above 800 ms"]},
- {"claim_id": "cl_project", "subject": ["Person", "Mina"], "predicate": "participates_in", "cue": "leads", "object": ["Project", "Payments Revamp project"]},
+ {"claim_id": "cl_project", "subject": ["Person", "Mina"], "predicate": "participates_in", "cue": "leads", "object": ["Project", "Payments Revamp"]},
+ {"claim_id": "cl_join", "subject": ["Person", "김민수"], "predicate": "participates_in", "cue": "참여한다", "object": ["Project", "Payments Revamp"]},
  {"claim_id": "cl_meeting", "entity": ["Event", "2025-10-02 회고"]},
  {"claim_id": "cl_meeting", "entity": ["Decision", "배포 전 부하 테스트를 필수로 하기로 합의했다"]}
 ]

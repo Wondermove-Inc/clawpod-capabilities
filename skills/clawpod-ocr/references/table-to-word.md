@@ -4,14 +4,14 @@
 
 ## 순서
 
-1. **준비**(세션당 한 번): `command -v tesseract || (apt-get update -qq && apt-get install -y -qq tesseract-ocr tesseract-ocr-kor)` (약 7초).
+1. **준비**(세션당 한 번): `tesseract`가 없으면 설치한다. `command -v tesseract || (apt-get update -qq && apt-get install -y -qq tesseract-ocr tesseract-ocr-kor)`
 2. **사진 읽기.** 사진을 Read로 연다. 작은 글씨나 흐린 부분은 잘라 확대해서 본다. `convert photo.jpg -crop 700x400+600+300 -resize 200% crop.png`처럼 자른 뒤 Read로 연다. ImageMagick이 없으면 `ffmpeg -i photo.jpg -vf "crop=700:400:600:300,scale=iw*2:-1" crop.png`을 쓴다.
 3. **셀 JSON 쓰기.** 아래 형식으로 쓴다. 보이는 그대로 옮긴다. 읽을 수 없는 셀은 추측하지 않는다. `"?"`로 두고 notes에 적는다.
 4. **검산·대조:** `python3 scripts/table_to_docx.py table.json 표.docx --image photo.jpg`
    - 검산이 불일치하면 해당 셀을 다시 확대해 읽고 고친다.
    - 원본 표 자체가 틀렸으면 값은 원본대로 둔다. notes에 "원문 그대로 옮김(검산 불일치: …)"을 적고, 해당 check를 지운다.
    - "다시 볼 셀"은 Tesseract가 그 값을 보지 못한 셀이다. 확대해서 다시 확인하고, 맞으면 그대로 둔다.
-   - 종료 코드 1은 검산 불일치, 또는 검사를 실행하지 못했다는 뜻이다. 0이 될 때까지 고친다.
+   - 종료 코드 1은 검산 불일치, 또는 검사를 실행하지 못했다는 뜻이다(사진을 읽지 못함, tesseract 없음, checks 형식 오류, 0으로 나눔 포함). 0이 될 때까지 고친다.
 5. **렌더 비교.**
    - 미리보기 사본을 만든다: `python3 scripts/table_to_docx.py table.json /tmp/preview.docx --font "Noto Sans CJK KR"`
    - 렌더한다: `wordcraft-cli render /tmp/preview.docx /tmp/preview.png --scale 1.5`
@@ -49,7 +49,7 @@
 - `checks`
   - 열 문자는 병합을 펼친 격자 기준이다(A=첫 열).
   - `each`: 본문 행과 합계 행마다 그 식이 성립해야 한다. 숫자가 아닌 칸이 있는 행은 건너뛴다.
-  - `sum`: 본문 행의 합이 합계 행 값과 같아야 한다. '합계'·'소계'·'총계'·'계' 행이 합계 행이다.
+  - `sum`: 합계 행마다 검산한다. '소계'·'계' 행은 바로 앞 합계류 행 다음부터의 본문 행 합과, '합계'·'총계' 행은 앞선 합계·총계 다음의 모든 본문 행(소계 제외, 부가세 같은 일반 행 포함) 합과 같아야 한다. '합계 (VAT 포함)'처럼 괄호가 붙은 라벨도 합계 행이다.
   - 허용 오차는 표에 적힌 자릿수의 반올림 폭이다. 예를 들어 82.0%는 ±0.05까지 허용한다.
 - 선택 항목: `"colWidths": [6, 14, 10, …]`(상대 너비), `"align": {"A": "center"}`, `"landscape": true`.
 - 정렬과 용지

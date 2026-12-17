@@ -29,6 +29,8 @@ def sha(value):
 def entity_id(entity_type, mention):
     # Same rule as the Harness: NFKC, casefold, ASCII slug, hash fallback for non-ASCII-only text.
     normalized = " ".join(unicodedata.normalize("NFKC", mention).strip().casefold().split())
+    if not normalized or len(normalized) > 256:
+        raise SystemExit(f"mention must be 1-256 characters after normalization: {mention[:40]!r}")
     decomposed = unicodedata.normalize("NFKD", normalized)
     slug = re.sub(r"[^a-z0-9]+", "-", decomposed.encode("ascii", "ignore").decode()).strip("-")[:64]
     digest = hashlib.sha256(normalized.encode()).hexdigest()[:20]

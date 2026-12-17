@@ -337,3 +337,13 @@ def test_conflicted_claim_valid_with_both_sides_recorded():
  assert not _bundle([a,b])
  assert 'UNRESOLVED_CLAIM' in _bundle([a,dict(b,contradictions=[])])
  assert 'UNRESOLVED_CLAIM' in _bundle([dict(a,evidence=[]),b])
+
+def test_non_string_contradiction_claim_id_is_invalid_not_internal_error():
+ ev=[{'sourceId':'s','startLine':1,'endLine':1,'quote':'A'}]
+ codes=_bundle([{'id':'c','text':'X','status':'conflicted','evidence':ev,'contradictions':[{'claimId':{'id':'d'},'reason':'r'}]}])
+ assert 'INVALID_CONTRADICTION' in codes
+
+def test_bundle_build_rejects_bare_list_files(tmp_path):
+ (tmp_path/'s.json').write_text('[]'); (tmp_path/'c.json').write_text(json.dumps({'claims':[]})); (tmp_path/'out').mkdir()
+ with pytest.raises(vr.VError,match='bare list'):
+  vr.cmd(type('A',(),dict(command='bundle.build',input_root=str(tmp_path),sources='s.json',claims='c.json',output_root=str(tmp_path/'out'),output='b.json',overwrite=False)))

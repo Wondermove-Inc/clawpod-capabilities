@@ -10,7 +10,8 @@ import ast, json, re, shutil, subprocess, sys, zipfile
 from html import escape
 
 W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
-TOTAL = re.compile(r"^\s*(합\s*계|총\s*계|소\s*계|계|total|subtotal)\s*$", re.I)
+TOTAL = re.compile(r"^\s*(합\s*계|총\s*계|소\s*계|계|total|subtotal|grand total)\s*(\(.*\))?\s*$", re.I)
+SUBTOTAL = re.compile(r"^\s*(소\s*계|계|subtotal)\b", re.I)
 
 
 def num(text):
@@ -58,7 +59,9 @@ def evaluate(expr, values):
     def ev(n):
         if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
             a, b = ev(n.left), ev(n.right)
-            return {ast.Add: a + b, ast.Sub: a - b, ast.Mult: a * b, ast.Div: a / b if b else float("nan")}[type(n.op)]
+            if isinstance(n.op, ast.Div) and b == 0:
+                raise ZeroDivisionError
+            return {ast.Add: a + b, ast.Sub: a - b, ast.Mult: a * b, ast.Div: a / b if b else 0}[type(n.op)]
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
             return -ev(n.operand)
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
@@ -83,7 +86,11 @@ def run_checks(spec, taken, ncols, head):
     problems, done = [], 0
     for chk in spec.get("checks", []):
         if "each" in chk:
-            left, right = (x.strip() for x in chk["each"].split("="))
+            m = re.fullmatch(r"\s*([A-Z])\s*=\s*([^=]+)", str(chk["each"]))
+            if not m:
+                problems.append(f"checks 형식 오류: {chk['each']!r} — '열 = 식' 한 개만 쓴다(예: \"E = C - D\", \"F = D / C * 100\")")
+                continue
+            left, right = m.group(1), m.group(2).strip()
             for r in body + totals:
                 vals = {col(c): num(text(r, c)) for c in range(ncols)}
                 if vals.get(left) is None:
@@ -92,6 +99,10 @@ def run_checks(spec, taken, ncols, head):
                     got = evaluate(right, {k: v for k, v in vals.items() if v is not None})
                 except KeyError:
                     continue
+                except ZeroDivisionError:
+                    done += 1
+                    problems.append(f"{r + 1}행: {chk['each']} → 0으로 나눔(분모 셀을 다시 읽거나 이 행은 원문 그대로임을 notes에 적는다)")
+                    continue
                 done += 1
                 if abs(vals[left] - got) > tolerance(text(r, ord(left[0]) - 65)):
                     problems.append(f"{r + 1}행: {chk['each']} → {left}{r + 1}={text(r, ord(left[0]) - 65)}, 계산값 {round(got, 4):,.10g}")
@@ -99,17 +110,26 @@ def run_checks(spec, taken, ncols, head):
             if not totals:
                 problems.append("합계 행을 찾지 못함('합계'·'소계'·'총계'·'계' 셀이 필요)")
                 continue
+            # 소계 = body rows since the previous total-type row; 합계/총계 = all body rows since the previous 합계/총계.
+            label = lambda r: next(t for t in (text(r, c) for c in range(ncols)) if TOTAL.match(t))
             for letter in chk["sum"]:
                 c = ord(letter) - 65
-                parts = [num(text(r, c)) for r in body]
-                total = num(text(totals[-1], c))
-                if total is None:
+                skipped = 0
+                for t in totals:
+                    since = max([x for x in totals if x < t and (SUBTOTAL.match(label(t)) or not SUBTOTAL.match(label(x)))] or [head - 1])
+                    parts = [num(text(r, c)) for r in body if since < r < t]
+                    total = num(text(t, c))
+                    if total is None:
+                        skipped += 1
+                        continue
+                    done += 1
+                    s = sum(p for p in parts if p is not None)
+                    if abs(s - total) > tolerance(text(t, c)):
+                        problems.append(f"{t + 1}행 {label(t)} {letter}열 {text(t, c)} ≠ 위 본문 행의 합 {s:,.10g}")
+                if skipped == len(totals):
                     problems.append(f"{letter}열 합계 셀이 숫자가 아님")
-                    continue
-                done += 1
-                s = sum(p for p in parts if p is not None)
-                if abs(s - total) > tolerance(text(totals[-1], c)):
-                    problems.append(f"{letter}열 합계 {text(totals[-1], c)} ≠ 본문 합 {s:,.10g}")
+                elif skipped:
+                    print(f"참고: {letter}열 합계·소계 행 {skipped}개는 숫자가 아니라 검산하지 않음")
     return done, problems
 
 
@@ -119,7 +139,10 @@ def ocr_crosscheck(image, placed, head, lang):
         return None, ["tesseract가 없어 사진 대조를 못 했습니다. apt-get install -y tesseract-ocr tesseract-ocr-kor 후 다시 실행하세요."]
     seen = set()
     for psm in ("6", "11"):
-        out = subprocess.run(["tesseract", image, "stdout", "-l", lang, "--psm", psm], capture_output=True, text=True).stdout
+        z = subprocess.run(["tesseract", image, "stdout", "-l", lang, "--psm", psm], capture_output=True, text=True)
+        if z.returncode:
+            return None, [f"tesseract가 {image}를 읽지 못했습니다: {(z.stderr.strip().splitlines() or ['?'])[-1]}"]
+        out = z.stdout
         seen |= {re.sub(r"[^\d.]", "", t).strip(".") for t in out.split()}
     key = lambda t: re.sub(r"[^\d.]", "", t).strip(".")
     cells = [c for c in placed if c["r"] >= head and num(c["text"]) is not None and len(key(c["text"])) > 1]  # 1-digit cells (row numbers) are too noisy to compare
@@ -140,7 +163,7 @@ def build(spec, taken, placed, ncols, head, path, face="Malgun Gothic"):
     text_w = page_w - 2 * 1134
     widths = [int(text_w * w / sum(want)) for w in want]
     plain = [r for r in range(head, nrows) if not any(TOTAL.match(taken[(r, c)]["text"]) for c in range(ncols))]
-    body_cols = {i: [num(taken[(r, i)]["text"]) for r in plain if taken[(r, i)]["r"] == r and taken[(r, i)]["text"].strip()] for i in range(ncols)}
+    body_cols = {i: [num(taken[(r, i)]["text"]) for r in plain if taken[(r, i)]["r"] == r and taken[(r, i)]["c"] == i and taken[(r, i)]["colspan"] == 1 and taken[(r, i)]["text"].strip()] for i in range(ncols)}
     seq_cols = {i for i, v in body_cols.items() if v and all(x is not None and x == int(x) and 0 < x < 1000 for x in v) and len(v) > 1 and [int(x) for x in v] == list(range(int(v[0]), int(v[0]) + len(v)))}
     align_override = {ord(k) - 65: v for k, v in (spec.get("align") or {}).items()}
 
@@ -171,7 +194,7 @@ def build(spec, taken, placed, ncols, head, path, face="Malgun Gothic"):
         rows_xml.append(f"<w:tr><w:trPr>{trpr}</w:trPr>{''.join(tcs)}</w:tr>")
     grid_xml = "".join('<w:gridCol w:w="%d"/>' % w for w in widths)
     border = "".join(f'<w:{b} w:val="single" w:sz="4" w:space="0" w:color="7F7F7F"/>' for b in ("top", "left", "bottom", "right", "insideH", "insideV"))
-    table = (f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>{border}</w:tblBorders>'
+    table = (f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths)}" w:type="dxa"/><w:tblBorders>{border}</w:tblBorders><w:tblLayout w:type="fixed"/>'
              f'<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar>'
              f'<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/></w:tblPr>'
              f'<w:tblGrid>{grid_xml}</w:tblGrid>{"".join(rows_xml)}</w:tbl>')

@@ -440,6 +440,8 @@ def journal_lines(ctx: Context, since_seconds: int, tail: int, unit: str | None 
     out = ctx.run(argv, ok_codes=(0, 1))
     if "No journal files were found" in out["stderr"]:
         raise Fail("JOURNAL_UNAVAILABLE", "no systemd journal is readable here (container or non-systemd init); journal lines were not checked", "unavailable")
+    if "No journal files were opened" in out["stderr"]:
+        raise Fail("JOURNAL_UNAVAILABLE", "the journal exists but this user cannot read it; run as root or a member of adm/systemd-journal", "unavailable")
     if "not seeing messages from other users" in out["stderr"]:
         ctx.notes.append("journal: partial view; run as root or a member of adm/systemd-journal to see system messages")
     return [line for line in out["stdout"].splitlines() if not line.startswith("-- ")]
@@ -463,7 +465,10 @@ def cmd_host_journal(ctx: Context) -> dict[str, Any]:
             ident = parts[2].split("[")[0].rstrip(":")
             counts[ident] = counts.get(ident, 0) + 1
     top = sorted(counts.items(), key=lambda item: -item[1])[:10]
-    return {"sinceSeconds": since, "tail": tail, "unit": unit, "priority": priority, "lineCount": len(lines), "lines": lines, "topIdentifiers": [{"identifier": k, "count": v} for k, v in top]}
+    findings = []
+    if lines and priority in {"emerg", "alert", "crit", "err", "0", "1", "2", "3"}:
+        findings.append({"severity": "warning", "code": "JOURNAL_ERRORS", "message": f"{len(lines)} error-level journal lines in the window; top: {', '.join(f'{k} ({v})' for k, v in top[:3])}"})
+    return {"sinceSeconds": since, "tail": tail, "unit": unit, "priority": priority, "lineCount": len(lines), "lines": lines, "topIdentifiers": [{"identifier": k, "count": v} for k, v in top], "findings": findings}
 
 
 # ---------------------------------------------------------------------------
