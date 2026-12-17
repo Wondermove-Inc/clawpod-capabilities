@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+import importlib.util
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills" / "frontend-slides"
+CHROME = next((shutil.which(c) for c in ("chromium", "chromium-browser", "google-chrome") if shutil.which(c)), None)
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), SKILL / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def item(text, px=24, fam="Noto Sans KR", box=(144, 400, 800, 60), **kw):
+    hangul = any("가" <= c <= "힣" for c in text)
+    base = {"tag": "p", "text": text, "media": False, "box": list(box), "px": px, "fam": fam, "clip": False, "scroll": [0, 0],
+            "note": False, "hangul": hangul, "keepAll": True, "covers": True, "latinish": any(c.isalnum() and c.isascii() for c in text)}
+    return {**base, **kw}
+
+
+def deck(items, lang="ko"):
+    return {"lang": lang, "slides": [{"index": 1, "items": items}]}
+
+
+class ViewportBasePrintTests(unittest.TestCase):
+    def test_print_keeps_layout_and_final_state(self) -> None:
+        css = (SKILL / "assets" / "viewport-base.css").read_text(encoding="utf-8")
+        printing = css[css.index("@page"):css.index("/* 8.")]
+        self.assertIn("size: 1920px 1080px", printing)
+        self.assertNotIn("display: block !important", printing)   # forcing block collapsed grid/flex slides to the top in print
+        for needed in (".reveal", "animation: none !important", ".edit-toggle", ".edit-hotzone", "print-color-adjust: exact"):
+            self.assertIn(needed, printing)
+
+    def test_export_defaults_to_vector_print(self) -> None:
+        script = (SKILL / "scripts" / "export-pdf.sh").read_text(encoding="utf-8")
+        self.assertIn("--print-to-pdf", script)
+        self.assertIn("--raster", script)
+        self.assertIn('RASTER=false', script)
+
+
+class CheckDeckJudgeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mod = load("check-deck")
+
+    def codes(self, data):
+        return sorted({(level, code) for level, _, code, _ in self.mod.judge(data, 24, 18, 6)})
+
+    def test_clean_korean_deck_passes(self) -> None:
+        data = deck([item("봇이 상담의 61%를 혼자 끝냈습니다", px=132, box=(144, 300, 1400, 330)),
+                     item("2027년 1~6월 누적 상담 412,300건을 처리했습니다.", box=(144, 700, 1200, 80)),
+                     item("수치: 고객지원팀 제공 (2027. 1.~6.)", px=18, box=(144, 1000, 600, 30), note=True)])
+        self.assertEqual(self.codes(data), [])
+
+    def test_seeded_defects_fail(self) -> None:
+        data = deck([item("봇이 상담의 61%를", fam="Source Serif 4", covers=False, box=(144, 300, 1400, 330)),
+                     item("경영회의 · 고객지원", px=15, fam="IBM Plex Mono", covers=False),
+                     item("본문이 너무 작아서 회의실 뒤쪽에서는 읽을 수 없는 문장입니다", px=22, keepAll=False),
+                     item("넘치는 제목", box=(1500, 400, 600, 60)),
+                     item("61%", fam="Source Serif 4", covers=False)], lang="en")
+        got = self.codes(data)
+        for code in ("LANG", "HANGUL_FALLBACK", "MONO_HANGUL", "BODY_TOO_SMALL", "KEEP_ALL", "OVERFLOW"):
+            self.assertIn(("FAIL", code), got)
+        self.assertIn(("WARN", "LATIN_FONT"), got)
+
+    def test_top_heavy_slide_warns(self) -> None:
+        data = deck([item("제목", px=56, box=(144, 150, 800, 80)), item("짧은 본문 한 줄만 있는 슬라이드입니다", box=(144, 300, 900, 40))])
+        self.assertIn(("WARN", "BOTTOM_EMPTY"), self.codes(data))
+
+
+@unittest.skipUnless(CHROME, "Chromium not installed")
+class CheckDeckChromiumTests(unittest.TestCase):
+    PAGE = """<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><style>{base}
+.slide{{font-family:{font};word-break:{wb};display:grid;place-content:center}} p{{font-size:{px}px}}</style></head><body>
+<div class="deck-viewport"><main class="deck-stage"><section class="slide active visible"><p>봇이 상담의 61%를 혼자 끝냈습니다 그리고 더 길게 이어지는 문장</p></section>
+<section class="slide"><p class="reveal">두 번째 슬라이드의 본문 문장이 여기에 들어갑니다</p></section></main></div></body></html>"""
+
+    def run_check(self, **kw):
+        values = {"lang": "ko", "font": '"Noto Sans CJK KR", sans-serif', "wb": "keep-all", "px": 28, **kw}
+        with tempfile.TemporaryDirectory() as tmp:
+            deck_path = Path(tmp) / "deck.html"
+            deck_path.write_text(self.PAGE.format(base=(SKILL / "assets" / "viewport-base.css").read_text(encoding="utf-8"), **values), encoding="utf-8")
+            done = subprocess.run(["python3", str(SKILL / "scripts" / "check-deck.py"), str(deck_path)], capture_output=True, text=True, timeout=180)
+            pdf = Path(tmp) / "deck.pdf"
+            export = subprocess.run(["bash", str(SKILL / "scripts" / "export-pdf.sh"), str(deck_path), str(pdf)], capture_output=True, text=True, timeout=180)
+            text = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True).stdout if shutil.which("pdftotext") and pdf.exists() else None
+            return done, export, text
+
+    def test_real_render_pass_and_seeded_failure(self) -> None:
+        done, export, text = self.run_check()
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(export.returncode, 0, export.stdout + export.stderr)
+        if text is not None:   # vector PDF: both slides' text is selectable, including the hidden second slide
+            self.assertIn("두 번째 슬라이드", text)
+        done, _, _ = self.run_check(lang="en", font='"IBM Plex Mono", monospace', wb="normal", px=20)
+        self.assertEqual(done.returncode, 1, done.stdout)
+        for code in ("LANG", "KEEP_ALL", "MONO_HANGUL", "BODY_TOO_SMALL"):
+            self.assertIn(code, done.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

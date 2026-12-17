@@ -74,7 +74,7 @@ CAPTURE_JS = r"""
         clientWidth: el.clientWidth, scrollWidth: el.scrollWidth, clientHeight: el.clientHeight, scrollHeight: el.scrollHeight });
     }
     slide.style.visibility = saved.visibility; slide.style.opacity = saved.opacity; slide.style.display = saved.display;
-    return { index: i + 1, label: slide.getAttribute('data-label') || slide.getAttribute('aria-label') || undefined, classes: (slide.className || '').toString().slice(0, 80), slideRect: [Math.round(base.left), Math.round(base.top), Math.round(base.width), Math.round(base.height)], elements };
+    return { index: i + 1, label: slide.getAttribute('data-label') || slide.getAttribute('aria-label') || undefined, classes: (slide.className || '').toString().slice(0, 80), slideRect: [Math.round(base.left), Math.round(base.top), Math.round(base.width), Math.round(base.height)], scale: +(base.width / (slide.offsetWidth || base.width)).toFixed(4), elements };
   }) };
   const holder = document.createElement('script'); holder.type = 'application/json'; holder.id = '__layout_capture__';
   holder.textContent = JSON.stringify(out); document.documentElement.appendChild(holder);

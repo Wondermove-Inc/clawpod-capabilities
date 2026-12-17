@@ -14,7 +14,7 @@ Run the commands from this folder: scripts read `assets/` and `out/` by relative
 
 `bash verify.sh` copies this folder to a temporary one, runs every script there against the installed FigCraft, renders each result (token sets have no layers, so their render is empty), runs `check_layout.py` on it and prints where the results are. Run it after FigCraft is updated: a script that fails names the step and the reason, and `figcraft-cli commands --filter <command>` shows what that command takes now.
 
-`python3 check_layout.py out/dashboard.figcraft` lists what a small render hides: frames left at 100 x 100, text shorter than its line or outside its screen, content cut off by its parent, top-level frames that overlap.
+`python3 check_layout.py out/dashboard.figcraft` lists what a small render hides: frames left at 100 x 100, text shorter than its line or outside its screen, content cut off by its parent, top-level frames that overlap. It exits 1 when it finds something and 2 when it could not check (NOT CHECKED), and `verify.sh` fails on both. `python3 check_fig_export.py out/app.figcraft out/app.fig` writes a `.fig`, opens it again and compares every frame's text with the source.
 
 ## Foundations: tokens and styles
 

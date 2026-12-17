@@ -1,0 +1,20 @@
+// An order card whose nested status badge is switched to another variant and relabelled through its properties:
+// the overrides a .fig export can lose (check_fig_export.py finds it and writes the .fig from a detached copy).
+{"command": "node.create", "as": "ok", "params": {"type": "frame", "name": "Tone=Success", "x": 0, "y": 0, "props": {"layout": "horizontal", "padding": 6, "sizingH": "hug", "sizingV": "hug", "fill": "#E3F4E8"}}}
+{"command": "node.create", "as": "ok_label", "params": {"type": "text", "name": "Label", "parent": {"$ref": "ok"}, "text": "배송 완료", "props": {"fontSize": 14}}}
+{"command": "node.create", "as": "late", "params": {"type": "frame", "name": "Tone=Danger", "x": 120, "y": 0, "props": {"layout": "horizontal", "padding": 6, "sizingH": "hug", "sizingV": "hug", "fill": "#FDECEA"}}}
+{"command": "node.create", "as": "late_label", "params": {"type": "text", "name": "Label", "parent": {"$ref": "late"}, "text": "지연", "props": {"fontSize": 14}}}
+{"command": "component.createMultiple", "params": {"ids": [{"$ref": "ok"}, {"$ref": "late"}]}}
+{"command": "component.combineVariants", "as": "badge", "params": {"ids": [{"$ref": "ok"}, {"$ref": "late"}]}}
+{"command": "node.set", "params": {"ids": [{"$ref": "badge"}], "props": {"name": "Badge"}}}
+{"command": "component.addProperty", "params": {"id": {"$ref": "ok_label"}, "name": "Label", "type": "text"}}
+{"command": "component.bindProperty", "params": {"layer": {"$ref": "late_label"}, "property": "Label", "field": "characters"}}
+{"command": "node.create", "as": "card", "params": {"type": "frame", "name": "Card / Order", "x": 0, "y": 80, "props": {"layout": "vertical", "padding": 16, "gap": 8, "sizingH": "hug", "sizingV": "hug", "fill": "#FFFFFF"}}}
+{"command": "node.create", "params": {"type": "text", "name": "Date", "parent": {"$ref": "card"}, "text": "12월 17일 목요일", "props": {"fontSize": 16}}}
+{"command": "instance.create", "as": "status", "params": {"component": {"$ref": "badge"}, "parent": {"$ref": "card"}}}
+{"command": "node.set", "params": {"ids": [{"$ref": "status"}], "props": {"name": "Status"}}}
+{"command": "component.create", "as": "card_c", "params": {"ids": [{"$ref": "card"}]}}
+{"command": "node.create", "as": "screen", "params": {"type": "frame", "name": "Orders", "x": 400, "y": 0, "width": 360, "height": 240, "props": {"fill": "#F7F5F2"}}}
+{"command": "instance.create", "as": "inst", "params": {"component": {"$ref": "card"}, "parent": {"$ref": "screen"}, "x": 16, "y": 16}}
+{"command": "node.find", "as": "st", "params": {"root": {"$ref": "inst"}, "name": "Status", "type": "INSTANCE"}}
+{"command": "instance.setProperties", "params": {"ids": [{"$ref": "st", "field": "ids/0"}], "properties": {"Tone": "Danger", "Label": "배송 지연"}}}

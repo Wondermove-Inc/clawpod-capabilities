@@ -17,23 +17,12 @@ Create zero-dependency, animation-rich HTML presentations that run entirely in t
 
 ## Design Aesthetics
 
-You tend to converge toward generic, "on distribution" outputs. In frontend design, this creates what users call the "AI slop" aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.
+You tend to converge toward generic, "on distribution" outputs (the "AI slop" look). Make distinctive choices that feel designed for this context:
 
-Focus on:
-
-- Typography: Choose fonts that are beautiful, unique, and interesting. Avoid generic fonts like Arial and Inter; opt instead for distinctive choices that elevate the frontend's aesthetics.
-- Color & Theme: Commit to a cohesive aesthetic. Use CSS variables for consistency. Dominant colors with sharp accents outperform timid, evenly-distributed palettes. Draw from IDE themes and cultural aesthetics for inspiration.
-- Motion: Use animations for effects and micro-interactions. Prioritize CSS-only solutions for HTML. Use Motion library for React when available. Focus on high-impact moments: one well-orchestrated page load with staggered reveals (animation-delay) creates more delight than scattered micro-interactions.
-- Backgrounds: Create atmosphere and depth rather than defaulting to solid colors. Layer CSS gradients, use geometric patterns, or add contextual effects that match the overall aesthetic.
-
-Avoid generic AI-generated aesthetics:
-
-- Overused font families (Inter, Roboto, Arial, system fonts)
-- Cliched color schemes (particularly purple gradients on white backgrounds)
-- Predictable layouts and component patterns
-- Cookie-cutter design that lacks context-specific character
-
-Interpret creatively and make unexpected choices that feel genuinely designed for the context. Vary between light and dark themes, different fonts, different aesthetics. You still tend to converge on common choices (Space Grotesk, for example) across generations. Avoid this: it is critical that you think outside the box!
+- **Typography:** beautiful, characterful fonts; avoid Inter, Roboto, Arial, Space Grotesk and other defaults. Korean decks: one Hangul family carries everything (see Korean decks below), and character comes from weight, size and colour.
+- **Colour:** a committed palette in CSS variables; dominant colours with one sharp accent beat timid, evenly spread palettes. No purple-gradient-on-white clichés.
+- **Motion:** CSS-first; one well-orchestrated staggered reveal per slide beats scattered micro-interactions.
+- **Backgrounds and layout:** atmosphere and depth (layered gradients, geometric patterns), and a recognisable layout system rather than cookie-cutter cards. Vary light/dark and aesthetics between decks.
 
 ## Fixed Stage Rules
 
@@ -61,6 +50,24 @@ Decide from the request whether this is a reading deck or a speaking deck (live 
 | **High density / reading-first** | Reports, handouts, async review, detailed internal docs | More self-contained slides, structured grids/tables/annotations, 4-8 bullets or 4-6 cards when readable, tighter but still intentional spacing |
 
 Baseline limits still apply: no scrolling, no overflow, no overlapping panels, and no text below comfortable reading size. If content exceeds the selected density mode, split it into more slides instead of shrinking until it becomes cramped.
+
+### Quality floor (every deck)
+
+- **Sizes** at 1920×1080: running text ≥ 24px; labels, page numbers and sources (`<small>`, `.source`) ≥ 18px; at most 6 sizes defined as CSS variables. Raise smaller template values to the floor; split the slide if it no longer fits.
+- **Vertical balance:** the content block sits on the optical centre or the grid fills the slide. A top-heavy slide with the lower 40% empty gets a larger visual, the supporting chart, or is merged.
+- **Numbers:** only from the user's material. A derived number shows its formula in a footnote (`연간 약 6억원 = 월 절감 5천만원 × 12`). An amount request gets an itemised breakdown; rows the user did not give read "확인 필요", never invented amounts.
+- **Gate:** `python3 scripts/check-deck.py deck.html` must end with 0 FAIL (overflow, size floor, Korean rules below); fix WARNs unless deliberate. Then export the PDF (6B), render its pages to PNG and look at every slide.
+
+### 한국어 HTML·PDF 기본값 (Korean decks)
+- `<html lang="ko">`와 `<meta charset="utf-8">`를 넣는다.
+- 폰트 스택: `font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;` 슬라이드는 한글이 들어 있는 서체 하나를 Google Fonts(Noto Sans KR, Noto Serif KR, IBM Plex Sans KR, Gowun Batang 등)나 jsDelivr Pretendard에서 불러 맨 앞에 둔다. 파일로 공유·인쇄하는 HTML은 `python3 scripts/embed-fonts.py deck.html`로 폰트를 data: URL로 넣는다.
+- 한글·숫자·영문에 같은 서체군 하나를 쓴다. 숫자만 다른 폰트로 바꾸지 않는다(표 숫자는 `font-variant-numeric: tabular-nums`). 한글이 없는 Latin 서체(Source Serif, DM Sans 등)를 스택 맨 앞에 두면 숫자와 한글이 다른 서체로 섞인다.
+- 한글에 monospace 폰트를 쓰지 않는다. 코드 조각에만 쓴다. 라벨의 기계적인 느낌은 같은 서체의 자간·굵기로 낸다.
+- `word-break: keep-all; overflow-wrap: anywhere;`로 단어 중간 줄바꿈을 막는다.
+- 본문 `line-height: 1.6`(1.5~1.7), 제목 1.25~1.35. 자간은 기본값 또는 -0.02em까지만.
+- 본문 크기: 발표 슬라이드 24px 이상.
+- 시각은 KST를 적는다(2026-12-17 14:00 KST). 금액은 단위를 붙인다(1,234,000원, 12.3억원).
+- 확인: `scripts/check-deck.py`를 돌리고 PDF 페이지를 PNG로 렌더해 직접 본다. 한글이 빈 네모(tofu)나 다른 서체로 보이면 `fc-list :lang=ko`로 설치된 한국어 폰트를 확인하고, 폰트를 임베드하거나 스택에 있는 폰트로 바꿔 다시 렌더한다. PDF는 `pdffonts`로 한국어 폰트가 임베드됐는지 본다.
 
 ---
 
@@ -138,14 +145,7 @@ Read [STYLE_PRESETS.md](references/STYLE_PRESETS.md) for safe preset candidates.
 - For expressive decks, keep the safe preset as a readable fallback; choose one strong bold template; make the wildcard adventurous, context-specific, and clearly different from both other previews.
 - If bold template matches feel weak, use the wildcard as a custom design or fall back to another safe preset instead of forcing a template.
 
-**Custom wildcard design rules:**
-
-- Follow the Design Aesthetics section above: no generic "AI slop", no default font/color/layout choices, no purple-gradient-on-white clichés, no cookie-cutter dashboard/card look.
-- Match the user's stated occasion, audience, mood/vibe, and content density. The custom design should feel authored for this deck, not merely "stylish."
-- Make a deliberate visual thesis: distinctive typography, a committed palette, a recognizable layout system, and one strong atmospheric or graphic device.
-- Keep it feasible for a full deck. The preview must imply a design system that can expand into section, content, quote, comparison, and closing slides.
-- Use fixed 1920×1080 stage rules and pass the same preview authenticity checks as every other option.
-- Never render "custom", "wildcard", "AI-generated", or design-process labels on the slide itself.
+**Custom wildcard design rules:** follow Design Aesthetics; make a deliberate visual thesis (typography, committed palette, layout system, one strong graphic device) authored for this occasion and audience, that can expand into section, content, comparison and closing slides. Never render "custom", "wildcard" or design-process labels on the slide.
 
 **Bold template selection rules:**
 
@@ -192,7 +192,7 @@ Never let high density become visual clutter. If a high-density slide starts to 
 
 If you picked a bold template from `bold-template-pack`, read that one template's full `design.md` under `references/bold-template-pack/templates/<slug>/design.md` before generating. Do not read the other bold templates. Treat `design.md` as the design recipe:
 
-- Preserve its fonts, palette, decorative vocabulary, spacing rhythm, and component grammar.
+- Preserve its fonts, palette, decorative vocabulary, spacing rhythm, and component grammar. For Korean, the Korean section above replaces the template's CJK section (written for Chinese, Latin fonts first): one Hangul family in every role, sizes raised to the quality floor.
 - Generate the final deck as a fixed 1920×1080 stage scaled uniformly to the viewport, regardless of whether the source template originally used `deck-stage.js` or viewport-fluid CSS.
 - Treat viewport-fluid values in `design.md` as design proportions to translate into 1920×1080 stage coordinates. Do not keep them as live viewport reflow rules in the final deck.
 - Keep the output as a single self-contained Frontend Slides HTML file.
@@ -217,7 +217,8 @@ If you picked the self-generated custom wildcard, treat that preview's CSS and l
 
 - Single self-contained HTML file, all CSS/JS inline
 - Include the FULL contents of viewport-base.css in the `<style>` block
-- Use fonts from Fontshare or Google Fonts — never system fonts
+- Use fonts from Fontshare or Google Fonts — never system fonts (Korean: one Hangul-capable family, below)
+- Animate *from* a hidden state and leave each element's base style in its final state (or use `.reveal`), so print and PDF show every element
 - Add detailed comments explaining each section
 - Every section needs a clear `/* === SECTION NAME === */` comment block
 
@@ -254,24 +255,17 @@ Always export the PDF (6B) and deliver it with the HTML. Offer a live link (6A) 
 
 ### 6A: Live link
 
-- **Team link (default):** upload the HTML with `open-design` and hand over its preview link. Anyone on the OpenDesign server's network can open it.
+- **Team link (default):** run `python3 scripts/embed-fonts.py <deck.html>` so the fonts travel with the file, then upload the HTML and its PDF with `open-design` and hand over its preview link. Anyone on the OpenDesign server's network can open it.
 - **Public link on Vercel:** when the user wants public hosting on their own Vercel account, run `bash scripts/deploy.sh <path-to-presentation>` (a folder with `index.html` or a single HTML file). The first run asks the user to sign in with `vercel login`. Give the user the URL it prints; they can delete the project later at https://vercel.com/dashboard.
 
 ### 6B: Export to PDF
 
-This captures each slide as a screenshot and combines them into a PDF. Perfect for email attachments, embedding in documents, or printing.
+```bash
+bash scripts/export-pdf.sh <path-to-html> [output.pdf]     # vector PDF via Chromium print: selectable text, embedded fonts
+bash scripts/export-pdf.sh <path-to-html> --raster         # one screenshot per slide, for canvas/WebGL-heavy decks
+```
 
-**Note:** Animations and interactivity are not preserved — the PDF is a static snapshot. This is normal and expected; mention it to the user so they're not surprised.
-
-1. **Run the export script:**
-
-   ```bash
-   bash scripts/export-pdf.sh <path-to-html> [output.pdf]
-   ```
-
-   If no output path is given, the PDF is saved next to the HTML file.
-
-2. **Deliver the PDF** — Tell the user the file location and size.
+The default prints with the `@page` and `@media print` rules from `viewport-base.css`: one 1920×1080 page per slide, every element in its final state, no controls. The script prints the page count and `pdffonts` output (`apt-get install -y poppler-utils` if missing): pages must equal the slide count and the declared font must be embedded (a variable web font is listed as Type 3 under its default instance name, e.g. `NotoSansKR-Thin`; that is the declared font). Render the pages (`pdftoppm -r 40 -png deck.pdf pg`) and look at every one. Mention that animations do not carry into the PDF.
 
 ---
 
@@ -290,4 +284,6 @@ Paths are relative to this skill's folder; run the scripts from there or with th
 | [animation-patterns.md](references/animation-patterns.md)     | CSS/JS animation snippets and effect-to-feeling guide                | Phase 3 (generation)      |
 | [scripts/extract-pptx.py](scripts/extract-pptx.py) | Python script for PPT content extraction                             | Phase 4 (conversion)      |
 | [scripts/deploy.sh](scripts/deploy.sh)             | Deploy slides to Vercel for instant sharing                          | Phase 6 (sharing)         |
-| [scripts/export-pdf.sh](scripts/export-pdf.sh)     | Export slides to PDF                                                 | Phase 6 (sharing)         |
+| [scripts/export-pdf.sh](scripts/export-pdf.sh)     | Export slides to PDF (vector default, `--raster` option)             | Phase 6 (sharing)         |
+| [scripts/check-deck.py](scripts/check-deck.py)     | Layout, size-floor and Korean typography gate                        | Phase 3 (after generating)|
+| [scripts/embed-fonts.py](scripts/embed-fonts.py)   | Put web fonts inside the HTML before sharing                         | Phase 6 (sharing)         |

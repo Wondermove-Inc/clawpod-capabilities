@@ -24,7 +24,7 @@ Write down, in a sentence each: who uses this and where, the one thing each scre
 - Tracking: 0 for body, -1% to -3% for large headings, +6% to +10% for small capitals.
 - Line length 45 to 75 characters. Left-align running text. Centre only short blocks of three lines or fewer.
 - Numbers in tables use tabular figures (`features: {"tnum": true}`) and align right.
-- **Korean, Japanese, Chinese**: line height 150 to 170%, tracking -1% to -2%, no italics, weights from the family's real list (Noto Sans CJK KR has Regular, Medium, Bold). Korean wraps between any two syllables and the app has no keep-all setting, so a line can break in the middle of a word: put line breaks at phrase boundaries yourself (`\n` in the text), or change the width or the copy until each line ends on a word.
+- **Korean, Japanese, Chinese**: line height 150 to 170%, tracking -1% to -2%, no italics, weights from the family's real list (Noto Sans CJK KR has Regular, Medium, Bold). Korean wraps between any two syllables, breaking words in half, unless the text layer has `wordBreak: "keepAll"`: put it in the props of every Korean text layer (a new app version may rename it; `figcraft-cli commands --filter wordBreak`, then look at a wrapped line in the render).
 - **No orphans.** Paragraphs get `wrapStyle: "pretty"`, which never leaves one word alone on the last line; a headline gets `wrapStyle: "balance"`; a fitted headline uses `text.fit` (it avoids one-word last lines by default).
 
 ## Colour
@@ -33,6 +33,7 @@ Write down, in a sentence each: who uses this and where, the one thing each scre
 - Semantic tokens, not hues: `bg/canvas`, `bg/surface`, `text/primary`, `text/secondary`, `border/subtle`, `brand/primary`, `danger/fg`. Screens bind to these. See `examples/01-foundations/` and `examples/10-token-sets/`.
 - **Contrast** (WCAG AA): 4.5 : 1 for text, 3 : 1 for text of 24 px and up (or 19 px bold) and for the outlines of controls and icons. That includes white text on a brand button (many brand 500 / 600 steps fail; go a step darker), the outline of an input or checkbox (a pale 200 / 300 border fails; keep a separate, darker control-border token), and tertiary text in Dark (it needs its own lighter value, not the Light one). Compute it when unsure: relative luminance L = 0.2126 R + 0.7152 G + 0.0722 B on linearised channels (c / 12.92 if c <= 0.04045, else ((c + 0.055) / 1.055) ^ 2.4, with c from 0 to 1), ratio = (L lighter + 0.05) / (L darker + 0.05). Grey placeholder text on white is the usual failure.
 - Never signal with colour alone: an error also has an icon and words.
+- **Imagery.** A grey box with an image icon reads as unfinished. Use real pictures: the user's, or ones made with `clawpod-image-studio` and placed with `image.place` (`examples/05-graphics/28`). When none can be made, a placeholder is a tint from the palette with the subject written on it ("소고기 장조림 · 4:3"), the same ratio everywhere, and the delivery says which images are still to come.
 - Dark mode is not inverted light mode. Surfaces get lighter as they rise, not shadowed; pure black and pure white are avoided; brand colours shift a step lighter. Build it with a Dark mode on the same variables, then render it and look.
 
 ## Depth
