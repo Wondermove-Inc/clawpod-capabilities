@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.4.10",
+  "version": "0.4.11",
   "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
   "descriptionI18n": {
     "ko": "Gmail, Google Calendar, Drive, Docs, Sheets, Slides를 조회·변경하거나 Google 계정을 연결할 때 사용합니다. Resend를 통한 트랜잭션 메일 발송은 resend-email을 사용합니다."
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "google-workspace",
-    "version": "0.4.8"
+    "version": "0.4.9"
   },
   "descriptionSource": "skill-frontmatter"
 }

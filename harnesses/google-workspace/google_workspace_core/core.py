@@ -10,7 +10,7 @@ from .mime import compose_message
 from .security import atomic_write,digest,redact,safe_path,append_audit,canonical
 from .transport import Transport,ScriptedTransport,HTTPError,retry_request
 from .validation import validate,ValidationError
-from .scopes import enforce,required_scopes
+from .scopes import enforce,missing_scopes,required_scopes
 from .state import issue_preview,consume_preview,idempotency_lookup,idempotency_store,bind_token,unbind_token,token_context,transfer_load,transfer_store
 from .bindings import (BindingError,binding_root,ensure_root,list_bindings,normalize_alias,resolve_binding,
  plan_import,import_binding,plan_rename,rename_binding,plan_remove,remove_binding,
@@ -245,6 +245,8 @@ def run(command,payload):
    if provider.resolved_alias and account is None:account=provider.resolved_alias;out["account"]={"alias":account}
    if explicit_account is None and explicit_path is None and environment_account:out["warnings"].append({"code":"DEPRECATED_ENV_SELECTOR","message":"GOOGLE_WORKSPACE_ACCOUNT is deprecated; pass account explicitly"})
   needed=enforce(command,meta.get("scopes",[]),safety)
+  likely=missing_scopes(command,meta.get("scopes",[]),safety)
+  if likely:out["warnings"].append({"code":"SCOPE_MAY_BE_MISSING","message":"the credential may lack "+", ".join(likely)+"; sent anyway, Google decides"})
  except AuthError as e:return fail(command,payload,e.code,str(e),account=account,details=e.details)
  except PermissionError as e:return fail(command,payload,"INSUFFICIENT_SCOPE",str(e),account=account)
  try:validate(payload,None,command,semantic=True)

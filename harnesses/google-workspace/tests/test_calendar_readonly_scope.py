@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import mock
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from google_workspace_core.scopes import enforce
+from google_workspace_core.scopes import enforce,missing_scopes
 from google_workspace_core.core import SCOPES
 from google_workspace_core import core
 import google_workspace
@@ -44,30 +44,30 @@ class CalendarReadonlyScopeTests(unittest.TestCase):
  def test_calendar_readonly_allows_doc_confirmed_reads(self):
   for c in RO_ALLOWED:
    with self.subTest(command=c):
-    self.assertTrue(enforce(c,[CAL_RO]))
+    self.assertEqual(missing_scopes(c,[CAL_RO]),[])
 
  def test_calendar_readonly_denies_writes_and_acl_list(self):
   for c in RO_DENIED:
    with self.subTest(command=c):
-    with self.assertRaises(PermissionError):enforce(c,[CAL_RO])
+    self.assertTrue(missing_scopes(c,[CAL_RO]))
 
  def test_full_calendar_scope_unchanged(self):
   for c in RO_ALLOWED+RO_DENIED:
    with self.subTest(command=c):
-    self.assertTrue(enforce(c,[CAL]))
+    self.assertEqual(missing_scopes(c,[CAL]),[])
 
  def test_calendar_events_scope_unchanged(self):
   for c in ('calendar.read','calendar.events.list','calendar.events.get','calendar.events.instances')+EVENT_WRITES:
    with self.subTest(command=c):
-    self.assertTrue(enforce(c,[CAL_EVENTS]))
+    self.assertEqual(missing_scopes(c,[CAL_EVENTS]),[])
   for c in ('calendar.calendarList.list','calendar.acl.list','calendar.freebusy.query'):
    with self.subTest(command=c):
-    with self.assertRaises(PermissionError):enforce(c,[CAL_EVENTS])
+    self.assertTrue(missing_scopes(c,[CAL_EVENTS]))
 
 class ColorsGetScopeTests(unittest.TestCase):
  # https://developers.google.com/workspace/calendar/api/v3/reference/colors/get
  def test_settings_readonly_alone_is_denied(self):
-  with self.assertRaises(PermissionError):enforce('calendar.colors.get',[CAL_SETTINGS])
+  self.assertTrue(missing_scopes('calendar.colors.get',[CAL_SETTINGS]))
 
  def test_doc_listed_scopes_are_allowed(self):
   for s in (CAL_RO,CAL_LIST_RO,CAL_LIST,CAL):
@@ -75,12 +75,12 @@ class ColorsGetScopeTests(unittest.TestCase):
     self.assertEqual(enforce('calendar.colors.get',[s]),[CAL_LIST_RO])
 
  def test_calendar_events_still_denied(self):
-  with self.assertRaises(PermissionError):enforce('calendar.colors.get',[CAL_EVENTS])
+  self.assertTrue(missing_scopes('calendar.colors.get',[CAL_EVENTS]))
 
  def test_settings_commands_still_accept_settings_readonly(self):
   for c in ('calendar.settings.list','calendar.settings.get'):
    with self.subTest(command=c):
-    self.assertTrue(enforce(c,[CAL_SETTINGS]))
+    self.assertEqual(missing_scopes(c,[CAL_SETTINGS]),[])
 
 class AclScopeTests(unittest.TestCase):
  # acl.get accepts calendar.readonly; acl.list does not:
@@ -92,7 +92,7 @@ class AclScopeTests(unittest.TestCase):
  def test_acl_list_and_writes_denied_with_calendar_readonly(self):
   for c in ('calendar.acl.list',)+ACL_WRITES:
    with self.subTest(command=c):
-    with self.assertRaises(PermissionError):enforce(c,[CAL_RO])
+    self.assertTrue(missing_scopes(c,[CAL_RO]))
 
  def test_acl_reads_allowed_with_acl_and_full_scopes(self):
   for s in (CAL_ACL_RO,CAL_ACL,CAL):
@@ -134,19 +134,21 @@ class HarnessPathScopeTests(unittest.TestCase):
   self.assertEqual(self.seen,['calendar.acl.get'])
   self.assertTrue(out['ok'],out)
 
- def test_acl_list_rejected_with_calendar_readonly(self):
+ def test_acl_list_sent_with_warning_under_calendar_readonly(self):
   out=self.cli('calendar.acl.list',[CAL_RO],{'calendarId':'primary'})
   self.assertEqual(self.seen,['calendar.acl.list'])
-  self.assertEqual(out['error']['code'],'INSUFFICIENT_SCOPE',out)
+  self.assertTrue(out['ok'],out)   # never refused locally: Google decides
+  self.assertIn('SCOPE_MAY_BE_MISSING',[w['code'] for w in out['warnings']])
 
  def test_colors_get_passes_gate_with_calendar_readonly(self):
   out=self.cli('calendar.colors.get',[CAL_RO])
   self.assertEqual(self.seen,['calendar.colors.get'])
   self.assertTrue(out['ok'],out)
 
- def test_colors_get_rejected_with_settings_readonly(self):
+ def test_colors_get_sent_with_warning_under_settings_readonly(self):
   out=self.cli('calendar.colors.get',[CAL_SETTINGS])
   self.assertEqual(self.seen,['calendar.colors.get'])
-  self.assertEqual(out['error']['code'],'INSUFFICIENT_SCOPE',out)
+  self.assertTrue(out['ok'],out)
+  self.assertIn('SCOPE_MAY_BE_MISSING',[w['code'] for w in out['warnings']])
 
 if __name__=='__main__':unittest.main()
