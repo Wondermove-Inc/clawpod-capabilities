@@ -189,6 +189,20 @@ class HostTests(HarnessCase):
         self.assertGreaterEqual(payload["data"]["summary"]["critical"], 2)
         self.assertTrue(any("ports:" in note for note in payload["data"]["evidence"]["notes"]))
 
+    def test_triage_host_without_systemd_is_degraded_not_healthy(self) -> None:
+        (self.tool_root / "state.json").write_text(json.dumps({"calls": [], "noSystemd": True}))
+        payload, code = self.run_cli("triage.host")
+        self.assertEqual(code, 0)
+        sections = payload["data"]["sections"]
+        self.assertEqual(sections["services"]["error"]["code"], "SYSTEMD_UNAVAILABLE")
+        self.assertEqual(sections["journalErrors"]["error"]["code"], "JOURNAL_UNAVAILABLE")
+        self.assertEqual(payload["data"]["summary"]["unchecked"], ["services", "journalErrors"])
+        # The fake disk is full, so findings exist; with no findings the same gaps must read as degraded, not healthy.
+        self.assertEqual(module.summarize_findings([], sections), {"critical": 0, "warning": 0, "healthy": None, "status": "degraded", "unchecked": ["services", "journalErrors"]})
+        payload, code = self.run_cli("host.journal")
+        self.assertEqual(payload["error"]["code"], "JOURNAL_UNAVAILABLE")
+        self.assertEqual(code, module.EXIT["unavailable"])
+
 
 class NetworkAndSecurityTests(HarnessCase):
     def test_ports_report_exposure(self) -> None:

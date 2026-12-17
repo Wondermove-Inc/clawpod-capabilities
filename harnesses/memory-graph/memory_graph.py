@@ -34,7 +34,7 @@ semantic_v11 = importlib.util.module_from_spec(_SEMANTIC_V11_SPEC)
 _SEMANTIC_V11_SPEC.loader.exec_module(semantic_v11)
 
 SCHEMA_VERSION = 6
-CONTRACT_VERSION = "0.11.9"
+CONTRACT_VERSION = "0.11.10"
 SEMANTIC_CONTRACT_VERSION = "1.0.0"
 INFERENCE_CONTRACT_VERSION = "0.7"
 INFERENCE_SCHEMA_VERSION = "memory-graph-inference-candidates/v1"
@@ -1701,7 +1701,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "semantic-export-html":
             output_root=Path(args.output_root).resolve(); target=safe_output_resolve(output_root,args.output)
             if target.is_symlink() or (target.exists() and not target.is_file()): raise InputError("invalid_output_path","Output must be a regular non-symlink file")
-            data=semantic_v11.export_html(load_semantic_bundle(args.input,root),target,{"error":InputError},args.include_candidates)
+            # The panel shows the live claim sentence only when its content hash still matches.
+            claims={c["content_hash"]:{"text":c.get("claim",c.get("value")),"date":c.get("updated_at") or c.get("updated") or c.get("created_at")} for c in inspect_workspace(root)["claims"]} if (root/"memory").is_dir() else None
+            data=semantic_v11.export_html(load_semantic_bundle(args.input,root),target,{"error":InputError},args.include_candidates,claims)
         elif args.command.startswith("semantic-decision"):
             modes={"semantic-decisions-by-person":"by-person","semantic-decision-why":"why","semantic-decision-impacts":"impacts","semantic-decision-evidence":"evidence"}
             data=semantic_v11.decision_lookup(load_semantic_bundle(args.input,root),modes[args.command],{"error":InputError},args.person_id,args.decision_id,args.limit)

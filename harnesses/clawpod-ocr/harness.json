@@ -4,7 +4,7 @@
   "name": "clawpod-ocr",
   "title": "ClawPod OCR",
   "description": "Use when the user wants text extracted from a scanned PDF, photo, or screenshot in Korean or English, or OCR results exported as text, a searchable PDF, or a comparison DOCX. For PDFs that already contain text use pdf.",
-  "version": "0.3.8",
+  "version": "0.4.0",
   "entrypoint": "./clawpod_ocr.py",
   "packageRoot": ".",
   "execution": {

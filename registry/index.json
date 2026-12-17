@@ -233,7 +233,7 @@
     {
       "id": "clawpod-ocr",
       "type": "skill",
-      "version": "0.3.8",
+      "version": "0.4.0",
       "description": "Use when the user wants text extracted from a scanned PDF, photo, or screenshot in Korean or English, or OCR results exported as text, a searchable PDF, or a comparison DOCX. For PDFs that already contain text use pdf.",
       "path": "skills/clawpod-ocr",
       "compatibility": {
@@ -246,7 +246,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d987486e69609fc9e893aff055bf4e7140af7c1a14cfbd76857011c560b35870"
+          "sha256": "e0b1221f1940d55c5bb472b8950db395b964d30a9607482e12885695563c590f"
+        },
+        {
+          "path": "examples/budget-merged-header.json",
+          "sha256": "18bddf9f83537527fff0a59bbd9a908fa95445187ca958c0ed2462d710b42bb1"
         },
         {
           "path": "references/errors-and-recovery.md",
@@ -258,11 +262,23 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "7febc580cbb1a731c8283c90f7aca5d9bffa7ae2016c8183f8c3e40d5f5c4ba8"
+          "sha256": "dd6a5b29bd85b2dfbe6d4626b9e16092a2b542ad018e149a5e2e49c48e1f8618"
         },
         {
           "path": "references/safety-and-privacy.md",
           "sha256": "8cc51c4f269ef390e722f6cfad1d93358533551b22b4a8a84341812ba8dcd3f6"
+        },
+        {
+          "path": "references/table-to-word.md",
+          "sha256": "83cc7e8c871fe3ac62fe0dd48f5336026b37cb48396381a3695f69ad045ff724"
+        },
+        {
+          "path": "scripts/table_cells_opencv.py",
+          "sha256": "a13dd9f8168e0c2920c4539f41647fec2ec61bea973ca9888e8d5090e0f817b7"
+        },
+        {
+          "path": "scripts/table_to_docx.py",
+          "sha256": "13ff24ced94187ffa8556bf9efb3d938ec0c7cc98ce2b806b09730d0d7b91363"
         }
       ],
       "descriptionI18n": {
@@ -271,7 +287,7 @@
       },
       "linkedHarness": {
         "id": "clawpod-ocr",
-        "version": "0.3.8"
+        "version": "0.4.0"
       }
     },
     {
@@ -1961,7 +1977,7 @@
     {
       "id": "memory-graph",
       "type": "skill",
-      "version": "0.11.9",
+      "version": "0.11.10",
       "description": "Use when a question needs connected history across memories: why a decision was made, who was involved, what it caused, or how projects and events relate over time. For a single remembered fact use Memory Search.",
       "path": "skills/memory-graph",
       "compatibility": {
@@ -1974,7 +1990,31 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d2c0afe3cc851e696bfbe4638e6b665307993815d81825ab4be15b956402d0d1"
+          "sha256": "2c438bbcb2c29b233ca814fa822a110999f4f4da64b71a48f8ace21a49b9c4ea"
+        },
+        {
+          "path": "examples/memory/topic-decisions.md",
+          "sha256": "0ef9403ccc45ae857c4ca182952c6feccab2f90b38732742a4c2b4cf626fe091"
+        },
+        {
+          "path": "examples/spec-ko.json",
+          "sha256": "9551cc986e033c9ff156245aff4cf032cf8ed5ffbcf2b34334ec25fe9917f802"
+        },
+        {
+          "path": "references/advanced.md",
+          "sha256": "a1227e566ef64fa6974937600966f5a70c8f70dd3ddc2aae45f3c5505f92bdae"
+        },
+        {
+          "path": "references/authoring-ko.md",
+          "sha256": "db4a3a86b1add8eca6f91db37ff07b0d4980e56ccf55859b2e63ac7385c706b1"
+        },
+        {
+          "path": "references/changelog.md",
+          "sha256": "4d905cc6bd5077620d84763255c6a77d5387edfd6ffb203a92373c2fccd49120"
+        },
+        {
+          "path": "scripts/build_proposals.py",
+          "sha256": "fab7eed2b717b8daf47ce7a26329a70d2f74f5b9faa4ef782e7a990034c7f5af"
         }
       ],
       "descriptionI18n": {
@@ -1983,7 +2023,7 @@
       },
       "linkedHarness": {
         "id": "memory-graph",
-        "version": "0.11.9"
+        "version": "0.11.10"
       }
     },
     {
@@ -2065,7 +2105,7 @@
     {
       "id": "ops-troubleshooting",
       "type": "skill",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
       "path": "skills/ops-troubleshooting",
       "compatibility": {
@@ -2078,7 +2118,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f6701a0d1453fef9b10d03f72f251c541943a8d362aad0b560a032eedef0aad8"
+          "sha256": "a32fd7fd43935c7b2cef73208577683e7b270c69dfb48b5d83cf7af01d032b60"
         },
         {
           "path": "references/method.md",
@@ -2109,8 +2149,16 @@
           "sha256": "271828bf8af50206511a20c1caf4343d0154c51e12aef50e77551b6edfeb15c0"
         },
         {
+          "path": "references/report-example-ko.md",
+          "sha256": "b7fe6e4b9aca3b73b653d19c74e90f9b82390009f199772082cf385ca5b3d3c2"
+        },
+        {
           "path": "references/reporting.md",
-          "sha256": "d7622b3ba1843188790bf4a120063c7725bb237af2d121302ac2a89104650bf8"
+          "sha256": "1d6292a11851fafa627ed1480a82977831f6adfdfa7028d94c19262162a7bc5d"
+        },
+        {
+          "path": "references/running-on-node.md",
+          "sha256": "b94b5420fcc9f63aef93b1e24921ee5788a47121298189075d096c9f948354b2"
         }
       ],
       "descriptionI18n": {
@@ -2119,7 +2167,7 @@
       },
       "linkedHarness": {
         "id": "ops-troubleshooting",
-        "version": "0.1.4"
+        "version": "0.1.5"
       }
     },
     {
@@ -2469,7 +2517,7 @@
     {
       "id": "soc-event-correlation",
       "type": "skill",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Use when security alerts or logs from several devices need triage and correlation into one incident with an attack story (MITRE ATT&CK) and response steps. For host or service outages use ops-troubleshooting.",
       "path": "skills/soc-event-correlation",
       "compatibility": {
@@ -2482,11 +2530,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "17aa2172c47ff6124f75d7226bda011e8275799857b766b08697a26cd9824ce8"
+          "sha256": "e8f236ed2f18ec933dac1671c7bc1ff5830620837605eeaa175c215accea94db"
         },
         {
           "path": "references/data-access.md",
           "sha256": "9d5df131750b1e682fe218d009a65b11ec8d91539d239a4a857fa909ee2ea1ef"
+        },
+        {
+          "path": "references/incident-report-template.md",
+          "sha256": "23fcb63cd0f867a4eb8e158b3eb735196d18892b1e10d36ec57499b0421e32b0"
         },
         {
           "path": "references/worked-example.md",
@@ -2557,7 +2609,7 @@
     {
       "id": "verified-research",
       "type": "skill",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "description": "Use when factual claims need sources, citations, cross-checking, or contradiction handling, or a research answer must be evidence-backed. For YouTube videos use youtube-evidence-analysis.",
       "path": "skills/verified-research",
       "compatibility": {
@@ -2570,15 +2622,19 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c6bc53372e28ad95266b3fc1569c9c61d15cb1c44f238265283d10a06e176d26"
+          "sha256": "a669597deffc308e0c5423b700f98f8cf9b4f91ad77526203c8a91e5d6932886"
         },
         {
           "path": "references/harness-operations.md",
-          "sha256": "b218154e3952b9123cb997ace42144a88201c41a6af02083f244c21468f1f84f"
+          "sha256": "8624d5d4cf53e7972d6076759d8e8d093cf7bb7cdd601f7199f7a84fb0bb51e6"
         },
         {
           "path": "references/onboarding.md",
           "sha256": "448e72aedfc764f9a11638fb6be83e4d198ba37e3d4dd32d1fa319bcbc3adf38"
+        },
+        {
+          "path": "references/report-template.md",
+          "sha256": "08531286352a8d9f173db3f0045486031b016dcb88ea41039ac690be2cad25ba"
         },
         {
           "path": "references/research-policy.md",
@@ -2595,7 +2651,7 @@
       },
       "linkedHarness": {
         "id": "verified-research",
-        "version": "0.1.10"
+        "version": "0.1.11"
       }
     },
     {
@@ -2893,7 +2949,7 @@
     {
       "id": "youtube-evidence-analysis",
       "type": "skill",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "description": "Use when the user shares a YouTube link or transcript and wants it normalized, quoted with timestamps, or its description links extracted. It cannot watch videos; to check claims use verified-research.",
       "path": "skills/youtube-evidence-analysis",
       "compatibility": {
@@ -2906,11 +2962,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "b2b6f0e9d1ebd0d585b22c2ffd478815ef7313462c726bcefe2e113a0fa9b784"
+          "sha256": "f24b3fa49e7f4d55626c68d52e1b0395991d6bf96a82630a68aa8ad6877237b1"
         },
         {
           "path": "references/operations.md",
-          "sha256": "a1a6e633a452076e00ebca47eb653709fc5cbb648ea6ceab2b39460c6352b35b"
+          "sha256": "8a08c910d89f77fd51eef7c21183aefb8cbb4843095cf3317fbff630314e1863"
+        },
+        {
+          "path": "references/report-example.md",
+          "sha256": "b19b8459869fe69af82b94e543755c82b6eb64ac173f317e4af1e09c0b007aee"
         }
       ],
       "descriptionI18n": {
@@ -2919,7 +2979,7 @@
       },
       "linkedHarness": {
         "id": "youtube-evidence-analysis",
-        "version": "0.1.7"
+        "version": "0.1.8"
       }
     },
     {
@@ -3241,7 +3301,7 @@
     {
       "id": "clawpod-ocr",
       "type": "harness",
-      "version": "0.3.8",
+      "version": "0.4.0",
       "description": "Bounded local Korean and English OCR with enterprise comparison DOCX reports and optional guarded Ollama correction.",
       "path": "harnesses/clawpod-ocr",
       "compatibility": {
@@ -3254,15 +3314,15 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "dfafec61cc1cf852cda69e5435451b00f1b7c3bccd73db51ddb2c403c97a47bb"
+          "sha256": "e63267948b60d2be32ba2502231f856818361978cd7082feea2429b26a77d061"
         },
         {
           "path": "TEST.md",
-          "sha256": "ea740049d4a35cce85be4f6e9f4bf5c532d64f2de3260d484043e84411bdcbff"
+          "sha256": "0bad48b4e0f8364fdaf52b18888b27ea15d54b1ebace0296134a32802c3dcf45"
         },
         {
           "path": "clawpod_ocr.py",
-          "sha256": "80e4d38bb1ab9de933571242dff3058848d5491fc6d34607538cdb2ca902409f"
+          "sha256": "d257e3f50a3e247dc04435fb6b0d63eed81238d1415dea9a157aa2c753cc1cc8"
         },
         {
           "path": "command_contracts.json",
@@ -3270,19 +3330,11 @@
         },
         {
           "path": "harness.json",
-          "sha256": "cd4ff0cf65510764f56e38edbed64b253d80fbd799e30a07cee6e9c8db572a4d"
-        },
-        {
-          "path": "templates/enterprise-comparison-template.docx",
-          "sha256": "a3ed1cfa7ed6e1929d6686159b6bd7fdacd2ea2cf055026ebac3a768b98d88d3"
-        },
-        {
-          "path": "templates/enterprise-comparison-template.html",
-          "sha256": "f4b011df18d46f631e9e336482f22dc6698e6ccde71d21adbde8ee546ef12f77"
+          "sha256": "22386acbbfd401c98f9fe9a6e9fe1969118a425afd9d38f4bdb1e8114528dc37"
         },
         {
           "path": "test_clawpod_ocr.py",
-          "sha256": "73c7ae931b9cc724a8b016b581a7b28008553a65ca44aae4c2d2088b54f46fba"
+          "sha256": "10ba81bc69c7827a30651f6a98fe3ecaa81c681d252975301ac175592f76be92"
         }
       ],
       "descriptionI18n": {
@@ -3565,7 +3617,7 @@
     {
       "id": "memory-graph",
       "type": "harness",
-      "version": "0.11.9",
+      "version": "0.11.10",
       "description": "Deterministically export validated inert candidates or approved causal snapshots as fully offline interactive SVG node-link HTML.",
       "path": "harnesses/memory-graph",
       "compatibility": {
@@ -3578,7 +3630,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "ab7c2e0876ce1407999ed2299391c6eff05238aaf5d9b74c3584f0648345c13c"
+          "sha256": "02c4dcd307345b461934e7126538175f8f80598586a8722ae12880a2ae67cb0d"
         },
         {
           "path": "agent_authoring_driver.py",
@@ -3586,11 +3638,11 @@
         },
         {
           "path": "harness.json",
-          "sha256": "8fa96210738556e34f51979bc5b22a76c29c5e29c6449b24a60e55f7ff5aa017"
+          "sha256": "41e762a218ecc3fe61716855ea7aa4df33960e7a73a33b9fdcefa9a9c1f835f1"
         },
         {
           "path": "memory_graph.py",
-          "sha256": "df312f4b95ef8281580fa1eb190e881e25aaa3be17f0f9ebd83d9796d560469e"
+          "sha256": "1233e52d349fb4fc4fe30398b3cff46268ede69300f08bfb25a3334d1a44aa3f"
         },
         {
           "path": "ontology.py",
@@ -3614,7 +3666,7 @@
         },
         {
           "path": "semantic_v11.py",
-          "sha256": "238dcf90b3101a92f9a763ebe58caee63c5dd4a9408b1ff3c2acfd20b1e55904"
+          "sha256": "b656cbb6f322dd661dca872b92e8a5d98ddb48b634e3e5b74606dbce60fbb934"
         }
       ],
       "descriptionI18n": {
@@ -3705,7 +3757,7 @@
     {
       "id": "ops-troubleshooting",
       "type": "harness",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
       "path": "harnesses/ops-troubleshooting",
       "compatibility": {
@@ -3718,19 +3770,19 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "19ef434847deda3a2664ea27c81a5c5e7d571a9ebc6a45475668da852fcfb058"
+          "sha256": "a0d956fb6c86dfd81defc9bd06f50adc26b191d545b60df8dadff3f59f9387ab"
         },
         {
           "path": "TEST.md",
-          "sha256": "69b8fe3b1e44aa31e78d121a0409ef4bd0c9b1eb3125b51b92caa86f60584e17"
+          "sha256": "0e20e82aa3c0e0ec95f76436b97c910f4a6e9e431a01d026d766069cd98b3c6b"
         },
         {
           "path": "harness.json",
-          "sha256": "80ca0e05ffd8b70a669d6ef37b32057cf33a3743d381806a2f9c9ec615fe7ee3"
+          "sha256": "b3e1ef7cafa1e18e85c1a5a459f67efc82a6c09d7e837157005a9779569c53b7"
         },
         {
           "path": "ops_troubleshooting.py",
-          "sha256": "893b69410db2b03873eb887fc681f653f08e1f3b15fdbff8907cba58a20bb18b"
+          "sha256": "b4bc22c502fc335c3627bce7a0e31a1b9abde4b8f578a8e3edba24c9f78f856f"
         },
         {
           "path": "scripts/generate_manifest.py",
@@ -3821,7 +3873,7 @@
     {
       "id": "verified-research",
       "type": "harness",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "description": "Capture, normalize, hash, bundle, inspect, and validate bounded public research evidence deterministically.",
       "path": "harnesses/verified-research",
       "compatibility": {
@@ -3834,7 +3886,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "7d1a959deab5f539a4a4d1419896382a6f8c5545a1be3bfd14022f4de51415a9"
+          "sha256": "fe5b0c5b59099d4127e2f72f0d86c1a0a68192e17f2bfb8ae06f4cf29ef0ee00"
         },
         {
           "path": "TEST.md",
@@ -3846,15 +3898,15 @@
         },
         {
           "path": "harness.json",
-          "sha256": "29e3b9940db42328e79916c782ec632efa4add831a7735b319dda98133f6b8f9"
+          "sha256": "5adf7b9dc9f4b5ca612e4bd118511bb9ae6ffa0aa0fd2d1e0bfeb2a3056b20ae"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "c6857acbfe77e8ad5c9612c09b50516641a00f87449440981e54704ce27176e2"
+          "sha256": "27b32ae6d99eeb1ef8182fe3152774ea11b7b707ab575fb3bfa04ab33534ee1e"
         },
         {
           "path": "verified_research.py",
-          "sha256": "b3ce9f344ac29d364924d8599511496f517f147048ae70e62d182737b0209df9"
+          "sha256": "38a799bf887121356b08fbf64685f63a1bf432ffd59f0b371205564b4a200f0c"
         }
       ],
       "descriptionI18n": {
@@ -3865,7 +3917,7 @@
     {
       "id": "youtube-evidence-analysis",
       "type": "harness",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "description": "Normalize YouTube references, import explicit transcripts, extract safe links, and validate timestamped evidence deterministically.",
       "path": "harnesses/youtube-evidence-analysis",
       "compatibility": {
@@ -3886,19 +3938,19 @@
         },
         {
           "path": "command_contracts.json",
-          "sha256": "26b3039073469318b3c62dd213970e9012c76a2f5f1f4a48d192cb5947b6ae93"
+          "sha256": "c518e8a8c1a9b67d1793e65a0008e66ba0d0009fde1ae778f0b2e9a71ba9c431"
         },
         {
           "path": "harness.json",
-          "sha256": "c4e5f54e6e49268c4c13096940b49f7e5356b381ad4b53f64997ca5fd68d859c"
+          "sha256": "a1c10b63a9999ce5bec44ea8b8f3ff3960e2d08016ce73493f8ccbe879355a12"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "c732448179695a12318e85c97ad78111d06c69ddf2f2180c682bb78838ee7ce5"
+          "sha256": "f0aee121eb4b52539130ca3e672f669e6d10a01be415ac5ad920ec03147b0609"
         },
         {
           "path": "youtube_evidence_analysis.py",
-          "sha256": "65331d9ed97b3414f361164080d74d2e8c34ce38173222cf35af498816bfe045"
+          "sha256": "66c410ea62358840cb3883ca6e053b5fc30a69a4ee0d21e1acb5363edf709103"
         }
       ],
       "descriptionI18n": {

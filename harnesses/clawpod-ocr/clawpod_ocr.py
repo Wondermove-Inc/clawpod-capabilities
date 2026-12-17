@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, base64, hashlib, html, json, os, re, secrets, shutil, signal, stat, struct, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile, zlib
 from pathlib import Path
 
-VERSION="0.3.8"; SCHEMA=1; MAX_FILE=64*1024*1024; MAX_PAGES=200; MAX_PIXELS=40_000_000; MAX_HTTP=2*1024*1024; MAX_IMAGE_TRANSFER=8*1024*1024; MAX_REPORT_JOBS=50; MAX_REPORT_SOURCE_BYTES=256*1024*1024
+VERSION="0.4.0"; SCHEMA=1; MAX_FILE=64*1024*1024; MAX_PAGES=200; MAX_PIXELS=40_000_000; MAX_HTTP=2*1024*1024; MAX_IMAGE_TRANSFER=8*1024*1024; MAX_REPORT_JOBS=50; MAX_REPORT_SOURCE_BYTES=256*1024*1024; COVERAGE_MIN=0.8
 CHILDREN={}
 
 def out(cmd,data=None,effects=None,err=None):
@@ -63,16 +63,6 @@ def report_image(jd):
  if p.suffix.lower() in {".ppm",".pgm"}:return "png",png_from_ppm(p)
  return ("jpeg" if p.suffix.lower() in {".jpg",".jpeg"} else "png"),p.read_bytes()
 
-PRESENTATION_LABELS=(
- "제휴 브랜드","차량 번호","운행 시간","운행 요금","결제 금액","결제 수단","결제 일시",
- "운행 정보","호출 옵션","택시 정보","요금 정보","고객 지원","출발","도착","상호","기사명","통행료",
-)
-PRESENTATION_SECTIONS={"운행 정보","택시 정보","요금 정보","고객 지원"}
-
-def _label_pattern(label):
- """Allow OCR-inserted horizontal whitespace inside Korean labels without rewriting it."""
- return r"[ \t]*".join(re.escape(ch) for ch in label)
-
 def _generic_chunks(line,max_chars=180):
  """Insert presentation boundaries only; every non-whitespace token remains unchanged."""
  line=line.strip()
@@ -93,32 +83,12 @@ def _generic_chunks(line,max_chars=180):
 def presentation_lines(raw):
  """Segment OCR for reading while preserving token content and sequence modulo whitespace."""
  text=str(raw or "").replace("\r\n","\n").replace("\r","\n");rows=[];blank=False
- labels=sorted(PRESENTATION_LABELS,key=len,reverse=True)
- label_re=re.compile("|".join(f"(?P<L{i}>{_label_pattern(label)})" for i,label in enumerate(labels)));seen_sections=set()
  for original in text.split("\n"):
   stripped=original.strip()
   if not stripped:
    if rows and not blank:rows.append(("blank",None,None))
    blank=True;continue
   blank=False
-  matches=[]
-  for candidate in label_re.finditer(stripped):
-   canonical=labels[int(candidate.lastgroup[1:])]
-   if canonical in PRESENTATION_SECTIONS and canonical in seen_sections:continue
-   matches.append(candidate)
-   if canonical in PRESENTATION_SECTIONS:seen_sections.add(canonical)
-  # A recognized label is a conservative boundary anchor. Text before the first
-  # anchor remains ordinary reading text; each value ends at the next anchor.
-  if matches:
-   prefix=stripped[:matches[0].start()].strip()
-   for chunk in _generic_chunks(prefix):rows.append(("line",chunk,None))
-   for i,m in enumerate(matches):
-    canonical=labels[int(m.lastgroup[1:])];label_text=m.group(0);value_start=m.end()
-    if value_start<len(stripped) and stripped[value_start]==":":label_text+=":";value_start+=1
-    value=stripped[value_start:matches[i+1].start() if i+1<len(matches) else len(stripped)].strip()
-    kind="section" if canonical in PRESENTATION_SECTIONS else "kv"
-    rows.append((kind,label_text,value))
-   continue
   m=re.fullmatch(r"([^:\t]{1,40}?)\s*:\s*(\S(?:.*\S)?)",stripped)
   if not m:m=re.fullmatch(r"([^:\t]{1,32}?)[ \t]{2,}(\S(?:.*\S)?)",stripped)
   if m and m.group(1).strip() and m.group(2).strip():
@@ -129,55 +99,59 @@ def presentation_lines(raw):
  while rows and rows[-1][0]=="blank":rows.pop()
  return rows
 
+REASON_KO={"low-confidence":"신뢰도가 기준보다 낮음","low-coverage":"사진 일부를 읽지 못함(판독 범위 낮음)","coverage-unknown":"판독 범위를 확인할 수 없음","no-pages":"인식된 쪽 없음"}
 def create_docx(path,records,document_id,generated,security_label):
  ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"'
- def p(text="",style=None,bold=False,color=None):
-  ps=f'<w:pStyle w:val="{style}"/>' if style else "";rp=("<w:b/>" if bold else "")+(f'<w:color w:val="{color}"/>' if color else "")
-  return f'<w:p><w:pPr>{ps}</w:pPr><w:r><w:rPr>{rp}</w:rPr><w:t xml:space="preserve">{xml_text(text)}</w:t></w:r></w:p>'
+ def p(text="",style=None,bold=False,color=None,size=None):
+  ps=f'<w:pStyle w:val="{style}"/>' if style else "";rp=("<w:b/>" if bold else "")+(f'<w:color w:val="{color}"/>' if color else "")+(f'<w:sz w:val="{size}"/>' if size else "")
+  runs='<w:br/>'.join(f'<w:t xml:space="preserve">{xml_text(x)}</w:t>' for x in str(text).split("\n"))
+  return f'<w:p><w:pPr>{ps}</w:pPr><w:r><w:rPr>{rp}</w:rPr>{runs}</w:r></w:p>'
  def pagebreak():return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
- def table(rows):
-  def cell(x,b=False,width=4500):return f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/></w:tcPr>{p(x,bold=b)}</w:tc>'
-  return '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="B8CCE4"/><w:left w:val="single" w:sz="4" w:color="B8CCE4"/><w:bottom w:val="single" w:sz="4" w:color="B8CCE4"/><w:right w:val="single" w:sz="4" w:color="B8CCE4"/><w:insideH w:val="single" w:sz="4" w:color="D9E2F3"/><w:insideV w:val="single" w:sz="4" w:color="D9E2F3"/></w:tblBorders></w:tblPr>'+''.join(f'<w:tr>{cell(a,True,2400)}{cell(b,False,6600)}</w:tr>' for a,b in rows)+'</w:tbl>'
+ def table(rows,widths,header=False):
+  def cell(x,w,b,shade):return f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shade}</w:tcPr>{p(x,bold=b)}</w:tc>'
+  head='<w:shd w:val="clear" w:color="auto" w:fill="E7ECF3"/>'
+  grid="".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
+  body="".join('<w:tr>'+("<w:trPr><w:tblHeader/></w:trPr>" if header and i==0 else "")+"".join(cell(x,w,(header and i==0) or (not header and j==0),head if (header and i==0) or (not header and j==0) else "") for j,(x,w) in enumerate(zip(r,widths)))+'</w:tr>' for i,r in enumerate(rows))
+  return f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths)}" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="A6B4C8"/><w:left w:val="single" w:sz="4" w:color="A6B4C8"/><w:bottom w:val="single" w:sz="4" w:color="A6B4C8"/><w:right w:val="single" w:sz="4" w:color="A6B4C8"/><w:insideH w:val="single" w:sz="4" w:color="A6B4C8"/><w:insideV w:val="single" w:sz="4" w:color="A6B4C8"/></w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>{grid}</w:tblGrid>{body}</w:tbl>'
  def reading(raw):
   result="";pending=[]
   def flush():
    nonlocal result,pending
-   if pending:result+=table(pending);pending=[]
+   if pending:result+=table(pending,[2600,7038]);pending=[]
   for kind,a,b in presentation_lines(raw):
    if kind=="kv":pending.append((a,b or ""))
-   elif kind=="section":
-    flush();result+=p(a,"Heading3")
-    if b:
-     for chunk in _generic_chunks(b):result+=p(chunk)
    else:flush();result+=p("" if kind=="blank" else a)
-  flush();return result or p("[인식된 텍스트 없음]")
+  flush();return result or p("[인식된 텍스트 없음]",color="C00000")
  def picture(rid,n,w,h):
-  maxcx,maxcy=5486400,5943600;scale=min(maxcx/(w*9525),maxcy/(h*9525),1);cx,cy=int(w*9525*scale),int(h*9525*scale)
-  return f'<w:p><w:r><w:drawing><wp:inline><wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{n}" name="Source image {n}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="{n}" name="source-{n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
- review=sum(1 for r in records if r["review"]);body=p("OCR ENTERPRISE REPORT","Title")+p("Reader-first document verification package",bold=True,color="365F91")+table([("Document ID",document_id),("Generated",generated),("Security label",security_label)])+p("1. Executive information","Heading1")
- body+=p(f"Files: {len(records)} | Passed QA: {len(records)-review} | Review required: {review}")+p("2. Review-needed highlights","Heading1")
- flagged=[f"{r['filename']}: confidence {r['confidence']:.1%}; validation {r['validation']}" for r in records if r["review"] or r["validation"]!="valid"]
- body+=p("No automated review flags. Confirm against source evidence before consequential use." if not flagged else "\n".join(flagged),bold=bool(flagged),color="C00000" if flagged else None)+p("3. File index","Heading1")
- body+=table([("File","QA / confidence")]+[(f"{i}. {r['filename']}",f"{r['qa']} / {r['confidence']:.1%}") for i,r in enumerate(records,1)])
+  maxcx,maxcy=6120000,6400000;scale=min(maxcx/(w*9525),maxcy/(h*9525));cx,cy=int(w*9525*scale),int(h*9525*scale)
+  return f'<w:p><w:r><w:drawing><wp:inline><wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{n}" name="원본 {n}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="{n}" name="source-{n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
+ pct=lambda v:"확인 불가" if v is None else f"{v:.0%}"
+ review=sum(1 for r in records if r["qa"]!="통과");body=p("OCR 결과 보고서","Title")+p(f"문서 ID {document_id} · 생성 {generated} · 보안 등급 {security_label}",color="59636E",size=18)
+ body+=p("요약","Heading1")+p(f"파일 {len(records)}개 · 통과 {len(records)-review}개 · 검토 필요 {review}개")
+ flagged=[f"{r['filename']}: "+", ".join([REASON_KO.get(x,x) for x in r.get("reasons",[])]+(["원본 해시 불일치"] if r["validation"]!="valid" else [])) for r in records if r["qa"]!="통과"]
+ body+=p("\n".join(flagged),bold=True,color="C00000") if flagged else p("자동 검토 항목 없음. 중요한 용도에는 원본과 대조해 확인하세요.",color="59636E")
+ body+=table([("번호","파일","판정","신뢰도","판독 범위")]+[(str(i),r["filename"],r["qa"],f"{r['confidence']:.1%}",pct(r.get("coverage"))) for i,r in enumerate(records,1)],[800,4238,1500,1500,1600],header=True)
  media=[];rels=[]
  for i,r in enumerate(records,1):
-  body+=pagebreak()+p(f"{i+3}. File {i}: {r['filename']}","Heading1")+p("Executive information","Heading2")+table([("QA status",r['qa']),("Confidence",f"{r['confidence']:.1%}"),("Language / engine",f"{r['language']} / {r['engine']}"),("Pages / dimensions",f"{r['pages']} / {r['dimensions']}"),("Validation",r['validation']),("Review required",'yes' if r['review'] else 'no')])
-  body+=p("읽기용 정리본","Heading2")+p("표시 정규화본입니다. 권위 있는 교정본이 아니며, 줄바꿈·빈 줄·중복 공백만 보수적으로 정리했습니다. 의미 해석이나 문자 교정은 하지 않았습니다.",color="59636E")+reading(r["raw"])
-  if r["corrected"] is not None:body+=p("Corrected/normalized text (separate derived result)","Heading2")+p("This derived text is separate from the reading view and immutable raw OCR.",color="59636E")+reading(r["corrected"])
-  body+=p("Source comparison and evidence","Heading2")+p(f"Source SHA-256: {r['sha']} | Cache: {r['cache']} | Raw preservation: {r['raw_state']}")
+  body+=(pagebreak() if i>1 else "")+p(f"{i}. {r['filename']}","Heading1")+p(f"판정 {r['qa']} · 신뢰도 {r['confidence']:.1%} · 판독 범위 {pct(r.get('coverage'))} · {r['language']} / {r['engine']}",color="59636E",size=18)
+  body+=p("추출 내용","Heading2")+p("읽기 편하도록 줄 경계만 정리했습니다. 글자는 고치지 않았습니다. 표는 셀 구조가 보존되지 않으니 원본과 대조하세요.",color="59636E",size=18)+reading(r["raw"])
+  if r["corrected"] is not None:body+=p("교정본 (별도 결과)","Heading2")+p("원문 OCR과 분리된 파생 결과입니다.",color="59636E",size=18)+reading(r["corrected"])
   if r["image"]:
-   ext,data,w,h=r["image"];rid=f"rIdImage{i}";media.append((f"word/media/source-{i}.{ext}",data));rels.append((rid,f"media/source-{i}.{ext}"));body+=p("Original source image","Heading2")+picture(rid,i,w,h)
-  else:body+=p("Original source image unavailable for direct embedding (source retained and identified by digest).","Heading2")
- body+=pagebreak()+p("Appendix A. RAW OCR (감사용 원문)","Heading1")+p("result.json에서 읽은 변경 불가 감사 증거입니다. 읽기용 정리본 및 별도 교정본과 분리되어 있으며 원문 기록은 수정되지 않습니다.",color="59636E")
- for i,r in enumerate(records,1):body+=p(f"A.{i} {r['filename']}","Heading2")+p(f"Source SHA-256: {r['sha']} | Immutable: yes | Raw preservation: {r['raw_state']}")+p(r["raw"] or "[No OCR text]")
- sect='<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080"/></w:sectPr>'
+   ext,data,w,h=r["image"];rid=f"rIdImage{i}";media.append((f"word/media/source-{i}.{ext}",data));rels.append((rid,f"media/source-{i}.{ext}"));body+=p("원본","Heading2")+picture(rid,i,w,h)
+  else:body+=p("원본","Heading2")+p("원본 이미지를 넣을 수 없는 형식입니다. 부록의 SHA-256으로 원본을 식별합니다.",color="59636E")
+ body+=pagebreak()+p("부록 A. 원문 OCR과 출처(감사용)","Heading1")+p("result.json의 원문 그대로입니다. 이 기록은 바뀌지 않으며 위의 추출 내용·교정본과 분리되어 있습니다.",color="59636E",size=18)
+ for i,r in enumerate(records,1):
+  body+=p(f"A.{i} {r['filename']}","Heading2")+table([("원본 SHA-256",r["sha"]),("쪽 수 / 크기",f"{r['pages']} / {r['dimensions']}"),("언어 / 엔진",f"{r['language']} / {r['engine']}"),("캐시",r["cache"]),("원본 검증",r["validation"]),("원문 보존",r["raw_state"])],[2600,7038])+p(r["raw"] or "[인식된 텍스트 없음]",size=18)
+ sect='<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567"/></w:sectPr>'
  document=f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {ns}><w:body>{body}{sect}</w:body></w:document>'
- styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:sz w:val="20"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:b/><w:color w:val="17365D"/><w:sz w:val="36"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:color w:val="365F91"/><w:sz w:val="28"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:rPr><w:b/><w:color w:val="4F81BD"/><w:sz w:val="24"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:rPr><w:b/><w:color w:val="365F91"/><w:sz w:val="22"/></w:rPr></w:style></w:styles>'
+ font='<w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic" w:cs="Malgun Gothic"/>'
+ def style(sid,name,size,color=None,keep=True):return f'<w:style w:type="paragraph" w:styleId="{sid}"><w:name w:val="{name}"/><w:basedOn w:val="Normal"/><w:pPr>{"<w:keepNext/>" if keep else ""}<w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:b/><w:color w:val="{color or "000000"}"/><w:sz w:val="{size}"/></w:rPr></w:style>'
+ styles=f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>{font}<w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="80" w:line="336" w:lineRule="auto"/></w:pPr><w:rPr>{font}<w:sz w:val="21"/></w:rPr></w:style>'+style("Title","Title",36,"17365D",False)+style("Heading1","heading 1",28,"17365D")+style("Heading2","heading 2",24,"365F91")+'</w:styles>'
  types='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'
  rootrels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'
  docrels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>'+''.join(f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="{target}"/>' for rid,target in rels)+'</Relationships>'
- header=f'<?xml version="1.0" encoding="UTF-8"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>ClawPod OCR | {xml_text(security_label)} | {xml_text(document_id)}</w:t></w:r></w:p></w:hdr>'
- footer='<?xml version="1.0" encoding="UTF-8"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t xml:space="preserve">Page </w:t></w:r><w:fldSimple w:instr="PAGE"/></w:p></w:ftr>'
+ header=f'<?xml version="1.0" encoding="UTF-8"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:color w:val="7F8790"/><w:sz w:val="16"/></w:rPr><w:t>ClawPod OCR | {xml_text(security_label)} | {xml_text(document_id)}</w:t></w:r></w:p></w:hdr>'
+ footer='<?xml version="1.0" encoding="UTF-8"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr="PAGE"/></w:p></w:ftr>'
  path.parent.mkdir(parents=True,exist_ok=True)
  with zipfile.ZipFile(path,"w",zipfile.ZIP_DEFLATED) as z:
   for n,v in [("[Content_Types].xml",types),("_rels/.rels",rootrels),("word/document.xml",document),("word/styles.xml",styles),("word/_rels/document.xml.rels",docrels),("word/header1.xml",header),("word/footer1.xml",footer)]:z.writestr(n,v)
@@ -370,7 +344,7 @@ def run(args):
    else:
     page=ocr_image(src,1,meta,args);result={"schemaVersion":1,"jobId":jid,"source":d,"rawOcrPreserved":True,"cacheKey":key,"cacheHit":False,"pages":[page]};atomic(cp,result)
    atomic(jd/"result.json",result);meta.update({"status":"completed","completedPages":1,"pages":result["pages"],"checkpoint":"result.json"});atomic(jd/"job.json",meta);page=result["pages"][0];valid=sha(src)==d["sha256"]
-   return out(cmd,{"jobId":jid,"text":page["text"],"confidence":page["confidence"],"cacheHit":result["cacheHit"],"valid":valid,"rawPreserved":True,"sourceDigest":d["sha256"],"dimensions":d["dimensions"],"engine":page["provenance"]["engine"],"language":args.language},[{"type":"quick-result-write","jobId":jid}])
+   why=review_reasons(page,args.threshold);return out(cmd,{"jobId":jid,"text":page["text"],"confidence":page["confidence"],"coverage":page.get("coverage"),"reviewRequired":bool(why),"reviewReasons":why,"cacheHit":result["cacheHit"],"valid":valid,"rawPreserved":True,"sourceDigest":d["sha256"],"dimensions":d["dimensions"],"engine":page["provenance"]["engine"],"language":args.language},[{"type":"quick-result-write","jobId":jid}])
   if cmd=="ocr.start":
    require_local_engine(state,timeout);p,d=inspect_doc(inp,args.input);jid=args.job_id or uuid.uuid4().hex;jd=work/jid
    if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}",jid):raise ValueError("invalid job id")
@@ -396,12 +370,12 @@ def run(args):
     if total>MAX_REPORT_SOURCE_BYTES:raise ValueError("report embedded source byte limit exceeded")
     valid=sha(src)==m["source"]["sha256"];corrected_path=jd/"result.corrected.json";corrected=load(corrected_path) if corrected_path.exists() else None
     raw_text="\n\n".join(str(x.get("text","")) for x in raw.get("pages",[]));corrected_text=None if corrected is None else "\n\n".join(str(x.get("correctedText",x.get("text",""))) for x in corrected.get("pages",[]))
-    confs=[float(x.get("confidence",0)) for x in raw.get("pages",[])];confidence=sum(confs)/len(confs) if confs else 0;review=confidence<args.threshold
+    confs=[float(x.get("confidence",0)) for x in raw.get("pages",[])];confidence=sum(confs)/len(confs) if confs else 0;covs=[x["coverage"] for x in raw.get("pages",[]) if x.get("coverage") is not None];why=sorted({w for x in raw.get("pages",[]) for w in review_reasons(x,args.threshold)}|({"no-pages"} if not confs else set()));review=bool(why)
     img=report_image(jd);dims=m["source"].get("dimensions") or {};image=None
     if img:
      ext,data=img;w,h=image_dimensions(src) if src.suffix.lower() in {".png",".jpg",".jpeg",".ppm",".pgm"} else (dims.get("width",1200),dims.get("height",1600));image=(ext,data,w,h)
     pages=raw.get("pages",[]);engine=", ".join(sorted({str(x.get("provenance",{}).get("engine","unknown")) for x in pages}));language=m.get("language","unknown")
-    records.append({"filename":m["source"].get("relativePath",src.name),"sha":m["source"]["sha256"],"dimensions":f'{dims.get("width","n/a")}x{dims.get("height","n/a")}' if dims else "n/a","pages":m["source"].get("pages",len(pages)),"confidence":confidence,"language":language,"engine":engine,"cache":"hit" if raw.get("cacheHit") else "miss","validation":"valid" if valid else "invalid","raw_state":"preserved" if raw.get("rawOcrPreserved") else "unconfirmed","review":review,"qa":"REVIEW REQUIRED" if review or not valid else "PASS","raw":raw_text,"corrected":corrected_text,"image":image})
+    records.append({"filename":m["source"].get("relativePath",src.name),"sha":m["source"]["sha256"],"dimensions":f'{dims.get("width","n/a")}x{dims.get("height","n/a")}' if dims else "n/a","pages":m["source"].get("pages",len(pages)),"confidence":confidence,"language":language,"engine":engine,"cache":"hit" if raw.get("cacheHit") else "miss","validation":"valid" if valid else "invalid","raw_state":"preserved" if raw.get("rawOcrPreserved") else "unconfirmed","review":review,"reasons":why,"coverage":min(covs) if covs else None,"qa":"검토 필요" if review or not valid else "통과","raw":raw_text,"corrected":corrected_text,"image":image})
    document_id=args.document_id or f"OCR-{time.strftime('%Y%m%d')}-{hashlib.sha256(','.join(ids).encode()).hexdigest()[:10].upper()}";generated=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
    dest.parent.mkdir(parents=True,exist_ok=True);tmp=dest.with_name(f'.{dest.name}.{secrets.token_hex(8)}.tmp')
    try:
@@ -589,7 +563,30 @@ def ocr_image(img,page,m,args):
  if not shutil.which("tesseract"):raise ValueError("tesseract unavailable")
  z=subprocess.run(["tesseract",str(img),"stdout","-l",m["language"],"tsv"],capture_output=True,text=True,timeout=bounded_timeout(args.timeout),env={**os.environ,"OMP_THREAD_LIMIT":"1"})
  if z.returncode:raise ValueError("tesseract failed")
- rows=[x.split("\t") for x in z.stdout.splitlines()[1:] if x.strip()];words=[x for x in rows if len(x)>11 and x[11].strip()];conf=[max(0,float(x[10]))/100 for x in words if x[10] not in {"-1",""}];txt=" ".join(x[11] for x in words);c=round(sum(conf)/len(conf),4) if conf else 0.0;return page_result(page,txt,c,"tesseract-5",m)
+ return page_from_tsv(z.stdout,page,m)
+def page_from_tsv(tsv,page,m):
+ """Keep lines with positions; coverage = share of Tesseract's layout-block area that yielded any words."""
+ rows=[x.split("\t") for x in tsv.splitlines()[1:] if x.strip()];rows=[x for x in rows if len(x)>=11]
+ words=[x for x in rows if x[0]=="5" and len(x)>11 and x[11].strip()];conf=[max(0,float(x[10]))/100 for x in words if x[10] not in {"-1",""}]
+ lines={}
+ for x in words:lines.setdefault(tuple(x[2:5]),[]).append(x)
+ out_lines=[]
+ for ws in lines.values():
+  l=min(int(w[6]) for w in ws);t=min(int(w[7]) for w in ws);r=max(int(w[6])+int(w[8]) for w in ws);b=max(int(w[7])+int(w[9]) for w in ws);c=[max(0,float(w[10]))/100 for w in ws if w[10] not in {"-1",""}]
+  out_lines.append({"text":" ".join(w[11] for w in ws),"bbox":[l,t,r-l,b-t],"confidence":round(sum(c)/len(c),4) if c else 0.0})
+ read={x[2] for x in words};area=lambda x:int(x[8])*int(x[9]);blocks=[x for x in rows if x[0]=="2"]
+ read_area=sum(area(x) for x in blocks if x[2] in read);unread=[x for x in blocks if x[2] not in read]
+ coverage=None if not blocks else round(read_area/(read_area+sum(area(x) for x in unread)),4) if read_area else 0.0
+ result=page_result(page,"\n".join(x["text"] for x in out_lines),round(sum(conf)/len(conf),4) if conf else 0.0,"tesseract-5",m)
+ result.update(lines=out_lines,coverage=coverage,unreadRegions=[[int(v) for v in x[6:10]] for x in unread]);return result
+def review_reasons(page,threshold):
+ """A page passes only when confidence AND coverage are both acceptable; OCR pages without coverage never pass."""
+ why=[]
+ if float(page.get("confidence",0))<threshold:why.append("low-confidence")
+ cov=page.get("coverage")
+ if cov is None and page.get("provenance",{}).get("engine")!="text-layer":why.append("coverage-unknown")
+ elif cov is not None and cov<COVERAGE_MIN:why.append("low-coverage")
+ return why
 
 def parse_bool(value):
  if isinstance(value,bool):return value

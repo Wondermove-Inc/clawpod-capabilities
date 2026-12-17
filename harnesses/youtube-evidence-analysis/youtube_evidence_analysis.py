@@ -19,7 +19,7 @@ import uuid
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "0.1.7"
+VERSION = "0.1.8"
 MAX_INPUT = 2_000_000
 MAX_OUTPUT = 4_000_000
 MAX_TRANSCRIPT = 1_500_000
@@ -306,8 +306,36 @@ def description_links(root, name):
     return {"status": status, "links": found, "linkCount": len(found), "rejectedCount": rejected, "inputSha256": sha(raw), "untrustedData": True}
 
 
-def validate_bundle(root, name):
+def load_transcript(root, name):
+    value = load_json(root, name); items = value.get("segments") if isinstance(value, dict) else value
+    if not isinstance(items, list) or not items or len(items) > MAX_SEGMENTS: raise HarnessError("MALFORMED_TRANSCRIPT", "transcript segments must be a nonempty bounded array")
+    segments = []
+    for item in items:  # accepts the browser capture or transcript.import output
+        if not isinstance(item, dict): raise HarnessError("MALFORMED_TRANSCRIPT", "segment must be an object")
+        start = parse_seconds(item["startSeconds"] if "startSeconds" in item else item.get("start"))
+        end = parse_seconds(item["endSeconds"] if "endSeconds" in item else (item.get("end") if item.get("end") is not None else start + parse_seconds(item.get("duration"))))
+        segments.append((start, end, squash(clean_text(item.get("text")))))
+    return (value.get("videoId") if isinstance(value, dict) else None), segments
+
+
+def squash(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def quote_in_transcript(segments, start, end, quote):
+    window = [text for a, b, text in segments if a < end + 1 and b > start - 1]  # 1 s slack for rounded panel timestamps
+    if not window: return "TIMESTAMP_OUTSIDE_TRANSCRIPT"
+    text = " ".join(window); pos = 0
+    for part in re.split(r"\s*(?:…|\.\.\.)\s*", squash(quote)):  # an ellipsis may join quoted fragments in order
+        pos = text.find(part, pos)
+        if pos < 0: return "QUOTE_NOT_IN_TRANSCRIPT"
+        pos += len(part)
+    return None
+
+
+def validate_bundle(root, name, transcript=None):
     bundle = load_json(root, name); issues = []; warnings = []
+    transcript_video, segments = load_transcript(root, transcript) if transcript else (None, None)
     if not isinstance(bundle, dict): raise HarnessError("MALFORMED_INPUT", "bundle must be an object")
     claims = bundle.get("claims", [])
     if not isinstance(claims, list) or len(claims) > MAX_CLAIMS: raise HarnessError("MALFORMED_INPUT", "claims must be a bounded array")
@@ -336,6 +364,9 @@ def validate_bundle(root, name):
             if end <= start or not isinstance(quote, str) or not quote.strip() or len(quote) > 10_000: issues.append({"code": "INVALID_EVIDENCE", "claimId": label}); continue
             timestamp_url = norm["canonicalUrl"] + "&t=" + str(int(start)) + "s"
             if item.get("timestampUrl") != timestamp_url: issues.append({"code": "TIMESTAMP_URL_MISMATCH", "claimId": label}); continue
+            if transcript_video and norm["videoId"] != transcript_video: issues.append({"code": "TRANSCRIPT_VIDEO_MISMATCH", "claimId": label}); continue
+            problem = quote_in_transcript(segments, start, end, quote) if segments else None
+            if problem: issues.append({"code": problem, "claimId": label, "start": stamp(start)}); continue
             valid += 1
         if kind == "fact" and status == "supported" and valid == 0: issues.append({"code": "TIMESTAMPED_EVIDENCE_REQUIRED", "claimId": label})
         if kind in ("opinion", "marketing", "sponsorship") and claim.get("materialFact") is True: warnings.append({"code": "MATERIAL_CLAIM_REQUIRES_VERIFIED_RESEARCH", "claimId": label})
@@ -343,6 +374,7 @@ def validate_bundle(root, name):
     core = {k: v for k, v in bundle.items() if k != "bundleSha256"}
     expected = sha(stable(core).encode())
     if supplied is not None and supplied != expected: issues.append({"code": "BUNDLE_HASH_MISMATCH"})
+    if not transcript: warnings.append({"code": "QUOTES_NOT_CHECKED", "message": "pass --transcript to check quotes and timestamps"})
     return {"valid": not issues, "status": "invalid" if issues else ("partial" if warnings else "complete"), "issues": issues, "warnings": warnings, "claimCount": len(claims), "bundleSha256": expected}
 
 
@@ -360,7 +392,7 @@ def command(args):
     if args.command == "caption.fallback": return fallback(args.video)
     if args.command == "transcript.import": data = transcript_import(args.input_root, args.input, args.video, args.language, args.source_kind)
     elif args.command == "description.links": data = description_links(args.input_root, args.input)
-    elif args.command == "bundle.validate": return validate_bundle(args.input_root, args.input)
+    elif args.command == "bundle.validate": return validate_bundle(args.input_root, args.input, args.transcript)
     else:
         if args.command not in ("transcript.import", "description.links"): raise HarnessError("UNKNOWN_COMMAND", "unknown command")
     effects = []
@@ -381,7 +413,7 @@ def envelope(name, data=None, error=None):
 def parser():
     value = argparse.ArgumentParser()
     value.add_argument("command", choices=("status", "preflight", "video.normalize", "metadata.oembed", "caption.fallback", "transcript.import", "description.links", "bundle.validate"))
-    value.add_argument("--video"); value.add_argument("--input-root"); value.add_argument("--input"); value.add_argument("--output-root"); value.add_argument("--output")
+    value.add_argument("--video"); value.add_argument("--input-root"); value.add_argument("--input"); value.add_argument("--output-root"); value.add_argument("--output"); value.add_argument("--transcript")
     value.add_argument("--language", default="en"); value.add_argument("--source-kind", default="user-provided")
     value.add_argument("--timeout", type=int, default=10); value.add_argument("--max-bytes", type=int, default=500_000); value.add_argument("--overwrite", action="store_true")
     return value

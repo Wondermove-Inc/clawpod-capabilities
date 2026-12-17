@@ -222,6 +222,17 @@ class SemanticV11(unittest.TestCase):
   dotted=next(x for x in assertions if x['claim_id']=='t12'); self.assertIn('WORKFLOW.md',dotted['evidence']['mentions'][2]['text'])
   long_policy=next(x for x in assertions if x['claim_id']=='t13'); self.assertGreater(len(long_policy['evidence']['mentions'][2]['text']),180)
   sentence=next(x for x in assertions if x['claim_id']=='t15'); self.assertEqual(sentence['evidence']['mentions'][2]['text'],'WORKFLOW.md'); self.assertNotIn('later policy',sentence['evidence']['mentions'][2]['text'])
+ def test_korean_verb_final_decision_and_mixed_script_ids(self):
+  m=load_module(); claim='김민수는 결제 서비스 DB로 PostgreSQL을 선택했다.'; h=m.sha(claim)
+  self.assertNotEqual(m.grounded_entity_id('Effect','결제 API 지연'),m.grounded_entity_id('Effect','결제 API 장애'))
+  self.assertTrue(m.SAFE_ID.fullmatch(m.grounded_entity_id('Decision','결제 서비스 DB로 PostgreSQL')))
+  self.assertEqual(m.grounded_entity_id('Project','Payments Revamp'),'project:payments-revamp')
+  def span(role,text): start=claim.index(text); return {'role':role,'start':start,'end':start+len(text),'text':text}
+  mentions=[span('subject','김민수'),span('predicate','선택했다'),span('object','결제 서비스 DB로 PostgreSQL')]
+  raw={'kind':'assertion','source':{'claim_content_hash':h},'payload':{'subject':{'entity_id':m.grounded_entity_id('Person','김민수'),'type':'Person'},'predicate':'decided','object':{'entity_id':m.grounded_entity_id('Decision','결제 서비스 DB로 PostgreSQL'),'type':'Decision'}},'evidence':{'mentions':mentions,'evidence_hash':m.sha({'claim_content_hash':h,'mentions':mentions})}}
+  self.assertIsNotNone(m.validated_evidence(raw,claim))
+  english=dict(raw,evidence={'mentions':[span('subject','김민수'),{'role':'predicate','start':claim.index('PostgreSQL'),'end':claim.index('PostgreSQL')+10,'text':'PostgreSQL'},span('object','결제 서비스 DB로')]})
+  self.assertIsNone(m.validated_evidence(english,claim))
  def test_snapshot_rejects_approved_assertion_when_endpoint_entity_is_not_approved(self):
   m=load_module(); now=__import__('datetime').datetime.now(__import__('datetime').timezone.utc); source={}
   entity=lambda pid,eid,typ,state:{'proposal_id':pid,'kind':'entity','claim_id':'c','source':source,'payload':{'entity_id':eid,'type':typ,'temporal':None},'basis':'grounded','evidence':{},'lifecycle':state,'review':{}}

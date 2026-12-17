@@ -315,3 +315,25 @@ def test_repository_has_no_tavily_key_literal_or_duplicate_skill():
    if path.is_file() and path.suffix in {'.md','.json','.py'}:
     findings.extend((str(path.relative_to(root)),m.group(0)) for m in likely_key.finditer(path.read_text(errors='ignore')))
  assert findings==[]
+
+def test_meta_charset_without_name_is_skipped():
+ # Real pages start with <meta charset> / <meta http-equiv>; these used to crash with AttributeError.
+ raw='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="author" content="홍길동"><title>t</title></head><body><p>본문</p></body></html>'.encode()
+ rec,_=vr.source_record(None,None,'text/html',raw,{'Content-Type':'text/html'})
+ assert rec['text']=='본문' and ('author','홍길동') in {(c['field'],c['rawValue']) for c in rec['metadataCandidates']}
+
+def _bundle(claims):
+ text='A\nB'; b={'schemaVersion':1,'sources':[{'id':'s','text':text,'textSha256':vr.digest(text.encode()),'rawSha256':vr.digest(text.encode()),'rawBytes':3,'mediaType':'text/plain','contentTypeHeader':'text/plain','finalUrl':'https://example.com','metadataCandidates':[]}],'claims':claims}
+ b['manifestSha256']=vr.digest(vr.stable(b).encode()); return {x['code'] for x in vr.validate_bundle(b)[0]}
+
+def test_confidence_accepts_numeric_and_labels():
+ ev=[{'sourceId':'s','startLine':1,'endLine':1,'quote':'A'}]
+ assert not _bundle([{'id':f'c{i}','text':'X','status':'supported','confidence':c,'evidence':ev} for i,c in enumerate([0.7,'high','medium','low'])])
+ assert 'INVALID_CONFIDENCE' in _bundle([{'id':'c','text':'X','status':'supported','confidence':'sure','evidence':ev}])
+
+def test_conflicted_claim_valid_with_both_sides_recorded():
+ a={'id':'a','text':'X','status':'supported','evidence':[{'sourceId':'s','startLine':1,'endLine':1,'quote':'A'}]}
+ b={'id':'b','text':'not X','status':'conflicted','evidence':[{'sourceId':'s','startLine':2,'endLine':2,'quote':'B'}],'contradictions':[{'claimId':'a','reason':'nominal vs real'}]}
+ assert not _bundle([a,b])
+ assert 'UNRESOLVED_CLAIM' in _bundle([a,dict(b,contradictions=[])])
+ assert 'UNRESOLVED_CLAIM' in _bundle([dict(a,evidence=[]),b])

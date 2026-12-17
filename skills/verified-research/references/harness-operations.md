@@ -9,6 +9,6 @@ The Harness consumes bounded JSON through explicit input roots and writes only b
 - `bundle.validate`: `inputRoot` plus `bundle`, optionally `asOf` for future-date checks. It performs no network requests and rechecks referenced snapshots.
 - `bundle.inspect`: bounded read-only summary.
 
-A URL manifest is `{ "urls": ["https://…"] }`. Claims use closed statuses `supported`, `verified`, `unsupported`, `unresolved`, or `conflicted`; supported/verified claims require evidence. Evidence quote text must exactly equal the normalized `startLine` through `endLine` span.
+A URL manifest is `{ "urls": ["https://…"] }`. Claims use closed statuses `supported`, `verified`, `unsupported`, `unresolved`, or `conflicted`; supported/verified claims require evidence; `conflicted` passes only when it and at least one claim in its `contradictions[]` both carry valid evidence (reported as warning `CONFLICTED_CLAIM_RECORDED`); `unresolved` always fails. `confidence` is optional: `high`, `medium`, `low`, or a number 0-1. Pages starting with `<meta charset>` or `<meta http-equiv>` import normally. Evidence quote text must exactly equal the normalized `startLine` through `endLine` span.
 
 No search provider is included. For JavaScript-only pages, use OpenClaw browser capture without sending cookies or credentials to the Harness; save only needed readable text under a private declared input root, then import it. Do not bypass paywalls or access controls. The Harness validates deterministic evidence integrity, not semantic truth.

@@ -1,0 +1,13 @@
+[
+ {"claim_id": "cl_db_choice", "subject": ["Person", "김민수"], "predicate": "decided", "cue": "선택했다", "object": ["Decision", "결제 서비스 DB로 PostgreSQL"]},
+ {"claim_id": "cl_db_choice", "subject": ["Decision", "결제 서비스 DB로 PostgreSQL"], "predicate": "motivated_by", "cue": "왜냐하면", "object": ["Cause", "트랜잭션 격리 수준과 JSONB 인덱스가 필요했기"]},
+ {"claim_id": "cl_release_stop", "subject": ["Person", "박지영"], "predicate": "decided", "cue": "중단했다", "object": ["Decision", "3.2 릴리스 배포"]},
+ {"claim_id": "cl_release_stop", "subject": ["Decision", "3.2 릴리스 배포"], "predicate": "motivated_by", "cue": "왜냐하면", "object": ["Cause", "결제 API 응답 지연이 2초를 넘었기"]},
+ {"claim_id": "cl_latency_cause", "subject": ["Cause", "커넥션 풀 크기를 10으로 줄인 설정 변경"], "predicate": "caused", "cue": "때문에", "object": ["Effect", "결제 API 응답 지연이 발생했다"]},
+ {"claim_id": "cl_policy", "subject": ["Person", "이서연"], "predicate": "decided", "cue": "요구한다", "object": ["Decision", "모든 DB 마이그레이션에 2인 리뷰"]},
+ {"claim_id": "cl_en_decision", "subject": ["Person", "Alex"], "predicate": "decided", "cue": "decided", "object": ["Decision", "adopt Redis for session caching"]},
+ {"claim_id": "cl_en_decision", "subject": ["Decision", "adopt Redis for session caching"], "predicate": "motivated_by", "cue": "because", "object": ["Cause", "login latency was above 800 ms"]},
+ {"claim_id": "cl_project", "subject": ["Person", "Mina"], "predicate": "participates_in", "cue": "leads", "object": ["Project", "Payments Revamp project"]},
+ {"claim_id": "cl_meeting", "entity": ["Event", "2025-10-02 회고"]},
+ {"claim_id": "cl_meeting", "entity": ["Decision", "배포 전 부하 테스트를 필수로 하기로 합의했다"]}
+]

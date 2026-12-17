@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Correlate multiple security alerts or logs into one incident with a MITRE ATT&CK/Kill Chain attack story and a containment/eradication/recovery recommendation.",
   "descriptionI18n": {
     "ko": "여러 기기의 보안 경보나 로그를 분류하고 하나의 사고로 연관 분석해 공격 흐름(MITRE ATT&CK)과 대응 단계를 정리할 때 사용합니다. 호스트·서비스 장애는 ops-troubleshooting을 사용합니다."

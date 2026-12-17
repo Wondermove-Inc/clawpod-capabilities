@@ -236,7 +236,7 @@ def source_record(requested,final,ctype,raw,headers=None):
   if title: candidates.append(candidate('title',title,'html-title','high'))
   mapping={'author':'author','article:published_time':'published','article:modified_time':'modified','og:site_name':'publisher','publisher':'publisher','date':'published'}
   for m in p.meta:
-   key=(m.get('property') or m.get('name') or m.get('itemprop')).lower(); val=m.get('content')
+   key=(m.get('property') or m.get('name') or m.get('itemprop') or '').lower(); val=m.get('content')
    if key in mapping and val: candidates.append(candidate(mapping[key],val,'html-meta'))
   for x in p.times: candidates.append(candidate('published',x,'html-time','low'))
   for blob in p.jsonld:
@@ -336,19 +336,20 @@ def validate_bundle(b,root=None,as_of=None):
       elif derived.get('textSha256')!=tsha: issues.append({'code':'SNAPSHOT_TEXT_MISMATCH','sourceId':sid})
   elif snap: warnings.append({'code':'SNAPSHOT_NOT_CHECKED','sourceId':sid})
  claimids={c.get('id') for c in claims if isinstance(c,dict) and isinstance(c.get('id'),str)}
- seen_claims=set()
+ seen_claims=set(); valid_by_claim={}; conflicted=[]
  for c in claims:
   cid=c.get('id') if isinstance(c,dict) else None; text=c.get('text') if isinstance(c,dict) else None; statusv=c.get('status') if isinstance(c,dict) else None; evs=c.get('evidence',[]) if isinstance(c,dict) else []
   if not isinstance(cid,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,120}',cid) or cid in seen_claims: issues.append({'code':'INVALID_OR_DUPLICATE_CLAIM_ID','claimId':cid})
   else: seen_claims.add(cid)
   if not isinstance(text,str) or not text.strip() or len(text)>10000: issues.append({'code':'INVALID_CLAIM_TEXT','claimId':cid})
   if statusv not in STATUSES: issues.append({'code':'INVALID_STATUS','claimId':cid})
-  if statusv in ('unresolved','conflicted'): issues.append({'code':'UNRESOLVED_CLAIM','claimId':cid})
+  if statusv=='unresolved': issues.append({'code':'UNRESOLVED_CLAIM','claimId':cid})
   if not isinstance(evs,list) or len(evs)>MAX_EVIDENCE: issues.append({'code':'INVALID_EVIDENCE_COUNT','claimId':cid}); continue
   conf=c.get('confidence')
-  if conf is not None and (not isinstance(conf,(int,float)) or isinstance(conf,bool) or not 0<=conf<=1): issues.append({'code':'INVALID_CONFIDENCE','claimId':cid})
+  if conf is not None and conf not in ('high','medium','low') and (not isinstance(conf,(int,float)) or isinstance(conf,bool) or not 0<=conf<=1): issues.append({'code':'INVALID_CONFIDENCE','claimId':cid})
   contradictions=c.get('contradictions',[])
   if not isinstance(contradictions,list) or len(contradictions)>50: issues.append({'code':'INVALID_CONTRADICTIONS','claimId':cid}); contradictions=[]
+  if statusv=='conflicted': conflicted.append((cid,[x.get('claimId') for x in contradictions if isinstance(x,dict)]))
   for x in contradictions:
    if not isinstance(x,dict) or not isinstance(x.get('claimId'),str) or x.get('claimId') not in claimids or x.get('claimId')==cid or not isinstance(x.get('reason'),str) or not x['reason'].strip() or len(x['reason'])>4000: issues.append({'code':'INVALID_CONTRADICTION','claimId':cid})
   seen=set(); valid_evidence=0
@@ -363,6 +364,11 @@ def validate_bundle(b,root=None,as_of=None):
    if ev['quote']!='\n'.join(lines[a-1:z]): issues.append({'code':'QUOTE_MISMATCH','claimId':cid}); continue
    valid_evidence+=1
   if statusv in ('supported','verified') and valid_evidence<1: issues.append({'code':'VALID_EVIDENCE_REQUIRED','claimId':cid})
+  valid_by_claim[cid]=valid_evidence
+ # A conflicted claim is a recorded result when both sides carry valid evidence; otherwise it is still open.
+ for cid,others in conflicted:
+  if valid_by_claim.get(cid,0)<1 or not any(valid_by_claim.get(o,0)>=1 for o in others): issues.append({'code':'UNRESOLVED_CLAIM','claimId':cid})
+  else: warnings.append({'code':'CONFLICTED_CLAIM_RECORDED','claimId':cid})
  return issues,warnings
 
 def md_escape(value):
@@ -396,7 +402,7 @@ def render_markdown(bundle,warnings):
  return data
 
 def output(command,data=None,error=None):
- r={'ok':error is None,'schemaVersion':1,'command':command,'requestId':str(uuid.uuid4()),'data':data,'effects':[],'provenance':{'tool':'verified-research','version':'0.1.10'}}
+ r={'ok':error is None,'schemaVersion':1,'command':command,'requestId':str(uuid.uuid4()),'data':data,'effects':[],'provenance':{'tool':'verified-research','version':'0.1.11'}}
  if error: r['error']={'code':error.code,'message':error.message,'retryable':error.retryable}
  return r
 def write_json(root,rel,v,overwrite=False): atomic(safe_path(root,rel,output=True),(json.dumps(v,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode(),overwrite)

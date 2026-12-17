@@ -5,7 +5,7 @@ description: "Use when a Linux host, network, or Kubernetes workload misbehaves 
 
 # Ops Troubleshooting
 
-Take an operational symptom — "the server is slow", "the pod keeps restarting", "the certificate alert fired", "someone is hammering SSH" — to a confirmed cause, a safe fix, and verified recovery. This Skill supplies the method and the playbooks; the linked Harness (v0.1.4) supplies bounded, evidence-recorded diagnostics and plan-bound remediation. Diagnosis is autonomous. Change is not.
+Take an operational symptom — "the server is slow", "the pod keeps restarting", "the certificate alert fired", "someone is hammering SSH" — to a confirmed cause, a safe fix, and verified recovery. This Skill supplies the method and the playbooks; the linked Harness (v0.1.5) supplies bounded, evidence-recorded diagnostics and plan-bound remediation. Diagnosis is autonomous. Change is not.
 
 ## Boundaries
 
@@ -16,14 +16,14 @@ Take an operational symptom — "the server is slow", "the pod keeps restarting"
 
 ## Prerequisites
 
-- The Harness is installed and trusted, and the diagnostics run where the symptom is: on the host itself, or with a `kubeconfig`/context that can read the cluster. Confirm with `version` and, for clusters, `k8s.context` (it reports read permissions).
+- Run where the symptom is. A user's machine is diagnosed on that node through `clawpod-node-host` (`exec`, `host: "node"`), after `hostname` confirms it is the right machine — never in the agent pod, which has no systemd. See [running-on-node.md](references/running-on-node.md). Clusters need a `kubeconfig`/context that can read them; confirm with `k8s.context`.
 - For remediation, an owner-only state root (`--state-root`, mode 0700) that persists between plan and apply.
 - No credentials are ever passed to or printed by this Skill. A kubeconfig is referenced by path only.
 
 ## Procedure
 
 1. **Intake and classify.** Restate the symptom, scope (one host, one workload, whole cluster), impact, and urgency. Decide the lane: infrastructure fault, capacity, configuration/change, or security. Read [method.md](references/method.md) for the hypothesis tree and evidence rules.
-2. **First pass with triage.** Run `triage.host` on the affected host and/or `triage.k8s` for the cluster (`--namespace` when known, else `--all-namespaces`). Read the `findings` list, not the raw sections. Findings carry `severity` and a stable `code`; the playbooks index on those codes.
+2. **First pass with triage.** Run `triage.host` on the affected host and/or `triage.k8s` for the cluster (`--namespace` when known, else `--all-namespaces`). Read the `findings` list and `summary` (`status: degraded`, `healthy: null`, `unchecked` = sections that could not run, which are unknown, not clean). Findings carry `severity` and a stable `code`; the playbooks index on those codes.
 3. **Pick the playbook that matches the top finding or the symptom** and follow its check → cause → fix → verify table:
    - [playbook-host.md](references/playbook-host.md) — CPU, memory, swap, disk/inodes, failed units, restart loops, OOM, zombies
    - [playbook-network.md](references/playbook-network.md) — DNS, routes, interfaces, reachability, TLS expiry and chain, exposed ports
@@ -35,7 +35,7 @@ Take an operational symptom — "the server is slow", "the pod keeps restarting"
 6. **Decide the fix.** Separate *mitigate now* from *fix properly*. Check [remediation-boundary.md](references/remediation-boundary.md): if the mitigation is one of the three allowlisted actions, run `remediate.plan` and apply it immediately (report the plan's target, preconditions, commands, and rollback as part of the same message). Otherwise write the recommendation with exact commands, blast radius, and rollback, and stop.
 7. **Apply in the same turn** with `remediate.apply --plan-id … --confirm <confirmationChallenge>` — take the challenge from the plan output yourself; never wait, so the plan cannot expire. The Harness re-checks preconditions and refuses stale, expired, or reused plans; treat any refusal as "re-plan", never as "retry".
 8. **Verify recovery** by re-running the diagnostic that first showed the finding, and watch for regression over a short window (restart counts, rollout status, journal errors). Recovery is claimed only from a clean re-run.
-9. **Report** per [reporting.md](references/reporting.md): timeline, evidence, cause, action, verification, follow-ups. Route to `clawpod-org-operations` templates for handoffs and incident updates; publish a durable write-up with `artifact-design` when the room benefits from a reusable document.
+9. **Report** per [reporting.md](references/reporting.md) (filled Korean example: [report-example-ko.md](references/report-example-ko.md)): timeline, evidence, cause, action, verification, follow-ups. Route to `clawpod-org-operations` templates for handoffs and incident updates; publish a durable write-up with `artifact-design` when the room benefits from a reusable document.
 
 ## Verification
 
@@ -47,7 +47,7 @@ Before saying a problem is resolved:
 
 ## Failure handling
 
-- `TOOL_UNAVAILABLE` (exit 3) → the host lacks that tool; use the nearest playbook alternative or report the gap. Do not install packages to diagnose.
+- `TOOL_UNAVAILABLE`, `SYSTEMD_UNAVAILABLE`, `JOURNAL_UNAVAILABLE` (exit 3) → that evidence does not exist here; check you are on the user's node, use the nearest playbook alternative, and report the gap as unchecked. Do not install packages to diagnose.
 - `TIMEOUT` (exit 7) → the tool hung; shrink the window or scope before retrying once. A hanging `kubectl` is itself evidence — check `k8s.context` and API reachability.
 - `PLAN_STALE`, `PLAN_EXPIRED`, `PLAN_CONSUMED`, `CONFIRMATION_MISMATCH` → the world changed; re-plan and re-apply in one turn. Never edit a plan file.
 - `VERIFY_FAILED` after apply → the action ran but recovery is unconfirmed; follow the plan's `rollback` note, collect fresh evidence, and escalate. Do not apply the same action again.

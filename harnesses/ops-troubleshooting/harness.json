@@ -4,7 +4,7 @@
   "name": "ops-troubleshooting",
   "title": "Ops Troubleshooting",
   "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "entrypoint": "./ops_troubleshooting.py",
   "packageRoot": ".",
   "execution": {

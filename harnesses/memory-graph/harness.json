@@ -4,7 +4,7 @@
   "name": "memory-graph",
   "title": "Memory Graph",
   "description": "Use when a question needs connected history across memories: why a decision was made, who was involved, what it caused, or how projects and events relate over time. For a single remembered fact use Memory Search.",
-  "version": "0.11.9",
+  "version": "0.11.10",
   "entrypoint": "./memory_graph.py",
   "packageRoot": ".",
   "execution": {

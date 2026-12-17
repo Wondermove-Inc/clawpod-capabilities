@@ -1,0 +1,11 @@
+# Memory Graph changelog
+
+- **0.11.10** — Agent-authored proposals: `scripts/build_proposals.py` turns an agent-written spec into a proposals bundle; Korean worked example (`examples/`, `references/authoring-ko.md`). Korean verb-final assertions (subject→object→Hangul predicate) validate for every predicate, not only `요구한다`. Mixed Hangul/ASCII mentions get `<slug>-u-<hash>` IDs so different Korean phrases sharing ASCII words no longer collide. Snapshot entities carry their grounded `name`. `semantic-export-html` labels nodes with grounded names instead of `Type N`, lays nodes out one claim per row and one type per column without overlap, shows the claim sentence and date in the click panel (when `root` is given and the claim hash still matches), and uses a Korean font stack. SKILL.md reduced to current behaviour; detailed rules moved to `references/advanced.md`.
+- **0.11.9** — `agent:` reviewers accepted; the agent reviews validated proposals itself.
+- **0.11.8** — Browser interaction test stops Chromium's whole process group before removing its profile.
+- **0.11.7** — `semantic-export-html` is the canonical typed export for validated bundles (`UNAPPROVED / INERT`) and approved snapshots (`APPROVED`): offline SVG graph, pan/zoom, drag, keyboard activation, filters, bounded provenance.
+- **0.11.0** — Practical causal graph without canonical markup: paged, sealed extractor input; Cause/Effect types; `motivated_by`, `affected`; English/Korean precision-first authoring driver; decision recall commands and `semantic-hydrate`.
+- **0.10.x** — Reviewed semantic authoring lane (`semantic-extractor-input` → validate → review queue → approve → build → reconcile → verify); private paired `output`/`outputRoot` JSON transport (0.10.4); `decided` many-valued (0.10.5); relative HTML filename preserved in Gateway argv (0.10.6).
+- **0.9** — Private claim-grounded Entity Proposals and read-only ontology commands (`ontology-validate`, `review-queue`, `cq-evaluate`, `semantic-view`).
+- **0.7** — Noncanonical inference overlay (`validate-inference-candidates`, `project-inference-overlay`), opt-in only.
+- **0.6 and earlier** — Deterministic memory-only graph projection, owned-namespace reconciliation, daily isolated cron job.
