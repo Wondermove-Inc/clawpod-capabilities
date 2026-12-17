@@ -1782,7 +1782,7 @@
         },
         {
           "path": "scripts/check-deck.py",
-          "sha256": "f57627316599363f59f91624695bf121280d317937ba12f48be949043adc1196"
+          "sha256": "3796c872b78b76a61df923ee96f8dd1633fa8e6b4b1e60caaa7881e12b8138b8"
         },
         {
           "path": "scripts/deploy.sh",
@@ -1794,7 +1794,7 @@
         },
         {
           "path": "scripts/export-pdf.sh",
-          "sha256": "003bfaf3c0d74fa5fbcaacfb2c958bdf836513552d9e1dc3900b5429f679c741"
+          "sha256": "a09b700facc83524461f8a2fbed382234a5388586b02cc92e746803fc5894355"
         },
         {
           "path": "scripts/extract-pptx.py",
