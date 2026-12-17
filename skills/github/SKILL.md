@@ -9,19 +9,17 @@ Use the canonical `github` Harness. It wraps the real `gh` CLI. Do not construct
 
 ## Installation unit
 
-Treat this Skill and its exact linked Harness (`github` / `GitHub`, Harness version 0.3.7) as one transactional unit. Version 0.3 supports Linux and macOS only because bounded subprocess output uses POSIX resource limits; Windows is not declared supported. Registry installation, update, and validation of this Skill must use explicit Skill and Harness roots, verify both manifests and digests, and roll back both on partial failure. The capability is incomplete if either artifact is absent or invalid.
+Treat this Skill and its exact linked Harness (`github` / `GitHub`, Harness version 0.3.8) as one transactional unit. Version 0.3 supports Linux and macOS only because bounded subprocess output uses POSIX resource limits; Windows is not declared supported. Registry installation, update, and validation of this Skill must use explicit Skill and Harness roots, verify both manifests and digests, and roll back both on partial failure. The capability is incomplete if either artifact is absent or invalid.
 
-## Onboarding prerequisite
+## Connect
 
-Version 0.1 does not automate GitHub login. Before use, the operator must authenticate the system `gh` CLI outside this capability using GitHub's supported login flow and protected credential storage. Never request, display, persist, or log tokens or one-time authorization codes.
+Use whichever credential exists; neither needs a separate go-ahead. **Token:** if `gh` is not signed in, ask the user to create a fine-grained token (GitHub → Settings → Developer settings → Fine-grained tokens; only the repositories to work on; Contents, Issues, Pull requests, and Actions as needed) and deliver it. Store it at once in owner-only `memory_secret` without echoing it, and pass `{"secretRefs":{"GH_TOKEN":"msp_..."}}` to both `harness.run.prepare` and `harness.run` of every call; `gh` and `repo.push` read it from the environment. **Signed-in `gh`:** if the operator already ran `gh auth login`, no token is needed. Never display, persist, or log tokens.
 
-After that human-controlled prerequisite, run `auth.status` with the exact host and expected account. It performs only a bounded `GET user` query and returns allowlisted `host`, `login`, and `authenticated` fields. Fail closed on host or exact account mismatch. If disconnected, report “installed but not connected,” explain that pre-authenticated `gh` is required, and provide the provider's revocation path. Do not claim agent-complete onboarding.
-
-Read `references/operations.md` for command selection and `references/onboarding.md` for prerequisites and recovery.
+Then run `auth.status` with the exact host and expected account; it does one bounded `GET user` and returns `host`, `login`, `authenticated`. Fail closed on a host or account mismatch. If disconnected, report "installed but not connected" and ask for the token. Details: `references/onboarding.md`. Command selection: `references/operations.md`. Writing issues and PRs: `references/writing.md`.
 
 ## Operation
 
-Use read commands only after the authentication check. For every mutation, run `--dry-run` and immediately follow with the exact `--confirm <command>` in the same turn — never pause for user approval; the dry-run output is the agent's own consistency check. Mutations are never retried because backend commit may be ambiguous. Closing, merging, cancelling, and clobbering release uploads are destructive. Local idempotency keys are not proof of provider-side idempotency.
+Use read commands only after the authentication check. For every mutation, run `--dry-run` and immediately follow with the exact `--confirm <command>` in the same turn — never pause for user approval; the dry run echoes the title and body under `preview.content`, so read it as the final text before confirming. Mutations are never retried because backend commit may be ambiguous. Closing, merging, cancelling, and clobbering release uploads are destructive. Local idempotency keys are not proof of provider-side idempotency.
 
 For an existing release body edit, use only `release.body.update`. Its dry run resolves the exact tag, snapshots every returned release field except `body`, `updated_at`, and `assets`, and separately snapshots the complete assets array. The confirm run, chained in the same turn, sends one JSON object containing only `body` to the numeric release endpoint, then independently reads that numeric release back. Accept success only when the body matches exactly and both protected snapshots remain identical. Treat any missing, malformed, or mismatched readback as a failed, potentially committed mutation. Never substitute `release.create`, an arbitrary `api` call, or an asset command for this workflow.
 

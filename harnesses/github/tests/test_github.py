@@ -227,3 +227,11 @@ def test_read_retry_timeout_redaction(env,tmp_path):
  r=run(['repo.view','--repo','o/r'],{**env,'FAKE_GH_MODE':'secret'});assert 'ghp_' not in r.stdout+r.stderr
 @pytest.mark.parametrize('args',[['repo.view'],['repo.view','--repo','bad'],['api.get','--endpoint','graphql'],['repo.view','--repo','o/r','--limit','101'],['auth.status','--host','https://github.com'],['issue.get','--repo','o/r','--number','0'],['issue.list','--repo','o/r','--state','bad'],['issue.list','--repo','o/r','--state','merged'],['release.body.update','--repo','o/r','--tag','bad\ntag','--body','x','--dry-run']])
 def test_validation(env,args):assert run(args,env).returncode==2
+def test_dry_run_preview_echoes_title_and_body(env):
+ body='## 요약\n\n로그인 실패 시 오류 메시지를 한국어로 표시합니다.\n'
+ p=data(run(['pr.create','--repo','o/r','--title','로그인 오류 메시지 한국어화','--body',body,'--head','feat/ko','--base','main','--dry-run'],env))['data']['preview']
+ assert p['content']=={'title':'로그인 오류 메시지 한국어화','body':body,'head':'feat/ko','base':'main'}
+ c=data(run(['issue.comment','--repo','o/r','--number','7','--body','확인했습니다.','--dry-run'],env))['data']['preview']['content']
+ assert c=={'number':'7','body':'확인했습니다.'}
+ assert data(run(['pr.merge','--repo','o/r','--number','7','--dry-run'],env))['data']['preview']['content']=={'number':'7','merge_method':'squash'}
+ assert not Path(env['ARGV_LOG']).exists() or argv_log(env)==[]

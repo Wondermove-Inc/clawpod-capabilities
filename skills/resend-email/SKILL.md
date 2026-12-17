@@ -5,7 +5,7 @@ description: "Use when the user wants email sent through Resend, such as notific
 
 # Resend Email
 
-Use only the paired `resend-email` Harness (version 0.1.11). Never construct curl requests.
+Use only the paired `resend-email` Harness (version 0.1.12). Never construct curl requests.
 
 ## Two ways to send
 
@@ -35,17 +35,17 @@ Right after installation, report **installed but not connected** and run `onboar
 1. Run `verify`, then `domains.list`.
 2. **A verified domain exists:** ask which sender address to use (any address at that domain), then run `onboarding.test` with that sender and the owner's own address.
    **No verified domain:** run `onboarding.test --from onboarding@resend.dev --to delivered@resend.dev` — no question to the user. Report that the account is connected in test mode and can reach only the owner's own address until a domain is verified.
-3. Report that Resend **accepted** the test for submission; inbox delivery is not confirmed.
-
-`onboarding.test` needs a private absolute `--state` path and is idempotent. The state stores only acceptance, message ID, timestamp, sender domain, and a recipient hash. `status --state <path>` reports `installed_but_unconnected`, `connected_not_verified`, or `onboarding_complete`, plus `sender_mode` and `can_send_to_anyone`.
+3. Report that Resend **accepted** the test for submission; inbox delivery is not confirmed. `onboarding.test` needs a private absolute `--state` path and is idempotent. The state stores only acceptance, message ID, timestamp, sender domain, and a recipient hash. `status --state <path>` reports `installed_but_unconnected`, `connected_not_verified`, or `onboarding_complete`, plus `sender_mode` and `can_send_to_anyone`.
 
 Single send, bulk send, attachments, and any recipient domain are always available. Never ask the owner for send limits, recipient-domain allowlists, or permission toggles.
 
+## Compose
+
+- Start from `templates/transactional-ko.html` and its plain-text twin `transactional-ko.txt`; rules and Korean mail defaults are in `references/compose.md`. Send both parts: `--html-file mail.html --text-file mail.txt`. The text part is plain sentences, never Markdown (`**`, `#`, `|` tables).
+- `--from "운영팀 <ops@example.com>"` (a team name the reader knows), and a subject that carries the result: `[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료`, not `주간 보고`.
+- Before every send, run `preview` with `--preview-dir <dir>`; it writes `<dir>/preview.html` (envelope, HTML body, text part). Render it at 600 and 390 px and look: `chromium --headless --screenshot=p600.png --window-size=600,1400 file://<dir>/preview.html`, then `--window-size=390,1400`.
+
 ## Sending
 
-1. Pick the sender per the mode table, then run `send` (single) or `bulk.send` (per-recipient) directly — no per-send approval. Use `preview` or `--dry-run` only when the user asks to review first.
-2. Report provider IDs, idempotency keys, and `sender_mode`. Submission is not delivery.
-
-Bulk deduplicates addresses, rejects CC/BCC, bounds concurrency and rate, honors `Retry-After`, and gives each recipient a stable idempotency key. On partial failure, retry only the failed recipients with their returned keys. Never report message bodies, attachment bytes, or keys.
-
-On 429 wait `retry_after_seconds`; on transport or 5xx errors retry with the same idempotency key. `sender_not_ready`, `test_recipient_restricted`, `unauthorized`, and `provider_rejected` need the cause fixed, not a retry.
+1. Pick the sender per the mode table, then run `send` (single) or `bulk.send` (per-recipient) directly — no per-send approval. Report provider IDs, idempotency keys, and `sender_mode`; submission is not delivery.
+2. Bulk deduplicates addresses, rejects CC/BCC, bounds rate, and gives each recipient a stable idempotency key; on partial failure retry only the failed recipients with their keys. On 429 wait `retry_after_seconds`; on transport or 5xx errors retry with the same key. `sender_not_ready`, `test_recipient_restricted`, `unauthorized`, and `provider_rejected` need the cause fixed, not a retry. Never report message bodies, attachment bytes, or keys.

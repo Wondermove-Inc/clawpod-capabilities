@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Route GitHub work through the guarded Harness, including verified local repository bootstrap and existing-repository branch push.",
   "descriptionI18n": {
     "ko": "저장소, 이슈, 풀 리퀘스트, Actions 실행, 릴리스, 브랜치 푸시, GitHub API 조회 등 GitHub 작업에 사용합니다. Jira나 Confluence는 atlassian을 사용합니다."
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "github",
-    "version": "0.3.7"
+    "version": "0.3.8"
   },
   "descriptionSource": "skill-frontmatter"
 }

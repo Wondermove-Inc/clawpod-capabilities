@@ -191,10 +191,10 @@ def test_manifest_defaults_and_external_effect_metadata():
     manifest=json.loads((P.parent/"harness.json").read_text())
     skill_metadata=json.loads((P.parents[2]/"skills"/"resend-email"/"capability.json").read_text())
     harness_metadata=json.loads((P.parent/"capability.json").read_text())
-    assert manifest["version"]=="0.1.11" and "onboarding.configure" not in manifest["commands"]
+    assert manifest["version"]=="0.1.12" and "onboarding.configure" not in manifest["commands"]
     assert "secretEnv" not in manifest
     assert skill_metadata["safety"]==harness_metadata["safety"]=={"risk":"externally-visible","approvalRequired":False}
-    assert skill_metadata["linkedHarness"]=={"id":"resend-email","version":"0.1.11"}
+    assert skill_metadata["linkedHarness"]=={"id":"resend-email","version":"0.1.12"}
     assert "resend-dev-test-sender" in manifest["capabilities"]
     for command in manifest["commands"].values():
         args=set(command["inputSchema"]["properties"])
@@ -257,3 +257,30 @@ def test_onboarding_test_in_test_mode_needs_no_domain_and_reports_mode(tmp_path,
     assert out["ok"] and out["data"]["sender_mode"]=="test" and [c[1] for c in NoDomainClient.calls]==["/emails"]
     status=r.onboarding_status(state)
     assert status["state"]=="onboarding_complete" and status["sender_mode"]=="test" and status["can_send_to_anyone"] is False
+
+def test_body_files_and_preview_html(tmp_path):
+    (tmp_path/"mail.html").write_text('<!doctype html><html lang="ko"><body style="margin:0"><p>가용성 99.97%</p></body></html>',encoding="utf-8")
+    (tmp_path/"mail.txt").write_text("가용성 99.97%\n<첨부 확인>\n",encoding="utf-8")
+    out=r.command(argv("preview",from_address="운영팀 <ops@sender.test>",subject="[운영] 점검 결과: 정상",text=None,html_file=str(tmp_path/"mail.html"),text_file=str(tmp_path/"mail.txt"),preview_dir=str(tmp_path)))
+    preview=out["data"]["preview"]
+    assert preview["message"]["content"]["html_bytes"]>0 and preview["message"]["content"]["text_bytes"]==len("가용성 99.97%\n<첨부 확인>\n".encode())
+    page=(tmp_path/"preview.html").read_text(encoding="utf-8")
+    assert preview["preview_html"]==str(tmp_path/"preview.html")
+    assert page.index("[운영] 점검 결과: 정상")<page.index("<p>가용성 99.97%</p>")<page.index("&lt;첨부 확인&gt;")<page.index("</body>")
+    assert "운영팀 &lt;ops@sender.test&gt;" in page
+
+def test_send_dry_run_writes_preview_and_flags_reach_cli(tmp_path):
+    (tmp_path/"t.txt").write_text("본문\n",encoding="utf-8")
+    proc=subprocess.run([sys.executable,str(P),"send","--dry-run","--from","팀 <a@sender.test>","--to","b@example.com","--subject","제목","--text-file",str(tmp_path/"t.txt"),"--preview-dir",str(tmp_path)],text=True,capture_output=True,env={"RESEND_API_KEY":"re_fixture_secret"})
+    out=json.loads(proc.stdout); assert out["ok"] and out["data"]["dry_run"], out
+    page=(tmp_path/"preview.html").read_text(encoding="utf-8"); assert "본문" in page and 'lang="ko"' in page
+
+def test_body_file_errors_are_invalid_input(tmp_path):
+    (tmp_path/"m.html").write_text("<p>x</p>")
+    for kw in ({"html":"<p>a</p>","html_file":str(tmp_path/"m.html")},{"html_file":str(tmp_path/"missing.html")}):
+        with pytest.raises(r.HarnessError) as caught: r.command(argv("preview",**kw))
+        assert caught.value.code=="invalid_input"
+    with pytest.raises(r.HarnessError): r.command(argv("preview",preview_dir=str(tmp_path/"nope")))
+    manifest=json.loads((P.parent/"harness.json").read_text())
+    flags={x["arg"]:x for x in manifest["commands"]["preview"]["argMap"]}
+    assert flags["htmlFile"]["flag"]=="--html-file" and flags["textFile"]["pathRole"]=="input" and flags["previewDir"]["pathRole"]=="output"

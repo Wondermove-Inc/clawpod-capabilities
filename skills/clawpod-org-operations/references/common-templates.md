@@ -1,6 +1,6 @@
 # Common organizational templates
 
-Use the shared header for every family, then the matching body. Replace bracketed prompts with facts. Record work in the task service designated by the applicable `WORKFLOW.md`; write a neutral `[system-of-record reference]`, never a fixed product name.
+Think through the shared header for every family, then the matching body. These are checklists, not the message layout: the message carries only the fields that apply, in plain sentences (see [examples.md](examples.md)). Record work in the task service designated by the applicable `WORKFLOW.md`; write a neutral `[system-of-record reference]`, never a fixed product name.
 
 ## Shared header
 

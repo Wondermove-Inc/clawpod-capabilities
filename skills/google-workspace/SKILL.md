@@ -42,13 +42,13 @@ gmail.read  {"account":"a","params":"{\"q\":\"from:boss@example.com is:unread\",
 gmail.read  {"account":"a","params":"{\"mode\":\"threads\",\"q\":\"subject:견적\"}"}
 gmail.messages.get  {"account":"a","params":"{\"messageId\":\"<id>\",\"format\":\"metadata\",\"metadataHeaders\":[\"From\",\"Subject\",\"Date\"]}"}
 gmail.drafts.create  {"account":"a","body":"{\"compose\":{\"to\":[\"kim@example.com\"],\"subject\":\"회의록\",\"text\":\"첨부 확인 부탁드립니다.\"}}","dryRun":true}
-gmail.messages.send  {"account":"a","body":"{\"compose\":{\"to\":[\"kim@example.com\"],\"subject\":\"회의록\",\"text\":\"...\"}}","dryRun":true}
+gmail.messages.send  {"account":"a","body":"{\"compose\":{\"to\":[\"kim@example.com\"],\"subject\":\"[회의록] 12/17 주간 회의: 배포 일정 확정\",\"html\":\"<p>배포는 12/22(화) 10:00 KST로 확정했습니다.</p>\",\"text\":\"배포는 12/22(화) 10:00 KST로 확정했습니다.\\n\"}}","dryRun":true}
 gmail.messages.modify  {"account":"a","params":"{\"messageId\":\"<id>\"}","body":"{\"removeLabelIds\":[\"UNREAD\"]}","dryRun":true}
 gmail.messages.trash  {"account":"a","params":"{\"messageId\":\"<id>\"}","dryRun":true}
 ```
 
 - `gmail.read` returns per message `id`, `threadId`, `labelIds`, `sender`, `recipients` (To), `cc`, `subject`, `date`, `snippet`; `includeBody:true` adds `body.text` and `body.html`, decoded from each part's charset. A message deleted between the list and the fetch comes back with only its `id`. `q` takes Gmail search syntax (`is:unread`, `from:`, `subject:`, `has:attachment`, `newer_than:7d`, `label:`). Threads mode reports the newest message in each thread.
-- Replies: put `threadId` in the body next to `compose`, set `compose.subject` to `Re: <original subject>`, and add the original `Message-ID` as `In-Reply-To` and `References` in `compose.headers` so mail clients thread it. Attachments are `compose.attachments: [{"path":"report.pdf"}]` relative to `transferRoot`. Download one with `gmail.attachments.get` (`messageId`, `attachmentId`, `transferRoot`, `outputPath`).
+- Formatted mail: send `html` and `text` together (only `html` derives the text part); the subject states the result. Layout, Korean font stack, and the 600/390 px render check are in `references/documents.md`. Replies: put `threadId` in the body next to `compose`, set `compose.subject` to `Re: <original subject>`, and add the original `Message-ID` as `In-Reply-To` and `References` in `compose.headers` so mail clients thread it. Attachments are `compose.attachments: [{"path":"report.pdf"}]` relative to `transferRoot`. Download one with `gmail.attachments.get` (`messageId`, `attachmentId`, `transferRoot`, `outputPath`).
 
 **Calendar**
 
@@ -81,4 +81,4 @@ The full public REST surface of the three editor APIs is available: `docs.docume
 - Every content edit goes through `batchUpdate`-style requests and the standard mutation gate (`dryRun` → `confirm`, chained in the same turn); `sheets.values.clear`/`batch-clear*` are destructive.
 - Least-privilege scopes per command (`documents`/`spreadsheets`/`presentations`, each with `.readonly`); new OAuth profiles `docs-read|docs-edit|sheets-read|sheets-edit|slides-read|slides-edit`, and `workspace-max` now includes all three editors.
 - **Accounts onboarded before 0.4.0 must re-consent** to use these commands: run `auth.login` again with the needed profiles (existing Gmail/Calendar/Drive grants keep working; the harness reports `INSUFFICIENT_SCOPE` with the exact missing scope until then). Enable the Google Docs, Sheets, and Slides APIs on the OAuth client's Cloud project.
-- Use Drive commands for file-level operations on the same documents (move, share, export to PDF/XLSX via `drive.files.export`).
+- To write a document, deck, or sheet, follow `references/documents.md`: build the Office file, upload it with conversion, export to PDF, and look at every page. `batchUpdate` is for small edits. Use Drive commands for move, share, and export.

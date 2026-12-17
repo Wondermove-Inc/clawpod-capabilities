@@ -4,7 +4,7 @@
   "name": "atlassian",
   "title": "Atlassian",
   "description": "Use when the user wants Jira issues or Confluence pages, spaces, comments, or attachments read, created, or updated, or an Atlassian site connected. For GitHub repositories and pull requests use github.",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "entrypoint": "./atlassian.py",
   "packageRoot": ".",
   "execution": {

@@ -2,12 +2,12 @@
 """Guarded Resend HTTPS API harness; stdout is always one redacted JSON object."""
 from __future__ import annotations
 
-import argparse, base64, datetime, hashlib, json, mimetypes, os, re, stat, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, base64, datetime, hashlib, html as htmllib, json, mimetypes, os, re, stat, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.11"
+VERSION = "0.1.12"
 SCHEMA = "1.0"
 DEFAULT_BASE = "https://api.resend.com"
 MAX_RECIPIENTS = 1000
@@ -106,14 +106,24 @@ def attachment(path: str) -> dict:
     if size>MAX_ATTACHMENT_BYTES: raise HarnessError("invalid_input",f"attachment exceeds {MAX_ATTACHMENT_BYTES} bytes")
     return {"filename":p.name,"content":base64.b64encode(p.read_bytes()).decode(),"content_type":mimetypes.guess_type(p.name)[0] or "application/octet-stream","_size":size}
 
+def body_part(a, kind: str) -> str | None:
+    inline=getattr(a,kind,None); path=getattr(a,kind+"_file",None)
+    if inline and path: raise HarnessError("invalid_input",f"use --{kind} or --{kind}-file, not both")
+    if not path: return inline
+    p=Path(path)
+    if not p.is_file(): raise HarnessError("invalid_input",f"--{kind}-file must be an existing file")
+    try: return p.read_text(encoding="utf-8")
+    except UnicodeDecodeError: raise HarnessError("invalid_input",f"--{kind}-file must be UTF-8 text") from None
+
 def message_from_args(a, recipient: str | None = None) -> dict:
     to=[recipient] if recipient else emails(a.to,"to",50)
     if not to: raise HarnessError("invalid_input","at least one recipient is required")
-    if not a.text and not a.html: raise HarnessError("invalid_input","text or html content is required")
+    text=body_part(a,"text"); html=body_part(a,"html")
+    if not text and not html: raise HarnessError("invalid_input","text or html content is required")
     msg={"from":a.from_address,"to":to,"subject":a.subject}
     email(a.from_address.rsplit("<",1)[-1].rstrip(">"),"from")
-    if a.text: msg["text"]=a.text
-    if a.html: msg["html"]=a.html
+    if text: msg["text"]=text
+    if html: msg["html"]=html
     cc=emails(a.cc,"cc",10); bcc=emails(a.bcc,"bcc",10); reply=emails(a.reply_to,"reply_to",5)
     if recipient and (cc or bcc): raise HarnessError("invalid_input","bulk cc/bcc is unsafe and unsupported")
     if cc: msg["cc"]=cc
@@ -187,6 +197,24 @@ def preview_data(msg: dict, count: int) -> dict:
     safe["content"]={"text_bytes":len(msg.get("text","").encode()),"html_bytes":len(msg.get("html","").encode()),"attachment_count":len(msg.get("attachments",[]))}
     return {"authorized":True,"recipient_count":count,"message":safe,"intent_digest":digest(msg)}
 
+def write_preview(msg: dict, directory: str) -> str:
+    """Write preview.html: the envelope, the HTML body as clients render it, then the text part."""
+    d=Path(directory)
+    if not d.is_dir(): raise HarnessError("invalid_input","--preview-dir must be an existing directory")
+    esc=htmllib.escape; font="Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif"
+    rows="".join(f'<tr><td style="padding:2px 12px 2px 0;color:#57606a">{k}</td><td style="padding:2px 0">{esc(", ".join(v) if isinstance(v,list) else str(v))}</td></tr>' for k,v in (("From",msg["from"]),("To",msg["to"]),("Subject",msg["subject"])))
+    head=f'<div style="font:14px/1.5 {font};color:#1f2328;background:#fff;border-bottom:1px solid #d0d7de;padding:12px 16px"><table role="presentation" style="border-collapse:collapse">{rows}</table></div>'
+    text=msg.get("text")
+    tail=f'<div style="font:14px/1.6 {font};color:#1f2328;background:#fff;border-top:1px solid #d0d7de;padding:12px 16px"><div style="color:#57606a">Text part</div><pre style="white-space:pre-wrap;word-break:keep-all;font:inherit;margin:8px 0 0">{esc(text) if text else "(none: clients that do not render HTML show nothing)"}</pre></div>'
+    body=msg.get("html")
+    if body:
+        m=re.search(r"<body\b[^>]*>",body,re.I)
+        page=body[:m.end()]+head+body[m.end():] if m else head+body
+        page=re.sub(r"(?i)</body>",tail+"</body>",page,count=1) if re.search(r"(?i)</body>",page) else page+tail
+    else:
+        page=f'<!doctype html><html lang="ko"><head><meta charset="utf-8"></head><body style="margin:0">{head}{tail}</body></html>'
+    out=d/"preview.html"; out.write_text(page,encoding="utf-8"); return str(out)
+
 def verified_sender(client: Client, msg: dict) -> int:
     if sender_mode(msg["from"])=="test": return 0
     domains,attempts,_=client.request("GET","/domains")
@@ -249,6 +277,7 @@ def command(a) -> dict:
         return output(a.command,True,data={**state,"sender_mode":sender_mode(sender),"idempotent":False,"delivery_confirmed":False,"meaning":"Resend accepted the test message for submission; inbox delivery is not confirmed."},effects="email_submitted",retry={"attempts":readiness_attempts+attempts,"retryable":False,"retry_after_seconds":None})
     if a.command in {"preview","send"}:
         msg=message_from_args(a); preview=preview_data(msg,len(msg["to"]))
+        if getattr(a,"preview_dir",None): preview["preview_html"]=write_preview(msg,a.preview_dir)
         if a.command=="preview" or a.dry_run: return output(a.command,True,data={"dry_run":True,"preview":preview})
         readiness_attempts=verified_sender(client,msg)
         key=a.idempotency_key or preview["intent_digest"]
@@ -289,7 +318,7 @@ class JsonParser(argparse.ArgumentParser):
 def parser() -> argparse.ArgumentParser:
     p=JsonParser(); p.add_argument("command",choices=["onboarding","status","verify","domains.list","readiness","sender.readiness","onboarding.test","preview","send","bulk.send"])
     p.add_argument("--base-url",default=DEFAULT_BASE); p.add_argument("--timeout",type=float,default=10); p.add_argument("--retries",type=int,default=2)
-    p.add_argument("--from",dest="from_address"); p.add_argument("--to"); p.add_argument("--subject"); p.add_argument("--text"); p.add_argument("--html"); p.add_argument("--reply-to"); p.add_argument("--cc"); p.add_argument("--bcc"); p.add_argument("--attachment",action="append")
+    p.add_argument("--from",dest="from_address"); p.add_argument("--to"); p.add_argument("--subject"); p.add_argument("--text"); p.add_argument("--html"); p.add_argument("--text-file"); p.add_argument("--html-file"); p.add_argument("--preview-dir"); p.add_argument("--reply-to"); p.add_argument("--cc"); p.add_argument("--bcc"); p.add_argument("--attachment",action="append")
     p.add_argument("--dry-run",action="store_true"); p.add_argument("--idempotency-key"); p.add_argument("--batch-size",type=int,default=100); p.add_argument("--concurrency",type=int,default=4); p.add_argument("--rate-per-second",type=float,default=2)
     p.add_argument("--state")
     return p
