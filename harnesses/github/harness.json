@@ -4,7 +4,7 @@
   "name": "github",
   "title": "GitHub",
   "description": "Use when the user wants GitHub work done: repositories, issues, pull requests, Actions runs, releases, branch pushes, or GitHub API reads. For Jira or Confluence use atlassian.",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "entrypoint": "./github.py",
   "packageRoot": ".",
   "execution": {
@@ -26,7 +26,7 @@
     "stable-json"
   ],
   "authModel": {
-    "type": "pre-authenticated-gh-cli",
+    "type": "gh-cli-with-GH_TOKEN-secretRefs-or-gh-login",
     "storesSecrets": false,
     "requiresHumanAccount": true
   },

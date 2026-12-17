@@ -31,7 +31,7 @@ slides.read  {"account":"a","params":"{\"presentationId\":\"<id>\"}"}
 sheets.values.update  {"account":"a","params":"{\"spreadsheetId\":\"<id>\",\"range\":\"Sheet1!A1:B2\",\"valueInputOption\":\"USER_ENTERED\"}","body":"{\"values\":[[\"이름\",\"점수\"],[\"가\",95]]}","dryRun":true}
 sheets.values.append  {"account":"a","params":"{\"spreadsheetId\":\"<id>\",\"range\":\"Sheet1!A:B\",\"valueInputOption\":\"USER_ENTERED\"}","body":"{\"values\":[[\"나\",88]]}","dryRun":true}
 
-# structured edits: one verb per request object
+# structured edits: one verb per request object; documents.md §4 has a heading/bullets/table example with computed indices
 docs.documents.batch-update  {"account":"a","params":"{\"documentId\":\"<id>\"}","body":"{\"requests\":[{\"insertText\":{\"location\":{\"index\":1},\"text\":\"요약\\n\"}}]}","dryRun":true}
 slides.presentations.batch-update  {"account":"a","params":"{\"presentationId\":\"<id>\"}","body":"{\"requests\":[{\"createSlide\":{}}]}","dryRun":true}
 ```

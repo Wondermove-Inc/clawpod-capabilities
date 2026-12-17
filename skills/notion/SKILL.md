@@ -27,11 +27,11 @@ search.query  {"body":"{\"query\":\"주간 회의록\",\"filter\":{\"property\":
 page.retrieve_markdown  {"id":"1f2e3d4c-5b6a-4789-8abc-def012345678"}
 page.retrieve  {"id":"1f2e3d4c-5b6a-4789-8abc-def012345678"}
 data_source.query  {"id":"2a3b4c5d-6e7f-4801-9abc-def123456789","body":"{\"sorts\":[{\"timestamp\":\"last_edited_time\",\"direction\":\"descending\"}]}","pageSize":"20"}
-page.create  {"body":"{\"parent\":{\"page_id\":\"3c4d5e6f-7a8b-4902-8bcd-ef1234567890\"},\"properties\":{\"title\":{\"title\":[{\"text\":{\"content\":\"회의록\"}}]}}}","preview":true}
+markdown.page.create  {"body":"{\"parent\":{\"page_id\":\"3c4d5e6f-7a8b-4902-8bcd-ef1234567890\"},\"properties\":{\"title\":{\"title\":[{\"text\":{\"content\":\"2026-12-17 주간 회의: 1월 배포일 확정\"}}]}},\"markdown\":\"**결론:** 1월 배포는 1/12(화)로 확정했습니다.\\n\\n## 할 일\\n\\n- [ ] 배포 공지 초안 — 김민수, 2027-01-06(수)\\n\"}","allowedRoots":"[{\"type\":\"page\",\"id\":\"3c4d5e6f-7a8b-4902-8bcd-ef1234567890\"}]","preview":true}
 block.children.append  {"id":"1f2e3d4c-5b6a-4789-8abc-def012345678","body":"{\"children\":[{\"object\":\"block\",\"type\":\"paragraph\",\"paragraph\":{\"rich_text\":[{\"type\":\"text\",\"text\":{\"content\":\"결정 사항: 다음 주 배포\"}}]}}]}","preview":true}
 ```
 
-- Body field names follow the Notion API (`parent`, `properties`, `children`, `rich_text`, `filter`, `sorts`). Paging is top-level input, not body: `pageSize`, `startCursor`, `allPages`, `maxItems`. Read page text with `page.retrieve_markdown`; use `page.retrieve` for properties. Ids are Notion UUIDs (with or without hyphens) or the page URL.
+- Body field names follow the Notion API (`parent`, `properties`, `children`, `rich_text`, `filter`, `sorts`). Paging is top-level input, not body: `pageSize`, `startCursor`, `allPages`, `maxItems`. Read page text with `page.retrieve_markdown`; use `page.retrieve` for properties. For meeting notes and other written pages follow `references/writing.md` (full Korean example, title in `properties`, read-back check with `page.retrieve_markdown`). Ids are Notion UUIDs (with or without hyphens) or the page URL.
 
 ## Connection and onboarding
 

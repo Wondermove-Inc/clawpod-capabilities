@@ -4,7 +4,7 @@
   "name": "resend-email",
   "title": "Resend Email",
   "description": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "entrypoint": "./resend_email.py",
   "packageRoot": ".",
   "execution": {
@@ -699,6 +699,15 @@
           "html": {
             "type": "string"
           },
+          "textFile": {
+            "type": "string"
+          },
+          "htmlFile": {
+            "type": "string"
+          },
+          "previewDir": {
+            "type": "string"
+          },
           "replyTo": {
             "type": "string"
           },
@@ -791,6 +800,30 @@
           "optional": true
         },
         {
+          "arg": "textFile",
+          "type": "option",
+          "flag": "--text-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "htmlFile",
+          "type": "option",
+          "flag": "--html-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "previewDir",
+          "type": "option",
+          "flag": "--preview-dir",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "output"
+        },
+        {
           "arg": "replyTo",
           "type": "option",
           "flag": "--reply-to",
@@ -862,6 +895,15 @@
             "type": "string"
           },
           "html": {
+            "type": "string"
+          },
+          "textFile": {
+            "type": "string"
+          },
+          "htmlFile": {
+            "type": "string"
+          },
+          "previewDir": {
             "type": "string"
           },
           "replyTo": {
@@ -983,6 +1025,30 @@
           "optional": true
         },
         {
+          "arg": "textFile",
+          "type": "option",
+          "flag": "--text-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "htmlFile",
+          "type": "option",
+          "flag": "--html-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "previewDir",
+          "type": "option",
+          "flag": "--preview-dir",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "output"
+        },
+        {
           "arg": "replyTo",
           "type": "option",
           "flag": "--reply-to",
@@ -1068,6 +1134,12 @@
             "type": "string"
           },
           "html": {
+            "type": "string"
+          },
+          "textFile": {
+            "type": "string"
+          },
+          "htmlFile": {
             "type": "string"
           },
           "replyTo": {
@@ -1190,6 +1262,22 @@
           "flag": "--html",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "textFile",
+          "type": "option",
+          "flag": "--text-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "htmlFile",
+          "type": "option",
+          "flag": "--html-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
         },
         {
           "arg": "replyTo",

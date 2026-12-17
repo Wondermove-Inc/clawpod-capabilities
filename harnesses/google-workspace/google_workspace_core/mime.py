@@ -1,5 +1,5 @@
 from __future__ import annotations
-import base64, hashlib, json, mimetypes
+import base64, hashlib, html as htmllib, json, mimetypes, re
 from email.message import EmailMessage
 from email.policy import SMTP
 from pathlib import Path
@@ -11,12 +11,32 @@ def _set_deterministic_boundaries(msg:EmailMessage, seed:bytes)->None:
         counter=0
         while True:
             material=seed+b"\0"+str(index).encode()+b"\0"+str(counter).encode()
-            boundary="=_clawpod_"+hashlib.sha256(material).hexdigest()
+            boundary="=_clawpod_"+hashlib.sha256(material).hexdigest()[:48]  # RFC 2046: at most 70 characters
             # Avoid the already encoded leaf content even though a SHA-256 collision
             # with user data is vanishingly unlikely.
             if all(boundary not in str(leaf.get_payload()) for leaf in part.walk() if not leaf.is_multipart()):
                 part.set_boundary(boundary);break
             counter+=1
+
+def _anchor(m:re.Match)->str:
+    url=htmllib.unescape((m.group(1) or m.group(2) or m.group(3) or "").strip()); label=re.sub(r"<[^>]+>","",m.group(4)).strip()
+    if url.lower().startswith("mailto:"): url=url[7:]
+    # In-page anchors mean nothing in a plain-text part; keep only the label.
+    if not url or url.startswith("#") or not label or htmllib.unescape(label)==url: return label
+    return f"{label} ({url})"
+
+def html_to_text(html:str)->str:
+    """Plain-text alternative for clients that do not render HTML: block breaks kept, tags dropped."""
+    s=re.sub(r"(?s)<!--.*?-->","",html)  # comments (incl. <!--[if mso]> blocks) may contain ">" and text
+    s=re.sub(r"(?is)<(script|style|head)\b.*?</\1>","",s)
+    s=re.sub(r"""(?is)<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>(.*?)</a>""",_anchor,s)
+    s=re.sub(r"(?i)<br\s*/?>","\n",s)
+    s=re.sub(r"(?i)<li\b[^>]*>","\n- ",s)
+    s=re.sub(r"(?i)</(p|div|h[1-6]|tr|table|ul|ol|blockquote)>","\n",s)
+    s=re.sub(r"(?i)</t[dh]>"," ",s)
+    s=htmllib.unescape(re.sub(r"<[^>]+>","",s))
+    lines=[" ".join(line.split()) for line in s.splitlines()]
+    return re.sub(r"\n{3,}","\n\n","\n".join(lines)).strip()+"\n"
 
 def compose_message(compose:dict, transfer_root:str|None=None)->tuple[str,list]:
     msg=EmailMessage(policy=SMTP)
@@ -33,7 +53,7 @@ def compose_message(compose:dict, transfer_root:str|None=None)->tuple[str,list]:
     for k,v in headers.items():
         if not k or any(c in k for c in "\r\n:") or any(c in str(v) for c in "\r\n"): raise ValueError("invalid header")
         msg[k]=str(v)
-    text=compose.get("text",""); html=compose.get("html")
+    html=compose.get("html"); text=compose.get("text") or (html_to_text(html) if html else "")
     msg.set_content(text)
     if html is not None: msg.add_alternative(html,subtype="html")
     attachments=[]

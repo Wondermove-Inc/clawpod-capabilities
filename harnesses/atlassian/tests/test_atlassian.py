@@ -2,6 +2,7 @@ import io,json,os,stat,subprocess,sys,time
 from pathlib import Path
 from urllib.error import HTTPError
 import pytest
+REPO=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(Path(__file__).parents[1])); import atlassian as a; import oauth3lo as o
 
 def sites(tmp_path,auth=None):
@@ -167,15 +168,15 @@ def test_oauth_refresh_requires_preview_confirmation(tmp_path,monkeypatch):
 
 
 def test_connected_skill_and_harness_identity_is_aligned():
- manifest=json.loads(Path('harnesses/atlassian/harness.json').read_text())
- skill=Path('skills/atlassian/SKILL.md').read_text()
+ manifest=json.loads((REPO/'harnesses/atlassian/harness.json').read_text())
+ skill=(REPO/'skills/atlassian/SKILL.md').read_text()
  assert manifest['name']=='atlassian' and manifest['title']=='Atlassian'
  assert ('name: atlassian' in skill or 'name: "atlassian"' in skill) and '# Atlassian\n' in skill
 
 
 def test_skill_requires_user_facing_authorization_preflight():
- skill=Path('skills/atlassian/SKILL.md').read_text()
- onboarding=Path('skills/atlassian/references/oauth-onboarding.md').read_text()
+ skill=(REPO/'skills/atlassian/SKILL.md').read_text()
+ onboarding=(REPO/'skills/atlassian/references/oauth-onboarding.md').read_text()
  for phrase in ('Immediately after installation and validation','installed but not connected','start authorization immediately','never a separate go-ahead'):
   assert phrase in skill
  for phrase in ('Start authorization immediately','user handles sign-in, passwords, and MFA only','Do not ask the user to press Allow again','fail closed before consent'):
@@ -203,12 +204,12 @@ def test_direct_basic_uses_per_run_environment(tmp_path,monkeypatch):
  assert e.value.code=='auth_missing'
 
 def test_secretrefs_metadata_contract():
- manifest=json.loads(Path('harnesses/atlassian/harness.json').read_text())
- binding=json.loads(Path('harnesses/atlassian/command_contracts.json').read_text())['directCredentialSecretBinding']
- assert manifest['version']=='0.3.8' and 'credentialEnvironment' not in manifest
+ manifest=json.loads((REPO/'harnesses/atlassian/harness.json').read_text())
+ binding=json.loads((REPO/'harnesses/atlassian/command_contracts.json').read_text())['directCredentialSecretBinding']
+ assert manifest['version']=='0.3.9' and 'credentialEnvironment' not in manifest
  assert binding['names']==['ATLASSIAN_EMAIL','ATLASSIAN_API_TOKEN'] and binding['parameter']=='secretRefs'
  assert binding['prepareRunMustMatch'] and not binding['manifestStoresPointer']
- assert json.loads(Path('skills/atlassian/capability.json').read_text())['linkedHarness']['version']=='0.3.8'
+ assert json.loads((REPO/'skills/atlassian/capability.json').read_text())['linkedHarness']['version']=='0.3.9'
 
 
 def test_response_data_is_masked_but_never_truncated():

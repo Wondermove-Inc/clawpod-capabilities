@@ -1,5 +1,5 @@
 from __future__ import annotations
-import base64, hashlib, json, os, time, uuid
+import base64, hashlib, json, mimetypes, os, time, uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
@@ -17,6 +17,14 @@ from .bindings import (BindingError,binding_root,ensure_root,list_bindings,norma
  register_staged_binding)
 from .migration import plan_migration,apply_migration
 from .high_level_reads import normalize as normalize_high_level
+
+# Python before 3.13 does not know the OOXML types; Drive needs them to convert uploads to Docs/Sheets/Slides.
+_MEDIA_TYPES={".docx":"application/vnd.openxmlformats-officedocument.wordprocessingml.document",".xlsx":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",".pptx":"application/vnd.openxmlformats-officedocument.presentationml.presentation",".md":"text/markdown"}
+def media_type(source:Path,metadata:dict|None)->str:
+ """MIME type of the uploaded bytes; a google-apps metadata mimeType is the conversion target, not the media type."""
+ declared=(metadata or {}).get("mimeType") or ""
+ if declared and not declared.startswith("application/vnd.google-apps.") and not any(c in declared for c in "\r\n"):return declared
+ return _MEDIA_TYPES.get(source.suffix.lower()) or mimetypes.guess_type(source.name)[0] or "application/octet-stream"
 
 EXIT={"INVALID_ARGUMENT":2,"INVALID_MIME":2,"INVALID_TIME_ZONE":2,"INVALID_RECURRENCE":2,"AUTH_REQUIRED":3,"AUTH_EXPIRED":3,"ACCOUNT_NOT_FOUND":3,"ACCOUNT_REQUIRED":3,"BINDING_NOT_FOUND":3,"BINDING_AMBIGUOUS":3,"BINDING_IDENTITY_MISMATCH":3,"INSUFFICIENT_SCOPE":4,"PERMISSION_DENIED":4,"APPROVAL_REQUIRED":4,"BINDING_PERMISSION_DENIED":4,"BINDING_PERMISSION_INSECURE":4,"NOT_FOUND":5,"CONFLICT":6,"BINDING_CONFLICT":6,"MIGRATION_CONFLICT":6,"PRECONDITION_FAILED":6,"SYNC_TOKEN_EXPIRED":6,"IDEMPOTENCY_CONFLICT":6,"QUOTA_EXCEEDED":7,"RATE_LIMITED":7,"TRANSIENT":8,"TIMEOUT":8,"NETWORK_ERROR":8,"BINDING_LOCK_TIMEOUT":8,"PARTIAL_FAILURE":9,"AMBIGUOUS_COMMIT":9,"LOCAL_IO_ERROR":10,"CHECKSUM_MISMATCH":10,"BINDING_PATH_UNSAFE":10,"BINDING_REGISTRY_CORRUPT":10,"BINDING_SCHEMA_UNSUPPORTED":11,"MIGRATION_REQUIRED":11,"LOGIN_DETACHED_REQUIRED":11,"JOB_NOT_FOUND":5,"JOB_STALE":6,"JOB_CONFLICT":6,"WORKER_DIED":8,"CANCELLED":6,"PROVIDER_ERROR":11,"UNSUPPORTED_BY_PROVIDER":11,"UNSUPPORTED_BY_CONTRACT":11,"INTERNAL_ERROR":12}
 SCOPES={"identity":["openid","email"],"workspace-max":["https://mail.google.com/","https://www.googleapis.com/auth/gmail.settings.basic","https://www.googleapis.com/auth/gmail.settings.sharing","https://www.googleapis.com/auth/calendar","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/documents","https://www.googleapis.com/auth/spreadsheets","https://www.googleapis.com/auth/presentations"],"gmail-read":["https://www.googleapis.com/auth/gmail.readonly"],"gmail-compose":["https://www.googleapis.com/auth/gmail.compose"],"gmail-modify":["https://www.googleapis.com/auth/gmail.modify"],"gmail-settings":["https://www.googleapis.com/auth/gmail.settings.basic"],"calendar-read":["https://www.googleapis.com/auth/calendar.readonly"],"calendar-events":["https://www.googleapis.com/auth/calendar.events"],"drive-file":["https://www.googleapis.com/auth/drive.file"],"drive-read":["https://www.googleapis.com/auth/drive.readonly"],"drive-manage":["https://www.googleapis.com/auth/drive"],"docs-read":["https://www.googleapis.com/auth/documents.readonly"],"docs-edit":["https://www.googleapis.com/auth/documents"],"sheets-read":["https://www.googleapis.com/auth/spreadsheets.readonly"],"sheets-edit":["https://www.googleapis.com/auth/spreadsheets"],"slides-read":["https://www.googleapis.com/auth/presentations.readonly"],"slides-edit":["https://www.googleapis.com/auth/presentations"]}
@@ -319,17 +327,17 @@ def run(command,payload):
   if command=="drive.folders.create":
    request_body={**(request_body or {}),"mimeType":"application/vnd.google-apps.folder"}
   if command in ("drive.files.upload","drive.files.create","drive.files.update") and payload.get("inputPath"):
-   source=safe_path(payload.get("transferRoot") or ".",payload["inputPath"]);content=source.read_bytes();upload_type=(payload.get("params") or {}).get("uploadType","resumable")
+   source=safe_path(payload.get("transferRoot") or ".",payload["inputPath"]);content=source.read_bytes();media=media_type(source,payload.get("body"));upload_type=(payload.get("params") or {}).get("uploadType","resumable")
    if upload_type=="multipart":
-    boundary="clawpod-"+uuid.uuid4().hex;meta=json.dumps(payload.get("body") or {"name":source.name},separators=(",",":")).encode();request_body=b"--"+boundary.encode()+b"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+b"\r\n--"+boundary.encode()+b"\r\nContent-Type: application/octet-stream\r\n\r\n"+content+b"\r\n--"+boundary.encode()+b"--\r\n";headers["Content-Type"]="multipart/related; boundary="+boundary
+    boundary="clawpod-"+uuid.uuid4().hex;metadata=json.dumps(payload.get("body") or {"name":source.name},separators=(",",":")).encode();request_body=b"--"+boundary.encode()+b"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+metadata+b"\r\n--"+boundary.encode()+b"\r\nContent-Type: "+media.encode()+b"\r\n\r\n"+content+b"\r\n--"+boundary.encode()+b"--\r\n";headers["Content-Type"]="multipart/related; boundary="+boundary
     status,rh,data,retries=retry_request(transport,op["method"],op["url"],headers=headers,query=params,body=request_body,timeout=payload.get("timeoutMs",30000)/1000,safe=safe_retry)
    elif upload_type in ("simple","media"):
-    params['uploadType']='media'
+    params['uploadType']='media';headers={**headers,"Content-Type":media}
     status,rh,data,retries=retry_request(transport,op["method"],op["url"],headers=headers,query=params,body=content,timeout=payload.get("timeoutMs",30000)/1000,safe=safe_retry)
    elif upload_type=="resumable":
     stat=source.stat();source_fp=hashlib.sha256(content).hexdigest();transfer_key=hashlib.sha256(canonical({"account":account,"command":command,"path":str(source),"size":len(content),"mtime":stat.st_mtime_ns,"sha256":source_fp,"target":op['url'],"metadata":payload.get('body') or {}}).encode()).hexdigest();saved=transfer_load(transfer_key);location=saved.get('location') if saved else None;offset=int(saved.get('offset',0)) if saved else 0;retries=0
     if not location:
-     init_headers={**headers,"X-Upload-Content-Length":str(len(content)),"X-Upload-Content-Type":"application/octet-stream"};status,rh,init,retries=retry_request(transport,"POST",op["url"],headers=init_headers,query=params,body=payload.get("body") or {"name":source.name},timeout=payload.get("timeoutMs",30000)/1000,safe=True)
+     init_headers={**headers,"X-Upload-Content-Length":str(len(content)),"X-Upload-Content-Type":media};status,rh,init,retries=retry_request(transport,"POST",op["url"],headers=init_headers,query=params,body=payload.get("body") or {"name":source.name},timeout=payload.get("timeoutMs",30000)/1000,safe=True)
      location=rh.get("Location") or rh.get("location")
      if not location:raise HTTPError(502,"missingResumableLocation")
      transfer_store(transfer_key,{"location":location,"offset":0,"size":len(content),"sha256":source_fp,"createdAt":time.time()})
@@ -337,7 +345,7 @@ def run(command,payload):
     chunk_size=8*1024*1024 # multiple of Google's required 256 KiB
     data={};status=308;rh={}
     while offset<len(content):
-     end=min(offset+chunk_size,len(content));chunk=content[offset:end];put_headers={**headers,"Content-Length":str(len(chunk)),"Content-Range":f"bytes {offset}-{end-1}/{len(content)}"};status,rh,data,n=retry_request(transport,"PUT",location,headers=put_headers,body=chunk,timeout=payload.get("timeoutMs",30000)/1000,safe=True);retries+=n
+     end=min(offset+chunk_size,len(content));chunk=content[offset:end];put_headers={**headers,"Content-Type":media,"Content-Length":str(len(chunk)),"Content-Range":f"bytes {offset}-{end-1}/{len(content)}"};status,rh,data,n=retry_request(transport,"PUT",location,headers=put_headers,body=chunk,timeout=payload.get("timeoutMs",30000)/1000,safe=True);retries+=n
      if status==308:
       reported=rh.get('Range') or rh.get('range');confirmed=(int(reported.rsplit('-',1)[1])+1) if reported and '-' in reported else end
       if confirmed<offset or confirmed>end:raise HTTPError(409,"invalidResumableOffset")

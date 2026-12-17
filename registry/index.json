@@ -5,7 +5,7 @@
     {
       "id": "atlassian",
       "type": "skill",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "description": "Use when the user wants Jira issues or Confluence pages, spaces, comments, or attachments read, created, or updated, or an Atlassian site connected. For GitHub repositories and pull requests use github.",
       "path": "skills/atlassian",
       "compatibility": {
@@ -18,7 +18,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "6f04f4c2ec73fc1f549203080b178289fe07c95848139f40aeeb65a7ae9222fc"
+          "sha256": "ad5932df60f26757e8ee4b76d6645199eb22e0b3f34bd8b171e1a7b9926543d4"
         },
         {
           "path": "references/commands.md",
@@ -27,6 +27,10 @@
         {
           "path": "references/configuration.md",
           "sha256": "409c6838936d63f64791b2f8d5d6c6ee330182413bad46bb32671c1fc9dc3a9d"
+        },
+        {
+          "path": "references/formatting.md",
+          "sha256": "6641fb49bc5e24e786f172585ff9dc5d2441055ad2196dd1a9143e8e7507a029"
         },
         {
           "path": "references/oauth-onboarding.md",
@@ -39,7 +43,7 @@
       },
       "linkedHarness": {
         "id": "atlassian",
-        "version": "0.3.8"
+        "version": "0.3.9"
       }
     },
     {
@@ -273,7 +277,7 @@
     {
       "id": "clawpod-org-operations",
       "type": "skill",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "description": "Use when the agent must write or answer an organizational message: delegation, handoff, status report, review or approval request, escalation, incident update, follow-up, or closure. For installing capabilities use clawpod-capability-registry.",
       "path": "skills/clawpod-org-operations",
       "compatibility": {
@@ -286,11 +290,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3194c4cbc466aa2b7cf4f64cab1c2c6c80f060cad3bc20c8c5388264193c5a31"
+          "sha256": "95a7c56d9a506825490de2b4df0b1d4fc638235d5097a048dcac1fc5b0b3fce1"
         },
         {
           "path": "references/common-templates.md",
-          "sha256": "cc8728eb3b3f26bad14b519a71bed41e5f36623b6924d9c6a2e9872d5bc7d9c7"
+          "sha256": "667d42e3e386d7c27130022c025480437268174de56fedf6bcd6ceae385287d8"
         },
         {
           "path": "references/engineering.md",
@@ -299,6 +303,10 @@
         {
           "path": "references/evidence-boundaries.md",
           "sha256": "9d8969b6e50f0e48c0ba93e0402c6f7f90517dd6c496fbdf4dbe9ff4b2b95824"
+        },
+        {
+          "path": "references/examples.md",
+          "sha256": "9871308af2146301d65e312a2b2f68e4c26b4573fd6898721c014be78ef2b9ba"
         },
         {
           "path": "references/responding.md",
@@ -373,7 +381,7 @@
     {
       "id": "cloudflare-quick-tunnel-preview",
       "type": "skill",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "description": "Use when the user wants a temporary public URL for a page, app, or demo running on localhost, without a Cloudflare account. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
       "path": "skills/cloudflare-quick-tunnel-preview",
       "compatibility": {
@@ -386,7 +394,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "53b76238d6f159129e43d025d5234bfe0f5aadbb96c070c4e5d7699627d951d7"
+          "sha256": "696bbb56137c10022917b2d264c83587bf9434a11f4cabcc7375d2beebf38696"
         }
       ],
       "descriptionI18n": {
@@ -1749,7 +1757,7 @@
     {
       "id": "github",
       "type": "skill",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "description": "Use when the user wants GitHub work done: repositories, issues, pull requests, Actions runs, releases, branch pushes, or GitHub API reads. For Jira or Confluence use atlassian.",
       "path": "skills/github",
       "compatibility": {
@@ -1762,15 +1770,19 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c89b1051adb7e32106c2dcc74e4e36b4453c6e73869602878fed918592130b5b"
+          "sha256": "7af7cbdcc3496faa9e72d296a2c21c1823dfd4a70cbd89274bf8f2cad3461af4"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "3871bf8e19ba68c046577e15adcc03556440bf2ee3cc4c087722165e14857340"
+          "sha256": "d3e92129b18766f606af444299704b92145ea98ee7e2a3aeb7934d8409729b50"
         },
         {
           "path": "references/operations.md",
           "sha256": "d5aa09c1a5863146b6e8018593b89a99386cf9cb4d35288b20607b358fbfd508"
+        },
+        {
+          "path": "references/writing.md",
+          "sha256": "9feaf7368240004abcd0e75f426a58054ed70c774fe682060866889809a88ea0"
         }
       ],
       "descriptionI18n": {
@@ -1779,13 +1791,13 @@
       },
       "linkedHarness": {
         "id": "github",
-        "version": "0.3.7"
+        "version": "0.3.8"
       }
     },
     {
       "id": "google-workspace",
       "type": "skill",
-      "version": "0.4.8",
+      "version": "0.4.9",
       "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
       "path": "skills/google-workspace",
       "compatibility": {
@@ -1798,7 +1810,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ea62b8ffcf0ecd012f72a121b4e385d3a5010da36a9bf2c76e4c4d551bbdc6fa"
+          "sha256": "01b4991e961670687fe173e2a06b8e3d2c9ad52194db4dffad83ac3f9543fe2d"
+        },
+        {
+          "path": "references/documents.md",
+          "sha256": "aa34f14759f440bbe0817b5e4961a94c05e084d36435cc952c27df24347c10ac"
         },
         {
           "path": "references/onboarding.md",
@@ -1806,11 +1822,19 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "de995785c9bcd69c04e953ae17b8cd9b592dfb0d0d9c62074eb1f8daf72fb238"
+          "sha256": "d298d997af14148a6937feaef13e43a3b7367bdb7faed4ad9598d3a9374e53eb"
         },
         {
           "path": "references/scopes.md",
           "sha256": "2fbf13ab16a207e4908de967acbe1b95614d2415e0dde2bc3db80e9f390a9d32"
+        },
+        {
+          "path": "templates/make_reference_ko.py",
+          "sha256": "f1289af77fb79393583798f3782624b6b9a88a375f2abec0c26f80e411194cd0"
+        },
+        {
+          "path": "templates/reference-ko.docx",
+          "sha256": "bdbafb3de3e13c1f114b22a19957addf7ce484c51ccec322dd6e8ed5f92b62b3"
         }
       ],
       "descriptionI18n": {
@@ -1819,7 +1843,7 @@
       },
       "linkedHarness": {
         "id": "google-workspace",
-        "version": "0.4.6"
+        "version": "0.4.7"
       }
     },
     {
@@ -1965,7 +1989,7 @@
     {
       "id": "notion",
       "type": "skill",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "description": "Use when the user wants Notion pages, databases, comments, files, or webhooks read or written, or a Notion workspace connected. For Confluence pages use atlassian.",
       "path": "skills/notion",
       "compatibility": {
@@ -1978,7 +2002,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "9925c955806c39c0e27899fb95df63913cd036afbf82341f36e5479dd68cd0d3"
+          "sha256": "c977ba3331cc0b53efb5127789701e0d13f908ada65a6887e284d43f60188c84"
         },
         {
           "path": "references/commands.md",
@@ -1987,6 +2011,10 @@
         {
           "path": "references/onboarding.md",
           "sha256": "c33d5bd7461d37d8917794aedc515215f4a5456d5da6f7d74bd60ad2cb4831e5"
+        },
+        {
+          "path": "references/writing.md",
+          "sha256": "da2a0eab936db42fa3fa40cfdd197cf3148f99a852e0aa9b2732dbc627175eb3"
         }
       ],
       "descriptionI18n": {
@@ -2401,7 +2429,7 @@
     {
       "id": "resend-email",
       "type": "skill",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "description": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
       "path": "skills/resend-email",
       "compatibility": {
@@ -2414,7 +2442,19 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5a10ef88faa96e2f4aa1fcd5a85ebbf176490b5a272ea795067895da9d1f1a61"
+          "sha256": "15b673bc82960cebe2fd6aa51be90a2ae0164115ea1cfd4a5529a98f1cffe300"
+        },
+        {
+          "path": "references/compose.md",
+          "sha256": "4e5ef3830379bd899676fac0cc616749f7bb5174eb6a1bac1f3f1bfa215e787b"
+        },
+        {
+          "path": "templates/transactional-ko.html",
+          "sha256": "aac9f152d48a61e682755fa76f84883e7e1b6a26e8a7c6b22fa8202bf6a85c0c"
+        },
+        {
+          "path": "templates/transactional-ko.txt",
+          "sha256": "55408fd06faa668e9a83aca367ee176428ed849b5be1da029382b5d1dded0d06"
         }
       ],
       "descriptionI18n": {
@@ -2423,7 +2463,7 @@
       },
       "linkedHarness": {
         "id": "resend-email",
-        "version": "0.1.11"
+        "version": "0.1.12"
       }
     },
     {
@@ -2885,7 +2925,7 @@
     {
       "id": "atlassian",
       "type": "harness",
-      "version": "0.3.8",
+      "version": "0.3.9",
       "description": "Execute typed Jira Cloud and Confluence Cloud operations with stable JSON, retries, and guarded mutations.",
       "path": "harnesses/atlassian",
       "compatibility": {
@@ -2914,7 +2954,7 @@
         },
         {
           "path": "harness.json",
-          "sha256": "0b62e5b3406cbea3e02266751ed133206de0a4c3fa67fdfa7a7a827c1de54feb"
+          "sha256": "f5d0a79b73bbbfe80189d414f7fac8cbc91a0d036d6e2da82baf059686a838fc"
         },
         {
           "path": "oauth3lo.py",
@@ -2926,7 +2966,7 @@
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "cc32c78e0172d2ff55fc7eecdcdb87fe4f87852beb5925687214d62eae05cea9"
+          "sha256": "67fe60965d681b2b2c05c84231a5ffdb94e59a5eaabbddb84cd3409e0dea43dd"
         },
         {
           "path": "test_oauth_async.py",
@@ -3365,7 +3405,7 @@
     {
       "id": "github",
       "type": "harness",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "description": "Execute guarded GitHub operations, including verified repository bootstrap, guarded existing-repository branch push, and release body-only updates, through the real gh CLI.",
       "path": "harnesses/github",
       "compatibility": {
@@ -3378,7 +3418,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "f3f95488ae17ea22f0ce6b9bd64b6045fbcbff7d41fc691b3f798042c241ebc2"
+          "sha256": "8b3c9af0176a1e1f48355e5d6e9c2599c99a88db662e7c5c1c415f9bd9f84c55"
         },
         {
           "path": "TEST.md",
@@ -3390,15 +3430,15 @@
         },
         {
           "path": "github.py",
-          "sha256": "e6717c565dabcecb3b7c00166f5e5696fe3ce15946d7be910a6873eccd108ba8"
+          "sha256": "f161f905c6c359ee8c803417e0652fb7f5e74fe192133cb6081684192cb79057"
         },
         {
           "path": "harness.json",
-          "sha256": "bc14f0fd93eb119b2101c6f0dd6710f12c9e53f4ca87a820410724845bd012bb"
+          "sha256": "63a37f48c97c5a0642e8fd733804641a7a76e83c0f0114dbef9a2d8edb996331"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "4c9f1559fc9bc64989d03b7869574c2f849e2ac0cea973155fe6700ca18838a5"
+          "sha256": "85915ad29d3b519bd1bc6d1d94902357079674ca8945137dc6cb4a5e2ff078b3"
         }
       ],
       "descriptionI18n": {
@@ -3409,7 +3449,7 @@
     {
       "id": "google-workspace",
       "type": "harness",
-      "version": "0.4.6",
+      "version": "0.4.7",
       "description": "Execute typed Gmail, Calendar, Drive, and agent-desktop OAuth operations with stable JSON and safety controls.",
       "path": "harnesses/google-workspace",
       "compatibility": {
@@ -3466,7 +3506,7 @@
         },
         {
           "path": "google_workspace_core/core.py",
-          "sha256": "b8ba316d71db584695b31ccade1e0217ce280ef1d1ccb71c54c48410dcab32ea"
+          "sha256": "30ebecf505fed655d91e5eeaf35b1f74fc5b0c32d44cd370263b69848a4512cf"
         },
         {
           "path": "google_workspace_core/high_level_reads.py",
@@ -3478,7 +3518,7 @@
         },
         {
           "path": "google_workspace_core/mime.py",
-          "sha256": "8dfe90799c5cd4845185c50ad471b070586489d7563f7e621f8ff54aff8888fa"
+          "sha256": "180f7ccb144fb27b729155e61ce23cf773c3410fbd03fd239d457f708c71bcd4"
         },
         {
           "path": "google_workspace_core/oauth_desktop.py",
@@ -3510,7 +3550,7 @@
         },
         {
           "path": "harness.json",
-          "sha256": "2d48b7dc21099bb9969dc55c33516c6a848c71b3c3ce923384640b2c3d2efbc9"
+          "sha256": "b87672a129a55323a2c84ba72babb88acd30487cae8d271cc5846735363a04a6"
         },
         {
           "path": "scripts/generate_schemas.py",
@@ -3705,7 +3745,7 @@
     {
       "id": "resend-email",
       "type": "harness",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "description": "Guarded Resend email with per-run Gateway memory-secret injection, protected onboarding, verified senders, previews, and retry-safe delivery.",
       "path": "harnesses/resend-email",
       "compatibility": {
@@ -3726,15 +3766,15 @@
         },
         {
           "path": "harness.json",
-          "sha256": "08882c6c2ff28d024ce8a96c77d9e05f17c5d2253102d429b38454000b4d1887"
+          "sha256": "087ac44f20ae415c86b10b4af96498d3a793e505e6f59e3a22ef80f268f5100e"
         },
         {
           "path": "resend_email.py",
-          "sha256": "6e58f0182955d29d4bc57ff29a6bb359aa2d126eea0383c3f866d03de9fef712"
+          "sha256": "d9fa343afa1de167fff3631810d64496ee506d7db7c50b0a20d83af079a193b2"
         },
         {
           "path": "scripts/generate_manifest.py",
-          "sha256": "7076865450074ff268bacd19a0c23cb85f600bc03c998bc651d83b26bd0c8451"
+          "sha256": "bc4bb73afaad8f37655b53ef802621e0ecf8ab31b33d189d3d6fca3f6ba53f93"
         }
       ],
       "descriptionI18n": {

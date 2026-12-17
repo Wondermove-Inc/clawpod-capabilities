@@ -4,7 +4,7 @@
   "name": "google-workspace",
   "title": "Google Workspace",
   "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "entrypoint": "./google_workspace.py",
   "packageRoot": ".",
   "whenToUse": [

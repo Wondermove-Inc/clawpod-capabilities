@@ -29,10 +29,10 @@ jira.issues.get  {"site":"work","issueIdOrKey":"OPS-123","params":"{\"fields\":\
 jira.issues.create  {"site":"work","body":"{\"fields\":{\"project\":{\"key\":\"OPS\"},\"issuetype\":{\"name\":\"Task\"},\"summary\":\"배포 체크리스트 정리\"}}","dryRun":true}
 jira.issues.comments.create  {"site":"work","issueIdOrKey":"OPS-123","body":"{\"body\":{\"type\":\"doc\",\"version\":1,\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"확인했습니다.\"}]}]}}","dryRun":true}
 confluence.pages.get  {"site":"work","pageId":"123456","params":"{\"body-format\":\"storage\"}"}
-confluence.pages.create  {"site":"work","body":"{\"spaceId\":\"98765\",\"status\":\"current\",\"title\":\"주간 보고\",\"body\":{\"representation\":\"storage\",\"value\":\"<p>요약</p>\"}}","dryRun":true}
+confluence.pages.create  {"site":"work","body":"{\"spaceId\":\"98765\",\"status\":\"current\",\"title\":\"12월 3주차 운영 보고: 가용성 99.97%, 장애 1건 조치\",\"body\":{\"representation\":\"storage\",\"value\":\"<h2>요약</h2><p>가용성 99.97%로 목표를 달성했습니다.</p>\"}}","dryRun":true}
 ```
 
-- Jira text fields such as comment and description bodies use Atlassian Document Format (`{"type":"doc","version":1,"content":[...]}`). Search uses `jql` with `fields` and `maxResults`; continue with the returned `nextPageToken`.
+- Jira descriptions and comments are Atlassian Document Format JSON; Confluence bodies are storage XHTML; never Markdown in either. Before writing one, read `references/formatting.md`: issue and page templates, the page-update version rule, attach-then-embed, and the rendered-view check. Search uses `jql` with `fields` and `maxResults`; continue with the returned `nextPageToken`.
 
 ## Direct basic/PAT per-run binding
 

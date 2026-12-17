@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Route Jira and Confluence reads and writes through the typed Atlassian harness.",
   "descriptionI18n": {
     "ko": "Jira 이슈나 Confluence 페이지·스페이스·댓글·첨부파일을 조회·생성·수정하거나 Atlassian 사이트를 연결할 때 사용합니다. GitHub 저장소와 풀 리퀘스트는 github를 사용합니다."
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "atlassian",
-    "version": "0.3.8"
+    "version": "0.3.9"
   },
   "descriptionSource": "skill-frontmatter"
 }

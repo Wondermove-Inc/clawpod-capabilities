@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Plan and validate topology-aware organizational operations with safe routing, state transfer, quality gates, and recovery guidance.",
   "descriptionI18n": {
     "ko": "위임, 인수인계, 상태 보고, 검토·결재 요청, 상위 이관, 사고 업데이트, 후속 조치, 종료 같은 조직 업무 메시지를 작성하거나 응답할 때 사용합니다. 능력 설치는 clawpod-capability-registry를 사용합니다."
