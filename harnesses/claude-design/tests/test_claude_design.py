@@ -262,6 +262,7 @@ def test_qa_layout_normalises_scaled_canvas(tmp_path):
  codes=[x['code'] for x in o['data']['slides'][0]['findings']];assert codes==['MISALIGNED_EDGE'],codes   # and the shape inside the scaled canvas is not off-canvas
 
 def test_qa_layout_scaled_canvas_reports_design_size(tmp_path):
- s=[{"index":1,"scale":0.9193,"elements":[{"id":"t","kind":"text","tag":"p","text":"off","bbox":[1700,100,200,40],"fontPx":24}]}]
- _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,{"viewport":{"width":1765,"height":993},"slides":s}))
+ # captured at 1125 px wide: 1125 / 0.5861 rounds to 1919; the recorded authored size is exact
+ s=[{"index":1,"scale":0.5861,"authored":[1920,1080],"elements":[{"id":"t","kind":"text","tag":"p","text":"off","bbox":[1000,60,150,25],"fontPx":24}]}]
+ _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,{"viewport":{"width":1125,"height":633},"slides":s}))
  assert 'the 1920x1080 canvas' in o['data']['revision_prompt'],o['data']['revision_prompt']

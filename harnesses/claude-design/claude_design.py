@@ -271,7 +271,9 @@ def normalise(layout):
   if k<=0 or abs(k-1)<1e-3:continue
   for e in slide.get("elements",[]):
    if isinstance(e,dict) and bbox(e):e["bbox"]=[round(v/k,1) for v in bbox(e)]
-  if slide is layout["slides"][0]:vw,vh=round(vw/k),round(vh/k)
+  if slide is layout["slides"][0]:
+   size=slide.get("authored")   # the slide's own CSS size: exact, where vw/scale is off by rounding (1919x1080)
+   vw,vh=(float(size[0]),float(size[1])) if isinstance(size,list) and len(size)==2 and all(isinstance(v,(int,float)) and v>0 for v in size) else (round(vw/k),round(vh/k))
  return vw,vh
 def clips(e):return (e.get("overflow") or "clip")=="clip"
 

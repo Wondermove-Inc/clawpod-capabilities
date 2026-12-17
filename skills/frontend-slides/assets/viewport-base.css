@@ -132,6 +132,8 @@ svg {
         /* keep the slide's own display (grid/flex) so print matches the screen */
         visibility: visible !important;
         opacity: 1 !important;
+        transform: none !important;     /* slide-in transforms would shift the printed page */
+        transition: none !important;
         pointer-events: auto !important;
         width: 1920px;
         height: 1080px;

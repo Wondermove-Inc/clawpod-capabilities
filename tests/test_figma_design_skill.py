@@ -169,7 +169,16 @@ class FigmaDesignSkillTests(unittest.TestCase):
             subprocess.run(["figcraft-cli", "run", str(FIXTURES / "keep-all.jsonl"), "--out", str(design)], check=True, capture_output=True)
             run = subprocess.run([sys.executable, str(EXAMPLES / "check_fig_export.py"), str(design), str(fig)], capture_output=True, text=True)
             self.assertEqual(run.returncode, 1, run.stdout)
-            self.assertIn("WORD BREAK: 1 Korean text layer(s)", run.stdout)
+            self.assertIn("WORD BREAK Page 1 / Notice / Body:", run.stdout)   # names the layer that wraps
+
+    @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")
+    def test_fig_export_check_passes_when_manual_breaks_stop_wrapping(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            design, fig = Path(tmp) / "notice.figcraft", Path(tmp) / "notice.fig"
+            subprocess.run(["figcraft-cli", "run", str(FIXTURES / "keep-all-breaks.jsonl"), "--out", str(design)], check=True, capture_output=True)
+            run = subprocess.run([sys.executable, str(EXAMPLES / "check_fig_export.py"), str(design), str(fig)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout)
+            self.assertIn("note: 1 Korean layer(s) lose keepAll", run.stdout)
 
     def test_skill_does_not_pin_an_app_version(self) -> None:
         for doc in [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]:

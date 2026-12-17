@@ -96,14 +96,14 @@ It injects the capture script below, renders once in headless Chromium, and writ
         clientWidth: el.clientWidth, scrollWidth: el.scrollWidth, clientHeight: el.clientHeight, scrollHeight: el.scrollHeight });
     }
     slide.style.visibility = saved.visibility; slide.style.opacity = saved.opacity; slide.style.display = saved.display;
-    return { index: i + 1, label: slide.getAttribute('data-label') || slide.getAttribute('aria-label') || undefined, classes: (slide.className || '').toString().slice(0, 80), slideRect: [Math.round(base.left), Math.round(base.top), Math.round(base.width), Math.round(base.height)], scale: +(base.width / (slide.offsetWidth || base.width)).toFixed(4), elements };
+    return { index: i + 1, label: slide.getAttribute('data-label') || slide.getAttribute('aria-label') || undefined, classes: (slide.className || '').toString().slice(0, 80), slideRect: [Math.round(base.left), Math.round(base.top), Math.round(base.width), Math.round(base.height)], scale: +(base.width / (slide.offsetWidth || base.width)).toFixed(4), authored: [slide.offsetWidth, slide.offsetHeight], elements };
   }) };
   const holder = document.createElement('script'); holder.type = 'application/json'; holder.id = '__layout_capture__';
   holder.textContent = JSON.stringify(out); document.documentElement.appendChild(holder);
 })();
 ```
 
-Each element records: `kind` (text/shape/image), `tag`, `cls` (first class), `display`, `position`, `inDiagram` (inside figure/svg/canvas/table), `overflow` (`clip` when the element clips or uses ellipsis, else `visible`), `shape`, `text`, `fontPx`, `fontFamily`, `color`, `background`, `bbox` relative to the slide, `parent` (nearest captured DOM ancestor), `box` (nearest visible container), and scroll/client sizes. Each slide records `scale` (rendered width ÷ authored width); the gate divides boxes by it, so a canvas shown at 46 % is judged in the same 1920×1080 px as `fontPx`.
+Each element records: `kind` (text/shape/image), `tag`, `cls` (first class), `display`, `position`, `inDiagram` (inside figure/svg/canvas/table), `overflow` (`clip` when the element clips or uses ellipsis, else `visible`), `shape`, `text`, `fontPx`, `fontFamily`, `color`, `background`, `bbox` relative to the slide, `parent` (nearest captured DOM ancestor), `box` (nearest visible container), and scroll/client sizes. Each slide records `scale` (rendered width ÷ authored width) and `authored` (its CSS size); the gate divides boxes by the scale and judges them against the authored size, so a canvas shown at 46 % is judged in the same 1920×1080 px as `fontPx`.
 
 ### Evaluate
 

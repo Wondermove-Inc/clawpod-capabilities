@@ -20,6 +20,7 @@ the PDF shows) and checks:
   WARN  LATIN_FONT      a Korean deck sets numbers or Latin in a font without Hangul (use the Korean family)
   WARN  SIZE_SPRAWL     more than --max-sizes distinct font sizes in the deck
   WARN  BOTTOM_EMPTY    content ends above 62% of the slide height: move it to the optical centre or fill the space
+Decorative elements marked aria-hidden="true" are exempt from OVERFLOW, HIDDEN_TEXT and BLURRED_TEXT.
 Exit 0 = no FAIL, 1 = FAIL found, 2 = could not check (no Chromium, no slides, capture did not run).
 """
 from __future__ import annotations
@@ -88,6 +89,7 @@ CAPTURE_JS = r"""
         clip: cs.overflowX !== 'visible' || cs.overflowY !== 'visible',
         scroll: [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight],
         cut: Math.round(cut / k), alpha, blur, missing: text ? missing(fam) : false,
+        decor: !!el.closest('[aria-hidden="true"]'),
         note: !!el.closest('small,figcaption,footer,.source,.note,.label,.eyebrow,.kicker'),
         hangul: !!hangul, keepAll: cs.wordBreak === 'keep-all',
         covers: hangul ? covers(fam, hangul) : covers(fam, '가나다라마'),
@@ -100,7 +102,7 @@ CAPTURE_JS = r"""
 })();
 """
 # Animations and transitions off, as in print; the deck's own @media print rules are applied in the page (CAPTURE_JS).
-FREEZE = "<style>.slide *,.slide *::before,.slide *::after{animation:none!important;transition:none!important}</style>"
+FREEZE = "<style>.slide,.slide *,.slide *::before,.slide *::after{animation:none!important;transition:none!important}</style>"
 
 
 def capture(deck: Path, chrome: str) -> dict:
@@ -134,17 +136,18 @@ def judge(data: dict, body_px: float, label_px: float, max_sizes: int) -> list[t
         for i in s["items"]:
             name = f'<{i["tag"]}> "{i["text"][:30]}"' if i["text"] else f'<{i["tag"]}>'
             x, y, w, h = i["box"]
-            outside = x < -2 or y < -2 or x + w > 1922 or y + h > 1082
+            decor = i.get("decor", False)   # aria-hidden ornaments may bleed off the slide, fade or blur
+            outside = not decor and (x < -2 or y < -2 or x + w > 1922 or y + h > 1082)
             own_clip = i["clip"] and (i["scroll"][0] > 1 or i["scroll"][1] > 1)
             if outside:
                 found.append(("FAIL", n, "OVERFLOW", f"{name} extends outside the slide ({x},{y},{w}x{h})"))
             if own_clip:
                 found.append(("FAIL", n, "OVERFLOW", f"{name} is cut off by its box ({i['scroll'][0]}px x {i['scroll'][1]}px hidden)"))
-            if i.get("cut", 0) > 2 and not (outside or own_clip):
+            if i.get("cut", 0) > 2 and not (outside or own_clip or decor):
                 found.append(("FAIL", n, "OVERFLOW", f"{name} is cut off by a clipping box or the slide edge ({i['cut']}px hidden)"))
-            if i["text"] and i.get("alpha", 1) < 0.05:
+            if i["text"] and not decor and i.get("alpha", 1) < 0.05:
                 found.append(("FAIL", n, "HIDDEN_TEXT", f"{name} is invisible in print (opacity {i['alpha']:.2g} or visibility hidden): start animations from hidden, keep the base style visible, include viewport-base.css print rules"))
-            if i["text"] and i.get("blur"):
+            if i["text"] and not decor and i.get("blur"):
                 found.append(("FAIL", n, "BLURRED_TEXT", f"{name} prints blurred (a filter: blur() reveal without filter: none in @media print)"))
             if i.get("missing") and i["fam"] not in missing_fonts:
                 missing_fonts.add(i["fam"])
@@ -165,7 +168,7 @@ def judge(data: dict, body_px: float, label_px: float, max_sizes: int) -> list[t
             elif korean and i["latinish"] and not i["covers"] and not re.search(r"mono|code", i["fam"], re.I):
                 found.append(("WARN", n, "LATIN_FONT", f"{name} uses '{i['fam']}' (no Hangul); set numbers in the deck's Korean family"))
             content.append(i)
-        body = [i for i in content if not (i["box"][1] + i["box"][3] <= 140 or i["box"][1] >= 940)]   # ignore header/footer chrome
+        body = [i for i in content if not i.get("decor") and not (i["box"][1] + i["box"][3] <= 140 or i["box"][1] >= 940)]   # ignore header/footer chrome
         if body:
             top = min(i["box"][1] for i in body); bottom = max(i["box"][1] + i["box"][3] for i in body)
             if bottom < 0.62 * 1080 and top < 0.4 * 1080:
