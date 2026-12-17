@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Pacing and motion QA for a rendered video: cuts per minute, longest shot, frozen
-# stretches, average motion, and a frame sheet to open. Needs ffmpeg/ffprobe.
+# Advisory pacing and motion report for a rendered video: cuts per minute, longest shot,
+# frozen stretches, average motion, and a frame sheet to open. Needs ffmpeg/ffprobe.
+# It never blocks delivery: findings are printed and it exits 0; non-zero only when it cannot run.
 # usage: motion_qa.sh VIDEO [OUTDIR] [SCENE_THRESHOLD=10]
 set -euo pipefail
 v=${1:?usage: motion_qa.sh VIDEO [OUTDIR] [SCENE_THRESHOLD]}; out=${2:-qa-motion}; thr=${3:-10}
@@ -20,7 +21,8 @@ ffmpeg -hide_banner -nostats -i "$v" -vf "fps=10,signalstats,metadata=print:key=
 # Frame sheet: one frame every second (every 2 s for videos over 60 s), 6 per row.
 step=1; awk -v d="$dur" 'BEGIN{exit !(d>60)}' && step=2
 n=$(awk -v d="$dur" -v s="$step" 'BEGIN{n=d/s; print (n==int(n))?n:int(n)+1}')
-ffmpeg -hide_banner -loglevel error -y -i "$v" -vf "fps=1/$step,scale=320:-2,drawtext=text='%{pts\:hms}':x=6:y=6:fontcolor=white:box=1:boxcolor=black@0.6:fontsize=16,tile=6x$(( (n+5)/6 )):padding=4:color=gray" -frames:v 1 "$out/frames.png"
+ffmpeg -hide_banner -loglevel error -y -i "$v" -vf "fps=1/$step,scale=320:-2,drawtext=text='%{pts\:hms}':x=6:y=6:fontcolor=white:box=1:boxcolor=black@0.6:fontsize=16,tile=6x$(( (n+5)/6 )):padding=4:color=gray" -frames:v 1 "$out/frames.png" \
+  || echo "frame sheet skipped (this ffmpeg lacks drawtext/tile); the numbers below are still valid" >&2
 python3 - "$dur" "$out" "$v" <<'PY'
 import json, sys
 dur, out, video = float(sys.argv[1]), sys.argv[2], sys.argv[3]

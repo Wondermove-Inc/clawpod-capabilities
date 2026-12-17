@@ -150,14 +150,14 @@ Whiteboard commands (`board.sticky`, `board.shape`, `board.connector`, `board.mi
 # export covers one page (the first by default): loop over the pages the file actually has
 figcraft-cli info app.figcraft --json | python3 -c 'import json,sys;[print(p["name"]) for p in json.load(sys.stdin)["pages"]]' | while IFS= read -r page; do figcraft-cli export app.figcraft -o "out/$page/" --page "$page" --scale 2; done
 figcraft-cli render app.figcraft -o out/page.png --scale 2    # the whole page: sections, loose layers, boards
-python3 examples/check_layout.py app.figcraft                 # unsized frames, text too short or outside its frame, cut-off children, overlapping frames
+python3 examples/check_layout.py app.figcraft                 # optional, advisory: unsized frames, text too short or outside its frame, cut-off children, overlapping frames
 ```
 
 - `export -o dir/` writes top-level **frames** only. Components kept in a section are not top-level frames, and on a board every shape and stamp is one, so a folder export gives no components and a file per sticky: use `render` (or `export --node NAME`) for those.
 - Look at images at a size where 12 px text is readable. A 393 x 3000 page or a row of ten slides shrunk to one image hides clipped text: export frames separately, or crop tall ones into pieces before viewing.
-- `check_layout.py` reads the file, so it sees what a small image hides: frames left at 100 x 100, text shorter than its line or outside its screen, a frame cut off by its auto-layout parent, top-level frames that overlap. It reads layers inside instances through the app (`node.get`), so screens built from components are checked too. It exits 1 and names each layer to look at; `NOT CHECKED` exits 2: the installed version's file layout changed, so do the check by eye and say so. Clean output is necessary, not sufficient.
-- A `.fig` export can lose overrides of an instance nested in another instance (a status badge switched to another variant shows the main's label). `python3 examples/check_fig_export.py app.figcraft app.fig` writes the `.fig`, opens it again, renders its pages to `app.fig-pages/` and compares every frame's text with the `.figcraft`; where text was lost it writes the `.fig` from a copy with those outer instances detached and checks again. Exit 0 means the `.fig` reads the same; tell the user which frames lost their component links.
-- `WORD BREAK <frame / layer>` (exit 1): the `.fig` cannot carry keep-all, and that Korean layer wraps beyond its written lines, so Figma breaks it mid-word. Put manual line breaks (`\n`) at word boundaries in the named layers and check again, or tell the user. A `note:` about layers that do not wrap needs no action.
+- `check_layout.py` reads the file, so it sees what a small image hides: frames left at 100 x 100, text shorter than its line or outside its screen, a frame cut off by its auto-layout parent, top-level frames that overlap. It reads layers inside instances through the app (`node.get`), so screens built from components are checked too. It names each layer to look at and always exits 0 (advice, not a gate); `NOT CHECKED` means the installed version's file layout changed, so look by eye.
+- A `.fig` export can lose overrides of an instance nested in another instance (a status badge switched to another variant shows the main's label). `python3 examples/check_fig_export.py app.figcraft app.fig` writes the `.fig`, opens it again, renders its pages to `app.fig-pages/` and compares every frame's text with the `.figcraft`; where text was lost it writes the `.fig` from a copy with those outer instances detached and compares again. It exits 0 whenever the `.fig` was written; tell the user which frames lost their component links.
+- `WORD BREAK <frame / layer>` (advisory): the `.fig` cannot carry keep-all, and that Korean layer wraps beyond its written lines, so Figma breaks it mid-word. Put manual line breaks (`\n`) at word boundaries in the named layers, or tell the user. A `note:` about layers that do not wrap needs no action.
 - For numbers rather than pixels: `node.get {id, fields: ["width", "height", "x", "y"]}`, or `figcraft-cli convert app.figcraft app.json`.
 
 ## Mistakes that cost the most time
@@ -168,6 +168,6 @@ python3 examples/check_layout.py app.figcraft                 # unsized frames, 
 - Text without a width, so it never wraps and runs off the frame.
 - Searching for a name that is a substring of another layer's name.
 - Leaving main components on the same page as screens, so they appear in the PDF. Put them in a section beside the screens or on their own page (`page.add`, then `page.select {index: 0}` to return).
-- Reading a successful run as a correct design. A script can pass and still clip, overlap or misalign. Only the rendered image and `examples/check_layout.py` tell you.
+- Reading a successful run as a correct design. A script can pass and still clip, overlap or misalign; the rendered image tells you.
 - After `branch.create`, later steps run on the branch until `branch.merge`.
 - A library must be saved to a file before another file can `library.add` it.

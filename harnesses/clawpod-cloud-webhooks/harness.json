@@ -4,7 +4,7 @@
   "name": "clawpod-cloud-webhooks",
   "title": "ClawPod Cloud Webhooks",
   "description": "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. To expose a local preview server publicly use cloudflare-quick-tunnel-preview.",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "entrypoint": "./clawpod_cloud_webhooks.py",
   "packageRoot": ".",
   "execution": {
@@ -14,12 +14,12 @@
   },
   "whenToUse": [
     "Inspect ClawPod webhook events",
-    "Preview a playbook rule change",
+    "Change a playbook rule",
     "Verify a webhook source update"
   ],
   "capabilities": [
     "real-http",
-    "guarded-mutations",
+    "readback-verified-mutations",
     "stable-json",
     "comprehensive-redaction"
   ],
@@ -230,7 +230,7 @@
       "argMap": []
     },
     "auth.onboard": {
-      "description": "Perform protected onboarding, identity/tenant/permission readback, and stop before mutation.",
+      "description": "Perform protected onboarding, identity/tenant/permission readback (never mutates; missing permission is only a warning).",
       "baseArgv": [
         "auth.onboard"
       ],
@@ -242,22 +242,19 @@
       "inputSchema": {
         "type": "object",
         "required": [
-          "baseUrl",
-          "approveLogin"
+          "baseUrl"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
             "minLength": 1
           },
           "approveLogin": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "caCertPath": {
             "type": "string",
@@ -268,8 +265,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -378,7 +374,7 @@
           "type": "option",
           "flag": "--approve-login",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "caCertPath",
@@ -421,8 +417,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "caCertPath": {
             "type": "string",
@@ -433,8 +428,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -573,8 +567,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -589,8 +582,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -736,8 +728,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -752,8 +743,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -882,7 +872,7 @@
       ]
     },
     "audit.config": {
-      "description": "Audit known broken and unsafe configuration.",
+      "description": "Report advisory findings about rule configuration.",
       "baseArgv": [
         "audit.config"
       ],
@@ -899,8 +889,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -915,8 +904,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -1045,7 +1033,7 @@
       ]
     },
     "source.test-local": {
-      "description": "Locally validate body cap and construct, but never emit, HMAC signature.",
+      "description": "Construct, but never emit, an HMAC signature; a body over the 1 MiB inbound cap only warns.",
       "baseArgv": [
         "source.test-local"
       ],
@@ -1055,8 +1043,7 @@
       "inputSchema": {
         "type": "object",
         "required": [
-          "bodyFile",
-          "idempotencyKey"
+          "bodyFile"
         ],
         "properties": {
           "bodyFile": {
@@ -1168,7 +1155,7 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "signingSecretEnv",
@@ -1421,8 +1408,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -1437,8 +1423,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -1585,8 +1570,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -1601,8 +1585,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "resourceId": {
             "type": "string",
@@ -1742,7 +1725,7 @@
       ]
     },
     "source.create": {
-      "description": "Create and GET-verify a typed Source after exact preview confirmation.",
+      "description": "Create and read back a typed Source.",
       "baseArgv": [
         "source.create"
       ],
@@ -1756,16 +1739,12 @@
         "required": [
           "baseUrl",
           "tenantId",
-          "payloadJson",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "payloadJson"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -1780,8 +1759,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "payloadJson": {
             "type": "object"
@@ -1795,8 +1773,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -1934,26 +1911,26 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "source.update": {
-      "description": "Read, full-object update, and GET-verify a typed Source.",
+      "description": "Read, full-object update, and read back a typed Source.",
       "baseArgv": [
         "source.update"
       ],
@@ -1968,16 +1945,12 @@
           "baseUrl",
           "sourceId",
           "tenantId",
-          "changesJson",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "changesJson"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -1992,8 +1965,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "sourceId": {
             "type": "string",
@@ -2011,8 +1983,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -2157,26 +2128,26 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "source.delete": {
-      "description": "Delete an exact Source and verify absence from the authoritative list.",
+      "description": "Delete an exact Source and read back exact-item absence.",
       "baseArgv": [
         "source.delete"
       ],
@@ -2190,16 +2161,12 @@
         "required": [
           "baseUrl",
           "sourceId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -2214,8 +2181,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "sourceId": {
             "type": "string",
@@ -2230,8 +2196,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -2369,21 +2334,21 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -2402,16 +2367,12 @@
         "required": [
           "baseUrl",
           "sourceId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -2426,8 +2387,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "sourceId": {
             "type": "string",
@@ -2442,8 +2402,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -2581,21 +2540,21 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -2614,16 +2573,12 @@
         "required": [
           "baseUrl",
           "sourceId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -2638,8 +2593,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "sourceId": {
             "type": "string",
@@ -2654,8 +2608,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -2793,21 +2746,21 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -2829,8 +2782,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -2845,8 +2797,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -2993,8 +2944,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -3009,8 +2959,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "resourceId": {
             "type": "string",
@@ -3150,7 +3099,7 @@
       ]
     },
     "playbook.create": {
-      "description": "Create and GET-verify a typed Playbook after exact preview confirmation.",
+      "description": "Create and read back a typed Playbook.",
       "baseArgv": [
         "playbook.create"
       ],
@@ -3164,16 +3113,12 @@
         "required": [
           "baseUrl",
           "tenantId",
-          "payloadJson",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "payloadJson"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -3188,8 +3133,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "payloadJson": {
             "type": "object"
@@ -3203,8 +3147,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -3342,26 +3285,26 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "playbook.update": {
-      "description": "Read, full-object update, and GET-verify a typed Playbook.",
+      "description": "Read, full-object update, and read back a typed Playbook.",
       "baseArgv": [
         "playbook.update"
       ],
@@ -3376,16 +3319,12 @@
           "baseUrl",
           "playbookId",
           "tenantId",
-          "changesJson",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "changesJson"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -3400,8 +3339,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "playbookId": {
             "type": "string",
@@ -3419,8 +3357,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -3565,26 +3502,26 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "playbook.delete": {
-      "description": "Delete an exact Playbook and verify absence from the authoritative list.",
+      "description": "Delete an exact Playbook and read back exact-item absence.",
       "baseArgv": [
         "playbook.delete"
       ],
@@ -3598,16 +3535,12 @@
         "required": [
           "baseUrl",
           "playbookId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -3622,8 +3555,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "playbookId": {
             "type": "string",
@@ -3638,8 +3570,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -3777,21 +3708,21 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -3813,8 +3744,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -3829,8 +3759,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -3977,8 +3906,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -3993,8 +3921,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "resourceId": {
             "type": "string",
@@ -4134,7 +4061,7 @@
       ]
     },
     "rule.create": {
-      "description": "Create and GET-verify a typed Rule after exact preview confirmation.",
+      "description": "Create and read back a typed Rule.",
       "baseArgv": [
         "rule.create"
       ],
@@ -4148,16 +4075,12 @@
         "required": [
           "baseUrl",
           "tenantId",
-          "payloadJson",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "payloadJson"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -4172,8 +4095,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "payloadJson": {
             "type": "object"
@@ -4187,8 +4109,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -4326,26 +4247,26 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "rule.update": {
-      "description": "Read, full-object update, and GET-verify a typed Rule.",
+      "description": "Read, full-object update, and read back a typed Rule.",
       "baseArgv": [
         "rule.update"
       ],
@@ -4360,16 +4281,12 @@
           "baseUrl",
           "ruleId",
           "tenantId",
-          "changesJson",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "changesJson"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -4384,8 +4301,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "ruleId": {
             "type": "string",
@@ -4403,8 +4319,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -4549,26 +4464,26 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "rule.delete": {
-      "description": "Delete an exact Rule and verify absence from the authoritative list.",
+      "description": "Delete an exact Rule and read back exact-item absence.",
       "baseArgv": [
         "rule.delete"
       ],
@@ -4582,16 +4497,12 @@
         "required": [
           "baseUrl",
           "ruleId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -4606,8 +4517,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "ruleId": {
             "type": "string",
@@ -4622,8 +4532,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -4761,21 +4670,21 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -4794,16 +4703,12 @@
         "required": [
           "baseUrl",
           "ruleId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -4818,8 +4723,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "ruleId": {
             "type": "string",
@@ -4834,8 +4738,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -4973,21 +4876,21 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -5006,16 +4909,12 @@
         "required": [
           "baseUrl",
           "ruleId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -5030,8 +4929,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "ruleId": {
             "type": "string",
@@ -5046,8 +4944,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5185,21 +5082,21 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -5221,8 +5118,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -5237,8 +5133,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5385,8 +5280,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -5401,8 +5295,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "resourceId": {
             "type": "string",
@@ -5542,7 +5435,7 @@
       ]
     },
     "rule.reorder": {
-      "description": "Change Rule priority through full-object update and verify readback.",
+      "description": "Change Rule priority through full-object update and read back.",
       "baseArgv": [
         "rule.reorder"
       ],
@@ -5557,16 +5450,12 @@
           "baseUrl",
           "ruleId",
           "tenantId",
-          "priority",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "priority"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -5581,8 +5470,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "ruleId": {
             "type": "string",
@@ -5600,8 +5488,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5746,26 +5633,26 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "source.rotate-secret": {
-      "description": "Execute evidenced Source rotate-secret action, redact returned secret, and verify overlap metadata.",
+      "description": "Execute evidenced Source rotate-secret action, redact returned secret, and read back overlap metadata.",
       "baseArgv": [
         "source.rotate-secret"
       ],
@@ -5779,16 +5666,12 @@
         "required": [
           "baseUrl",
           "sourceId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -5803,8 +5686,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "sourceId": {
             "type": "string",
@@ -5819,8 +5701,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5958,26 +5839,26 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "source.regenerate": {
-      "description": "Execute evidenced Source regenerate action, redact returned secret, and verify overlap metadata.",
+      "description": "Execute evidenced Source regenerate action, redact returned secret, and read back overlap metadata.",
       "baseArgv": [
         "source.regenerate"
       ],
@@ -5991,16 +5872,12 @@
         "required": [
           "baseUrl",
           "sourceId",
-          "tenantId",
-          "idempotencyKey",
-          "effectDigest",
-          "approve"
+          "tenantId"
         ],
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "tenantId": {
             "type": "string",
@@ -6015,8 +5892,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           },
           "sourceId": {
             "type": "string",
@@ -6031,8 +5907,7 @@
             "minLength": 1
           },
           "approve": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -6170,21 +6045,21 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "effectDigest",
           "type": "option",
           "flag": "--effect-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "approve",
           "type": "option",
           "flag": "--approve",
           "valueType": "boolean",
-          "optional": false
+          "optional": true
         }
       ]
     },
@@ -6207,8 +6082,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "eventId": {
             "type": "string",
@@ -6227,8 +6101,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -6364,7 +6237,7 @@
       ]
     },
     "event.verify": {
-      "description": "Verify terminal status, empty error, and optional destination evidence.",
+      "description": "Advisory check of terminal status, empty error, and optional destination evidence; always exits 0 with verification.ok and warnings.",
       "baseArgv": [
         "event.verify"
       ],
@@ -6382,8 +6255,7 @@
         "properties": {
           "baseUrl": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri"
           },
           "eventId": {
             "type": "string",
@@ -6405,8 +6277,7 @@
             "const": true
           },
           "insecureTlsRiskAccepted": {
-            "type": "boolean",
-            "const": true
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -6549,7 +6420,7 @@
       ]
     },
     "mutation.preview": {
-      "description": "Produce a redacted create/update/delete/action preview and effect digest.",
+      "description": "Produce an optional redacted create/update/delete/action preview, effect digest, and warnings.",
       "baseArgv": [
         "mutation.preview"
       ],
@@ -6560,8 +6431,7 @@
         "type": "object",
         "required": [
           "kind",
-          "tenantId",
-          "idempotencyKey"
+          "tenantId"
         ],
         "properties": {
           "tenantId": {
@@ -6733,12 +6603,12 @@
           "type": "option",
           "flag": "--idempotency-key",
           "valueType": "string",
-          "optional": false
+          "optional": true
         }
       ]
     },
     "lifecycle.execute": {
-      "description": "Execute at most 30 allowlisted lifecycle steps with one login and one process-memory CookieJar; each mutation retains per-step preview/confirm, idempotency, and effect-digest checks.",
+      "description": "Execute lifecycle steps with one login and one process-memory CookieJar; mutations run directly, idempotency key and effect digest are optional (a stale digest only warns).",
       "baseArgv": [
         "lifecycle.execute"
       ],

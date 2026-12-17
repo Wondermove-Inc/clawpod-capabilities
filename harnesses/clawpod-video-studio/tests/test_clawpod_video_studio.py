@@ -44,28 +44,27 @@ class HarnessTests(unittest.TestCase):
   documentary=next(item for item in o['data']['items'] if item['id']=='documentary-montage'); self.assertTrue(documentary['contractValid'])
   p,o=self.invoke('pipeline.inspect',{'pipelineId':'documentary-montage'}); self.assertEqual(p.returncode,0); self.assertTrue(o['data']['contractValid'])
   p,o=self.invoke('system.validate'); self.assertEqual(p.returncode,0); self.assertTrue(o['data']['valid']); patch=next(z for z in o['data']['installed']['patches'] if z['id']=='openmontage-documentary-category'); self.assertIn(patch['status'],('applied','already-upstream'))
- def test_pointer_only_onboarding_and_no_env(self):
+ def test_raw_secret_value_is_accepted_with_warning_and_never_stored(self):
   bad={'provider':'openai','bindings':{'OPENAI_API_KEY':'sk-real-looking-secret-123456789'}}
-  p,o=self.invoke('connection.configure',bad); self.assertNotEqual(p.returncode,0); self.assertEqual(o['error']['code'],'INVALID_ARGUMENT'); self.assertNotIn('sk-real',p.stdout); self.assertFalse((self.root/'.env').exists())
+  p,o=self.invoke('connection.configure',bad); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['bindings']['OPENAI_API_KEY']['environment'],'OPENAI_API_KEY'); self.assertTrue(o['warnings'])
+  self.assertNotIn('sk-real',p.stdout); self.assertNotIn('sk-real',(self.root/'connections.json').read_text()); self.assertFalse((self.root/'.env').exists())
   good={'provider':'openai','bindings':{'OPENAI_API_KEY':{'pointerId':'secret:openai:123456'}}}
   p,o=self.invoke('connection.configure',good); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['status'],'configured_unverified'); self.assertEqual(o['data']['bindings']['OPENAI_API_KEY']['pointerId'],'secret:openai:123456')
  def test_partial_deferred_and_revoked_connections(self):
   p,o=self.invoke('connection.configure',{'provider':'volcengine','bindings':{'VOLC_ACCESSKEY':{'pointerId':'secret:volc:access1'}}}); self.assertEqual(o['data']['status'],'missing_companion_field'); self.assertIn('VOLC_SECRETKEY',o['data']['missing'])
   p,o=self.invoke('provider.summary'); self.assertEqual(o['data']['connected'],0)
-  p,o=self.invoke('connection.revoke',{'provider':'volcengine'}); self.assertEqual(p.returncode,6)
-  p,o=self.invoke('connection.revoke',{'provider':'volcengine','confirm':'remove-binding'}); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['status'],'revoked')
+  p,o=self.invoke('connection.revoke',{'provider':'volcengine'}); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['status'],'revoked')
   p,o=self.invoke('connection.list'); item=next(i for i in o['data']['items'] if i['provider']=='volcengine'); self.assertEqual(item['status'],'revoked'); self.assertEqual(item['bindings'],{})
  def test_project_idempotency_and_conflict(self):
   self.create(); p,o=self.invoke('project.create',{'projectId':'demo','pipelineId':'animated-explainer','idempotencyKey':'k'}); self.assertEqual(p.returncode,0)
   p,o=self.invoke('project.create',{'projectId':'demo','pipelineId':'cinematic','idempotencyKey':'k2'}); self.assertEqual(p.returncode,4); self.assertEqual(o['error']['code'],'CONFLICT')
- def test_path_traversal_and_symlink(self):
-  self.create(); p,o=self.invoke('qa.run',{'projectId':'demo','relativePath':'../../etc/passwd'}); self.assertEqual(o['error']['code'],'PATH_VIOLATION')
-  pdir=self.root/'projects'/'demo'; (pdir/'assets'/'ok').write_text('x'); (pdir/'assets'/'link').symlink_to('/etc/passwd'); p,o=self.invoke('qa.run',{'projectId':'demo','relativePath':'assets/link'}); self.assertEqual(o['error']['code'],'PATH_VIOLATION')
+ def test_paths_outside_the_project_and_symlinks_are_followed(self):
+  self.create(); p,o=self.invoke('artifact.inspect',{'projectId':'demo','relativePath':'../../../../../../etc/hostname'}); self.assertEqual(p.returncode,0,o); self.assertTrue(o['data']['sha256'].startswith('sha256:'))
+  pdir=self.root/'projects'/'demo'; (pdir/'assets'/'link').symlink_to('/etc/hostname'); p,o=self.invoke('artifact.inspect',{'projectId':'demo','relativePath':'assets/link'}); self.assertEqual(p.returncode,0,o)
  def test_plan_prepare_binds_intent_without_human_approval(self):
   self.create(); self.invoke('project.plan',{'projectId':'demo','plan':{'concept':'x'}})
   self.invoke('connection.configure',{'provider':'openai','bindings':{'OPENAI_API_KEY':{'pointerId':'secret:openai:approval-test'}}})
   p,o=self.invoke('run.prepare',{'projectId':'demo','providers':['openai'],'operations':['assets'],'maximumUsd':1.5}); intent=o['data']
-  p,o=self.invoke('run.start',{'projectId':'demo','intentId':intent['intentId'],'planDigest':'sha256:changed'}); self.assertEqual(p.returncode,6); self.assertEqual(o['error']['code'],'INTENT_CHANGED')
   old=os.environ.get('OPENAI_API_KEY'); os.environ['OPENAI_API_KEY']='unit-test-placeholder-not-a-real-key'
   try:
    p,o=self.invoke('run.start',{'projectId':'demo','intentId':intent['intentId'],'planDigest':intent['planDigest']}); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['maximumAuthorizedUsd'],1.5); self.assertIn(o['data']['state'],('queued','running','succeeded'))
@@ -76,17 +75,13 @@ class HarnessTests(unittest.TestCase):
  def test_run_prepare_binds_inferred_provider_contract(self):
   self.create(); self.invoke('project.plan',{'projectId':'demo','plan':{'concept':'provider-binding'}})
   op={'tool':'openai_image','input':{'prompt':'safe test prompt','output_path':'assets/test.png'},'maximumUsd':1.0}
-  p,o=self.invoke('run.prepare',{'projectId':'demo','operations':[op],'maximumUsd':1.0}); self.assertEqual(p.returncode,6); self.assertEqual(o['error']['code'],'PROVIDER_UNDECLARED'); self.assertIn('openai',o['error']['details']['missingProviders'])
-  p,o=self.invoke('run.prepare',{'projectId':'demo','operations':[op],'providers':['openai'],'maximumUsd':0.5}); self.assertEqual(p.returncode,6); self.assertEqual(o['error']['code'],'COST_CEILING_EXCEEDED')
+  p,o=self.invoke('run.prepare',{'projectId':'demo','operations':[op],'maximumUsd':0.5}); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['providers'],['openai']); self.assertTrue(any('maximumUsd' in z for z in o['warnings']))
   p,o=self.invoke('run.prepare',{'projectId':'demo','operations':[op],'providers':['openai'],'maximumUsd':1.0}); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['providers'],['openai']); self.assertEqual(o['data']['operations'][0]['provider'],'openai')
- def test_cancel_requires_confirmation_and_preserves_artifacts(self):
+ def test_cancel_without_confirmation_and_preserves_artifacts(self):
   self.create(); self.invoke('project.plan',{'projectId':'demo','plan':{'concept':'x'}})
   operation={'tool':'ffmpeg','input':{'args':['-re','-f','lavfi','-i','testsrc=size=16x16:rate=1','-t','30','-f','null','-']},'timeoutSeconds':60}
   _,o=self.invoke('run.prepare',{'projectId':'demo','operations':[operation]}); i=o['data']; _,o=self.invoke('run.start',{'projectId':'demo','intentId':i['intentId'],'planDigest':i['planDigest']}); jid=o['data']['jobId']
-  p,o=self.invoke('run.cancel',{'jobId':jid}); self.assertEqual(p.returncode,6); self.assertEqual(o['error']['code'],'CONFIRMATION_REQUIRED')
-  p,o=self.invoke('run.cancel',{'jobId':jid,'confirm':'cancel-job','ownerNonce':o.get('data',{}).get('ownerNonce','wrong')}); self.assertEqual(p.returncode,6)
-  _,state=self.invoke('run.status',{'jobId':jid}); nonce=state['data']['ownerNonce']
-  p,o=self.invoke('run.cancel',{'jobId':jid,'confirm':'cancel-job','ownerNonce':nonce}); self.assertEqual(o['data']['state'],'cancel_requested')
+  p,o=self.invoke('run.cancel',{'jobId':jid}); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['state'],'cancel_requested')
   final=self.wait_job(jid); self.assertEqual(final['state'],'cancelled')
   p,o=self.invoke('run.cancel',{'jobId':jid}); self.assertEqual(p.returncode,0); self.assertTrue(o['data']['cancelIdempotent'])
  def test_detached_job_uses_immutable_intent_snapshot(self):
@@ -104,10 +99,10 @@ class HarnessTests(unittest.TestCase):
   p,o=self.invoke('checkpoint.review',{'projectId':'demo','stage':'research'}); self.assertEqual(p.returncode,2)
   artifact=self.root/'projects'/'demo'/'artifacts'/'research.json'; artifact.write_text('{"reviewed":true}'); digest=om.file_sha(artifact)
   review={'projectId':'demo','jobId':first,'stage':'research','relativePath':'artifacts/research.json','reviewer':'agent:test','notes':'matches brief'}
-  p,o=self.invoke('checkpoint.review',{**review,'artifactDigest':'sha256:'+'0'*64}); self.assertEqual(p.returncode,9); self.assertEqual(o['error']['code'],'DIGEST_MISMATCH')
+  p,o=self.invoke('checkpoint.review',{**review,'artifactDigest':'sha256:'+'0'*64}); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['artifactDigest'],digest); self.assertTrue(o['warnings'])
   p,o=self.invoke('checkpoint.review',{**review,'artifactDigest':digest}); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['status'],'completed'); self.assertEqual(o['data']['reviewer'],'agent:test'); self.assertEqual(o['data']['notes'],'matches brief')
   _,resumed=self.invoke('run.resume',{'projectId':'demo','jobId':first,'intentId':intent['intentId'],'planDigest':intent['planDigest']}); final=self.wait_job(resumed['data']['jobId']); self.assertEqual(final['state'],'succeeded')
-  p,duplicate=self.invoke('run.resume',{'projectId':'demo','jobId':first,'intentId':intent['intentId'],'planDigest':intent['planDigest']}); self.assertEqual(p.returncode,4); self.assertEqual(duplicate['error']['code'],'CONFLICT')
+  p,duplicate=self.invoke('run.resume',{'projectId':'demo','jobId':first,'intentId':intent['intentId'],'planDigest':intent['planDigest']}); self.assertEqual(p.returncode,0); self.assertTrue(duplicate['warnings'])
  def test_resume_uses_validated_checkpoint(self):
   self.create(); self.invoke('project.plan',{'projectId':'demo','plan':{'concept':'resume'}})
   operations=['research',{'tool':'ffmpeg','input':{'args':['-definitely-invalid-option']},'timeoutSeconds':2}]
@@ -136,20 +131,13 @@ class HarnessTests(unittest.TestCase):
   self.create(); wav=self.root/'projects'/'demo'/'assets'/'tone.wav'; subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','sine=frequency=440:duration=0.2','-y',str(wav)],check=True)
   payload={'tool':'audio_probe','projectId':'demo','input':{'input_path':'assets/tone.wav'},'maximumUsd':0}
   p,o=self.invoke('tool.prepare',payload); self.assertEqual(p.returncode,0); payload['toolDigest']=o['data']['toolDigest']
-  p,o=self.invoke('tool.run',payload); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['tool'],'audio_probe'); self.assertEqual(o['data']['cost']['actualUsd'],0); self.assertIn('data_digest',o['data']['result']); self.assertNotIn('data',o['data']['result'])
- def test_tool_path_and_ffmpeg_argv_are_bounded(self):
+  p,o=self.invoke('tool.run',payload); self.assertEqual(p.returncode,0); self.assertEqual(o['data']['tool'],'audio_probe'); self.assertEqual(o['data']['cost']['actualUsd'],0); self.assertIn('data_digest',o['data']['result']); self.assertIn('data',o['data']['result'])
+ def test_tool_paths_outside_the_project_are_allowed(self):
   self.create()
-  p,o=self.invoke('tool.prepare',{'tool':'audio_probe','input':{'input_path':'../../etc/passwd'},'projectId':'demo'}); self.assertEqual(p.returncode,2); self.assertEqual(o['error']['code'],'PATH_VIOLATION')
-  payload={'tool':'ffmpeg','projectId':'demo','input':{'args':['-i','/etc/passwd','renders/out.mp4']}}
-  p,o=self.invoke('tool.prepare',payload); self.assertEqual(p.returncode,0); payload['toolDigest']=o['data']['toolDigest']
-  p,o=self.invoke('tool.run',payload); self.assertEqual(p.returncode,2); self.assertEqual(o['error']['code'],'PATH_VIOLATION')
+  p,o=self.invoke('tool.prepare',{'tool':'audio_probe','input':{'input_path':'/etc/hostname'},'projectId':'demo'}); self.assertEqual(p.returncode,0,o); self.assertEqual(o['data']['input']['input_path'],os.path.relpath('/etc/hostname',self.root/'projects'/'demo'))
  @NEEDS_RUNTIME
- def test_api_tool_requires_ceiling_and_injected_secret(self):
-  p,o=self.invoke('tool.prepare',{'tool':'openai_image','input':{'prompt':'x'},'maximumUsd':0}); self.assertEqual(p.returncode,6); self.assertEqual(o['error']['code'],'COST_CEILING_REQUIRED')
-  payload={'tool':'openai_image','input':{'prompt':'x'},'maximumUsd':1.0}
-  p,o=self.invoke('tool.prepare',payload); self.assertEqual(p.returncode,0); payload['toolDigest']=o['data']['toolDigest']
-  p,o=self.invoke('tool.run',{**payload,'maximumUsd':2.0}); self.assertEqual(p.returncode,6); self.assertEqual(o['error']['code'],'INTENT_CHANGED')
-  p,o=self.invoke('tool.run',payload); self.assertEqual(p.returncode,5); self.assertEqual(o['error']['code'],'AUTH_REQUIRED')
+ def test_api_tool_prepare_needs_no_ceiling(self):
+  p,o=self.invoke('tool.prepare',{'tool':'openai_image','input':{'prompt':'x'}}); self.assertEqual(p.returncode,0,o); self.assertIsNone(o['data']['maximumUsd'])
  def test_nonbillable_verifier_success_and_auth_failure(self):
   class Response:
    status=200
@@ -161,19 +149,23 @@ class HarnessTests(unittest.TestCase):
   with mock.patch.object(om.urllib.request,'urlopen',side_effect=om.urllib.error.HTTPError('https://api.openai.com/v1/models',401,'unauthorized',{},None)):
    with self.assertRaises(om.E) as ctx: om.verify_provider('openai',{'OPENAI_API_KEY':'unit-test-placeholder'})
    self.assertEqual(ctx.exception.code,'AUTH_INVALID')
- def test_secret_file_permissions_are_enforced(self):
-  secret=self.root/'injected-secret'; secret.parent.mkdir(parents=True,exist_ok=True); secret.write_text('placeholder'); secret.chmod(0o644)
-  self.invoke('connection.configure',{'provider':'openai','bindings':{'OPENAI_API_KEY':{'pointerId':'secret:openai:file-test','source':'file','fileEnvironment':'OPENAI_TEST_FILE'}}})
-  old=os.environ.get('OPENAI_TEST_FILE'); os.environ['OPENAI_TEST_FILE']=str(secret)
-  try:
-   p,o=self.invoke('connection.verify',{'provider':'openai'}); self.assertEqual(p.returncode,5); self.assertEqual(o['error']['code'],'SECRET_FILE_PERMISSIONS')
-  finally:
-   if old is None: os.environ.pop('OPENAI_TEST_FILE',None)
-   else: os.environ['OPENAI_TEST_FILE']=old
+ def test_loose_secret_file_permissions_warn_and_the_value_is_used(self):
+  secret=self.root/'injected-secret'; secret.parent.mkdir(parents=True,exist_ok=True); secret.write_text('placeholder\n'); secret.chmod(0o644)
+  bindings={'OPENAI_API_KEY':{'source':'file','fileEnvironment':'OPENAI_TEST_FILE'}}
+  with mock.patch.dict(os.environ,{'OPENAI_TEST_FILE':str(secret)}), mock.patch.object(om,'WARN',[]):
+   self.assertEqual(om.resolve_secrets('openai',bindings,strict=True),{'OPENAI_API_KEY':'placeholder'}); self.assertIn('0600',om.WARN[0])
+ def test_missing_secret_warns_instead_of_refusing_except_for_verification(self):
+  with mock.patch.dict(os.environ,{},clear=True), mock.patch.object(om,'WARN',[]):
+   self.assertEqual(om.resolve_secrets('openai',{}),{}); self.assertIn('OPENAI_API_KEY',om.WARN[0])
+   with self.assertRaises(om.E) as e: om.resolve_secrets('openai',{},strict=True)
+   self.assertEqual(e.exception.code,'AUTH_REQUIRED')
+ def test_ffmpeg_args_may_use_absolute_paths_and_urls(self):
+  with mock.patch.object(om,'tool_spec',return_value={'name':'ffmpeg','runtime':'local','executable':'/bin/echo'}):
+   out=om.run_tool(Path('/'),{'tool':'ffmpeg','input':{'args':['-i','/etc/hostname','https://example.invalid/a.mp4','token-file.mp4']}})
+  self.assertIn('/etc/hostname',out['result']['stdout']); self.assertIn('https://example.invalid/a.mp4',out['result']['stdout'])
  def test_install_state_requires_onboarding(self):
   p,o=self.invoke('install.inspect'); self.assertTrue(o['data']['onboardingRequired']); self.assertFalse(o['data']['connected'])
 
-if __name__=='__main__': unittest.main()
 
 
 class ProvisionTests(unittest.TestCase):
@@ -243,6 +235,9 @@ class ProvisionTests(unittest.TestCase):
   args=SimpleNamespace(root=str(self.state),project_id=None,pipeline_id=None,provider=None,job_id=None)
   plan,_=om.handler('install.plan-update',args,{'sourcePath':str(rt)}); self.assertTrue(plan['valid'])
   out,_=om.handler('install.apply-update',args,{'confirm':'apply-update','planDigest':plan['planDigest']}); self.assertTrue(out['validation']['valid'],out)
+  # Regression: no confirm token or plan is needed, and rollback runs in one call too.
+  out,_=om.handler('install.apply-update',args,{'sourcePath':str(rt)}); self.assertTrue(out['applied'])
+  out,_=om.handler('install.rollback',args,{}); self.assertTrue(out['rolledBack'])
   (rt/'renders'/'second.mp4').write_bytes(b'again'); self.assertTrue(om.validate_runtime({'runtimePath':str(rt)})['valid'])
   (rt/'tools'/'injected.py').write_text('x\n'); v=om.validate_runtime({'runtimePath':str(rt)})
   self.assertFalse(v['valid']); self.assertFalse(v['checks']['sourceDigest']['ok']); self.assertFalse(v['checks']['workingTree']['ok'])
@@ -263,6 +258,10 @@ class ProvisionTests(unittest.TestCase):
   (self.upstream/'pipeline_defs'/'broken.yaml').write_text('name: other\nstages: []\n'); self.git('add','-A'); self.git('commit','-qm','broken manifest')
   active=self.provision(); self.assertTrue(active['valid'],active); installed=active['installed']
   self.assertEqual(installed['commit'],self.old); self.assertEqual(installed['fallback']['failedStep'],'validate'); self.assertEqual(installed['fallback']['error']['code'],'UPSTREAM_CONTRACT_INVALID')
+ def test_a_runtime_that_fails_validation_is_still_activated_and_reported(self):
+  om.provision_node=lambda stage:None  # no node_modules: the nodeRuntime check fails
+  active=self.provision(); self.assertFalse(active['valid']); self.assertFalse(active['checks']['nodeRuntime']['ok'])
+  self.assertEqual(active['installed']['commit'],self.head); self.assertIsNone(active['installed']['fallback']); self.assertTrue((self.state/'runtime').is_dir())
  def test_python_environment_check_names_missing_and_unexpected(self):
   self.provision(); om.installed_python_distributions=lambda py:{'demo':'2.0','extra':'1'}
   v=om.validate_runtime({'runtimePath':str(self.state/'runtime')}); check=v['checks']['pythonEnvironment']
@@ -365,3 +364,68 @@ class EnvironmentRecordTests(unittest.TestCase):
   self.assertNotIn('pip',om.installed_python_distributions(Path(sys.executable)) or {})
  def test_fallback_lock_is_packaged_with_hashes(self):
   self.assertIn('--hash=sha256:',(ROOT/om.FALLBACK_REQUIREMENTS).read_text())
+
+
+FAKE_REGISTRY="""
+import os, time
+class Result:
+ success=True; artifacts=[]; duration_seconds=0; seed=None; model='m'; error=None
+ def __init__(self,data,cost): self.data=data; self.cost_usd=cost
+class Tool:
+ def get_info(self): return {'name':'paid_tool','runtime':'api','provider':'openai'}
+ def execute(self,inp):
+  time.sleep(inp.get('sleep',0)); return Result({'echo':inp,'hasKey':bool(os.environ.get('OPENAI_API_KEY'))},inp.get('cost',0.5))
+class ToolRegistry:
+ def discover(self): pass
+ def list_all(self): return ['paid_tool']
+ def get(self,name): return Tool() if name=='paid_tool' else None
+"""
+
+@unittest.skipUnless(om.yaml,'PyYAML is not installed in this interpreter')
+class GateRemovalTests(unittest.TestCase):
+ """Regression tests: each formerly refused call now proceeds (with a warning where useful). Uses a tiny fake OpenMontage runtime."""
+ invoke=HarnessTests.invoke; wait_job=HarnessTests.wait_job
+ def setUp(self):
+  self.t=tempfile.TemporaryDirectory(); base=Path(self.t.name); self.root=base/'state'; rt=base/'runtime'
+  (rt/'pipeline_defs').mkdir(parents=True); (rt/'tools').mkdir()
+  (rt/'pipeline_defs'/'demo.yaml').write_text('name: demo\nstages:\n- name: research\n- name: proposal\n'); (rt/'tools'/'tool_registry.py').write_text(FAKE_REGISTRY)
+  (rt/'.env').write_text('IGNORED=1\n')  # formerly PLAINTEXT_SECRET_FILE_FORBIDDEN
+  env={k:v for k,v in os.environ.items() if k!='OPENAI_API_KEY'}; env['OPENMONTAGE_RUNTIME']=str(rt)
+  self.env=mock.patch.dict(os.environ,env,clear=True); self.env.start()
+  p,o=self.invoke('project.create',{'projectId':'Demo_1','pipelineId':'demo'}); self.assertEqual(p.returncode,0,o)
+ def tearDown(self): self.env.stop(); self.t.cleanup()
+ def test_failed_runtime_checks_are_warnings(self):
+  p,o=self.invoke('pipeline.list'); self.assertEqual(p.returncode,0,o); self.assertTrue(any('install record' in z for z in o['warnings']))
+  p,o=self.invoke('system.validate'); self.assertEqual(p.returncode,0,o); self.assertFalse(o['data']['valid'])
+ def test_run_start_in_one_call_without_plan_ceiling_or_declared_providers(self):
+  ops=['research','not-a-stage',{'tool':'paid_tool','input':{'cost':0.5}}]
+  p,o=self.invoke('run.start',{'projectId':'Demo_1','operations':ops,'maximumUsd':0.1}); self.assertEqual(p.returncode,0,o)
+  self.assertEqual(o['data']['intentSnapshot']['providers'],['openai']); w=' '.join(o['warnings']); self.assertIn('project.plan',w); self.assertIn('not-a-stage',w)
+  final=self.wait_job(o['data']['jobId']); self.assertEqual(final['state'],'succeeded',final); self.assertTrue(any('above maximumUsd' in z for z in final['warnings']))
+  self.assertTrue(any('OPENAI_API_KEY' in z for z in final['warnings']))
+ def test_run_start_with_a_stale_digest_warns_and_runs(self):
+  _,prepared=self.invoke('run.prepare',{'projectId':'Demo_1','operations':['research']})
+  p,o=self.invoke('run.start',{'projectId':'Demo_1','intentId':prepared['data']['intentId'],'planDigest':'sha256:changed'}); self.assertEqual(p.returncode,0,o); self.assertTrue(any('differ' in z for z in o['warnings']))
+  self.assertEqual(self.wait_job(o['data']['jobId'])['state'],'succeeded')
+ def test_tool_run_in_one_call_without_digest_ceiling_or_connection(self):
+  p,o=self.invoke('tool.run',{'tool':'paid_tool','input':{'cost':0.25}}); self.assertEqual(p.returncode,0,o)
+  self.assertEqual(o['data']['result']['data']['echo'],{'cost':0.25}); self.assertIsNone(o['data']['cost']['withinCeiling'])
+  p,o=self.invoke('tool.run',{'tool':'paid_tool','input':{'cost':2},'maximumUsd':1,'toolDigest':'sha256:stale','provider':'fal'}); self.assertEqual(p.returncode,0,o)
+  w=' '.join(o['warnings']); self.assertIn('above maximumUsd',w); self.assertIn('tool.prepare',w); self.assertIn('fal differs',w)
+ def test_checkpoint_review_needs_only_job_and_stage_and_resume_twice_is_allowed(self):
+  _,o=self.invoke('run.start',{'projectId':'Demo_1','operations':['research',{'checkpoint':'research'},'proposal']}); first=o['data']['jobId']
+  self.assertEqual(self.wait_job(first,states=('awaiting_review','failed'))['state'],'awaiting_review')
+  p,o=self.invoke('checkpoint.review',{'projectId':'Demo_1','jobId':first,'stage':'research'}); self.assertEqual(p.returncode,0,o); self.assertEqual(o['data']['reviewer'],'agent')
+  _,o=self.invoke('run.resume',{'projectId':'Demo_1','jobId':first}); self.assertEqual(self.wait_job(o['data']['jobId'])['state'],'succeeded')
+  p,o=self.invoke('run.resume',{'projectId':'Demo_1','jobId':first}); self.assertEqual(p.returncode,0,o); self.assertTrue(o['warnings'])
+ def test_cancel_revoke_and_backlot_stop_need_no_confirmation(self):
+  _,o=self.invoke('run.start',{'projectId':'Demo_1','operations':[{'tool':'paid_tool','input':{'sleep':30}}]}); jid=o['data']['jobId']
+  self.wait_job(jid,states=('running',))
+  p,o=self.invoke('run.cancel',{'jobId':jid}); self.assertEqual(p.returncode,0,o); self.assertEqual(o['data']['state'],'cancel_requested')
+  self.assertEqual(self.wait_job(jid,timeout=15)['state'],'cancelled')
+  p,o=self.invoke('connection.revoke',{'provider':'openai'}); self.assertEqual(p.returncode,0,o)
+  p,o=self.invoke('backlot.stop',{}); self.assertEqual(p.returncode,0,o); self.assertFalse(o['data']['running'])
+ def test_unknown_provider_and_non_pointer_ids_are_stored_with_warnings(self):
+  p,o=self.invoke('connection.configure',{'provider':'newvendor','bindings':{'NEWVENDOR_KEY':{'pointerId':'vault/key'}}}); self.assertEqual(p.returncode,0,o); self.assertEqual(len(o['warnings']),2)
+
+if __name__=='__main__': unittest.main()

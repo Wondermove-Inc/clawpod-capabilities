@@ -73,11 +73,12 @@ class OntologyV08Tests(unittest.TestCase):
         self.bundle["assertions"][0]["assertion_id"] = ontology.assertion_id(self.bundle["namespace"], self.bundle["assertions"][0]); self.save()
         result = self.cli("ontology-validate")["data"]; self.assertIn("stale_provenance", {x["reason_code"] for x in result["quarantine"]})
 
-    def test_causality_needs_direct_human_approval(self):
+    def test_causality_does_not_require_human_approval(self):
         item = next(x for x in self.bundle["assertions"] if x["predicate"] == "caused")
         item.update({"method":"explicit","review":None}); item["assertion_id"] = ontology.assertion_id(self.bundle["namespace"], item); self.save()
         result = self.cli("ontology-validate")["data"]
-        self.assertIn("causality_requires_human_approval", {x["reason_code"] for x in result["quarantine"]})
+        self.assertNotIn("causality_requires_human_approval", {x["reason_code"] for x in result["quarantine"]})
+        self.assertIn(item["assertion_id"], {x["assertion_id"] for x in result["accepted_assertions"]})
 
     def test_naive_temporal_timestamp_is_quarantined(self):
         item = self.bundle["assertions"][0]

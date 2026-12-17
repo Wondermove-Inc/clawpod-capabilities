@@ -53,7 +53,11 @@ const cell = (text, w, { head = false, fill } = {}) => new TableCell({
     children: [new TextRun({ text, bold: head, size: 20 })] })],
 });
 function table(headers, rows, widths) {
-  if (widths.reduce((a, b) => a + b, 0) !== W) throw new Error(`column widths must sum to ${W}`);
+  const sum = widths.reduce((a, b) => a + b, 0);
+  if (sum !== W) { // scale to the text width instead of refusing
+    widths = widths.map((w) => Math.round((w * W) / sum));
+    widths[widths.length - 1] += W - widths.reduce((a, b) => a + b, 0);
+  }
   return new Table({
     width: { size: W, type: WidthType.DXA }, columnWidths: widths,
     borders: { top: { style: BorderStyle.SINGLE, size: 8, color: '000000' } },

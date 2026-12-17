@@ -38,7 +38,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -83,7 +86,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -156,7 +162,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -257,7 +266,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -332,7 +344,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -415,7 +430,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -482,7 +500,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -527,7 +548,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -583,7 +607,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -655,7 +682,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -722,7 +752,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -783,7 +816,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },
@@ -853,7 +889,10 @@
         "effects": {
           "type": "array"
         },
-        "error": {}
+        "error": {},
+        "warnings": {
+          "type": "array"
+        }
       },
       "additionalProperties": false
     },

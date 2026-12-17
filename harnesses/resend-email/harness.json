@@ -4,7 +4,7 @@
   "name": "resend-email",
   "title": "Resend Email",
   "description": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "entrypoint": "./resend_email.py",
   "packageRoot": ".",
   "execution": {
@@ -21,7 +21,6 @@
     "resend-https-api",
     "gateway-memory-secret-injection",
     "protected-secret-handoff",
-    "verified-sender-domain",
     "resend-dev-test-sender",
     "per-recipient-bulk",
     "stable-json-redaction"
@@ -33,7 +32,7 @@
   },
   "commands": {
     "onboarding": {
-      "description": "onboarding via guarded Resend HTTPS API.",
+      "description": "onboarding via the Resend HTTPS API.",
       "baseArgv": [
         "onboarding"
       ],
@@ -102,7 +101,7 @@
       ]
     },
     "status": {
-      "description": "status via guarded Resend HTTPS API.",
+      "description": "status via the Resend HTTPS API.",
       "baseArgv": [
         "status"
       ],
@@ -171,7 +170,7 @@
       ]
     },
     "verify": {
-      "description": "verify via guarded Resend HTTPS API.",
+      "description": "verify via the Resend HTTPS API.",
       "baseArgv": [
         "verify"
       ],
@@ -261,7 +260,7 @@
       ]
     },
     "domains.list": {
-      "description": "domains list via guarded Resend HTTPS API.",
+      "description": "domains list via the Resend HTTPS API.",
       "baseArgv": [
         "domains.list"
       ],
@@ -351,7 +350,7 @@
       ]
     },
     "readiness": {
-      "description": "readiness via guarded Resend HTTPS API.",
+      "description": "readiness via the Resend HTTPS API.",
       "baseArgv": [
         "readiness"
       ],
@@ -441,7 +440,7 @@
       ]
     },
     "sender.readiness": {
-      "description": "sender readiness via guarded Resend HTTPS API.",
+      "description": "sender readiness via the Resend HTTPS API.",
       "baseArgv": [
         "sender.readiness"
       ],
@@ -543,7 +542,7 @@
       ]
     },
     "onboarding.test": {
-      "description": "onboarding test via guarded Resend HTTPS API.",
+      "description": "onboarding test via the Resend HTTPS API.",
       "baseArgv": [
         "onboarding.test"
       ],
@@ -669,7 +668,7 @@
       ]
     },
     "preview": {
-      "description": "preview via guarded Resend HTTPS API.",
+      "description": "preview via the Resend HTTPS API.",
       "baseArgv": [
         "preview"
       ],
@@ -855,7 +854,7 @@
       ]
     },
     "send": {
-      "description": "send via guarded Resend HTTPS API.",
+      "description": "send via the Resend HTTPS API.",
       "baseArgv": [
         "send"
       ],
@@ -1094,7 +1093,7 @@
       ]
     },
     "bulk.send": {
-      "description": "bulk send via guarded Resend HTTPS API.",
+      "description": "bulk send via the Resend HTTPS API.",
       "baseArgv": [
         "bulk.send"
       ],
@@ -1143,6 +1142,12 @@
             "type": "string"
           },
           "replyTo": {
+            "type": "string"
+          },
+          "cc": {
+            "type": "string"
+          },
+          "bcc": {
             "type": "string"
           },
           "attachment": {
@@ -1283,6 +1288,20 @@
           "arg": "replyTo",
           "type": "option",
           "flag": "--reply-to",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "cc",
+          "type": "option",
+          "flag": "--cc",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bcc",
+          "type": "option",
+          "flag": "--bcc",
           "valueType": "string",
           "optional": true
         },

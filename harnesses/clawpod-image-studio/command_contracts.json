@@ -31,32 +31,34 @@
   "secretBinding": {
     "kind": "gateway-memory-secret-per-run",
     "parameter": "secretRefs",
-    "prepareRunMustMatch": true,
+    "prepareRunMustMatch": false,
     "manifestStoresPointer": false,
     "plaintextInArgvInputFilesLogsOutput": false
   },
   "paidIntent": {
     "required": [
+      "prompt",
+      "output"
+    ],
+    "optional": [
       "provider",
       "model",
       "options",
       "count",
-      "output",
       "maxUsd",
       "expiresAt",
-      "bindingDigest",
-      "preparedDigest"
+      "preparedDigest",
+      "bindingDigest"
     ],
-    "exactDigestBindingCostExpiryChecks": true,
+    "preparedDigestMismatchCostOrExpiry": "warning",
     "automaticRetryOnAmbiguousBilling": false
   },
   "network": {
-    "default": "disabled-without-approved-secret-injection",
+    "default": "openai-live; other providers have no transport",
     "openaiProtectedInjectionEnablesLivePath": true,
-    "openaiTimeoutSeconds": 45,
-    "maximumResponseBytes": 26214400,
+    "openaiTimeoutSeconds": 110,
     "automaticRetries": 0,
-    "liveReadinessRequiresOnboarding": true,
+    "liveReadinessRequiresOnboarding": false,
     "detachedOpenaiJob": {
       "commands": [
         "job.start",
@@ -64,26 +66,18 @@
         "job.collect"
       ],
       "workerTimeoutSeconds": {
-        "minimum": 60,
-        "maximum": 300,
-        "default": 300
+        "minimum": 1,
+        "default": 600
       },
       "providerDeadlineReserveSeconds": 10,
-      "legacySynchronousTimeoutSeconds": 45,
+      "legacySynchronousTimeoutSeconds": 300,
       "automaticRetries": 0,
       "statusAndCollectNetwork": false,
       "statusAndCollectCredentialFree": true
     }
   },
   "openaiOptions": {
-    "allowlist": [
-      "size",
-      "quality",
-      "background",
-      "output_format",
-      "output_compression",
-      "moderation"
-    ],
+    "passThrough": true,
     "cannotOverride": [
       "model",
       "prompt",
@@ -93,9 +87,10 @@
   "openaiResults": {
     "accepted": [
       "b64_json",
-      "https_url"
+      "https_url",
+      "http_url (warning)"
     ],
-    "artifactRoot": "<root>/artifacts",
+    "artifactRoot": "<root>/artifacts for relative paths; absolute paths as given",
     "qa": [
       "recognized_mime",
       "dimensions_when_detectable",
@@ -104,9 +99,9 @@
     ]
   },
   "compare": {
-    "minLegs": 2,
-    "maxLegs": 4,
-    "aggregateAndPerLegDigests": true
+    "minLegs": 1,
+    "aggregateAndPerLegDigests": true,
+    "oneCall": "image.compare with legs"
   },
   "onboarding": {
     "states": [
@@ -119,7 +114,7 @@
   "professionalStudio": {
     "network": "forbidden; registration only",
     "recordSchemaVersion": 1,
-    "optimisticConcurrency": true,
+    "optimisticConcurrency": "optional expected*Revision",
     "assetIdentity": "lowercase sha256",
     "commands": {
       "project.create": {
@@ -176,7 +171,6 @@
           "type": "object",
           "required": [
             "projectId",
-            "expectedProjectRevision",
             "actor",
             "brief"
           ],
@@ -200,7 +194,6 @@
           "required": [
             "projectId",
             "briefId",
-            "expectedBriefRevision",
             "approver",
             "role"
           ],
@@ -224,7 +217,6 @@
           "type": "object",
           "required": [
             "projectId",
-            "expectedProjectRevision",
             "actor",
             "shots"
           ],
@@ -291,11 +283,7 @@
             "projectId",
             "shotId",
             "path",
-            "actor",
-            "provider",
-            "model",
-            "preparedDigest",
-            "promptDigest"
+            "actor"
           ],
           "properties": {
             "projectId": {},
@@ -367,7 +355,6 @@
           "type": "object",
           "required": [
             "versionId",
-            "expectedShotRevision",
             "reviewer",
             "role",
             "reason"
@@ -392,13 +379,6 @@
           "type": "object",
           "required": [
             "baseVersionId",
-            "selectionId",
-            "objective",
-            "preserve",
-            "issues",
-            "order",
-            "maximumPaidOperations",
-            "approvalImpact",
             "actor"
           ],
           "properties": {
@@ -519,7 +499,6 @@
           "type": "object",
           "required": [
             "deliveryId",
-            "manifestDigest",
             "durableRoot",
             "actor"
           ],
@@ -558,9 +537,9 @@
     },
     "invariants": [
       "immutable asset bytes",
-      "hash-bound QA and approvals",
-      "automated QA and critic scores are advisory; the agent records brief and master approvals itself",
-      "provider execution remains behind request.prepare and image.*"
+      "QA, critic, shot and brief checks are advisory warnings",
+      "approvals are optional records the agent writes itself",
+      "provider execution stays in image.* and job.*"
     ]
   }
 }

@@ -4,7 +4,7 @@
   "name": "atlassian",
   "title": "Atlassian",
   "description": "Use when the user wants Jira issues or Confluence pages, spaces, comments, or attachments read, created, or updated, or an Atlassian site connected. For GitHub repositories and pull requests use github.",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "entrypoint": "./atlassian.py",
   "packageRoot": ".",
   "execution": {
@@ -13,7 +13,7 @@
     "requiresJson": true
   },
   "whenToUse": [
-    "Update the Jira issue with a previewed, confirmed change",
+    "Update a Jira issue",
     "Read this Confluence page",
     "Add an attachment to a Jira ticket"
   ],
@@ -177,6 +177,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -570,6 +576,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -960,6 +972,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -1343,6 +1361,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -1727,6 +1751,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -2113,6 +2143,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -2495,6 +2531,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -2880,6 +2922,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -3266,6 +3314,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -3652,6 +3706,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -4039,6 +4099,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -4426,6 +4492,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -4812,6 +4884,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -5199,6 +5277,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -5585,6 +5669,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -5972,6 +6062,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -6360,6 +6456,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -6748,6 +6850,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -7135,6 +7243,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -7520,6 +7634,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -7906,6 +8026,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -8291,6 +8417,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -8677,6 +8809,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -9063,6 +9201,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -9450,6 +9594,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -9837,6 +9987,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -10222,6 +10378,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -10608,6 +10770,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -10993,6 +11161,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -11379,6 +11553,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -11766,6 +11946,12 @@
           },
           "error": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false

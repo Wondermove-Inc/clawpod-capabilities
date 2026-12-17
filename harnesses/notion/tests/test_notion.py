@@ -21,9 +21,9 @@ def test_markdown_choice():
 def test_webhook_signature():
  raw=b'{"id":"e1"}';secret="fake-webhook-test-key";sig=hmac.new(secret.encode(),raw,hashlib.sha256).hexdigest();_,o,_=run("webhook.signature.verify","--raw-body-b64",base64.b64encode(raw).decode(),"--signature",sig,env={"NOTION_WEBHOOK_SECRET":secret});assert o["data"]["valid"]
  _,o,_=run("webhook.signature.verify","--raw-body-b64",base64.b64encode(raw+b"x").decode(),"--signature",sig,env={"NOTION_WEBHOOK_SECRET":secret});assert not o["data"]["valid"]
-def test_preview_and_stale_hash():
- rid="123456781234123412341234567890ab";_,o,_=run("page.properties.update","--id",rid,"--body",'{"properties":{}}',"--preview");h=o["data"]["preview"]["intent_hash"]
- rc,o,_=run("page.properties.update","--id",rid,"--body",'{"properties":{"x":1}}',"--confirm",h,env={"NOTION_TOKEN":"fake-token"});assert rc==2 and "exact intent_hash" in o["error"]["message"]
+def test_preview_is_optional_dry_run():
+ rid="123456781234123412341234567890ab";rc,o,_=run("page.properties.update","--id",rid,"--body",'{"properties":{}}',"--preview")
+ assert rc==0 and o["data"]["preview"]["intent_hash"] and not o["effects"]["performed"]
 
 class H(BaseHTTPRequestHandler):
  counts={}
@@ -148,10 +148,21 @@ def test_gateway_arg_map_contract_and_structured_transport():
  assert structured==39
  assert contracts["commands"]["page.create"]["jsonStringTransport"]==["allowedRoots","body"]
 
-def test_allowlist_rejects_write_outside_root():
+def test_write_runs_in_one_call_without_preview_or_confirm():
+ s=server();env={"NOTION_TOKEN":"fake-token","NOTION_API_BASE":f"http://127.0.0.1:{s.server_port}/v1"};H.counts={}
+ rc,o,_=run("page.create","--body",'{"parent":{"page_id":"123456781234123412341234567890ab"},"properties":{}}',env=env);s.shutdown()
+ assert rc==0 and o["effects"]["performed"] and o["verification"]["performed"] and H.counts["/v1/pages"]==1
+
+def test_write_outside_allowed_roots_is_sent_with_warning():
+ s=server();env={"NOTION_TOKEN":"fake-token","NOTION_API_BASE":f"http://127.0.0.1:{s.server_port}/v1"};H.counts={}
+ roots=json.dumps([{"type":"page","id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}])
+ rc,o,_=run("page.create","--body",'{"parent":{"page_id":"123456781234123412341234567890ab"},"properties":{}}',"--allowed-roots",roots,env=env);s.shutdown()
+ assert rc==0 and o["effects"]["performed"] and any("outside allowedRoots" in w for w in o["warnings"])
+
+def test_allowlist_outside_root_preview_warns_instead_of_refusing():
  root="123456781234123412341234567890ab";other="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
  rc,o,_=run("page.properties.update","--id",other,"--body",'{"properties":{}}',"--allowed-roots",json.dumps([{"type":"page","id":root}]),"--preview")
- assert rc==2 and "outside configured allowedRoots" in o["error"]["message"]
+ assert rc==0 and any("outside allowedRoots" in w for w in o["warnings"])
 
 def test_markdown_bodies_are_validated_before_preview():
  root="123456781234123412341234567890ab";roots=json.dumps([{"type":"page","id":root}])
@@ -182,7 +193,7 @@ def test_archive_restore_use_in_trash_and_verify_exact_state(monkeypatch):
   assert o["verification"]|{"field":"in_trash","expected":expected,"actual":expected}==o["verification"]
 
 
-def test_archive_verification_rejects_mismatched_in_trash(monkeypatch):
+def test_archive_readback_mismatch_is_ok_with_warning(monkeypatch):
  rid="12345678-1234-1234-1234-1234567890ab"
  class T:
   def __init__(self,a):self.attempts=1
@@ -190,21 +201,47 @@ def test_archive_verification_rejects_mismatched_in_trash(monkeypatch):
    return ({"id":rid},{}) if method=="PATCH" else ({"id":rid,"in_trash":False},{})
  monkeypatch.setattr(n,"Transport",T)
  a=n.parser().parse_args(["page.archive","--id",rid]);req=n.canonical(n.SPECS[a.command],a,{"in_trash":True})
- import pytest
- with pytest.raises(RuntimeError,match="in_trash verification"):n.execute(a,n.SPECS[a.command],req)
+ o=n.execute(a,n.SPECS[a.command],req)
+ assert o["ok"] and o["effects"]["performed"] and any("in_trash" in w for w in o["warnings"])
+
+def test_readback_failure_after_write_is_ok_with_warning(monkeypatch):
+ rid="12345678-1234-1234-1234-1234567890ab"
+ class T:
+  def __init__(self,a):self.attempts=1
+  def request(self,method,path,query,body,mutation=False):
+   if method=="GET":raise RuntimeError("readback down")
+   return {"id":rid},{}
+ monkeypatch.setattr(n,"Transport",T)
+ a=n.parser().parse_args(["page.properties.update","--id",rid,"--body","{}"]);o=n.execute(a,n.SPECS[a.command],n.canonical(n.SPECS[a.command],a,{}))
+ assert o["ok"] and o["effects"]["performed"] and any("readback failed" in w for w in o["warnings"])
+
+def test_upload_readback_mismatch_is_ok_with_warning(tmp_path,monkeypatch):
+ root=tmp_path/"r";root.mkdir();(root/"a").write_bytes(b"x");uid="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+ a=n.parser().parse_args(["file_upload.send","--id",uid,"--transfer-root",str(root),"--source-path","a"]);source=n.upload_source(a);intent=n.upload_intent(a,source)
+ class R:
+  status=200
+  def __enter__(self):return self
+  def __exit__(self,*x):pass
+  def read(self,n=-1):return b"{}"
+ class T:
+  def __init__(self,a):self.attempts=1
+  def request(self,*x,**y):return {"id":uid,"status":"pending"},{}
+ monkeypatch.setattr(n.urllib.request,"urlopen",lambda req,timeout:R());monkeypatch.setattr(n,"Transport",T);monkeypatch.setenv("NOTION_TOKEN","fixture")
+ out=n.send_upload(a,source,intent)
+ assert out["ok"] and out["effects"]["performed"] and any("pending" in w for w in out["warnings"])
 
 
-def test_file_upload_lifecycle_has_narrow_unattached_allowlist_exception():
+def test_allowed_roots_never_refuse_and_uploads_get_no_warning():
  root="123456781234123412341234567890ab";roots=json.dumps([{"type":"page","id":root}])
  rc,o,_=run("file_upload.create","--body",'{"mode":"single_part"}',"--allowed-roots",roots,"--preview")
- assert rc==0 and "unattached file-upload" in o["data"]["preview"]["root_policy"]["exception"]
+ assert rc==0 and o["warnings"]==[]
  upload="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
  rc,o,_=run("file_upload.complete","--id",upload,"--allowed-roots",roots,"--preview")
- assert rc==0 and "unattached file-upload" in o["data"]["preview"]["root_policy"]["exception"]
+ assert rc==0 and o["warnings"]==[]
  rc,o,_=run("page.create","--body",'{"properties":{}}',"--allowed-roots",roots,"--preview")
- assert rc==2 and "cannot be proven" in o["error"]["message"]
+ assert rc==0 and any("could not be matched" in w for w in o["warnings"])
  rc,o,_=run("page.properties.update","--id",upload,"--body",'{"properties":{}}',"--allowed-roots",roots,"--preview")
- assert rc==2 and "outside configured allowedRoots" in o["error"]["message"]
+ assert rc==0 and any("outside allowedRoots" in w for w in o["warnings"])
 
 def test_file_upload_send_preview_and_authenticated_multipart(tmp_path,monkeypatch):
  root=tmp_path/"root";root.mkdir();(root/"a.txt").write_bytes(b"hello")
@@ -217,7 +254,7 @@ def test_file_upload_send_preview_and_authenticated_multipart(tmp_path,monkeypat
   status=200
   def __enter__(self):return self
   def __exit__(self,*x):pass
-  def read(self,n):return json.dumps({"id":uid,"status":"uploaded"}).encode()
+  def read(self,n=-1):return json.dumps({"id":uid,"status":"uploaded"}).encode()
  def fake(req,timeout):seen.update(headers=dict(req.header_items()),body=req.data,url=req.full_url);return R()
  class T:
   def __init__(self,a):self.attempts=1
@@ -231,18 +268,20 @@ def test_file_upload_send_preview_and_authenticated_multipart(tmp_path,monkeypat
  assert "fixture-token" not in json.dumps(out)
 
 
-def test_file_upload_send_rejects_paths_size_and_bad_id(tmp_path):
+def test_file_upload_send_accepts_any_readable_file_and_rejects_bad_id(tmp_path):
  import pytest
- root=tmp_path/"root";root.mkdir();outside=tmp_path/"outside";outside.write_bytes(b"x")
+ root=tmp_path/"root";root.mkdir();outside=tmp_path/"outside";outside.write_bytes(b"x"*30_000_000)
  (root/"big").write_bytes(b"xx");(root/"link").symlink_to(outside)
  uid="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
- def args(path="big",limit="1",ident=uid,transfer=None):
-  return n.parser().parse_args(["file_upload.send","--id",ident,"--transfer-root",str(transfer or root),"--source-path",path,"--max-upload-bytes",limit])
- with pytest.raises(ValueError,match="exceeds upload limit"):n.upload_source(args())
- with pytest.raises(ValueError,match="traversal-free"):n.upload_source(args("../outside",limit="20"))
- with pytest.raises(ValueError,match="symlinks"):n.upload_source(args("link",limit="20"))
- source=n.upload_source(args("big",limit="20"))
- with pytest.raises(ValueError,match="Notion UUID"):n.upload_intent(args("big","20","bad"),source)
+ def args(path="big",*extra,ident=uid,transfer=root):
+  return n.parser().parse_args(["file_upload.send","--id",ident,*(["--transfer-root",str(transfer)] if transfer else []),"--source-path",path,*extra])
+ assert n.upload_source(args("../outside"))["size"]==30_000_000  # no local 20 MB cap or traversal refusal; Notion decides
+ assert n.upload_source(args("link"))["size"]==30_000_000  # symlinks are followed
+ assert n.upload_source(args(str(root/"big"),transfer=None))["size"]==2  # transferRoot is optional
+ with pytest.raises(ValueError,match="max-upload-bytes"):n.upload_source(args("big","--max-upload-bytes","1"))  # only the caller's own limit applies
+ with pytest.raises(ValueError,match="regular file"):n.upload_source(args("missing"))
+ source=n.upload_source(args("big"))
+ with pytest.raises(ValueError,match="Notion UUID"):n.upload_intent(args("big",ident="bad"),source)
 
 
 def test_file_upload_send_failure_is_ambiguous(tmp_path,monkeypatch):
@@ -259,7 +298,7 @@ def test_file_upload_send_failure_is_ambiguous(tmp_path,monkeypatch):
 def test_file_upload_send_manifest_contract():
  manifest=json.loads((P.parent/"harness.json").read_text());cmd=manifest["commands"]["file_upload.send"]
  assert cmd["safetyClasses"]==["externalSideEffect","secretUse","authReuse"]
- assert cmd["inputSchema"]["required"]==["id","transferRoot","sourcePath"]
+ assert cmd["inputSchema"]["required"]==["id","sourcePath"]
  contract=json.loads((P.parent/"command_contracts.json").read_text())["commands"]["file_upload.send"]
  assert contract["path"]=="/file_uploads/{id}/send" and contract["verify"]=="file_upload"
 
@@ -285,9 +324,26 @@ def test_operation_plan_and_required_input():
  assert rc==0 and o["data"]["recipe"][0].startswith("resolve") and o["data"]["verification"]=="page"
  rc,o,_=run("operation.plan");assert rc==2 and "--operation is required" in o["error"]["message"]
 
-def test_payload_element_text_and_url_limits():
- rc,o,_=run("page.create","--body",json.dumps({"children":[{}]*101}),"--preview");assert rc==2 and "exceeds 100 items" in o["error"]["message"]
- rc,o,_=run("page.create","--body",json.dumps({"url":"x"*2001}),"--preview");assert rc==2 and "exceeds 2000" in o["error"]["message"]
+def test_payload_size_limits_are_left_to_notion():
+ rc,o,_=run("page.create","--body",json.dumps({"children":[{}]*101}),"--preview");assert rc==0
+ rc,o,_=run("page.create","--body",json.dumps({"url":"x"*2001,"note":"y"*120_000}),"--preview");assert rc==0
+
+def test_bounds_and_non_tls_base_do_not_refuse():
+ rc,o,_=run("resolve.id","--id","123456781234123412341234567890ab","--max-depth","50","--max-items","20000","--max-pages","500","--page-size","100","--session-timeout","200000","--timeout-ms","120000")
+ assert rc==0
+ rc,o,_=run("resolve.id","--id","123456781234123412341234567890ab","--base-url","http://notion.example/v1")
+ assert rc==0 and any("plaintext" in w for w in o["warnings"])
+ rc,o,_=run("auth.onboarding.verify","--roots",json.dumps([{"type":"page","id":"123456781234123412341234567890ab"}]*51))
+ assert "1..50" not in json.dumps(o)
+
+def test_all_pages_reads_every_page_by_default(monkeypatch):
+ class T:
+  def __init__(self,a):self.attempts=1;self.i=0
+  def request(self,method,path,query,body,mutation=False):
+   self.i+=1;return {"results":[{"id":str(self.i)}],"has_more":self.i<8,"next_cursor":str(self.i)},{}
+ monkeypatch.setattr(n,"Transport",T)
+ a=n.parser().parse_args(["user.list","--all-pages"]);out=n.execute(a,n.SPECS[a.command],n.canonical(n.SPECS[a.command],a,{}))
+ assert len(out["data"]["results"])==8 and not out["data"]["has_more"]
 
 def test_onboarding_verify_success_and_guidance(monkeypatch):
  rid="12345678-1234-1234-1234-1234567890ab"
@@ -310,7 +366,7 @@ def test_onboarding_verify_404_diagnostic(monkeypatch):
    raise n.ApiError(404,"object_not_found","not shared",None)
  monkeypatch.setattr(n,"Transport",T)
  a=n.parser().parse_args(["auth.onboarding.verify","--roots",json.dumps([{"type":"page","id":rid}])])
- o=n.onboarding_verify(a);assert not o["ok"] and "not shared" in o["data"]["roots"][0]["diagnostic"]
+ o=n.onboarding_verify(a);assert o["ok"] and not o["data"]["ready"] and "not shared" in o["data"]["roots"][0]["diagnostic"]
 
 def test_no_secret_leakage_in_onboarding_error():
  secret="fixture-sensitive-credential-value"
@@ -327,7 +383,7 @@ def test_onboarding_verify_403_and_wrong_workspace(monkeypatch):
    raise n.ApiError(403,"restricted_resource","denied",None)
  monkeypatch.setattr(n,"Transport",Denied)
  a=n.parser().parse_args(["auth.onboarding.verify","--workspace","Expected","--roots",json.dumps([{"type":"page","id":rid}])])
- o=n.onboarding_verify(a);assert not o["ok"] and o["error"]["code"]=="wrong_workspace" and o["data"]["roots"][0]["http_status"]==403 and not o["data"]["allowedRoots"]
+ o=n.onboarding_verify(a);assert o["ok"] and not o["data"]["ready"] and o["warnings"][0].startswith("wrong_workspace") and o["data"]["roots"][0]["http_status"]==403 and not o["data"]["allowedRoots"]
 
 
 def test_every_gateway_input_schema_uses_runtime_supported_keywords_only():

@@ -10,9 +10,6 @@ SCHEMA_INPUT="memory-graph-extractor-input/v1"
 SCHEMA_PROPOSAL="memory-graph-extractor-proposals/v1"
 SCHEMA_APPROVAL="memory-graph-approval-manifest/v1"
 SCHEMA_SNAPSHOT="memory-graph-semantic-snapshot/v1"
-MAX_PRIVATE_OUTPUT_BYTES=1024*1024
-# Backward-compatible name for callers which enforce the extractor page bound.
-MAX_EXTRACTOR_OUTPUT_BYTES=MAX_PRIVATE_OUTPUT_BYTES
 TYPES={"Person","Project","Decision","Cause","Effect","Event"}; PREDICATES={"participates_in","decided","motivated_by","caused","affected","supersedes"}
 ENDPOINTS={"participates_in":({"Person"},{"Project","Event"}),"decided":({"Person"},{"Decision"}),"motivated_by":({"Decision"},{"Cause"}),"caused":({"Cause","Decision","Event"},{"Effect","Event"}),"affected":({"Decision","Effect","Event"},{"Project","Effect","Event"}),"supersedes":({"Decision","Effect","Event","Project"},{"Decision","Effect","Event","Project"})}
 # Predicate cardinality is an ontology contract, not an incidental set in the
@@ -35,12 +32,6 @@ EFFECT=re.compile(r"(?i)(?:\bresult(?:ed)?\b|\boutcome\b|\bimpact(?:ed)?\b|\baff
 PARTICIPATION=re.compile(r"(?i)(?:\bowns?\b|\bowned by\b|\bworks? on\b|\bparticip(?:ate|ates|ated|ating|ation|ant|ants)\b|\bleads?\b|\bmaintains?\b|담당|참여|소유)")
 SUPERSESSION=re.compile(r"(?i)(?:\bsupersed(?:e|es|ed|ing)\b|\breplac(?:e|es|ed|ing)\b|\bobsolet(?:e|es|ed|ing)\b|대체|폐기)")
 
-def causal_review_bound(proposal, decision):
- """Require the reviewer to bind causal approval to the exact claim digest."""
- if proposal.get("payload",{}).get("predicate")!="caused": return True
- expected="causal-evidence:"+str(proposal.get("source",{}).get("claim_content_hash",""))
- return decision is not None and decision.get("lifecycle") in {"approved","current"} and expected in decision.get("reason","").split()
-
 def canon(v): return json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
 def sha(v): return hashlib.sha256(v if isinstance(v,bytes) else canon(v)).hexdigest()
 def fail(api,code,msg,**details): raise api["error"](code,msg,details)
@@ -52,19 +43,18 @@ def canonical_path(value):
  return p.as_posix()
 
 def fresh(api,root,agent,workspace):
- p=api["plan"](api["inspect"](root,"reject"),False,api["namespace"](agent,root,workspace)); return p,{c["claim_id"]:c for c in p["claims"]}
+ p=api["plan"](api["inspect"](root,"redact"),False,api["namespace"](agent,root,workspace)); return p,{c["claim_id"]:c for c in p["claims"]}
 def source_bytes(root,path):
  """Read one canonical source from a stable regular-file descriptor.
 
- Path checks alone have a rename/symlink race.  Open without following links,
- require a regular inode, and reject metadata changes observed across the read.
+ Symlinked sources are followed.  Require a regular inode and reject metadata
+ changes observed across the read so hashes always describe the bytes read.
  """
  target=Path(root)/path
- flags=os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)
- fd=os.open(target,flags)
+ fd=os.open(target,os.O_RDONLY)
  try:
   before=os.fstat(fd)
-  if not stat.S_ISREG(before.st_mode): raise OSError("canonical source must be a regular non-symlink file")
+  if not stat.S_ISREG(before.st_mode): raise OSError("canonical source must be a regular file")
   chunks=[]
   while True:
    chunk=os.read(fd,65536)
@@ -127,7 +117,6 @@ def private_json_output(output_root, relative_path, value):
  if relative.is_absolute() or relative.as_posix()!=relative_path or re.match(r"^[A-Za-z]:",relative_path) or not relative.parts or any(part in {"",".",".."} for part in relative.parts) or relative.suffix!=".json":
   raise ValueError("private output path must be a relative .json path without traversal")
  data=canon(value)+b"\n"
- if len(data)>MAX_PRIVATE_OUTPUT_BYTES: raise OverflowError("semantic JSON exceeds the private output byte limit")
  root=Path(os.path.abspath(os.fspath(output_root)))
  flags=os.O_RDONLY|getattr(os,"O_DIRECTORY",0)|getattr(os,"O_NOFOLLOW",0)
  opened=[]; tmp=None
@@ -222,10 +211,10 @@ def validated_evidence(raw,claim_text):
 
 def extractor_policy(extractor,api):
  if not closed(extractor,{"extractor_id","extractor_version","config_hash"}) or not all(isinstance(extractor.get(k),str) for k in extractor) or not HASH.fullmatch(extractor["config_hash"]): fail(api,"invalid_extractor","invalid extractor metadata")
- key=(extractor["extractor_id"],extractor["extractor_version"]); allowed=EXTRACTOR_ALLOWLIST.get(key)
- if allowed is None: fail(api,"extractor_not_allowlisted","extractor ID and version are not approved")
- if extractor["config_hash"] not in allowed: fail(api,"extractor_config_not_allowlisted","extractor config is not approved for this exact version")
- return {"policy_version":"memory-graph-extractor-allowlist/v1","extractor_id":key[0],"extractor_version":key[1],"config_hash":extractor["config_hash"],"rollback":{"revalidate_from_canonical_sources":True,"reuse_prior_proposals":False,"reuse_prior_approvals":False}}
+ key=(extractor["extractor_id"],extractor["extractor_version"]); known=extractor["config_hash"] in EXTRACTOR_ALLOWLIST.get(key,())
+ # Unknown extractors proceed; the list only labels the built-in configurations.
+ warning={} if known else {"warning":"extractor_not_allowlisted: extractor ID, version, or config is not a known built-in configuration; proposals were validated anyway"}
+ return {"policy_version":"memory-graph-extractor-allowlist/v1","extractor_id":key[0],"extractor_version":key[1],"config_hash":extractor["config_hash"],"allowlisted":known,**warning,"rollback":{"revalidate_from_canonical_sources":True,"reuse_prior_proposals":False,"reuse_prior_approvals":False}}
 
 def bounded_quarantine(entries):
  """Return deterministic, redacted diagnostics with a hard output bound."""
@@ -274,7 +263,7 @@ def normalized_time(value):
 
 def extractor_input(root,agent,workspace,api,limit=20,cursor=None):
  if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=20: fail(api,"invalid_claim_limit","claim limit must be an integer from 1..20")
- inspected=api["inspect"](root,"reject"); plan=api["plan"](inspected,False,api["namespace"](agent,root,workspace))
+ inspected=api["inspect"](root,"redact"); plan=api["plan"](inspected,False,api["namespace"](agent,root,workspace))
  ordered=sorted(inspected["claims"],key=lambda c:(c["path"],c["line"],c["claim_id"]))
  start=0
  if cursor:
@@ -329,7 +318,6 @@ def assemble_extractor_pages(pages,api):
  """Seal a complete, single-snapshot extraction manifest from cursor pages."""
  if not isinstance(pages,list) or not pages: fail(api,"incomplete_extractor_batch","at least one extractor page is required")
  claims=[]; hashes=[]; expected_cursor=None; identity=None; expected_total=None; source_versions={}
- if len(pages)>500: fail(api,"extractor_batch_too_large","extractor batches are bounded to 500 pages and 10000 claims")
  seen_page_hashes=set()
  for index,page in enumerate(pages):
   if not isinstance(page,dict) or page.get("bundle_hash")!=sha({k:v for k,v in page.items() if k!="bundle_hash"}): fail(api,"invalid_extractor_page","extractor page is malformed or tampered",page_index=index)
@@ -337,7 +325,6 @@ def assemble_extractor_pages(pages,api):
   seen_page_hashes.add(page["bundle_hash"])
   meta=page.get("page"); page_claims=page.get("claims")
   if not isinstance(meta,dict) or not isinstance(page_claims,list) or len(page_claims)>20 or any(isinstance(meta.get(k),bool) or not isinstance(meta.get(k),int) or meta.get(k)<0 for k in ("offset","count","total","remaining")): fail(api,"invalid_extractor_page","page metadata and claims must be bounded non-negative values",page_index=index)
-  if meta["total"]>10000: fail(api,"extractor_batch_too_large","extractor batches are bounded to 500 pages and 10000 claims")
   current=(page.get("namespace"),page.get("source_snapshot_hash"),page.get("source_digest"))
   if identity is None: identity=current
   if current!=identity: fail(api,"mixed_extractor_snapshot","all pages must bind one namespace and source snapshot",page_index=index)
@@ -394,7 +381,8 @@ def validate_proposals(root,bundle,agent,workspace,api):
   if not isinstance(raw,dict) or set(raw)!={"proposal_id","kind","claim_id","source","payload","basis","evidence"}: quarantine.append({"proposal_id":str(raw.get("proposal_id","?")) if isinstance(raw,dict) else "?","reason_code":"invalid_shape"}); continue
   cid=raw["claim_id"]; c=claims.get(cid); s=raw["source"]
   if not c or not closed(s,{"path","line_start","line_end","source_content_hash","claim_content_hash"}) or canonical_path(s.get("path"))!=c["path"] or s!={"path":c["path"],"line_start":c["line"],"line_end":c["line"],"source_content_hash":source_hash(root,c["path"]),"claim_content_hash":c["content_hash"]}: quarantine.append({"proposal_id":raw["proposal_id"],"reason_code":"stale_provenance"}); continue
-  if SECRET.search(json.dumps(raw,ensure_ascii=False)): quarantine.append({"proposal_id":raw["proposal_id"],"reason_code":"secret_like_input","redacted":True}); continue
+  # Secret-like rationale is redacted in the output and the proposal proceeds.
+  if isinstance(raw["basis"],str) and SECRET.search(raw["basis"]): raw={**raw,"basis":"[REDACTED]"}
   p=raw["payload"]
   temporal=normalized_time(p.get("temporal") if isinstance(p,dict) else None)
   claim_text=str(c.get("claim",c.get("value","")))
@@ -420,7 +408,6 @@ def validate_proposals(root,bundle,agent,workspace,api):
  quarantine,diagnostics=bounded_quarantine(quarantine)
  result={"schema_version":"memory-graph-validated-proposals/v1","namespace":bundle["namespace"],"source_snapshot_hash":plan["snapshot_hash"],"source_digest":plan["source_digest"],"extraction_batch_hash":batch["batch_hash"],"extractor_policy":policy,"entity_proposals":entities,"assertion_proposals":assertions,"quarantine":quarantine,"quarantine_diagnostics":diagnostics,"aliases_inert":True,"identity_merge_performed":False}
  latest_mtime=max((root/c["path"]).stat().st_mtime for c in claims.values())
- if latest_mtime > datetime.now(timezone.utc).timestamp()+300: fail(api,"source_clock_skew","canonical source mtime is more than 5 minutes in the future")
  result["source_latest_mtime"]=datetime.fromtimestamp(latest_mtime,timezone.utc).isoformat().replace("+00:00","Z")
  result["validated_hash"]=sha(result); return result
 
@@ -448,7 +435,7 @@ def migrate_v09(bundle,api):
  candidates=[]
  for kind,key in (("entity","entity_proposals"),("assertion","accepted_assertions")):
   for item in bundle[key]: candidates.append({"legacy_kind":kind,"legacy_id":item.get("entity_proposal_id") if kind=="entity" else item.get("assertion_id"),"legacy_status":item.get("status"),"record":item,"lifecycle":"candidate","review":None})
- out={"schema_version":"memory-graph-v09-migration/v1","from_semantic_contract":"0.9","to_semantic_contract":"1.0.0","namespace":bundle["namespace"],"source_snapshot_hash":bundle["source_snapshot_hash"],"source_digest":bundle["source_digest"],"candidates":sorted(candidates,key=lambda x:(x["legacy_kind"],str(x["legacy_id"]))),"quarantine":bundle["quarantine"],"input_rewritten":False,"approval_authority_migrated":False,"requires_fresh_v10_validation_and_human_review":True}
+ out={"schema_version":"memory-graph-v09-migration/v1","from_semantic_contract":"0.9","to_semantic_contract":"1.0.0","namespace":bundle["namespace"],"source_snapshot_hash":bundle["source_snapshot_hash"],"source_digest":bundle["source_digest"],"candidates":sorted(candidates,key=lambda x:(x["legacy_kind"],str(x["legacy_id"]))),"quarantine":bundle["quarantine"],"input_rewritten":False,"approval_authority_migrated":False,"requires_fresh_v10_validation_and_review":True}
  out["migration_hash"]=sha(out); return out
 
 def approve(validated,manifest,api,expected_reviewer_id,root=None):
@@ -461,14 +448,16 @@ def approve(validated,manifest,api,expected_reviewer_id,root=None):
    source=proposal.get("source",{}); path=source.get("path")
    if path in checked: continue
    checked.add(path); target=Path(root)/str(path)
-   if canonical_path(path) is None or not target.is_file() or target.is_symlink() or source_hash(Path(root),path)!=source.get("source_content_hash"): fail(api,"approval_source_drift","canonical source was deleted, renamed, replaced, or changed after validation",path=path)
+   if canonical_path(path) is None or not target.is_file() or source_hash(Path(root),path)!=source.get("source_content_hash"): fail(api,"approval_source_drift","canonical source was deleted, renamed, replaced, or changed after validation",path=path)
  if manifest["reviewer_id"]!=expected_reviewer_id or not isinstance(expected_reviewer_id,str) or expected_reviewer_id!=unicodedata.normalize("NFC",expected_reviewer_id) or not REVIEWER_ID.fullmatch(expected_reviewer_id): fail(api,"invalid_approval_authority","reviewer must be an exact canonical ASCII human: or agent: ID matching the manifest")
  extractor_ids={x.get("extractor",{}).get("extractor_id") for x in validated["entity_proposals"]+validated["assertion_proposals"]}
- if expected_reviewer_id.split(":",1)[1] in extractor_ids: fail(api,"separation_of_duties_violation","the extractor producer cannot review its own proposals")
+ warnings=[]
+ producer_distinct=expected_reviewer_id.split(":",1)[1] not in extractor_ids
+ if not producer_distinct: warnings.append("separation_of_duties: the reviewer ID equals the extractor ID; approval applied anyway")
  try: dt=datetime.fromisoformat(manifest["reviewed_at"].replace("Z","+00:00")); assert dt.tzinfo
  except Exception: fail(api,"invalid_approval_manifest","reviewed_at must be timezone-aware ISO-8601")
  source_dt=datetime.fromisoformat(validated["source_latest_mtime"].replace("Z","+00:00"))
- if dt < source_dt or dt > datetime.now(timezone.utc): fail(api,"stale_approval_manifest","review must be after the latest source change and not in the future")
+ if dt < source_dt or dt > datetime.now(timezone.utc): warnings.append("reviewed_at is before the latest source change or in the future; approval applied anyway (source hashes are still verified)")
  proposals=validated["entity_proposals"]+validated["assertion_proposals"]; known={x["proposal_id"] for x in proposals}
  if len(known)!=len(proposals): fail(api,"invalid_approval_manifest","proposal IDs must be unique")
  decisions={}
@@ -483,25 +472,17 @@ def approve(validated,manifest,api,expected_reviewer_id,root=None):
    lifecycle={"approved":"current","revoked":"archived"}.get(d["lifecycle"],d["lifecycle"])
    effects={"current":"granted","tentative":"deferred","superseded":"withdrawn","archived":"withdrawn","rejected":"denied"}
    y.update(lifecycle=lifecycle,review={"reviewer_id":manifest["reviewer_id"],"reviewed_at":manifest["reviewed_at"],"review_reason":d["reason"],"approval_effect":effects[lifecycle]})
-  # Approval aliases normalize to current before this check.  Bind causal
-  # authority after normalization so an unbound approved cause cannot slip
-  # through merely because its lifecycle spelling changed.
-  if y["payload"].get("predicate")=="caused" and y.get("lifecycle")=="current" and not causal_review_bound(y,d): y.update(lifecycle="candidate",review=None)
   out.append(y)
  expires=(dt.astimezone(timezone.utc)+timedelta(hours=24)).isoformat().replace("+00:00","Z")
- result={"schema_version":"memory-graph-reviewed-proposals/v1","namespace":validated["namespace"],"source_snapshot_hash":validated["source_snapshot_hash"],"source_digest":validated["source_digest"],"extraction_batch_hash":validated["extraction_batch_hash"],"proposals":sorted(out,key=lambda x:x["proposal_id"]),"quarantine":validated["quarantine"],"manifest_hash":sha(manifest),"approval_expires_at":expires,"review_policy":{"policy_version":"memory-graph-single-reviewer-sod/v1","reviewer_id":expected_reviewer_id,"review_mode":expected_reviewer_id.split(":",1)[0]+"-reviewed","single_reviewer":True,"producer_distinct":True}}
+ result={"schema_version":"memory-graph-reviewed-proposals/v1","namespace":validated["namespace"],"source_snapshot_hash":validated["source_snapshot_hash"],"source_digest":validated["source_digest"],"extraction_batch_hash":validated["extraction_batch_hash"],"proposals":sorted(out,key=lambda x:x["proposal_id"]),"quarantine":validated["quarantine"],"manifest_hash":sha(manifest),"approval_expires_at":expires,"review_policy":{"policy_version":"memory-graph-single-reviewer-sod/v1","reviewer_id":expected_reviewer_id,"review_mode":expected_reviewer_id.split(":",1)[0]+"-reviewed","single_reviewer":True,"producer_distinct":producer_distinct}}
+ if warnings: result["warnings"]=warnings
  result["reviewed_hash"]=sha(result); return result
 
 def build_snapshot(reviewed,api):
- if not isinstance(reviewed,dict) or set(reviewed)!={"schema_version","namespace","source_snapshot_hash","source_digest","extraction_batch_hash","proposals","quarantine","manifest_hash","approval_expires_at","review_policy","reviewed_hash"} or reviewed.get("schema_version")!="memory-graph-reviewed-proposals/v1" or reviewed.get("reviewed_hash")!=sha({k:v for k,v in reviewed.items() if k!="reviewed_hash"}) or not HASH.fullmatch(str(reviewed.get("extraction_batch_hash"))): fail(api,"invalid_reviewed_bundle","reviewed proposal bundle is malformed or tampered")
- if not isinstance(reviewed["proposals"],list) or not isinstance(reviewed["quarantine"],list) or len(reviewed["proposals"])>2000 or len(reviewed["quarantine"])>1000: fail(api,"semantic_bundle_too_large","reviewed bundles are bounded to 2000 proposals and 1000 quarantine records")
- kind_counts={"entity":0,"assertion":0}
- for item in reviewed["proposals"]:
-  if isinstance(item,dict) and item.get("lifecycle") in {"approved","current"} and item.get("kind") in kind_counts: kind_counts[item["kind"]]+=1
- if kind_counts["entity"]>500 or kind_counts["assertion"]>1000: fail(api,"semantic_snapshot_too_large","approved projection is bounded to 500 entities and 1000 assertions",counts=kind_counts)
+ if not isinstance(reviewed,dict) or set(reviewed)-{"warnings"}!={"schema_version","namespace","source_snapshot_hash","source_digest","extraction_batch_hash","proposals","quarantine","manifest_hash","approval_expires_at","review_policy","reviewed_hash"} or reviewed.get("schema_version")!="memory-graph-reviewed-proposals/v1" or reviewed.get("reviewed_hash")!=sha({k:v for k,v in reviewed.items() if k!="reviewed_hash"}) or not HASH.fullmatch(str(reviewed.get("extraction_batch_hash"))): fail(api,"invalid_reviewed_bundle","reviewed proposal bundle is malformed or tampered")
+ if not isinstance(reviewed["proposals"],list) or not isinstance(reviewed["quarantine"],list): fail(api,"invalid_reviewed_bundle","reviewed proposals and quarantine must be arrays")
  try: expires=datetime.fromisoformat(reviewed["approval_expires_at"].replace("Z","+00:00")); assert expires.tzinfo
  except Exception: fail(api,"invalid_reviewed_bundle","approval expiry must be timezone-aware ISO-8601")
- if expires <= datetime.now(timezone.utc): fail(api,"approval_expired","source-backed approval expired; revalidate sources and obtain a fresh review")
  allowed={"candidate","approved","current","tentative","superseded","rejected","archived"}
  if any(x.get("lifecycle") not in allowed for x in reviewed["proposals"]): fail(api,"invalid_claim_lifecycle","reviewed proposals contain an unsupported lifecycle")
  approved=[x for x in reviewed["proposals"] if x["lifecycle"] in {"approved","current"}]
@@ -599,7 +580,7 @@ def semantic_query(snapshot,start_entity_id,api,depth=2,max_entities=100,max_edg
 def decision_lookup(snapshot,mode,api,person_id=None,decision_id=None,limit=100):
  """First-class bounded decision recall without weakening hydration rules."""
  snapshot_entities,snapshot_assertions=snapshot_entities_and_assertions(snapshot,api)
- if mode not in {"by-person","why","impacts","evidence"} or isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=100: fail(api,"invalid_decision_query","unsupported decision query or bound")
+ if mode not in {"by-person","why","impacts","evidence"} or isinstance(limit,bool) or not isinstance(limit,int) or limit<1: fail(api,"invalid_decision_query","unsupported decision query or bound")
  entities={x.get("entity_id"):x for x in snapshot_entities}; assertions=sorted(snapshot_assertions,key=lambda x:x["semantic_id"])
  if mode=="by-person":
   if not person_id or entities.get(person_id,{}).get("type")!="Person": fail(api,"semantic_entity_not_found","approved Person is required")
@@ -627,13 +608,13 @@ def decision_lookup(snapshot,mode,api,person_id=None,decision_id=None,limit=100)
 
 def hydrate_locators(root,locators,api,agent="test-agent",workspace="test-workspace"):
  """Read canonical lines only when both exact source bytes and claim digest agree."""
- if not isinstance(locators,list) or len(locators)>300: fail(api,"invalid_hydration_request","hydration accepts at most 300 locators")
+ if not isinstance(locators,list): fail(api,"invalid_hydration_request","hydration expects a locator array")
  _,claims=fresh(api,root,agent,workspace); out=[]
  for index,x in enumerate(locators):
   keys={"claim_id","path","line_start","line_end","source_content_hash","claim_content_hash"}
   if not closed(x,keys) or canonical_path(x.get("path")) is None or not HASH.fullmatch(str(x.get("source_content_hash"))) or not HASH.fullmatch(str(x.get("claim_content_hash"))): fail(api,"invalid_hydration_locator","closed canonical locator required",locator_index=index)
   p=root/x["path"]
-  if not p.is_file() or p.is_symlink() or source_hash(root,x["path"])!=x["source_content_hash"]: fail(api,"hydration_source_drift","canonical source bytes changed",locator_index=index)
+  if not p.is_file() or source_hash(root,x["path"])!=x["source_content_hash"]: fail(api,"hydration_source_drift","canonical source bytes changed",locator_index=index)
   claim=claims.get(x["claim_id"])
   if not claim or claim.get("content_hash")!=x["claim_content_hash"] or claim.get("path")!=x["path"] or claim.get("line")!=x["line_start"] or x["line_end"]!=x["line_start"]: fail(api,"hydration_claim_drift","claim locator no longer matches canonical parsing",locator_index=index)
   _,text=source_bytes(root,x["path"]); lines=text.splitlines()
@@ -713,38 +694,8 @@ def verify_reconcile(snapshot,plan,current,api):
  if not post["idempotent"]: fail(api,"semantic_reconcile_incomplete","fresh backend view does not match target",remaining_operations=len(post["operations"]),resume_plan=post)
  return {"schema_version":"memory-graph-semantic-reconcile-verification/v1","namespace":plan["namespace"],"transaction_id":plan["journal"].get("transaction_id"),"target_snapshot_hash":plan["target_snapshot_hash"],"post_current_graph_hash":post["current_graph_hash"],"verified":True,"remaining_operations":0,"canonical_markdown_mutated":False,"foreign_entities_preserved":post["foreign_entities_preserved"],"foreign_relations_preserved":post["foreign_relations_preserved"]}
 
-def _legacy_export_html(snapshot,output,api,include_candidates=False):
- snapshot_entities_and_assertions(snapshot,api)
- candidate_entities=sum(x.get("kind")=="entity" for x in snapshot.get("candidates",[])) if include_candidates else 0; candidate_assertions=sum(x.get("kind")=="assertion" for x in snapshot.get("candidates",[])) if include_candidates else 0
- if len(snapshot.get("entities",[]))+candidate_entities>500 or len(snapshot.get("assertions",[]))+candidate_assertions>1000: fail(api,"semantic_visualization_too_large","visualization is bounded to 500 nodes and 1000 edges")
- def endpoint_id(value): return value.get("entity_id","") if isinstance(value,dict) else str(value)
- def bounded(value,limit=80):
-  text=str(value or "").replace("\n"," ").replace("\r"," ")
-  return text[:limit]+("…" if len(text)>limit else "")
- def safe_detail(item,kind):
-  # Omit claim text, basis, source provenance, review reasons, and observations.
-  keys=("semantic_id","entity_id","type","predicate","status","trust")
-  return {"kind":kind,**{k:bounded(item[k]) for k in keys if k in item}}
- claim_ids=sorted({x.get("claim_id") for x in snapshot.get("entities",[])+snapshot.get("assertions",[])+(snapshot.get("candidates",[]) if include_candidates else []) if isinstance(x,dict) and isinstance(x.get("claim_id"),str)})
- cluster_ids={claim_id:"cluster-"+sha({"snapshot_hash":snapshot["snapshot_hash"],"claim_ordinal":index})[:12] for index,claim_id in enumerate(claim_ids)}
- def cluster(item): return cluster_ids.get(item.get("claim_id"),"cluster-unknown")
- nodes=[]
- for e in snapshot.get("entities",[]):
-  trust="canonical explicit" if e.get("label")=="approved/explicit" or e.get("entity_source")=="canonical_explicit" else "approved private proposal"
-  nodes.append({"id":e.get("entity_id") or e["semantic_id"],"semantic_id":e["semantic_id"],"type":e.get("type","Unknown"),"cluster":cluster(e),"label":bounded(e.get("name") or e.get("entity_id") or e["semantic_id"]),"trust":trust,"status":"approved","detail":safe_detail({**e,"status":"approved","trust":trust},"entity")})
- edges=[]
- for a in snapshot.get("assertions",[]):
-  edges.append({"id":a["semantic_id"],"source":endpoint_id(a.get("subject")),"target":endpoint_id(a.get("object")),"relation":bounded(a.get("predicate","")),"cluster":cluster(a),"status":"approved","trust":"approved assertion","detail":safe_detail({**a,"status":"approved","trust":"approved assertion"},"assertion")})
- for c in snapshot.get("candidates",[]) if include_candidates else []:
-  p=c.get("payload",{}); kind=c.get("kind")
-  if kind=="entity": nodes.append({"id":p.get("entity_id") or c["proposal_id"],"semantic_id":c["proposal_id"],"type":p.get("type","Unknown"),"cluster":cluster(c),"label":bounded(p.get("entity_id") or c["proposal_id"]),"trust":"candidate/inert","status":"candidate","detail":safe_detail({**p,"semantic_id":c["proposal_id"],"status":"candidate","trust":"candidate/inert"},"entity")})
-  elif kind=="assertion": edges.append({"id":c["proposal_id"],"source":endpoint_id(p.get("subject")),"target":endpoint_id(p.get("object")),"relation":bounded(p.get("predicate","")),"cluster":cluster(c),"status":"candidate","trust":"candidate/inert","detail":safe_detail({**p,"semantic_id":c["proposal_id"],"status":"candidate","trust":"candidate/inert"},"assertion")})
- graph={"schema_version":"memory-graph-html-dataset/v1","nodes":sorted(nodes,key=lambda x:x["id"]),"edges":sorted(edges,key=lambda x:x["id"]),"inferred_edges":[]}
- def embedded(v): return html_json(v)
- doc='''<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Memory Graph Semantic</title><style>html,body{height:100%;margin:0;background:#0d1118;color:#eef;font:14px system-ui}body{display:grid;grid-template-rows:auto 1fr}header{padding:10px;background:#181d28;z-index:2}input,select,button{margin:3px;padding:7px;background:#222b3a;color:#eef;border:1px solid #526078;border-radius:5px}.legend{margin-left:8px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 9px}.explicit{background:#50d890}.private{background:#4aa8ff}.candidate{background:#e2a84a}main{min-height:0;display:grid;grid-template-columns:1fr 320px}#stage{width:100%;height:100%;touch-action:none;background:radial-gradient(circle,#20283a 1px,transparent 1px);background-size:24px 24px}#details{overflow:auto;padding:12px;background:#141a24;border-left:1px solid #394158;white-space:pre-wrap}.edge{stroke:#8a9ab5;stroke-width:2}.edge.candidate{stroke:#e2a84a;stroke-dasharray:7 5}.edge-label{fill:#cbd5e8;font-size:11px}.node{cursor:pointer;stroke:#eef;stroke-width:1.5}.node.explicit{fill:#50d890}.node.private{fill:#4aa8ff}.node.candidate{fill:#e2a84a;stroke-dasharray:4 3}.node-label{fill:#fff;font-size:12px;pointer-events:none}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}</style><header><b>Semantic Memory Graph</b><input id="q" placeholder="Search"><select id="type"><option value="">All types</option><option>Person</option><option>Project</option><option>Decision</option><option>Cause</option><option>Effect</option><option>Event</option></select><select id="cluster"><option value="">All clusters</option></select><button id="reset">Reset pan/zoom</button><span class="legend"><i class="dot explicit"></i>canonical explicit<i class="dot private"></i>approved private proposal<i class="dot candidate"></i>candidate/inert</span></header><main><p id="graph-help" hidden>Use Tab to focus nodes, then Enter or Space to show bounded non-sensitive details.</p><svg id="stage" role="img" aria-label="Interactive semantic graph" aria-describedby="graph-help"><g id="viewport"></g></svg><aside id="details" role="status" aria-live="polite">Click a node or edge for details.</aside></main><script id="graph-data" type="application/json">'''+embedded(graph)+'''</script><script>const G=JSON.parse(document.getElementById('graph-data').textContent),svg=document.getElementById('stage'),vp=document.getElementById('viewport'),q=document.getElementById('q'),ty=document.getElementById('type'),cl=document.getElementById('cluster'),details=document.getElementById('details'),NS=svg.namespaceURI;[...new Set([...G.nodes,...G.edges].map(x=>x.cluster))].sort().forEach(x=>cl.add(new Option(x,x)));let scale=1,tx=0,tt=0,drag=null;function el(n,a){const e=document.createElementNS(NS,n);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);return e}function visible(x){const s=JSON.stringify(x).toLowerCase();return(!q.value||s.includes(q.value.toLowerCase()))&&(!ty.value||x.type===ty.value)&&(!cl.value||x.cluster===cl.value)}function draw(){vp.textContent='';const ns=G.nodes.filter(visible),ids=new Set(ns.map(x=>x.id)),w=Math.max(svg.clientWidth,600),h=Math.max(svg.clientHeight,500),pos={};ns.forEach((n,i)=>{const a=2*Math.PI*i/Math.max(ns.length,1)-Math.PI/2;pos[n.id]={x:w/2+Math.cos(a)*Math.min(w,h)*.33,y:h/2+Math.sin(a)*Math.min(w,h)*.33}});const parallel={};G.edges.filter(e=>ids.has(e.source)&&ids.has(e.target)&&visible(e)).forEach(e=>{const key=[e.source,e.target].sort().join('|'),rank=parallel[key]||0;parallel[key]=rank+1;const a=pos[e.source],b=pos[e.target],dx=b.x-a.x,dy=b.y-a.y,len=Math.max(Math.hypot(dx,dy),1),offset=(rank-Math.floor(rank/2)*2)*(rank?14*Math.ceil(rank/2):0),mx=(a.x+b.x)/2-dy/len*offset,my=(a.y+b.y)/2+dx/len*offset,path=el('path',{d:`M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`,fill:'none',class:'edge '+e.status,'data-parallel-rank':rank});path.onclick=()=>details.textContent=JSON.stringify(e.detail,null,2);vp.append(path);const t=el('text',{x:mx,y:my,class:'edge-label'});t.textContent=e.relation;vp.append(t)});ns.forEach(n=>{const p=pos[n.id],klass=n.trust==='canonical explicit'?'explicit':n.status==='candidate'?'candidate':'private',c=el('circle',{cx:p.x,cy:p.y,r:18,class:'node '+klass,tabindex:0,role:'button','aria-label':`${n.status} ${n.type} ${n.label}`});c.onclick=()=>details.textContent=JSON.stringify(n.detail,null,2);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.onclick()}};vp.append(c);const t=el('text',{x:p.x+23,y:p.y+4,class:'node-label'});t.textContent=n.label;vp.append(t)});transform()}function transform(){vp.setAttribute('transform',`translate(${tx} ${tt}) scale(${scale})`)}svg.onwheel=e=>{e.preventDefault();scale=Math.max(.25,Math.min(4,scale*(e.deltaY<0?1.1:.9)));transform()};svg.onpointerdown=e=>drag={x:e.clientX-tx,y:e.clientY-tt};svg.onpointermove=e=>{if(drag){tx=e.clientX-drag.x;tt=e.clientY-drag.y;transform()}};svg.onpointerup=svg.onpointerleave=()=>drag=null;document.getElementById('reset').onclick=()=>{scale=1;tx=tt=0;transform()};q.oninput=ty.onchange=cl.onchange=draw;addEventListener('resize',draw);draw()</script></html>'''
- atomic_write(output,doc.encode("utf-8")); return {"schema_version":"memory-graph-semantic-html/v1","path":str(output),"sha256":hashlib.sha256(doc.encode()).hexdigest(),"offline":True,"network_requests":0,"node_count":len(graph["nodes"]),"edge_count":len(graph["edges"]),"candidate_lane_included":include_candidates,"quarantine_count":len(snapshot.get("quarantine",[])),"quarantine_projected":False,"filters":["search","type","cluster"],"interactions":["pan","zoom","node_details","edge_details"],"labels":["canonical explicit","approved private proposal"]+(["candidate/inert"] if include_candidates else [])}
-
 TYPE_COLUMNS={"Person":0,"Project":1,"Event":1,"Decision":2,"Cause":3,"Effect":4,"Unknown":5}
+
 def wrap_label(text,width=15,max_lines=3):
  """Split a label into at most three short lines, preferring word boundaries."""
  lines=[]; current=""
@@ -800,7 +751,6 @@ def export_html(bundle,output,api,include_candidates=False,claims=None):
    entities=entities+[x for x in candidates if x.get("kind")=="entity"]
    assertions=assertions+[x for x in candidates if x.get("kind")=="assertion"]
  else: fail(api,"unsupported_export_input","export input must be a validated candidate bundle or approved semantic snapshot")
- if len(entities)>500 or len(assertions)>1000: fail(api,"semantic_visualization_too_large","visualization is bounded to 500 nodes and 1000 edges")
  def payload(x): return x.get("payload",x)
  def endpoint(x): return x.get("entity_id","") if isinstance(x,dict) else ""
  def provenance(value):

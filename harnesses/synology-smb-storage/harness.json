@@ -4,7 +4,7 @@
   "name": "synology-smb-storage",
   "title": "Synology SMB Storage",
   "description": "Use when the user wants a Synology NAS share connected, mounted, restored, or unmounted, or outputs saved to the shared NAS folder. For Google Drive use google-workspace.",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "entrypoint": "./synology_smb_storage.py",
   "packageRoot": ".",
   "execution": {
@@ -18,8 +18,8 @@
     "Restore the artifact storage mount"
   ],
   "capabilities": [
-    "smb3-discovery",
-    "fixed-safe-mount",
+    "smb-discovery",
+    "negotiated-smb-mount",
     "shared-layout",
     "managed-workflow-policy",
     "idempotent-manual-restore"
@@ -69,7 +69,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -114,7 +117,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -187,7 +193,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -288,7 +297,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -363,7 +375,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -446,7 +461,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -513,7 +531,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -558,7 +579,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -614,7 +638,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -686,7 +713,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -753,7 +783,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -814,7 +847,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },
@@ -884,7 +920,10 @@
           "effects": {
             "type": "array"
           },
-          "error": {}
+          "error": {},
+          "warnings": {
+            "type": "array"
+          }
         },
         "additionalProperties": false
       },

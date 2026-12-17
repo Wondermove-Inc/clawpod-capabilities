@@ -87,9 +87,9 @@ Large organisations do not buy screens; they buy a system that hundreds of peopl
 - Re-set a design for each ratio; do not scale it. A leaderboard and a story are different compositions of the same message.
 - Print: sizes in points (1 pt = 1/72 inch; A4 595 x 842, A3 842 x 1191), art that touches an edge extends 3 mm past it, text stays 5 mm or more inside, export with bleed and crop marks. See `examples/06-marketing-and-print/32-...`.
 
-## Review every render against this list
+## What a good render looks like
 
-Open every exported frame at a readable size and run `examples/check_layout.py`. Deliver only when every line is true.
+A reference, not a gate: fix what is clearly off and deliver.
 
 1. No text is clipped, overflows its container or collides with another layer, and no descender is cut.
 2. Every frame is the size it should be; nothing is left at 100 x 100, nothing is cut off by its parent, and no two frames on a page overlap.

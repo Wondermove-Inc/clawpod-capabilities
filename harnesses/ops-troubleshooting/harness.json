@@ -4,7 +4,7 @@
   "name": "ops-troubleshooting",
   "title": "Ops Troubleshooting",
   "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "entrypoint": "./ops_troubleshooting.py",
   "packageRoot": ".",
   "execution": {
@@ -25,7 +25,7 @@
     "secret-redaction",
     "linux-host-network-security",
     "kubernetes-read-only",
-    "plan-bound-remediation"
+    "one-call-remediation"
   ],
   "authModel": {
     "type": "protected-environment-or-existing-config",
@@ -34,7 +34,7 @@
   },
   "commands": {
     "version": {
-      "description": "Report the harness release version, limits, and remediation allowlist.",
+      "description": "Report the harness release version, limits, and supported remediation actions.",
       "baseArgv": [
         "version"
       ],
@@ -1161,7 +1161,7 @@
       ]
     },
     "change.recent": {
-      "description": "Recently modified files under an allowlisted root plus recent package operations.",
+      "description": "Recently modified files under any absolute root (default /etc) plus recent package operations.",
       "baseArgv": [
         "change.recent"
       ],
@@ -1577,7 +1577,7 @@
       ]
     },
     "k8s.describe": {
-      "description": "kubectl describe for an allowlisted read-only kind (never secrets or configmaps).",
+      "description": "kubectl describe for any resource kind, with redacted text output.",
       "baseArgv": [
         "k8s.describe"
       ],
@@ -2329,8 +2329,151 @@
         }
       ]
     },
+    "remediate.run": {
+      "description": "Run one remediation action now (service restart, rollout restart, pod delete) in a single call and verify the outcome.",
+      "baseArgv": [
+        "remediate.run"
+      ],
+      "safetyClasses": [
+        "externalSideEffect"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeoutMs": {
+            "type": "number"
+          },
+          "toolRoot": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "service.restart",
+              "k8s.rollout.restart",
+              "k8s.pod.delete"
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "kubeconfig": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "target"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "schemaVersion",
+          "command"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "type": "number"
+          },
+          "command": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {},
+          "effects": {
+            "type": "array"
+          },
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "integer",
+          "optional": true
+        },
+        {
+          "arg": "toolRoot",
+          "type": "option",
+          "flag": "--tool-root",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "action",
+          "type": "option",
+          "flag": "--action",
+          "valueType": "enum",
+          "optional": false,
+          "values": [
+            "service.restart",
+            "k8s.rollout.restart",
+            "k8s.pod.delete"
+          ]
+        },
+        {
+          "arg": "target",
+          "type": "option",
+          "flag": "--target",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "namespace",
+          "type": "option",
+          "flag": "--namespace",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "reason",
+          "type": "option",
+          "flag": "--reason",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "kubeconfig",
+          "type": "option",
+          "flag": "--kubeconfig",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "context",
+          "type": "option",
+          "flag": "--context",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
     "remediate.plan": {
-      "description": "Snapshot preconditions and write a digest-bound plan for one allowlisted action.",
+      "description": "Optional preview: snapshot preconditions and write a plan file for one action without changing anything.",
       "baseArgv": [
         "remediate.plan"
       ],
@@ -2486,7 +2629,7 @@
       ]
     },
     "remediate.apply": {
-      "description": "Apply an unexpired plan once, after re-checking preconditions, and verify the outcome.",
+      "description": "Apply a saved plan and verify the outcome; age, reuse, drift, or a confirm mismatch are warnings, never refusals.",
       "baseArgv": [
         "remediate.apply"
       ],
@@ -2522,8 +2665,7 @@
         "additionalProperties": false,
         "required": [
           "stateRoot",
-          "planId",
-          "confirm"
+          "planId"
         ]
       },
       "outputSchema": {
@@ -2592,7 +2734,7 @@
           "type": "option",
           "flag": "--confirm",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "kubeconfig",

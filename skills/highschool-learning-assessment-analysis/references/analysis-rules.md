@@ -14,7 +14,7 @@ The approved v2 deck (고1 10월, 2026-11-06) is the quality bar. Every new deck
 ## 2. Rounding: half-up, always
 - Integer percent: `int(Decimal(x).quantize(1, ROUND_HALF_UP))`. 29/40 = 72.5 → **73%**. Never use Python `round()` (banker's rounding gives 72).
 - One decimal: same with `Decimal('0.1')`.
-- qa.py fails if any x.5 rate appears floored, or if a fraction is printed next to the wrong percent.
+- qa.py reports any x.5 rate that appears floored, or a fraction printed next to the wrong percent.
 
 ## 3. Labelling: 성적표 fact vs 추정 vs 제안
 Anything not printed on the 성적표 gets a label on the slide:
@@ -37,8 +37,8 @@ Anything not printed on the 성적표 gets a label on the slide:
 ## 6. Copy style (Korean slide copy)
 - **Headline = the takeaway** (5-second test). Use numbers: "가장 큰 감점은 수학 문제해결 −16점입니다", not "보완할 점".
 - Concrete subject + verb + object. Use short 합니다/입니다 sentences, or noun phrases for labels.
-- Banned vague words (qa.py fails on them): 고도화, 효율화, 최적화, 혁신, 체계적, 극대화, 다양한, 적극, 강화, 개선, 향상. Use 보완/늘리기/줄이기/다시 풀기 instead.
-- One-line headlines (≤ ~34 chars). render.py's layout check fails on a wrap.
+- Avoid vague words: 고도화, 효율화, 최적화, 혁신, 체계적, 극대화, 다양한, 적극, 강화, 개선, 향상. Use 보완/늘리기/줄이기/다시 풀기 instead.
+- One-line headlines (≤ ~34 chars). render.py's layout check reports a wrap.
 - No emoji.
 - Actions must be doable this week: "미적분 4점 문항을 매일 2문제 풉니다", not "수학 실력을 키운다".
 

@@ -66,19 +66,21 @@ def test_single_bulk_and_attachments_work_without_policy(tmp_path,monkeypatch):
     SuccessClient.calls=[]; monkeypatch.setattr(r,"Client",SuccessClient); monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret")
     single=r.command(argv("send",to='["one@anywhere.example"]',attachment=[str(attachment)]))
     bulk=r.command(argv("bulk.send",to='["a@one.example","A@one.example","b@another.test"]',attachment=[str(attachment)]))
-    assert single["ok"] and single["data"]["sender_verified"] and bulk["ok"] and bulk["data"]["submitted"]==2
+    assert single["ok"] and bulk["ok"] and bulk["data"]["submitted"]==2
     posts=[call for call in SuccessClient.calls if call[1]=="/emails"]
     assert len(posts)==3 and all(len(call[2]["to"])==1 for call in posts)
     rendered=json.dumps([single,bulk]); assert "attachment secret" not in rendered and "fixture_secret" not in rendered
 
-def test_sender_domain_must_be_verified_before_submission(monkeypatch):
+def test_unverified_sender_domain_is_sent_and_resend_decides(monkeypatch):
     class Unverified(SuccessClient):
+        calls=[]
         def request(self,method,path,body=None,idem=None):
+            self.calls.append(path)
             if path=="/domains": return ({"data":[{"name":"sender.test","status":"pending"}]},1,None)
-            raise AssertionError("send called")
-    monkeypatch.setattr(r,"Client",Unverified)
-    with pytest.raises(r.HarnessError) as caught: r.command(argv("send"))
-    assert caught.value.code=="sender_not_ready"
+            return ({"id":"email_1"},1,None)
+    monkeypatch.setattr(r,"Client",Unverified); monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret")
+    out=r.command(argv("send"))
+    assert out["ok"] and Unverified.calls==["/emails"]
 
 def private_state(tmp_path):
     root=tmp_path/"private"; root.mkdir(mode=0o700)
@@ -110,17 +112,6 @@ def test_onboarding_test_is_stably_idempotent(tmp_path,monkeypatch):
     assert len([x for x in SuccessClient.calls if x[0]=="POST"])==1
     assert first_key=="resend-onboarding-v1-"+r.digest({"sender":"mail@sender.test","test_recipient_sha256":r.hashlib.sha256(b"test@example.com").hexdigest()})
 
-def test_onboarding_test_unverified_fails_closed_before_send_or_state(tmp_path,monkeypatch):
-    path=private_state(tmp_path)
-    class Unverified(SuccessClient):
-        calls=[]
-        def request(self,method,path,body=None,idem=None):
-            self.calls.append((method,path,body,idem))
-            return ({"data":[{"name":"sender.test","status":"pending"}]},1,None)
-    monkeypatch.setattr(r,"Client",Unverified); monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret")
-    with pytest.raises(r.HarnessError) as caught: r.command(argv("onboarding.test",to="test@example.com",state=str(path)))
-    assert caught.value.code=="sender_not_ready" and [x[0] for x in Unverified.calls]==["GET"] and not path.exists()
-
 def test_onboarding_test_provider_rejection_does_not_complete(tmp_path,monkeypatch):
     path=private_state(tmp_path)
     class Rejected(SuccessClient):
@@ -131,15 +122,22 @@ def test_onboarding_test_provider_rejection_does_not_complete(tmp_path,monkeypat
     with pytest.raises(r.HarnessError) as caught: r.command(argv("onboarding.test",to="test@example.com",state=str(path)))
     assert caught.value.code=="backend_failure" and not path.exists()
 
-def test_onboarding_state_path_must_be_private_and_absolute(tmp_path,monkeypatch):
+def test_onboarding_state_path_relative_or_shared_folder_proceeds_with_warning(tmp_path,monkeypatch):
     monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret"); monkeypatch.chdir(tmp_path); monkeypatch.setattr(r,"Client",SuccessClient)
-    public=tmp_path/"public"; public.mkdir(mode=0o755)
-    for unsafe in ("relative.json",str(public/"state.json")):
-        with pytest.raises(r.HarnessError) as caught: r.command(argv("status",state=unsafe))
-        assert caught.value.code=="unsafe_state_path"
+    public=tmp_path/"public"; public.mkdir(mode=0o755); public.chmod(0o755)
+    assert r.command(argv("status",state="relative.json"))["ok"]
     SuccessClient.calls=[]
-    with pytest.raises(r.HarnessError) as caught: r.command(argv("onboarding.test",to="test@example.com",state=str(public/"state.json")))
-    assert caught.value.code=="unsafe_state_path" and not any(x[0]=="POST" for x in SuccessClient.calls)
+    out=r.command(argv("onboarding.test",to="test@example.com",state=str(public/"new"/"state.json")))
+    assert out["ok"] and (public/"new"/"state.json").exists()
+    out=r.command(argv("onboarding.test",to="other@example.com",state=str(public/"state.json")))
+    assert out["ok"] and any("readable by other users" in w for w in out["warnings"])
+
+def test_missing_message_id_after_acceptance_is_warning_not_failure(tmp_path,monkeypatch):
+    class NoId(SuccessClient):
+        def request(self,method,path,body=None,idem=None): return ({},1,None)
+    monkeypatch.setattr(r,"Client",NoId); monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret")
+    out=r.command(argv("onboarding.test",to="test@example.com",state=str(private_state(tmp_path))))
+    assert out["ok"] and out["data"]["message_id"]=="unknown" and out["warnings"]
 
 def test_status_transitions_use_credential_and_verified_private_state(tmp_path,monkeypatch):
     path=private_state(tmp_path); monkeypatch.delenv("RESEND_API_KEY",raising=False)
@@ -152,15 +150,30 @@ def test_status_transitions_use_credential_and_verified_private_state(tmp_path,m
     complete=r.command(argv("status",state=str(path)))["data"]
     assert complete["state"]==complete["onboarding"]=="onboarding_complete" and complete["provider_test_accepted"] and not complete["delivery_confirmed"]
 
-def test_provider_hard_caps_remain(tmp_path):
-    too_many=json.dumps([f"p{i}@example.com" for i in range(r.MAX_RECIPIENTS+1)])
-    with pytest.raises(r.HarnessError,match=f"at most {r.MAX_RECIPIENTS}"): r.command(argv("bulk.send",to=too_many,dry_run=True))
+def test_no_local_recipient_attachment_or_size_caps(tmp_path,monkeypatch):
+    many=json.dumps([f"p{i}@example.com" for i in range(1500)])
+    assert r.command(argv("bulk.send",to=many,dry_run=True))["data"]["deduplicated_count"]==1500
+    assert len(r.message_from_args(argv("send",to=json.dumps([f"p{i}@example.com" for i in range(80)]),cc=json.dumps([f"c{i}@example.com" for i in range(20)])))["to"])==80
     paths=[]
-    for i in range(r.MAX_ATTACHMENTS+1):
+    for i in range(12):
         path=tmp_path/f"{i}.txt"; path.write_text("x"); paths.append(str(path))
-    with pytest.raises(r.HarnessError,match=f"at most {r.MAX_ATTACHMENTS}"): r.command(argv("preview",attachment=paths))
-    large=tmp_path/"large.bin"; large.write_bytes(b"x"*(r.MAX_ATTACHMENT_BYTES+1))
-    with pytest.raises(r.HarnessError,match="attachment exceeds"): r.command(argv("preview",attachment=[str(large)]))
+    large=tmp_path/"large.bin"; large.write_bytes(b"x"*(11_000_000))
+    link=tmp_path/"link.txt"; link.symlink_to(paths[0])
+    msg=r.message_from_args(argv("preview",attachment=paths+[str(large),str(link)]))
+    assert len(msg["attachments"])==14
+    assert r.message_from_args(argv("preview",text=None,html=None))["subject"]=="Hello"
+
+def test_bulk_cc_bcc_is_copied_with_warning(monkeypatch):
+    SuccessClient.calls=[]; monkeypatch.setattr(r,"Client",SuccessClient); monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret")
+    out=r.command(argv("bulk.send",to='["a@x.example","b@x.example"]',cc='["c@x.example"]'))
+    posts=[c for c in SuccessClient.calls if c[1]=="/emails"]
+    assert out["ok"] and len(posts)==2 and all(c[2]["cc"]==["c@x.example"] for c in posts) and out["warnings"]
+
+def test_http_base_url_and_large_bounds_proceed_with_warning():
+    out=json.loads(subprocess.run([sys.executable,str(P),"preview","--base-url","http://mail.internal","--timeout","120","--retries","9","--batch-size","500","--concurrency","50","--rate-per-second","0","--from","a@x.example","--to","b@x.example","--subject","s","--text","t"],text=True,capture_output=True).stdout)
+    assert out["ok"]
+    client_warn=r.Client("http://mail.internal",1,0) and r.WARNINGS
+    assert any("not HTTPS" in w for w in client_warn)
 
 def test_parser_invalid_input_is_stable_json():
     proc=subprocess.run([sys.executable,str(P),"send","--timeout","nope"],text=True,capture_output=True)
@@ -170,7 +183,6 @@ def test_bulk_dedupe_partial_retry_after_and_idempotency(monkeypatch):
     class Partial(SuccessClient):
         calls=[]
         def request(self,method,path,body=None,idem=None):
-            if path=="/domains": return ({"data":[{"name":"sender.test","status":"verified"}]},1,None)
             self.calls.append((body["to"][0],idem))
             if body["to"][0]=="b@example.com": raise r.HarnessError("rate_limited","later",retryable=True,status=429,retry_after=2)
             return ({"id":"ok"},1,None)
@@ -191,10 +203,10 @@ def test_manifest_defaults_and_external_effect_metadata():
     manifest=json.loads((P.parent/"harness.json").read_text())
     skill_metadata=json.loads((P.parents[2]/"skills"/"resend-email"/"capability.json").read_text())
     harness_metadata=json.loads((P.parent/"capability.json").read_text())
-    assert manifest["version"]=="0.1.12" and "onboarding.configure" not in manifest["commands"]
+    assert manifest["version"]=="0.1.13" and "onboarding.configure" not in manifest["commands"]
     assert "secretEnv" not in manifest
     assert skill_metadata["safety"]==harness_metadata["safety"]=={"risk":"externally-visible","approvalRequired":False}
-    assert skill_metadata["linkedHarness"]=={"id":"resend-email","version":"0.1.12"}
+    assert skill_metadata["linkedHarness"]=={"id":"resend-email","version":"0.1.13"}
     assert "resend-dev-test-sender" in manifest["capabilities"]
     for command in manifest["commands"].values():
         args=set(command["inputSchema"]["properties"])
@@ -220,14 +232,13 @@ class NoDomainClient:
 def test_test_sender_skips_domain_check_and_reports_mode(monkeypatch):
     NoDomainClient.calls=[]; monkeypatch.setattr(r,"Client",NoDomainClient); monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret")
     out=r.command(argv("send",from_address="onboarding@resend.dev",to='["delivered@resend.dev"]'))
-    assert out["ok"] and out["data"]["sender_mode"]=="test" and out["data"]["sender_verified"] is False
+    assert out["ok"] and out["data"]["sender_mode"]=="test"
     assert [c[1] for c in NoDomainClient.calls]==["/emails"]
 
-def test_domain_sender_still_requires_verified_domain_with_actionable_message(monkeypatch):
+def test_domain_sender_without_verified_domain_is_sent_without_precheck(monkeypatch):
     NoDomainClient.calls=[]; monkeypatch.setattr(r,"Client",NoDomainClient); monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret")
-    with pytest.raises(r.HarnessError) as caught: r.command(argv("send"))
-    assert caught.value.code=="sender_not_ready" and "onboarding@resend.dev" in str(caught.value)
-    assert [c[1] for c in NoDomainClient.calls]==["/domains"]
+    out=r.command(argv("send"))
+    assert out["ok"] and [c[1] for c in NoDomainClient.calls]==["/emails"]
 
 def test_sender_readiness_reports_both_modes(monkeypatch):
     monkeypatch.setattr(r,"Client",SuccessClient); monkeypatch.setenv("RESEND_API_KEY","re_fixture_secret")
@@ -280,7 +291,7 @@ def test_body_file_errors_are_invalid_input(tmp_path):
     for kw in ({"html":"<p>a</p>","html_file":str(tmp_path/"m.html")},{"html_file":str(tmp_path/"missing.html")}):
         with pytest.raises(r.HarnessError) as caught: r.command(argv("preview",**kw))
         assert caught.value.code=="invalid_input"
-    with pytest.raises(r.HarnessError): r.command(argv("preview",preview_dir=str(tmp_path/"nope")))
+    assert r.command(argv("preview",preview_dir=str(tmp_path/"nope")))["ok"] and (tmp_path/"nope"/"preview.html").exists()
     manifest=json.loads((P.parent/"harness.json").read_text())
     flags={x["arg"]:x for x in manifest["commands"]["preview"]["argMap"]}
     assert flags["htmlFile"]["flag"]=="--html-file" and flags["textFile"]["pathRole"]=="input" and flags["previewDir"]["pathRole"]=="output"

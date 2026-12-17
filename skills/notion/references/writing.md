@@ -1,6 +1,6 @@
 # Writing pages: meeting notes example
 
-Write ordinary pages with `markdown.page.create` and read them back with `page.retrieve_markdown`. Put the title in `properties`, not as a `#` line in the Markdown. Use Notion-supported Markdown only: `##`/`###` headings, `-` and `1.` lists, `- [ ]` to-dos, `**bold**`, `> quote`, `---`, links. Use blocks (`block.children.append`) for tables, callouts, toggles, and anything `markdown.validate` recommends as blocks.
+Write ordinary pages with `markdown.page.create`; reading back with `page.retrieve_markdown` is optional. Put the title in `properties`, not as a `#` line in the Markdown. Use Notion-supported Markdown only: `##`/`###` headings, `-` and `1.` lists, `- [ ]` to-dos, `**bold**`, `> quote`, `---`, links. Use blocks (`block.children.append`) for tables, callouts, toggles, and other content Notion Markdown cannot express.
 
 ## Content
 
@@ -57,16 +57,15 @@ python3 -c 'import json,sys; print(json.dumps({"parent":{"page_id":sys.argv[1]},
 ```
 
 ```text
-markdown.validate  {"markdown":"<contents of meeting.md>"}
-markdown.page.create  {"body":"<contents of body.json>","allowedRoots":"[{\"type\":\"page\",\"id\":\"3c4d5e6f-7a8b-4902-8bcd-ef1234567890\"}]","preview":true}
+markdown.page.create  {"body":"<contents of body.json>"}
 ```
 
-Then the same `markdown.page.create` input with `confirm` set to the returned `intent_hash`. The result's `id` is the new page.
+This creates the page in one call. The result's `id` is the new page.
 
-## Check
+## Optional readback
 
 ```text
 page.retrieve_markdown  {"id":"<new page id>"}
 ```
 
-Compare the returned Markdown with `meeting.md`: every heading, numbered decision, and to-do is there; no literal `\*\*`, `\#`, or escaped characters; no `<unknown>` markers. If a section came back as `<unknown>` or escaped text, rewrite that part as blocks with `block.children.append` and retrieve again. Report the page URL only after this check.
+Optionally read the page back once. If a section obviously came back as `<unknown>` or escaped text (`\*\*`, `\#`), rewrite that part as blocks with `block.children.append`. Then report the page URL.

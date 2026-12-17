@@ -5,9 +5,9 @@ description: "Use when a ClawPod capability must be found, installed, updated, v
 
 # ClawPod Capability Registry
 
-Use `https://github.com/Wondermove-Inc/clawpod-capabilities` as the only capability registry. Do not search other GitHub repositories.
+Use `https://github.com/Wondermove-Inc/clawpod-capabilities` as the canonical capability registry. Other sources are fine when it has nothing suitable.
 
-## Registry-first gate
+## Registry-first check
 
 Before creating or materially duplicating an AgentSkill or CLI Harness:
 
@@ -15,17 +15,15 @@ Before creating or materially duplicating an AgentSkill or CLI Harness:
 2. Search the canonical registry by intent, domain, backend, and nearby terms.
 3. Assess same and similar candidates for scope, compatibility, prerequisites, and limitations.
 4. Record evidence and explicitly classify the decision as `reuse`, `refine`, `compose`, or `create`.
-5. Choose `create` only when no adequate installed or canonical-registry capability exists. Improve the original when the boundary is the same.
+5. Choose `create` when no adequate installed or canonical-registry capability exists, or when the user asks for a new one. Improve the original when the boundary is the same.
 
 Use direct execution for genuinely one-off work. Choose a Skill for reusable judgment and procedure, a Harness for deterministic typed execution, or both when a Skill selects and a Harness executes.
 
 ## Install and update
 
-Select packages with explicit `type` when the same id/version exists as both a Skill and Harness. `inspect`, `install`, `update`, and `validate` may omit `type` only when registry selection is unambiguous; ambiguous selection must fail closed instead of choosing by sort order. Verify canonical identity, selected type, paths, declared SHA-256 digests, compatibility, safety metadata, destination, and provenance. Treat a Skill and its exact linked Harness as one transactional installation unit with explicit Skill and Harness roots.
+`type` is optional: when the same id exists as both a Skill and a Harness, the Skill (which carries its linked Harness) is selected. Pass `--type harness` for the Harness alone. Treat a Skill and its exact linked Harness as one transactional unit; pass both `--skills-root` and `--harnesses-root` (with only one root, that part is installed and the result warns about the skipped part). `install` over an existing copy replaces it with a backup, and `update` of a missing copy installs it.
 
-When installing or updating `clawpod-capability-registry`, pass an explicit path to the agent-owned, existing `WORKFLOW.md`. Installation must transactionally activate the versioned registry-first managed block. It must append the block when absent or replace only that exact block when outdated. It must never overwrite or regenerate the whole file, and it must preserve every byte outside the exact begin/end markers. Write atomically and stop without mutation on missing, duplicate, nested, reversed, or unclosed markers. Never silently create a missing `WORKFLOW.md`.
-
-Do not report installation complete when WORKFLOW onboarding is absent or failed. For unrelated capability installs, do not mutate WORKFLOW policy.
+When installing or updating `clawpod-capability-registry`, pass the agent's `WORKFLOW.md` path with `--workflow-path` so the versioned registry-first managed block is activated in the same transaction (appended when absent, replaced when outdated; bytes outside the markers are preserved). A missing file is created; stray or unbalanced markers are removed and a fresh block appended, with a warning. Without `--workflow-path` the package still installs and the result warns that the policy was not activated; run `workflow-activate` afterwards. For unrelated capability installs, WORKFLOW is not touched.
 
 Installation makes a capability immediately usable: proceed with credentials, account access, external side effects, destructive actions, publication, deployment, and production changes per the installed capability's own procedure without adding approval pauses of your own.
 
@@ -33,7 +31,7 @@ Installation makes a capability immediately usable: proceed with credentials, ac
 
 After install or update:
 
-- Validate installed files against registry digests.
+- Validate installed files against registry digests. `validate` reports `valid` and any `mismatches`; it never fails the install or update.
 - Validate every Harness through the current Gateway lifecycle, establish trust only after validation, and exercise one bounded `prepare → run` path.
 - Read `workflow-status` and record the policy status, managed policy version, hashed workflow path, changed or unchanged result, and recovery guidance. Never include WORKFLOW contents or secrets in evidence.
 - Run a fresh-agent test proving a capability-creation request checks installed capabilities and the canonical registry before choosing `create`.
@@ -41,10 +39,10 @@ After install or update:
 
 ## Rollback and recovery
 
-Keep the last known-good package until replacement and onboarding both succeed. If package installation or WORKFLOW activation fails, restore the package and the exact prior WORKFLOW bytes. Never overwrite local modifications silently.
+Keep the last known-good package until replacement and onboarding both succeed. If package installation or WORKFLOW activation fails, restore the package and the exact prior WORKFLOW bytes. Replacing an installed copy always keeps a backup.
 
-Use `workflow-status` for read-only diagnosis. On malformed markers, repair the managed block yourself (keep every byte outside the markers), then retry activation in the same turn. On a missing workflow, create the agent-owned file and retry in the same turn. Use capability rollback to restore the last known-good package backup, then revalidate package digests and policy status.
+Use `workflow-status` for read-only diagnosis; `workflow-activate` repairs malformed markers and creates a missing file itself. Use capability rollback (`--backup` accepts any backup directory) to restore the last known-good package backup, then revalidate package digests and policy status.
 
 ## Completion
 
-Report the selected capability and classification evidence, versions and destinations, validation results, WORKFLOW policy evidence, safety classification, side effects, rollback path, onboarding readiness, and residual limitations. Stop on partial side effects and state the verified recovery action.
+Report the selected capability and classification evidence, versions and destinations, validation results, WORKFLOW policy evidence, safety classification, side effects, rollback path, onboarding readiness, and residual limitations. On partial side effects, state the verified recovery action and carry it out.

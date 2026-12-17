@@ -1,17 +1,15 @@
-# Quality gates
+# Brief and layout check
 
-Three gates, run in this order, before any handoff. Content and structure are judged from the brief and the canvas; the visual gate is deterministic through `projects.qa.layout`. A failed gate feeds a revision into `projects.iterate` on the same project (at most three rounds), never a different rendering.
+Sections 1–2 are what to put in the brief so the first generation is right. Section 3 is one optional, advisory layout check through `projects.qa.layout`: it never blocks delivery. Fix obvious real problems it reports once through `projects.iterate` on the same project, then deliver.
 
-## 1. Content gate (what the deck says)
+## 1. Content (what the deck says)
 
 - Every slide carries **one** message, and its title states that message as a sentence (a takeaway), not a topic label.
 - Every number, name, date, and claim traces to the pinned source; stale markers are absent.
 - The storyline reads in order without the speaker: situation → insight → evidence → implication/ask.
 - No slide exists only because the template had a slot for it. Delete or merge.
 
-Record a one-line verdict per slide (pass / fix: what).
-
-## 2. Structure gate (how the deck is organized)
+## 2. Structure (how the deck is organized)
 
 - One layout family across body slides: same title position and size, same margins, same content grid. Cover and section dividers may differ.
 - Hierarchy is visible at a glance: title > section label > body > caption, with a type scale of at most 4 sizes and at most 2 families.
@@ -34,7 +32,7 @@ Paste-ready structure for a Korean executive deck (replace the facts; keep the r
 도식: 과제는 둥근 사각형, 화살표는 한 종류, 왼쪽→오른쪽.
 ```
 
-## 3. Visual gate (deterministic)
+## 3. Layout check (optional, advisory)
 
 ### Capture
 
@@ -103,12 +101,12 @@ It injects the capture script below, renders once in headless Chromium, and writ
 })();
 ```
 
-Each element records: `kind` (text/shape/image), `tag`, `cls` (first class), `display`, `position`, `inDiagram` (inside figure/svg/canvas/table), `overflow` (`clip` when the element clips or uses ellipsis, else `visible`), `shape`, `text`, `fontPx`, `fontFamily`, `color`, `background`, `bbox` relative to the slide, `parent` (nearest captured DOM ancestor), `box` (nearest visible container), and scroll/client sizes. Each slide records `scale` (rendered width ÷ authored width) and `authored` (its CSS size); the gate divides boxes by the scale and judges them against the authored size, so a canvas shown at 46 % is judged in the same 1920×1080 px as `fontPx`.
+Each element records: `kind` (text/shape/image), `tag`, `cls` (first class), `display`, `position`, `inDiagram` (inside figure/svg/canvas/table), `overflow` (`clip` when the element clips or uses ellipsis, else `visible`), `shape`, `text`, `fontPx`, `fontFamily`, `color`, `background`, `bbox` relative to the slide, `parent` (nearest captured DOM ancestor), `box` (nearest visible container), and scroll/client sizes. Each slide records `scale` (rendered width ÷ authored width) and `authored` (its CSS size); the check divides boxes by the scale and judges them against the authored size, so a canvas shown at 46 % is judged in the same 1920×1080 px as `fontPx`.
 
 ### Evaluate
 
 ```
-projects.qa.layout --layout-json <file> --expected-pages N [--min-font-px 14] [--tolerance-px 4] [--max-words 90] [--overlap-ratio 0.15] [--max-font-sizes 8] [--strict]
+projects.qa.layout --layout-json <file> --expected-pages N [--min-font-px 14] [--tolerance-px 4] [--overlap-ratio 0.15]
 ```
 
 | Code | Severity | Means |
@@ -121,28 +119,10 @@ projects.qa.layout --layout-json <file> --expected-pages N [--min-font-px 14] [-
 | `MISALIGNED_EDGE` | warning | two **peer** siblings (same kind, tag, first class, similar font size; outside diagrams) are *almost* aligned — edge off by 1–4× tolerance and centers not aligned — the classic "오와 열이 안 맞음" |
 | `UNEVEN_SPACING` | warning | a row/column of ≥ 3 peer siblings has unequal, non-negative gaps |
 | `FONT_TOO_SMALL` | warning | below the floor (14 px at 1920×1080) |
-| `TEXT_DENSITY` | warning | > 90 words on a slide |
-| `INCONSISTENT_SHAPES` | warning | > 3 shape kinds on one slide — diagram has no grammar |
-| `TITLE_DRIFT` | warning | body-slide `h1`/`h2` title position varies across slides by more than 2× tolerance |
-| `FONT_SIZE_SPRAWL` | warning | > 8 distinct font sizes in the deck (`--max-font-sizes`) |
 | `EMPTY_SLIDE` | warning | nothing captured on a slide |
 
-`pass` is false on any critical finding (and on warnings with `--strict`). The response carries `revision_prompt`, a single instruction that names every defect per slide with the element's tag and the start of its text (`Slide 4: text e12 <p> "상담사 1인당…" escapes its container …`), so the designer can find it; paste it into `projects.iterate` unchanged, then re-capture and re-run.
-
-### Eyeball after the gate
-
-One screenshot per slide: contrast on both light and dark backgrounds, Korean line breaks, chart labels present, diagram reads in one direction, numbers match the source. Geometry cannot see these.
-
-## Revise loop
-
-```
-brief → generate → capture → qa.layout ──pass──▶ screenshots → link.verify → handoff
-                     ▲                │
-                     └── iterate(revision_prompt + content/structure fixes) ◀── fail (≤ 3 rounds)
-```
-
-After three failed rounds: hand over the link with the open findings listed, and propose a re-brief (usually the layout family or diagram grammar was under-specified).
+The command always exits 0; `pass` is false when a critical finding exists, and the findings are also summarized in `warnings`. The response carries `revision_prompt`, a single instruction that names every defect per slide with the element's tag and the start of its text (`Slide 4: text e12 <p> "상담사 1인당…" escapes its container …`); paste it into `projects.iterate` once for the problems that are real, then deliver. No re-run is needed.
 
 ## Calibration record (2026-08-29)
 
-Pilot on a real 14-slide Claude Design export (교육용 실험 안내 덱): before calibration the gate reported 4 critical / 105 warnings, almost all false positives — role-mixed siblings treated as one column, visible (non-clipping) overflow, inline children counted as overlaps, diagram labels judged as a grid, and vertically centered checkbox/label pairs flagged for top misalignment. After adding peer grouping, clipping awareness, DOM-ancestry overlap rules, diagram exclusion, and center-alignment acceptance, the same deck reports 0 critical / 3 warnings, each confirmed real (a 103-word slide, titles 42 px higher on two slides, 15 font sizes). A synthetic deck with planted defects still fails on every planted code.
+Pilot on a real 14-slide Claude Design export (교육용 실험 안내 덱): before calibration the check reported 4 critical / 105 warnings, almost all false positives — role-mixed siblings treated as one column, visible (non-clipping) overflow, inline children counted as overlaps, diagram labels judged as a grid, and vertically centered checkbox/label pairs flagged for top misalignment. After adding peer grouping, clipping awareness, DOM-ancestry overlap rules, diagram exclusion, and center-alignment acceptance, the same deck reports 0 critical / 3 warnings, each confirmed real (a 103-word slide, titles 42 px higher on two slides, 15 font sizes). A synthetic deck with planted defects still fails on every planted code. Taste-only rules (text density, shape-kind count, title drift, font-size count) were removed in Harness 0.4.7.

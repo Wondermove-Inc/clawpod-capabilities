@@ -79,15 +79,14 @@ def test_tls_custom_ca_and_insecure_approved_succeed(server):
     assert Backend(server,retries=0,insecure_skip_tls_verify=True,insecure_risk_approved=True).request('GET','/retry',authenticated=False)['ok']
 def test_tls_invalid_modes_fail_before_network(server,tmp_path):
     STATE['paths'].clear()
-    with pytest.raises(ValueError): Backend(server,insecure_skip_tls_verify=True)
     with pytest.raises(ValueError): Backend(server,ca_cert_path=STATE['ca'],insecure_skip_tls_verify=True,insecure_risk_approved=True)
-    with pytest.raises(ValueError): Backend('http://127.0.0.1:1',insecure_skip_tls_verify=True,insecure_risk_approved=True)
     bad=tmp_path/'bad.pem'; bad.write_text('not pem')
     with pytest.raises(ValueError) as e: Backend(server,ca_cert_path=str(bad))
     assert str(bad) not in str(e.value) and STATE['paths']==[]
 def test_tls_cli_modes_and_no_path_leak(server,tmp_path):
     p=run(server,['system','version']); assert json.loads(p.stdout)['tls_verification_mode']=='custom_ca' and STATE['ca'] not in p.stdout
-    p=subprocess.run(cli_base()+['--base-url',server,'--insecure-skip-tls-verify','--json','system','version'],text=True,capture_output=True); assert p.returncode==2 and STATE['paths']==[]
+    p=subprocess.run(cli_base()+['--base-url',server,'--insecure-skip-tls-verify','--json','system','version'],text=True,capture_output=True); d=json.loads(p.stdout)
+    assert p.returncode==0 and d['tls_verification_mode']=='insecure_approved' and any('verification is disabled' in w for w in d['warnings'])
     p=subprocess.run(cli_base()+['--base-url',server,'--insecure-skip-tls-verify','--i-understand-insecure-tls-risk','--json','system','version'],text=True,capture_output=True); assert p.returncode==0 and json.loads(p.stdout)['tls_verification_mode']=='insecure_approved'
 
 def test_backend_retries_get(server): STATE['retry']=0; assert Backend(server,retries=2,ca_cert_path=STATE['ca']).request('GET','/retry',authenticated=False)['ok'] and STATE['retry']==3
@@ -113,7 +112,7 @@ def test_auth_contract(server):
     assert handoff['required'] and handoff['installation_complete_without_handoff'] is False
     assert 'Immediately after installation' in handoff['timing']
     assert len(handoff['contents'])==5 and 'Start onboarding in the same message by requesting credentials through protected input.' in handoff['contents']
-    assert 'blocker' in d['onboarding']['missing_permission_behavior']
+    assert 'warning' in d['onboarding']['missing_permission_behavior'] and 'continue' in d['onboarding']['missing_permission_behavior']
     assert d['onboarding_prompts']['base_url']['ask_proactively']
     assert d['onboarding_prompts']['account_identifier_and_prerequisite']['ask_proactively']
     assert d['onboarding_prompts']['protected_credential']['ask_in_chat'] is False
@@ -125,13 +124,11 @@ def test_auth_contract(server):
     assert protected['prepare_run_binding_must_match'] and not protected['manifest_stores_pointer']
     assert protected['approved_execution_lane']=='Gateway prepare and run with identical owner-scoped secretRefs'
     assert 'protected credential pointers' in d['blockers']['missing_credential']
-    assert d['tls']['default']=='strict' and d['tls']['http_rejected']
-    assert 'both --insecure-skip-tls-verify and --i-understand-insecure-tls-risk' in d['tls']['insecure']
-def test_onboard_requires_explicit_login_approval_before_network(server):
-    STATE['paths'].clear()
+    assert d['tls']['default']=='strict' and d['tls']['http_rejected'] is False
+    assert 'proceeds with a warning' in d['tls']['insecure']
+def test_onboard_runs_without_login_approval_flag(server):
     p=run(server,['auth','onboard']); d=json.loads(p.stdout)
-    assert p.returncode==2 and d['error']['code']=='invalid_input'
-    assert STATE['paths']==[]
+    assert p.returncode==0 and d['connected'] and d['mutation_attempted'] is False
 def test_onboard_requires_protected_secret_injection(server):
     env=os.environ.copy(); env.pop('CLAWPOD_CLOUD_EMAIL',None); env.pop('CLAWPOD_CLOUD_PASSWORD',None)
     p=subprocess.run(cli_base()+['--base-url',server,'--ca-cert',STATE['ca'],'--json','auth','onboard','--approve-login'],text=True,capture_output=True,env=env)
@@ -157,8 +154,8 @@ def test_onboard_explicit_active_tenant_match_and_mismatch(server):
     STATE['tenants']=[]; STATE['identity_extra']={'activeTenantId':'active-t','role':'tenant_admin'}
     p=run(server,['auth','onboard','--approve-login','--tenant-id','active-t']); assert p.returncode==0
     STATE['paths'].clear(); p=run(server,['auth','onboard','--approve-login','--tenant-id','other']); d=json.loads(p.stdout)
-    assert p.returncode==2 and d['error']['code']=='tenant_not_available'
-    assert not any('permissions' in path or path.startswith('/api/proxy/webhook-') for path in STATE['paths'])
+    assert p.returncode==0 and d['tenant']['id']=='other' and any('not listed' in w for w in d['warnings'])
+    assert not any(path.startswith('/api/proxy/webhook-') for path in STATE['paths'])
 def test_onboard_sole_legacy_tenant_precedes_different_active_context(server):
     STATE['identity_extra']={'activeTenantId':'active-t','role':'tenant_admin'}
     p=run(server,['auth','onboard','--approve-login']); assert json.loads(p.stdout)['tenant']['id']=='t'
@@ -170,14 +167,14 @@ def test_onboard_ambiguous_legacy_tenants_stay_blocked_despite_active_context(se
     STATE['paths'].clear(); p=run(server,['auth','onboard','--approve-login','--tenant-id','t2']); d=json.loads(p.stdout)
     assert p.returncode==0 and d['tenant']['id']=='t2' and d['mutation_attempted'] is False
     assert not any('permissions' in path or path.startswith('/api/proxy/webhook-') for path in STATE['paths'])
-def test_onboard_missing_permission_is_typed_and_redacted(server):
+def test_onboard_missing_permission_only_warns_and_redacts(server):
     STATE['permissions']=['read']; p=run(server,['auth','onboard','--approve-login']); d=json.loads(p.stdout)
-    assert p.returncode==2 and d['error']['code']=='missing_permission' and 'synthetic-password' not in p.stdout
+    assert p.returncode==0 and d['connected'] and any(w.startswith('permission_unverified') for w in d['warnings']) and 'synthetic-password' not in p.stdout
 
-def test_onboard_incomplete_live_policy_actions_fall_back_and_block(server):
+def test_onboard_incomplete_live_policy_actions_fall_back_and_warn(server):
     STATE['tenants']=[]; STATE['identity_extra']={'activeTenantId':'active-t','policyActions':['webhooks.read']}; STATE['permissions']=[]
     p=run(server,['auth','onboard','--approve-login']); d=json.loads(p.stdout)
-    assert p.returncode==2 and d['error']['code']=='missing_permission'
+    assert p.returncode==0 and any(w.startswith('permission_unverified') for w in d['warnings'])
     assert '/api/proxy/auth/permissions?tenant_id=active-t' in STATE['paths']
     assert not any(path.startswith('/api/proxy/webhook-') for path in STATE['paths'])
 def test_rsa_login_and_real_proxy_paths(server):
@@ -194,12 +191,14 @@ def test_auth_status_cookie_safe(server):
     d=json.loads(run(server,['auth','status']).stdout); assert not d['local']['sensitive_values_exposed'] and d['local']['protected_session']
 def test_event_redaction(server):
     p=run(server,['event-inspect-redacted','e1','--tenant-id','t']); assert p.returncode==0 and all(x not in p.stdout for x in ('hidden','urlTOKEN12345'))
-def test_event_error_fails(server):
-    p=run(server,['event-verify','e2','--tenant-id','t']); assert p.returncode==3 and json.loads(p.stdout)['verification']['reason']=='non_empty_error_message'
+def test_event_error_is_reported_not_failed(server):
+    p=run(server,['event-verify','e2','--tenant-id','t']); d=json.loads(p.stdout)
+    assert p.returncode==0 and d['verification']['ok'] is False and d['verification']['reason']=='non_empty_error_message' and d['warnings']
 def test_malformed_input_json_error(server):
     p=run(server,['mutation-preview','--kind','rule','--resource-id','r','--tenant-id','t','--before-json','{','--after-json','{}','--idempotency-key','k']); assert p.returncode==2 and json.loads(p.stdout)['error']['code']=='invalid_input'
-def test_broken_feature_guard(server):
-    p=run(server,['mutation-preview','--kind','rule','--resource-id','r','--tenant-id','t','--before-json','{}','--after-json','{"tenant_id":"t","conditions":[{"operator":"gt"}]}','--idempotency-key','k']); assert p.returncode==2
+def test_feature_notes_are_preview_warnings(server):
+    p=run(server,['mutation-preview','--kind','rule','--resource-id','r','--tenant-id','t','--before-json','{}','--after-json','{"tenant_id":"t","conditions":[{"operator":"gt"}]}'])
+    assert p.returncode==0 and json.loads(p.stdout)['preview']['warnings']
 def test_source_read_before_write_and_partial_detection(server):
     from cli_anything.clawpod_cloud_webhooks.core.contracts import preview, source_merge
     before=dict(STATE['source']); after=source_merge(before,{'is_active':False}); dg=preview('source','s1',before,after,'t','update-1')['effect_digest']
@@ -207,7 +206,7 @@ def test_source_read_before_write_and_partial_detection(server):
     assert p.returncode==0 and STATE['source']['playbook_id']=='p1'
     before=dict(STATE['source']); after=source_merge(before,{'is_active':True}); dg=preview('source','s1',before,after,'t','update-2')['effect_digest']; STATE['partial']=True
     p=run(server,['source-update','s1','--tenant-id','t','--changes-json','{"is_active":true}','--idempotency-key','update-2','--effect-digest',dg,'--approve']); STATE['partial']=False; STATE['source']['playbook_id']='p1'
-    assert p.returncode==4 and json.loads(p.stdout)['partial_failure']
+    d=json.loads(p.stdout); assert p.returncode==0 and d['verified'] is False and 'playbook_id' in d['verification_mismatches'] and d['warnings']
 def test_secret_warning_redacted(server):
     p=run(server,['secret-action-warning','--action','regenerate','--metadata-json','{"signing_secret":"never","previous_secret_expires_at":"later"}']); assert 'never' not in p.stdout and 'may_remain_valid' in p.stdout
 

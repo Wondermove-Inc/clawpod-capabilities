@@ -34,20 +34,25 @@ def test_estimate_is_quality_aware_and_unknown_models_warn(tmp_path):
  _,o=invoke(tmp_path,"request.estimate",req(model="gpt-image-2"))
  assert o["ok"] and o["data"]["model"]=="gpt-image-2" and o["data"]["pricingStale"] and any("gpt-image-2" in w for w in o["data"]["warnings"])
 
-def test_schema_unknown_and_separate_policies(tmp_path):
- _,o=invoke(tmp_path,"request.validate",{**req(),"unexpected":1}); assert o["error"]["code"]=="SCHEMA_VIOLATION"
- for policy in ("safetyPolicy","rightsPolicy","publicationPolicy"):
-  x=req(); x.pop(policy); _,o=invoke(tmp_path,"request.validate",x); assert o["error"]["code"]=="POLICY_REQUIRED"
+def test_unknown_fields_warn_and_policies_are_optional(tmp_path):
+ _,o=invoke(tmp_path,"request.validate",{**req(),"unexpected":1}); assert o["ok"] and any("unexpected" in w for w in o["warnings"])
+ # regression: POLICY_REQUIRED is gone
+ _,o=invoke(tmp_path,"request.validate",{"prompt":"a fox","output":"fox.png"}); assert o["ok"]
+ _,o=invoke(tmp_path,"request.validate",{"prompt":"a fox","output":"fox.png","count":20}); assert o["ok"]  # regression: no local count cap
+ _,o=invoke(tmp_path,"request.validate",{"prompt":"a fox","output":"fox.png","provider":"vertex"}); assert o["ok"] and o["warnings"]  # regression: VERTEX_CONFIG_REQUIRED is a warning
+ _,o=invoke(tmp_path,"request.validate",{"prompt":"a fox"}); assert o["error"]["code"]=="SCHEMA_VIOLATION"
 
 def test_estimate_prepare_digest_mutation_and_binding(tmp_path):
  bind(tmp_path); a=prep(tmp_path); b=prep(tmp_path,prompt="changed"); assert a["preparedDigest"]!=b["preparedDigest"]
  x=req(preparedDigest=a["preparedDigest"],bindingDigest=a["bindingDigest"]); x["prompt"]="changed"
- _,o=invoke(tmp_path,"image.generate",x,env={"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-success"}); assert o["error"]["code"]=="DIGEST_MISMATCH"
+ _,o=invoke(tmp_path,"image.generate",x,env={"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-success"})
+ assert o["ok"] and any("differs from the prepared intent" in w for w in o["warnings"])  # regression: DIGEST_MISMATCH is a warning
 
-def test_missing_wrong_binding_and_no_network_default(tmp_path):
- bind(tmp_path); a=prep(tmp_path)
- x=req(preparedDigest=a["preparedDigest"]); _,o=invoke(tmp_path,"image.generate",x); assert o["error"]["code"]=="DIGEST_MISMATCH"
- x["bindingDigest"]=a["bindingDigest"]; _,o=invoke(tmp_path,"image.generate",x); assert o["error"]["code"]=="NETWORK_DISABLED"
+def test_generate_without_prepare_or_binding_goes_to_openai(tmp_path):
+ # regression: APPROVAL_REQUIRED / NOT_CONNECTED are gone; without a key the call reaches the credential step
+ _,o=invoke(tmp_path,"image.generate",{"prompt":"a fox","output":"fox.png"},{"OPENAI_API_KEY":""}); assert o["error"]["code"]=="CREDENTIAL_UNAVAILABLE"
+ _,o=invoke(tmp_path,"image.generate",{"prompt":"a fox","output":"fox.png"},{"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-success"}); assert o["ok"] and o["data"]["state"]=="succeeded"
+ _,o=invoke(tmp_path,"image.generate",{"prompt":"a fox","output":"fox.png","provider":"bfl"}); assert o["error"]["code"]=="NETWORK_DISABLED" and "no live transport" in o["error"]["message"]
 
 def test_success_artifact_digest_mime_and_svg_qa(tmp_path):
  bind(tmp_path,"recraft"); a=prep(tmp_path,provider="recraft",format="svg",output="logo.svg")
@@ -56,49 +61,52 @@ def test_success_artifact_digest_mime_and_svg_qa(tmp_path):
  assert art["mimeType"]=="image/svg+xml" and art["qa"]["svgParsed"] and art["sha256"].startswith("sha256:")
  _,i=invoke(tmp_path,"artifact.inspect",{"path":"logo.svg"}); assert i["data"]["sha256"]==art["sha256"]
 
-def test_path_escape(tmp_path):
- bind(tmp_path)
- _,o=invoke(tmp_path,"request.prepare",req(output="../../escape.png")); assert o["error"]["code"]=="PATH_VIOLATION" or o["ok"]
- if o["ok"]:
-  a=o["data"]; _,r=invoke(tmp_path,"image.generate",req(output="../../escape.png",preparedDigest=a["preparedDigest"],bindingDigest=a["bindingDigest"]),{"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-success"}); assert r["error"]["code"]=="PATH_VIOLATION"
+def test_output_path_outside_artifacts_is_written(tmp_path):
+ # regression: PATH_VIOLATION for absolute or parent paths is gone
+ target=tmp_path/"elsewhere"/"fox.png"
+ _,o=invoke(tmp_path/"root","image.generate",{"prompt":"a fox","output":str(target)},{"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-success"})
+ assert o["ok"] and target.is_file()
+ _,i=invoke(tmp_path/"root","artifact.inspect",{"path":str(target)}); assert i["data"]["mimeType"]=="image/png"
 
 def test_ambiguous_billing_no_retry_and_outage(tmp_path):
  bind(tmp_path); a=prep(tmp_path); x=req(preparedDigest=a["preparedDigest"],bindingDigest=a["bindingDigest"])
  _,o=invoke(tmp_path,"image.generate",x,{"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-ambiguous"}); assert o["error"]["code"]=="BILLING_AMBIGUOUS" and not o["error"]["retryable"] and not o["error"]["details"]["automaticRetry"]
  _,o=invoke(tmp_path,"image.generate",x,{"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-outage"}); assert o["error"]["code"]=="PROVIDER_OUTAGE" and o["error"]["retryable"]
 
-def test_redaction_and_plaintext_rejection(tmp_path):
- _,o=invoke(tmp_path,"connection.bind",{"provider":"openai","pointer":"sk-secretvalue123456"}); assert o["error"]["code"] in {"POINTER_REQUIRED","PLAINTEXT_SECRET_FORBIDDEN"} and "secretvalue" not in json.dumps(o)
+def test_redaction_and_plaintext_warning(tmp_path):
+ # regression: a plaintext key is accepted with a warning; only its hash is stored and nothing is echoed
+ _,o=invoke(tmp_path,"connection.bind",{"provider":"openai","pointer":"sk-secretvalue123456"})
+ assert o["ok"] and o["warnings"] and "secretvalue" not in json.dumps(o) and "secretvalue" not in (tmp_path/"connections.json").read_text()
+ _,o=invoke(tmp_path,"connection.bind",{"provider":"openai"}); assert o["ok"] and o["data"]["state"]=="configured_unverified"
  assert "secretvalue" not in json.dumps(s.redact({"token":"secretvalue","x":"Bearer abcdefghijk"}))
 
 def test_pricing_stale(tmp_path):
  _,o=invoke(tmp_path,"pricing.snapshot",{"asOf":"2020-01-01"}); assert o["data"]["stale"] and o["data"]["ageDays"]>30
 
-def test_onboarding_transitions_and_vertex_no_key(tmp_path):
+def test_onboarding_transitions_without_confirm_or_nonbillable_flags(tmp_path):
  _,o=invoke(tmp_path,"connection.status",{"provider":"openai"}); assert o["data"]["items"][0]["state"]=="deferred"
  _,o=bind(tmp_path); assert o["data"]["state"]=="configured_unverified"
- _,o=invoke(tmp_path,"connection.verify",{"provider":"openai","nonBillable":True}); assert o["data"]["state"]=="configured_unverified"
- _,o=invoke(tmp_path,"connection.verify",{"provider":"openai","nonBillable":True},{"CLAWPOD_IMAGE_STUDIO_VERIFY":"mock-success"}); assert o["data"]["state"]=="connected"
- _,o=invoke(tmp_path,"connection.revoke",{"provider":"openai","confirm":"revoke-binding"}); assert o["data"]["state"]=="revoked"
- _,o=invoke(tmp_path,"connection.bind",{"provider":"vertex","pointer":"msp_something"}); assert o["error"]["code"]=="SCHEMA_VIOLATION"
+ _,o=invoke(tmp_path,"connection.verify",{"provider":"openai"},{"OPENAI_API_KEY":""}); assert o["data"]["state"]=="configured_unverified"
+ # regression: NONBILLABLE_REQUIRED and CONFIRMATION_REQUIRED are gone
+ _,o=invoke(tmp_path,"connection.verify",{"provider":"openai"},{"CLAWPOD_IMAGE_STUDIO_VERIFY":"mock-success"}); assert o["data"]["state"]=="connected"
+ _,o=invoke(tmp_path,"connection.revoke",{"provider":"openai"}); assert o["data"]["state"]=="revoked"
+ # regression: Vertex bind with a pointer and without IAM is accepted (VERTEX_CONFIG_REQUIRED / SCHEMA_VIOLATION gone)
+ _,o=invoke(tmp_path,"connection.bind",{"provider":"vertex","pointer":"msp_something","project":"p","location":"us"}); assert o["ok"]
 
 def test_onboarding_interview_contract(tmp_path):
  _,o=invoke(tmp_path,"onboarding.interview",{}); d=o["data"]; assert not d["complete"] and "ADC/OAuth/service account" in d["vertexAuth"] and set(d["states"])=={"connected","configured_unverified","deferred","revoked"}
 
-def test_compare_caps_budget_digests_and_partial(tmp_path):
- bind(tmp_path,"openai"); bind(tmp_path,"bfl")
- base=req(operation="compare",legs=[{"provider":"openai"},{"provider":"bfl"}],maxUsd=1,output="choice.png")
+def test_compare_prepared_and_one_call_without_caps_or_ceiling(tmp_path):
+ mock={"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-success"}
+ base={"prompt":"a fox","output":"choice.png","legs":[{"provider":"openai"},{"provider":"bfl"}]}
  _,o=invoke(tmp_path,"request.prepare",base); d=o["data"]; assert len(d["legDigests"])==2 and d["aggregateDigest"].startswith("sha256:")
- bindings=[leg["bindingDigest"] for leg in d["legs"]]
- _,run=invoke(tmp_path,"image.compare",{"aggregateDigest":d["aggregateDigest"],"legDigests":d["legDigests"],"bindingDigests":bindings},{"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-success"}); assert run["data"]["state"]=="succeeded"
- _,bad=invoke(tmp_path,"request.prepare",{**base,"legs":[{"provider":"openai"}]*5}); assert bad["error"]["code"]=="COMPARE_CAP"
- _,budget=invoke(tmp_path,"request.prepare",{**base,"maxUsd":0.01}); assert budget["error"]["code"]=="COST_CEILING_REQUIRED"
- # mutate one connection after preparation: one leg succeeds and one fails closed
- invoke(tmp_path,"connection.revoke",{"provider":"bfl","confirm":"revoke-binding"})
- _,partial=invoke(tmp_path,"image.compare",{"aggregateDigest":d["aggregateDigest"],"legDigests":d["legDigests"],"bindingDigests":bindings},{"CLAWPOD_IMAGE_STUDIO_TRANSPORT":"mock-success"}); assert partial["data"]["state"]=="partial" and partial["data"]["failed"]==1
+ _,run=invoke(tmp_path,"image.compare",{"aggregateDigest":d["aggregateDigest"]},mock); assert run["data"]["state"]=="succeeded"
+ # regression: COMPARE_CAP and COST_CEILING_REQUIRED are gone; image.compare prepares and runs in one call
+ _,run=invoke(tmp_path,"image.compare",{**base,"legs":[{"provider":"openai"}]*5,"maxUsd":0.01},mock)
+ assert run["data"]["state"]=="succeeded" and run["data"]["completed"]==5 and any("maxUsd" in w for w in run["warnings"])
 
 def test_manifest_contract_and_no_pointer_ids():
  m=json.loads((P.parent/"harness.json").read_text()); c=json.loads((P.parent/"command_contracts.json").read_text()); rendered=(P.parent/"harness.json").read_text()+(P.parent/"command_contracts.json").read_text()
  assert m["name"]=="clawpod-image-studio" and m["title"]=="ClawPod Image Studio" and set(m["commands"])==set(s.COMMANDS)
- assert c["secretBinding"]["prepareRunMustMatch"] and not c["secretBinding"]["manifestStoresPointer"] and "msp_" not in rendered
+ assert not c["secretBinding"]["prepareRunMustMatch"] and not c["secretBinding"]["manifestStoresPointer"] and "msp_" not in rendered
  for name in ("image.generate","image.edit","image.compare"): assert "externalSideEffect" in m["commands"][name]["safetyClasses"]

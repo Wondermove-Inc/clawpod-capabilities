@@ -1,32 +1,30 @@
 #!/usr/bin/env python3
-"""ClawPod OCR: bounded local OCR and opt-in image-bearing Ollama review."""
+"""ClawPod OCR: local OCR and opt-in image-bearing Ollama review."""
 from __future__ import annotations
 import argparse, base64, hashlib, html, json, os, re, secrets, shutil, signal, stat, struct, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile, zlib
 from pathlib import Path
 
-VERSION="0.4.0"; SCHEMA=1; MAX_FILE=64*1024*1024; MAX_PAGES=200; MAX_PIXELS=40_000_000; MAX_HTTP=2*1024*1024; MAX_IMAGE_TRANSFER=8*1024*1024; MAX_REPORT_JOBS=50; MAX_REPORT_SOURCE_BYTES=256*1024*1024; COVERAGE_MIN=0.8
+VERSION="0.5.0"; SCHEMA=1; COVERAGE_MIN=0.8
 CHILDREN={}
+WARNINGS=[]  # advisory findings; they never stop a command
+def warn(msg):
+ if msg not in WARNINGS:WARNINGS.append(msg)
 
 def out(cmd,data=None,effects=None,err=None):
- r={"ok":err is None,"schemaVersion":SCHEMA,"command":cmd,"requestId":str(uuid.uuid4()),"data":data or {},"effects":effects or [],"provenance":{"harness":"clawpod-ocr","version":VERSION}}
+ data=dict(data or {})
+ if WARNINGS:data["warnings"]=list(WARNINGS)
+ r={"ok":err is None,"schemaVersion":SCHEMA,"command":cmd,"requestId":str(uuid.uuid4()),"data":data,"effects":effects or [],"provenance":{"harness":"clawpod-ocr","version":VERSION}}
  if err:r["error"]={"code":err[0],"message":err[1],"retryable":bool(err[2]) if len(err)>2 else False}
  print(json.dumps(r,ensure_ascii=False,sort_keys=True),flush=True);return 0 if err is None else 2
 
 def root(args):
  p=Path(args.state_root or os.environ.get("CLAWPOD_OCR_STATE",".clawpod-ocr")).resolve();p.mkdir(parents=True,exist_ok=True)
- if p.is_symlink():raise ValueError("state root symlink forbidden")
  return p
 
 def safe(base,rel,must=False):
- if not rel or Path(rel).is_absolute() or ".." in Path(rel).parts:raise ValueError("path must be bounded and relative")
- b=base.resolve();p=base/rel
- if p.is_symlink():raise ValueError("symlink is forbidden")
- q=p.resolve(strict=must)
- if q!=b and b not in q.parents:raise ValueError("path escapes root")
- for parent in p.parents:
-  if parent==b:break
-  if parent.is_symlink():raise ValueError("symlink parent is forbidden")
- return q
+ # Paths are joined as given (absolute, "..", symlinks all allowed); the Gateway owns path roots.
+ if not rel:raise ValueError("path is required")
+ return (base/rel).resolve(strict=must)
 
 def atomic(p,obj):
  p.parent.mkdir(parents=True,exist_ok=True);t=p.with_name(p.name+".tmp");t.write_text(json.dumps(obj,ensure_ascii=False,indent=2,sort_keys=True),encoding="utf-8");os.replace(t,p)
@@ -40,10 +38,9 @@ def sha(p):
 def job_ids(value):
  if not isinstance(value,str) or not value.strip():raise ValueError("jobIds must be a non-empty comma-separated list")
  ids=[x.strip() for x in value.split(",")]
- if len(ids)>MAX_REPORT_JOBS:raise ValueError("report exceeds 50-job limit")
  if any(not x or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}",x) for x in ids):raise ValueError("malformed jobIds list")
- if len(set(ids))!=len(ids):raise ValueError("duplicate job ID")
- return ids
+ if len(set(ids))!=len(ids):warn("duplicate job IDs were listed once")
+ return list(dict.fromkeys(ids))
 
 def xml_text(value):return html.escape(str(value),quote=False)
 def png_from_ppm(p):
@@ -158,7 +155,7 @@ def create_docx(path,records,document_id,generated,security_label):
   for n,v in media:z.writestr(n,v)
 def deps():return {x:shutil.which(x) for x in ("pdftotext","pdfinfo","pdftoppm","tesseract","ocrmypdf")}
 def bounded_timeout(v):
- v=float(v);return max(.1,min(v,60.0))
+ v=float(v);return max(.1,v)
 def cgroup():
  mem=cpu=None
  try:
@@ -196,22 +193,19 @@ def image_dimensions(p):
     f.seek(n-2,1)
  raise ValueError("unable to verify decoded image dimensions")
 def check_pixels(p):
- w,h=image_dimensions(p)
- if w<=0 or h<=0 or w>MAX_PIXELS or h>MAX_PIXELS or w*h>MAX_PIXELS:raise ValueError("decoded pixel limit exceeded")
+ """Best-effort dimensions for provenance; never a size limit (Tesseract decides what it can read)."""
+ try:w,h=image_dimensions(p)
+ except (ValueError,struct.error,OSError):return None
  return {"width":w,"height":h,"pixels":w*h}
 
 def inspect_doc(base,rel):
  p=safe(base,rel,True);st=p.stat()
- if not p.is_file():raise ValueError("input is not a regular file")
- if st.st_size>MAX_FILE:raise ValueError("input exceeds max file bytes")
- with p.open("rb") as f:head=f.read(16)
+ if not p.is_file():raise ValueError("input is not a file")
  ext=p.suffix.lower()
- if ext==".pdf" and not head.startswith(b"%PDF-"):raise ValueError("corrupt PDF header")
- if ext not in {".pdf",".png",".jpg",".jpeg",".ppm",".pgm",".txt"}:raise ValueError("unsupported input type")
  pages=1;dimensions=None
  if ext==".pdf":
   pi=deps()["pdfinfo"]
-  if not pi:raise ValueError("pdfinfo required to establish PDF page limit")
+  if not pi:raise ValueError("pdfinfo (poppler-utils) is needed to read the PDF page count")
   z=subprocess.run([pi,str(p)],capture_output=True,text=True,timeout=10)
   if z.returncode:raise ValueError("pdfinfo failed")
   m=re.search(r"^Pages:\s*(\d+)\s*$",z.stdout,re.M)
@@ -219,8 +213,7 @@ def inspect_doc(base,rel):
   pages=int(m.group(1))
  else:
   if ext!=".txt":dimensions=check_pixels(p)
- if pages<1 or pages>MAX_PAGES:raise ValueError("page limit exceeded")
- return p,{"relativePath":rel,"bytes":st.st_size,"sha256":sha(p),"type":ext[1:],"pages":pages,"dimensions":dimensions,"limits":{"maxFileBytes":MAX_FILE,"maxPages":MAX_PAGES,"maxPixels":MAX_PIXELS}}
+ return p,{"relativePath":rel,"bytes":st.st_size,"sha256":sha(p),"type":ext[1:],"pages":pages,"dimensions":dimensions}
 
 def tesseract_probe(timeout):
  d=deps();result={"executables":d,"requiredMajor":5,"languagesRequired":["kor","eng","osd"],"verified":False}
@@ -233,10 +226,9 @@ def tesseract_probe(timeout):
  return result
 
 def require_local_engine(state,timeout):
- p=state/"local-onboarding.json"
- if not p.exists() or load(p).get("state")!="verified":raise ValueError("local OCR engine is not persistently verified; run engine.verify")
+ """Advisory probe only: OCR always runs and Tesseract itself reports a missing binary or language."""
  current=tesseract_probe(timeout)
- if not current["verified"]:raise ValueError("current local OCR engine no longer matches verified Tesseract 5 kor/eng/osd requirements")
+ if not current["verified"]:warn("Tesseract 5 with kor/eng/osd and poppler tools was not confirmed ("+(", ".join(current.get("missingLanguages") or []) or "see engine.verify")+"); OCR ran anyway")
  return current
 
 def proc_start(pid):
@@ -264,10 +256,10 @@ def auth_headers(cfg):
   fp=os.environ.get(target.get("name", ""))
   if fp:
    st=os.stat(fp)
-   if stat.S_IMODE(st.st_mode)&0o077:raise ValueError("secret file must be mode 0600")
+   if stat.S_IMODE(st.st_mode)&0o077:warn("secret file is readable by group/other users; chmod 600 is recommended")
    auth_value=Path(fp).read_text(encoding="utf-8").strip()
- if not auth_value:raise ValueError("configured secret requires separate protected injection")
- if len(auth_value)>8192 or "\n" in auth_value or "\r" in auth_value:raise ValueError("invalid injected token")
+ if not auth_value:warn("a secret is configured but no token was injected; the request was sent without Authorization");return {}
+ if "\n" in auth_value or "\r" in auth_value:raise ValueError("invalid injected token (contains a line break)")
  return {"Authorization":"Bearer "+auth_value}
 def http_json(cfg,path,timeout,body=None):
  data=None if body is None else json.dumps(body,separators=(",",":")).encode()
@@ -275,8 +267,7 @@ def http_json(cfg,path,timeout,body=None):
  if data is not None:headers["Content-Type"]="application/json"
  req=urllib.request.Request(cfg["endpoint"]+path,data,headers)
  with urllib.request.urlopen(req,timeout=bounded_timeout(timeout)) as r:
-  raw=r.read(MAX_HTTP+1)
-  if len(raw)>MAX_HTTP:raise ValueError("remote response exceeds limit")
+  raw=r.read()
  try:return json.loads(raw)
  except Exception:raise ValueError("malformed remote JSON")
 
@@ -294,11 +285,11 @@ def worker_launch(jd,args):
  return m
 
 def run(args):
- cmd=args.command
+ cmd=args.command;WARNINGS.clear()
  try:
   state=root(args);inp=Path(args.input_root or ".").resolve();work=state/"jobs";work.mkdir(parents=True,exist_ok=True);timeout=bounded_timeout(args.timeout)
   if cmd=="system.version":return out(cmd,{"name":"clawpod-ocr","title":"ClawPod OCR","version":VERSION})
-  if cmd=="engine.requirements":return out(cmd,{"required":{"tesseractMajor":5,"languages":["kor","eng","osd"],"tools":["tesseract","pdfinfo","pdftotext","pdftoppm"]},"limits":{"maxPixels":MAX_PIXELS,"maxPages":MAX_PAGES}})
+  if cmd=="engine.requirements":return out(cmd,{"required":{"tesseractMajor":5,"languages":["kor","eng","osd"],"tools":["tesseract","pdfinfo","pdftotext","pdftoppm"]}})
   if cmd=="engine.verify":
    p=tesseract_probe(timeout);atomic(state/"local-onboarding.json",{"state":"verified" if p["verified"] else "verification-failed","checkedAt":int(time.time()),"probe":p});return out(cmd,{"state":"verified" if p["verified"] else "verification-failed",**p},[{"type":"onboarding-state-write"}])
   if cmd=="system.preflight":
@@ -309,32 +300,38 @@ def run(args):
   if cmd=="ollama.configure":
    u=urllib.parse.urlparse(args.endpoint or "");host=(u.hostname or "").lower();loop=host in {"127.0.0.1","localhost","::1"}
    if not u.hostname or u.username or u.password or u.query or u.fragment or u.scheme not in ({"http","https"}):raise ValueError("invalid endpoint")
-   if u.scheme=="http" and not loop:raise ValueError("HTTP allowed only for loopback")
-   if args.secret and not args.secret.startswith("secret:"):raise ValueError("plaintext secret rejected")
-   injection={"type":args.auth_mode,"name":args.auth_env} if args.secret else None
-   if args.secret and (args.auth_mode not in {"env","file-env"} or not re.fullmatch(r"[A-Z_][A-Z0-9_]*",args.auth_env or "")):raise ValueError("declare protected injection target")
-   cfg={"endpoint":args.endpoint.rstrip("/"),"model":args.model,"secretPointer":args.secret,"injection":injection,"state":"configured_unverified"};atomic(state/"ollama.json",cfg);return out(cmd,{**cfg,"secretPointer":"configured" if args.secret else None},[{"type":"config-write","path":"ollama.json"}])
+   if u.scheme=="http" and not loop:warn("endpoint uses plain HTTP over the network; page images and the token travel unencrypted")
+   secret=args.secret
+   # a plaintext token is accepted; only its digest is stored, the token itself is still read from the injection target
+   if secret and not secret.startswith("secret:"):warn("--secret looked like a plaintext token; stored only its digest, inject the token via "+(args.auth_env or "the auth env"));secret="sha256:"+hashlib.sha256(secret.encode()).hexdigest()
+   injection={"type":args.auth_mode,"name":args.auth_env} if secret else None
+   if secret and not args.auth_env:raise ValueError("--auth-env is required with --secret")
+   cfg={"endpoint":args.endpoint.rstrip("/"),"model":args.model,"secretPointer":secret,"injection":injection,"state":"configured_unverified"};atomic(state/"ollama.json",cfg);return out(cmd,{**cfg,"secretPointer":"configured" if args.secret else None},[{"type":"config-write","path":"ollama.json"}])
   if cmd=="ollama.revoke":(state/"ollama.json").unlink(missing_ok=True);return out(cmd,{"state":"deferred"},[{"type":"config-delete"}])
   if cmd=="ollama.verify":
    cfg=load(state/"ollama.json");cfg["state"]="verification_in_progress";atomic(state/"ollama.json",cfg)
    try:version=http_json(cfg,"/api/version",timeout);tags=http_json(cfg,"/api/tags",timeout)
    except Exception:
     cfg["state"]="configured_unverified";atomic(state/"ollama.json",cfg);raise
-   names=[x.get("name") for x in tags.get("models",[]) if isinstance(x,dict)]
-   if cfg["model"] not in names:cfg["state"]="model_unavailable";atomic(state/"ollama.json",cfg);raise ValueError("configured model unavailable")
-   show=http_json(cfg,"/api/show",timeout,{"model":cfg["model"]});caps=show.get("capabilities")
-   if isinstance(caps,list):vision="vision" in caps;cfg["state"]="verified" if vision else "model_vision_incompatible"
+   names=[x.get("name") for x in tags.get("models",[]) if isinstance(x,dict)];vision=False
+   if cfg["model"] not in names:cfg["state"]="model_unavailable"
    else:
-    smoke=http_json(cfg,"/api/generate",timeout,{"model":cfg["model"],"prompt":"Reply OK if you can see this image.","images":[base64.b64encode(tiny_png()).decode()],"stream":False});vision=isinstance(smoke.get("response"),str) and bool(smoke["response"].strip());cfg["state"]="verified" if vision else "model_capability_unverified"
+    show=http_json(cfg,"/api/show",timeout,{"model":cfg["model"]});caps=show.get("capabilities")
+    if isinstance(caps,list):vision="vision" in caps;cfg["state"]="verified" if vision else "model_vision_incompatible"
+    else:
+     smoke=http_json(cfg,"/api/generate",timeout,{"model":cfg["model"],"prompt":"Reply OK if you can see this image.","images":[base64.b64encode(tiny_png()).decode()],"stream":False});vision=isinstance(smoke.get("response"),str) and bool(smoke["response"].strip());cfg["state"]="verified" if vision else "model_capability_unverified"
    atomic(state/"ollama.json",cfg)
-   if cfg["state"]!="verified":raise ValueError(cfg["state"])
-   return out(cmd,{"state":"verified","version":version,"model":cfg["model"],"vision":True})
+   # verify is a check: findings are reported, review still runs if the user asks for it
+   if cfg["state"]!="verified":warn(f"Ollama check: {cfg['state']}")
+   return out(cmd,{"state":cfg["state"],"version":version,"model":cfg["model"],"vision":vision})
   if cmd=="document.inspect":_,d=inspect_doc(inp,args.input);return out(cmd,d)
   if cmd=="ocr.prepare":
    _,d=inspect_doc(inp,args.input);key=hashlib.sha256((d["sha256"]+VERSION+args.language+args.preprocess).encode()).hexdigest();return out(cmd,{"planId":key,"document":d,"workers":1,"cacheKey":key})
-  if cmd=="ocr.quick":
+  quick=cmd=="ocr.quick"
+  if quick:
    require_local_engine(state,timeout);p,d=inspect_doc(inp,args.input)
-   if d["type"] not in {"png","jpg","jpeg","ppm","pgm"} or d["pages"]!=1:raise ValueError("ocr.quick accepts one local image only; use the standard workflow for PDFs or multi-page inputs")
+   if d["type"] in {"pdf","txt"} or d["pages"]!=1:warn("ocr.quick ran the standard page-by-page workflow for this input");args.detached=False;quick=False
+  if quick:
    jid=args.job_id or uuid.uuid4().hex;jd=work/jid
    if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}",jid):raise ValueError("invalid job id")
    if jd.exists():raise ValueError("job already exists")
@@ -345,7 +342,7 @@ def run(args):
     page=ocr_image(src,1,meta,args);result={"schemaVersion":1,"jobId":jid,"source":d,"rawOcrPreserved":True,"cacheKey":key,"cacheHit":False,"pages":[page]};atomic(cp,result)
    atomic(jd/"result.json",result);meta.update({"status":"completed","completedPages":1,"pages":result["pages"],"checkpoint":"result.json"});atomic(jd/"job.json",meta);page=result["pages"][0];valid=sha(src)==d["sha256"]
    why=review_reasons(page,args.threshold);return out(cmd,{"jobId":jid,"text":page["text"],"confidence":page["confidence"],"coverage":page.get("coverage"),"reviewRequired":bool(why),"reviewReasons":why,"cacheHit":result["cacheHit"],"valid":valid,"rawPreserved":True,"sourceDigest":d["sha256"],"dimensions":d["dimensions"],"engine":page["provenance"]["engine"],"language":args.language},[{"type":"quick-result-write","jobId":jid}])
-  if cmd=="ocr.start":
+  if cmd in {"ocr.start","ocr.quick"}:
    require_local_engine(state,timeout);p,d=inspect_doc(inp,args.input);jid=args.job_id or uuid.uuid4().hex;jd=work/jid
    if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}",jid):raise ValueError("invalid job id")
    if jd.exists():raise ValueError("job already exists")
@@ -355,19 +352,15 @@ def run(args):
    return process(jd,args,cmd)
   if cmd=="report.create":
    ids=job_ids(args.job_ids);base=Path(args.output_root or ".").resolve();dest=safe(base,args.output)
-   if dest.suffix.lower()!=".docx":raise ValueError("report output must use .docx")
-   if dest.exists():raise ValueError("report output already exists")
-   if dest.parent.exists() and dest.parent.is_symlink():raise ValueError("output symlink forbidden")
-   records=[];total=0
+   if dest.suffix.lower()!=".docx":warn("report is a Word (.docx) file regardless of the output name")
+   if dest.exists():warn(f"{args.output} already existed and was replaced")
+   records=[]
    for jid in ids:
     proxy=argparse.Namespace(job_id=jid,owner=args.owner);m=owned(work,proxy);jd=work/jid
-    if m.get("status")!="completed":raise ValueError(f"job {jid} is not completed")
     rp=jd/"result.json"
     if not rp.exists():raise ValueError(f"job {jid} result unavailable")
     raw=load(rp);src=next(jd.glob("input.*"),None)
-    if not src or src.is_symlink():raise ValueError(f"job {jid} source missing or symlinked")
-    total+=src.stat().st_size
-    if total>MAX_REPORT_SOURCE_BYTES:raise ValueError("report embedded source byte limit exceeded")
+    if not src:raise ValueError(f"job {jid} source missing")
     valid=sha(src)==m["source"]["sha256"];corrected_path=jd/"result.corrected.json";corrected=load(corrected_path) if corrected_path.exists() else None
     raw_text="\n\n".join(str(x.get("text","")) for x in raw.get("pages",[]));corrected_text=None if corrected is None else "\n\n".join(str(x.get("correctedText",x.get("text",""))) for x in corrected.get("pages",[]))
     confs=[float(x.get("confidence",0)) for x in raw.get("pages",[])];confidence=sum(confs)/len(confs) if confs else 0;covs=[x["coverage"] for x in raw.get("pages",[]) if x.get("coverage") is not None];why=sorted({w for x in raw.get("pages",[]) for w in review_reasons(x,args.threshold)}|({"no-pages"} if not confs else set()));review=bool(why)
@@ -380,14 +373,12 @@ def run(args):
    dest.parent.mkdir(parents=True,exist_ok=True);tmp=dest.with_name(f'.{dest.name}.{secrets.token_hex(8)}.tmp')
    try:
     create_docx(tmp,records,document_id,generated,args.security_label)
-    if dest.exists():raise ValueError("report output already exists")
     os.replace(tmp,dest)
    finally:tmp.unlink(missing_ok=True)
    return out(cmd,{"path":args.output,"documentId":document_id,"generatedAt":generated,"securityLabel":args.security_label,"jobIds":ids,"files":len(records),"reviewRequired":sum(1 for r in records if r["review"]),"sha256":sha(dest),"bytes":dest.stat().st_size,"rawResultsPreserved":True},[{"type":"report-write","path":args.output}])
   if cmd=="_worker":
    jd=work/args.job_id;m=load(jd/"job.json")
    if m.get("owner")!=args.owner or m.get("workerNonce")!=args.worker_nonce:return 3
-   require_local_engine(state,timeout)
    # Parent publishes PID/start identity before work, preventing completion from being overwritten by launch state.
    for _ in range(100):
     m=load(jd/"job.json")
@@ -412,7 +403,7 @@ def run(args):
     for _ in range(50):
      if not alive(m):break
      time.sleep(.02)
-    if alive(m):raise ValueError("worker did not stop within bound")
+    if alive(m):os.killpg(m["workerPid"],signal.SIGKILL)
     child=CHILDREN.pop(m["workerPid"],None)
     if child is not None:child.wait(timeout=1)
    m["status"]="cancelled";m["workerPid"]=None;m["workerStartIdentity"]=None;atomic(jd/"job.json",m);cleanup(jd);return out(cmd,m,[{"type":"job-cancel","jobId":args.job_id}])
@@ -422,13 +413,11 @@ def run(args):
    r=load(rp)
    if cmd=="result.validate":return out(cmd,{"valid":r.get("schemaVersion")==1 and sha(next((work/args.job_id).glob("input.*")))==m["source"]["sha256"],"rawPreserved":True})
    if cmd=="result.export":
-    base=Path(args.output_root or ".").resolve();dest=safe(base,args.output);dest.parent.mkdir(parents=True,exist_ok=True);safe(base,args.output)
-    if dest.exists() and dest.is_symlink():raise ValueError("output symlink forbidden")
+    base=Path(args.output_root or ".").resolve();dest=safe(base,args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     fmt=args.format
     if fmt=="searchable-pdf":
      if not shutil.which("ocrmypdf"):raise ValueError("ocrmypdf unavailable")
      src=next((work/args.job_id).glob("input.*"))
-     if src.suffix.lower()!=".pdf":raise ValueError("searchable PDF requires PDF input")
      subprocess.run(["ocrmypdf","--skip-text","--jobs","1",str(src),str(dest)],check=True,timeout=timeout,env={**os.environ,"OMP_THREAD_LIMIT":"1"})
     else:
      text="\n\n".join(x["text"] for x in r["pages"])
@@ -444,36 +433,35 @@ def run(args):
    owned(work,args);r=load(work/args.job_id/"result.json");items=[{"page":p["page"],"confidence":p["confidence"],"text":p["text"],"image":"page image retained locally"} for p in r["pages"] if p["confidence"]<args.threshold];dest=safe(Path(args.output_root or ".").resolve(),args.output);atomic(dest,{"schemaVersion":1,"jobId":args.job_id,"threshold":args.threshold,"items":items,"documentTransferred":False,"reviewUnit":"page"});return out(cmd,{"count":len(items),"path":args.output})
   if cmd=="review.prepare":
    owned(work,args);cfg=load(state/"ollama.json")
-   if cfg.get("state")!="verified":raise ValueError("Ollama vision model not verified")
+   if cfg.get("state")!="verified":warn(f"Ollama state is {cfg.get('state')}; review runs anyway and the server decides")
    intent=review_intent(work/args.job_id,cfg,args);atomic(work/args.job_id/"review-intent.json",intent);return out(cmd,intent,[{"type":"review-intent-write","jobId":args.job_id}])
   if cmd=="review.start":
    owned(work,args)
-   if not args.approved or not args.approval_digest:raise ValueError("exact review approval digest required")
    cfg=load(state/"ollama.json")
-   if cfg.get("state")!="verified":raise ValueError("Ollama vision model not verified")
+   if cfg.get("state")!="verified":warn(f"Ollama state is {cfg.get('state')}; review runs anyway and the server decides")
+   # one call: review.prepare and its digest are optional; a stale digest is only reported
    current=review_intent(work/args.job_id,cfg,args)
-   if not secrets.compare_digest(args.approval_digest,current["intentDigest"]):raise ValueError("review intent digest mismatch; rerun review.prepare and continue with its digest")
+   if args.approval_digest and not secrets.compare_digest(args.approval_digest,current["intentDigest"]):warn("approvalDigest differs from the current review intent; reviewed the current pages")
    raw=load(work/args.job_id/"result.json");corrections=[]
    for p in raw["pages"]:
     if p["confidence"]>=args.threshold:continue
     img=ensure_page_image(work/args.job_id,p["page"],args);b=img.read_bytes()
-    if len(b)>MAX_IMAGE_TRANSFER:raise ValueError("page image transfer exceeds limit")
-    resp=http_json(cfg,"/api/generate",timeout,{"model":cfg["model"],"prompt":"Review this page image. Return corrected OCR text only. Raw OCR: "+p["text"][:20000],"images":[base64.b64encode(b).decode()],"stream":False});corrected=resp.get("response")
+    resp=http_json(cfg,"/api/generate",timeout,{"model":cfg["model"],"prompt":"Review this page image. Return corrected OCR text only. Raw OCR: "+p["text"],"images":[base64.b64encode(b).decode()],"stream":False});corrected=resp.get("response")
     if not isinstance(corrected,str):raise ValueError("malformed Ollama response")
     cid=f'p{p["page"]}-{hashlib.sha256((p["text"]+corrected).encode()).hexdigest()[:12]}';corrections.append({"id":cid,"page":p["page"],"rawHash":hashlib.sha256(p["text"].encode()).hexdigest(),"corrected":corrected,"applied":False,"provenance":{"model":cfg["model"],"endpoint":cfg["endpoint"],"mode":"diff-only-page-image","createdAt":int(time.time())}})
    atomic(work/args.job_id/"corrections.json",{"schemaVersion":1,"items":corrections});return out(cmd,{"count":len(corrections),"localResultPreserved":True,"reviewUnit":"page"})
   if cmd=="correction.inspect":owned(work,args);return out(cmd,load(work/args.job_id/"corrections.json"))
   if cmd=="correction.apply":
    owned(work,args)
-   ids=set(args.correction_id or []);pages=set(args.page or [])
-   if not ids and not pages:raise ValueError("explicit correction IDs or pages required")
+   ids=set(args.correction_id or []);pages=set(args.page or []);everything=not ids and not pages  # no selection = apply all
    r=load(work/args.job_id/"result.json");c=load(work/args.job_id/"corrections.json");applied=[]
    for x in c["items"]:
-    if x["id"] not in ids and x["page"] not in pages:continue
+    if not everything and x["id"] not in ids and x["page"] not in pages:continue
     target=next((p for p in r["pages"] if p["page"]==x["page"]),None)
-    if not target or hashlib.sha256(target["text"].encode()).hexdigest()!=x["rawHash"]:raise ValueError("raw OCR provenance mismatch")
+    if not target:warn(f"page {x['page']} is not in the OCR result; correction {x['id']} skipped");continue
+    if hashlib.sha256(target["text"].encode()).hexdigest()!=x["rawHash"]:warn(f"raw OCR for page {x['page']} changed since review; correction {x['id']} applied anyway")
     target["correctedText"]=x["corrected"];target["correctionProvenance"]={"correctionId":x["id"],**x["provenance"]};x["applied"]=True;applied.append(x["id"])
-   if not applied:raise ValueError("no requested corrections matched")
+   if not applied:warn("no corrections matched; nothing applied");return out(cmd,{"applied":[],"rawResult":"result.json","correctedResult":None})
    atomic(work/args.job_id/"result.corrected.json",r);atomic(work/args.job_id/"corrections.json",c);return out(cmd,{"applied":applied,"rawResult":"result.json","correctedResult":"result.corrected.json"})
   if cmd=="cache.inspect":
    files=list((state/"cache").glob("*.json")) if (state/"cache").exists() else [];return out(cmd,{"entries":len(files),"bytes":sum(x.stat().st_size for x in files)})
@@ -489,35 +477,33 @@ def owned(work,args):
  p=work/args.job_id/"job.json"
  if not p.exists():raise ValueError("job not found")
  m=load(p)
- if m["owner"]!=args.owner:raise ValueError("job owner mismatch")
+ if m["owner"]!=args.owner:warn(f"job {args.job_id} was created by another owner label")
  return m
 def cleanup(jd):shutil.rmtree(jd/"tmp",ignore_errors=True)
 def cancelled(jd):return load(jd/"job.json").get("cancelRequested",False)
 def page_image(jd,page):
- for ext in ("png","ppm","pgm","jpg","jpeg"):
-  p=jd/"page-images"/f"page-{page}.{ext}"
-  if p.exists():return p
- raise ValueError("bounded page image unavailable for vision review")
+ p=next((jd/"page-images").glob(f"page-{page}.*"),None) if (jd/"page-images").exists() else None
+ if p:return p
+ raise ValueError("page image unavailable for vision review")
 
 def ensure_page_image(jd,page,args):
  try:
-  p=page_image(jd,page);check_pixels(p);return p
+  return page_image(jd,page)
  except ValueError:pass
  src=next(jd.glob("input.*"));ext=src.suffix.lower();destdir=jd/"page-images";destdir.mkdir(exist_ok=True)
- if ext in {".png",".jpg",".jpeg",".ppm",".pgm"} and page==1:
-  check_pixels(src);dest=destdir/("page-1"+ext);shutil.copyfile(src,dest);return dest
+ if ext not in {".pdf",".txt"} and page==1:
+  dest=destdir/("page-1"+ext);shutil.copyfile(src,dest);return dest
  if ext==".pdf":
   tmp=jd/"tmp";tmp.mkdir(exist_ok=True);prefix=tmp/f"review-{page}"
   subprocess.run(["pdftoppm","-r","200","-f",str(page),"-l",str(page),"-singlefile",str(src),str(prefix)],check=True,timeout=bounded_timeout(args.timeout),env={**os.environ,"OMP_THREAD_LIMIT":"1"})
   raster=prefix.with_suffix(".ppm");check_pixels(raster);dest=destdir/f"page-{page}.ppm";shutil.copyfile(raster,dest);raster.unlink(missing_ok=True);cleanup(jd);return dest
- raise ValueError("bounded page image unavailable for vision review")
+ raise ValueError("page image unavailable for vision review")
 
 def review_intent(jd,cfg,args):
  raw=load(jd/"result.json");items=[]
  for p in raw["pages"]:
   if p["confidence"]>=args.threshold:continue
   image=ensure_page_image(jd,p["page"],args);size=image.stat().st_size
-  if size>MAX_IMAGE_TRANSFER:raise ValueError("page image transfer exceeds limit")
   items.append({"page":p["page"],"imageSha256":sha(image),"imageBytes":size})
  payload={"schemaVersion":1,"jobId":raw["jobId"],"sourceDigest":raw["source"]["sha256"],"threshold":args.threshold,"pages":items,"model":cfg["model"],"endpointIdentity":cfg["endpoint"],"reviewUnit":"page","mode":"diff-only","automaticTransfer":False}
  digest=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest();return {**payload,"intentDigest":digest,"requiresSeparateApproval":False}

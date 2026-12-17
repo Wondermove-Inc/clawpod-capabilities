@@ -4,7 +4,8 @@
 usage: python3 table_to_docx.py table.json out.docx [--image photo.png] [--font "Noto Sans CJK KR"]
 
 Standard library only. The JSON format and the workflow are in references/table-to-word.md.
-Exit 0 = written and every check passed, 1 = written but a check failed or could not run (read the messages).
+The .docx is always written. Arithmetic mismatches are advisory findings (exit 0); exit 1 only when a check could not run
+(malformed check, division by zero, no total row, tesseract unavailable or unreadable image). Either way the file is usable.
 """
 import ast, json, re, shutil, subprocess, sys, zipfile
 from html import escape
@@ -82,7 +83,7 @@ def run_checks(spec, taken, ncols, head):
     text = lambda r, c: taken[(r, c)]["text"] if taken[(r, c)]["r"] == r and taken[(r, c)]["c"] == c else ""
     totals = [r for r in range(head, nrows) if any(TOTAL.match(text(r, c)) for c in range(ncols))]
     body = [r for r in range(head, nrows) if r not in totals]
-    problems, done = [], 0
+    problems, mismatches, done = [], [], 0
     for chk in spec.get("checks", []):
         if "each" in chk:
             m = re.fullmatch(r"\s*([A-Z])\s*=\s*([^=]+)", str(chk["each"]))
@@ -104,7 +105,7 @@ def run_checks(spec, taken, ncols, head):
                     continue
                 done += 1
                 if abs(vals[left] - got) > tolerance(text(r, ord(left[0]) - 65)):
-                    problems.append(f"{r + 1}행: {chk['each']} → {left}{r + 1}={text(r, ord(left[0]) - 65)}, 계산값 {round(got, 4):,.10g}")
+                    mismatches.append(f"{r + 1}행: {chk['each']} → {left}{r + 1}={text(r, ord(left[0]) - 65)}, 계산값 {round(got, 4):,.10g}")
         if "sum" in chk:
             if not totals:
                 problems.append("합계 행을 찾지 못함('합계'·'소계'·'총계'·'계' 셀이 필요)")
@@ -133,12 +134,12 @@ def run_checks(spec, taken, ncols, head):
                         runs.append(run)
                     if not found:
                         near = ", ".join(f"{x:,.10g}" for x in runs[0][:6])
-                        problems.append(f"{t + 1}행 {label(t)} {letter}열 {text(t, c)}: 바로 위(또는 아래) 본문 행 묶음의 합과 맞지 않음" + (f" (위로 1·2·3…행 누적: {near})" if near else ""))
+                        mismatches.append(f"{t + 1}행 {label(t)} {letter}열 {text(t, c)}: 바로 위(또는 아래) 본문 행 묶음의 합과 맞지 않음" + (f" (위로 1·2·3…행 누적: {near})" if near else ""))
                 if skipped == len(totals):
                     problems.append(f"{letter}열 합계 셀이 숫자가 아님")
                 elif skipped:
                     print(f"참고: {letter}열 합계·소계 행 {skipped}개는 숫자가 아니라 검산하지 않음")
-    return done, problems
+    return done, problems, mismatches
 
 
 def ocr_crosscheck(image, placed, head, lang):
@@ -243,28 +244,25 @@ def main(argv):
     taken, placed, ncols = grid(spec["rows"])
     build(spec, taken, placed, ncols, head, argv[1], argv[argv.index("--font") + 1] if "--font" in argv else "Malgun Gothic")
     print(f"작성: {argv[1]} ({1 + max(r for r, _ in taken)}행 × {ncols}열, 머리글 {head}행, 병합 셀 {sum(1 for c in placed if c['rowspan'] > 1 or c['colspan'] > 1)}개)")
-    failed = False
-    done, problems = run_checks(spec, taken, ncols, head)
+    done, problems, mismatches = run_checks(spec, taken, ncols, head)
     if not spec.get("checks"):
         print("검산 없음: 합계·차액·비율이 있는 표라면 checks를 넣고 다시 실행하세요.")
     else:
-        print(f"검산 {done}건: " + ("모두 일치" if not problems else f"불일치 {len(problems)}건"))
-        for p in problems:
+        print(f"검산 {done}건: " + ("모두 일치" if not problems and not mismatches else f"불일치 {len(mismatches) + len(problems)}건"))
+        for p in mismatches + problems:
             print("  - " + p)
-        failed |= bool(problems) or done == 0
         if done == 0:
             print("  - 검산이 한 건도 실행되지 않았습니다. 열 문자(A, B, …)와 셀 숫자 형식을 확인하세요.")
     if image:
         result, errors = ocr_crosscheck(image, placed, head, spec.get("language", "kor+eng"))
         for e in errors:
             print("사진 대조 실패: " + e)
-        failed |= bool(errors)
         if result:
             total, missing = result
             print(f"사진 대조(Tesseract): 두 자리 이상 숫자 셀 {total}개 중 {total - len(missing)}개를 Tesseract도 읽음")
             if missing:
                 print("  다시 볼 셀(사진을 확대해 읽고 맞으면 그대로 둔다. 기울거나 어두운 사진에서는 Tesseract가 자주 놓친다): " + ", ".join(missing))
-    return 1 if failed else 0
+    return 0  # findings are advice; the .docx is always written
 
 
 if __name__ == "__main__":

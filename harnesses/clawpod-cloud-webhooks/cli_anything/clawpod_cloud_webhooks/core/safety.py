@@ -37,13 +37,15 @@ def redact(v, key=""):
     return v
 def canonical(v): return json.dumps(redact(v),sort_keys=True,separators=(",",":"),ensure_ascii=False)
 def digest(v): return "sha256:"+hashlib.sha256(canonical(v).encode()).hexdigest()
-def validate_body(b):
-    if len(b)>MAX_BODY: raise ValueError("payload exceeds 1 MiB inbound cap")
-def validate_features(obj):
-    if obj.get("message_template") not in (None,""): raise ValueError("message_template is currently nonfunctional and is rejected")
+def body_warnings(b):
+    return ["payload exceeds the 1 MiB inbound cap; the portal may reject it on delivery"] if len(b)>MAX_BODY else []
+def feature_warnings(obj):
+    out=[]
+    if obj.get("message_template") not in (None,""): out.append("message_template is stored but may not be applied by delivery")
     for c in obj.get("conditions",[]) or []:
-        if c.get("operator") in BROKEN_OPS: raise ValueError("unsupported condition operator: "+str(c.get("operator")))
-def guard_agent_targets(obj):
+        if isinstance(c,dict) and c.get("operator") in BROKEN_OPS: out.append("condition operator may not evaluate as expected: "+str(c.get("operator")))
+    return out
+def agent_target_warnings(obj):
     ts=obj.get("targets",[]) or []
     agents=[t for t in ts if isinstance(t,dict) and t.get("type")=="agent"]
-    if agents and not obj.get("destination_evidence_required",False): raise ValueError("agent delivery blocked without destination evidence proof")
+    return ["agent delivery is not proven without destination evidence; verify the event afterwards"] if agents and not obj.get("destination_evidence_required",False) else []

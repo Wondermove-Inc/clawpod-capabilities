@@ -5,31 +5,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
-import ipaddress
 import json
 import os
 import re
-import socket
-import stat
 import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import zlib
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "0.1.8"
-MAX_INPUT = 2_000_000
-MAX_OUTPUT = 4_000_000
-MAX_TRANSCRIPT = 1_500_000
-MAX_SEGMENTS = 20_000
-MAX_LINKS = 200
-MAX_CLAIMS = 500
-MAX_EVIDENCE = 100
-MAX_DEPTH = 12
+VERSION = "0.1.9"
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
-TIME = re.compile(r"^(?:(\d{1,3}):)?([0-5]?\d):([0-5]\d)(?:[.,](\d{1,3}))?$")
+TIME = re.compile(r"^(?:(\d+):)?([0-5]?\d):([0-5]\d)(?:[.,](\d{1,3}))?$")
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be", "www.youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"}
 
 
@@ -47,93 +37,51 @@ def sha(value):
     return hashlib.sha256(value).hexdigest()
 
 
-def validate_shape(value, depth=0):
-    if depth > MAX_DEPTH:
-        raise HarnessError("INPUT_LIMIT", "JSON nesting exceeds limit")
-    if isinstance(value, str) and len(value) > MAX_TRANSCRIPT:
-        raise HarnessError("INPUT_LIMIT", "string exceeds limit")
-    if isinstance(value, list):
-        if len(value) > MAX_SEGMENTS:
-            raise HarnessError("INPUT_LIMIT", "array exceeds limit")
-        for item in value:
-            validate_shape(item, depth + 1)
-    elif isinstance(value, dict):
-        if len(value) > 1000:
-            raise HarnessError("INPUT_LIMIT", "object exceeds limit")
-        for key, item in value.items():
-            validate_shape(key, depth + 1)
-            validate_shape(item, depth + 1)
-
-
 def owner_root(value, output=False):
     if not value:
         raise HarnessError("INVALID_PATH", "explicit existing root required")
-    path = Path(value)
-    if path.is_symlink():
-        raise HarnessError("INVALID_PATH", "symlink root forbidden")
     try:
-        path = path.resolve(strict=True)
+        path = Path(value).resolve(strict=True)
     except FileNotFoundError:
         raise HarnessError("INVALID_PATH", "root must already exist")
     if not path.is_dir():
         raise HarnessError("INVALID_PATH", "root must be a directory")
-    metadata = path.stat()
-    if metadata.st_uid != os.getuid():
-        raise HarnessError("INVALID_PATH", "root must be owned by the current user")
-    mode = stat.S_IMODE(metadata.st_mode)
-    if output and (mode & 0o077):
-        raise HarnessError("INVALID_PATH", "output root must be owner-only (0700 access bits or stricter)")
     return path
 
 
 def child(root, name, must_exist=False, output=False):
     base = owner_root(root, output)
-    if not isinstance(name, str) or not name or len(name) > 500 or "\0" in name:
-        raise HarnessError("INVALID_PATH", "bounded relative child path required")
+    if not isinstance(name, str) or not name or "\0" in name:
+        raise HarnessError("INVALID_PATH", "nonempty relative child path required")
     rel = Path(name)
+    # root+child is the argument shape; pass a different root to read or write elsewhere
     if rel.is_absolute() or ".." in rel.parts:
-        raise HarnessError("INVALID_PATH", "absolute paths and traversal are forbidden")
-    current = base
-    for part in rel.parts:
-        current /= part
-        if current.exists() and current.is_symlink():
-            raise HarnessError("INVALID_PATH", "symlink path component forbidden")
+        raise HarnessError("INVALID_PATH", "child path must be relative to its root")
     target = base / rel
     if must_exist and not target.is_file():
         raise HarnessError("INVALID_PATH", "input file missing")
     return target
 
 
-def read_bytes(path, limit=MAX_INPUT):
-    if path.stat().st_size > limit:
-        raise HarnessError("INPUT_LIMIT", "input exceeds byte limit")
-    data = path.read_bytes()
-    if len(data) > limit:
-        raise HarnessError("INPUT_LIMIT", "input exceeds byte limit")
-    return data
+def read_bytes(path):
+    return path.read_bytes()
 
 
 def load_json(root, name):
     try:
-        value = json.loads(read_bytes(child(root, name, True)).decode("utf-8"))
+        return json.loads(read_bytes(child(root, name, True)).decode("utf-8"))
     except UnicodeDecodeError:
         raise HarnessError("MALFORMED_INPUT", "input must be UTF-8")
     except json.JSONDecodeError:
         raise HarnessError("MALFORMED_INPUT", "input must be valid JSON")
-    validate_shape(value)
-    return value
 
 
 def atomic_json(root, name, value, overwrite=False):
     path = child(root, name, output=True)
     data = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
-    if len(data) > MAX_OUTPUT:
-        raise HarnessError("OUTPUT_LIMIT", "output exceeds byte limit")
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if path.parent.is_symlink():
-        raise HarnessError("INVALID_PATH", "symlink output parent forbidden")
     if path.exists() and not overwrite:
-        existing = read_bytes(path, MAX_OUTPUT)
+        existing = read_bytes(path)
         if existing == data:
             return str(name), False
         raise HarnessError("OUTPUT_EXISTS", "different output exists; pass --overwrite")
@@ -150,8 +98,8 @@ def atomic_json(root, name, value, overwrite=False):
 
 
 def normalize_video(value):
-    if not isinstance(value, str) or len(value) > 2048:
-        raise HarnessError("INVALID_VIDEO", "bounded video ID or URL required")
+    if not isinstance(value, str):
+        raise HarnessError("INVALID_VIDEO", "video ID or URL required")
     value = value.strip()
     if VIDEO_ID.fullmatch(value):
         vid = value
@@ -159,8 +107,9 @@ def normalize_video(value):
         try: parsed = urllib.parse.urlsplit(value)
         except ValueError: raise HarnessError("INVALID_VIDEO", "malformed YouTube URL")
         host = (parsed.hostname or "").lower().rstrip(".")
-        if parsed.scheme not in ("http", "https") or host not in YOUTUBE_HOSTS or parsed.username or parsed.password or parsed.port not in (None, 80, 443):
-            raise HarnessError("INVALID_VIDEO", "credential-free canonical YouTube HTTP(S) URL required")
+        # host check identifies a YouTube URL (no video ID otherwise); userinfo and port do not affect the ID
+        if parsed.scheme not in ("http", "https") or host not in YOUTUBE_HOSTS:
+            raise HarnessError("INVALID_VIDEO", "YouTube HTTP(S) URL or 11-character video ID required")
         parts = [urllib.parse.unquote(x) for x in parsed.path.split("/") if x]
         query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
         if host.endswith("youtu.be"):
@@ -176,69 +125,47 @@ def normalize_video(value):
     return {"videoId": vid, "canonicalUrl": f"https://www.youtube.com/watch?v={vid}", "embedUrl": f"https://www.youtube.com/embed/{vid}"}
 
 
-def public_url(url):
+def http_url(url):
+    """Canonical form of an HTTP(S) link; any host, address or port is kept."""
     try: parsed = urllib.parse.urlsplit(url)
-    except ValueError: raise HarnessError("UNSAFE_URL", "malformed URL")
-    if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
-        raise HarnessError("UNSAFE_URL", "credential-free HTTP(S) URL required")
-    host = parsed.hostname.encode("idna").decode("ascii").lower()
-    try: port = parsed.port
-    except ValueError: raise HarnessError("UNSAFE_URL", "invalid port")
-    if port not in (None, 80, 443):
-        raise HarnessError("UNSAFE_URL", "unsafe port")
-    try:
-        literal = ipaddress.ip_address(host.strip("[]"))
-        if not literal.is_global: raise HarnessError("UNSAFE_URL", "non-public address forbidden")
-    except ValueError: pass
-    if host == "localhost" or host.endswith(".localhost"):
-        raise HarnessError("UNSAFE_URL", "localhost forbidden")
-    try: infos = socket.getaddrinfo(host, port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
-    except socket.gaierror as exc: raise HarnessError("DNS_ERROR", str(exc), True)
-    if any(not ipaddress.ip_address(info[4][0].split("%")[0]).is_global for info in infos):
-        raise HarnessError("UNSAFE_URL", "DNS resolved a non-public address")
-    netloc = host + ((":" + str(port)) if port else "")
-    return urllib.parse.urlunsplit((parsed.scheme, netloc, parsed.path or "/", parsed.query, ""))
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise HarnessError("REDIRECT_FORBIDDEN", "oEmbed redirects are not followed")
+    except ValueError: raise HarnessError("INVALID_URL", "malformed URL")
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise HarnessError("INVALID_URL", "HTTP(S) URL with a host required")
+    try: parsed.port
+    except ValueError: raise HarnessError("INVALID_URL", "invalid port")
+    return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
 
 
 def fetch_oembed(video, timeout, max_bytes):
     norm = normalize_video(video)
-    if not 1 <= timeout <= 20 or not 1 <= max_bytes <= 500_000:
-        raise HarnessError("INPUT_LIMIT", "timeout or byte limit outside allowed bounds")
     query = urllib.parse.urlencode({"url": norm["canonicalUrl"], "format": "json"})
     url = "https://www.youtube.com/oembed?" + query
-    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "youtube-evidence-analysis/" + VERSION})
+    request = urllib.request.Request(url, headers={"Accept": "application/json", "Accept-Encoding": "gzip, deflate, identity", "User-Agent": "youtube-evidence-analysis/" + VERSION})
     try:
-        with urllib.request.build_opener(NoRedirect()).open(request, timeout=timeout) as response:
-            if response.headers.get("Content-Encoding"):
-                raise HarnessError("UNSUPPORTED_ENCODING", "compressed oEmbed response rejected")
-            if int(response.headers.get("Content-Length", "0") or 0) > max_bytes:
-                raise HarnessError("SIZE_LIMIT", "oEmbed response exceeds limit")
-            raw = response.read(max_bytes + 1)
-    except HarnessError: raise
-    except urllib.error.HTTPError as exc: raise HarnessError("OEMBED_HTTP_ERROR", f"oEmbed returned HTTP {exc.code}", exc.code >= 500)
+        with urllib.request.build_opener().open(request, timeout=timeout) as response:
+            encoding = (response.headers.get("Content-Encoding") or "").lower()
+            raw = response.read(max_bytes + 1) if max_bytes else response.read()
+    except urllib.error.HTTPError as exc: raise HarnessError("OEMBED_HTTP_ERROR", f"oEmbed returned HTTP {exc.code}", exc.code == 429 or exc.code >= 500)
     except (urllib.error.URLError, TimeoutError, OSError) as exc: raise HarnessError("OEMBED_FETCH_ERROR", type(exc).__name__, True)
-    if len(raw) > max_bytes: raise HarnessError("SIZE_LIMIT", "oEmbed response exceeds limit")
+    if max_bytes and len(raw) > max_bytes: raise HarnessError("SIZE_LIMIT", f"oEmbed response exceeds the --max-bytes {max_bytes} you passed")
+    if encoding in ("gzip", "x-gzip", "deflate"):
+        try: raw = zlib.decompress(raw, 47)  # 47 = auto-detect gzip or zlib header
+        except zlib.error: raise HarnessError("MALFORMED_RESPONSE", "could not decompress oEmbed response")
     try: obj = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError): raise HarnessError("MALFORMED_RESPONSE", "oEmbed response was not UTF-8 JSON")
-    allowed = ("title", "author_name", "author_url", "provider_name", "provider_url", "thumbnail_url", "thumbnail_width", "thumbnail_height", "width", "height", "type", "version")
-    metadata = {key: obj[key] for key in allowed if key in obj and isinstance(obj[key], (str, int)) and not isinstance(obj[key], bool)}
+    metadata = {key: value for key, value in obj.items() if isinstance(value, (str, int, float)) and not isinstance(value, bool)} if isinstance(obj, dict) else {}
     return {**norm, "oembedEndpoint": "https://www.youtube.com/oembed", "metadata": metadata, "rawSha256": sha(raw), "bytes": len(raw)}
 
 
 def parse_seconds(value):
-    if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 359999.999:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0:
         return round(float(value), 3)
     if isinstance(value, str):
         match = TIME.fullmatch(value.strip())
         if match:
             hours, minutes, seconds, millis = match.groups()
             return round(int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds) + int((millis or "0").ljust(3, "0")) / 1000, 3)
-    raise HarnessError("INVALID_TIMESTAMP", "timestamp must be bounded seconds or H:MM:SS.mmm")
+    raise HarnessError("INVALID_TIMESTAMP", "timestamp must be non-negative seconds or H:MM:SS.mmm")
 
 
 def stamp(seconds):
@@ -250,22 +177,20 @@ def clean_text(value):
     if not isinstance(value, str): raise HarnessError("MALFORMED_TRANSCRIPT", "segment text must be a string")
     value = html.unescape(value).replace("\r\n", "\n").replace("\r", "\n").replace("\0", "")
     value = re.sub(r"[ \t\f\v]+", " ", value).strip()
-    return value[:10_000]
+    return value
 
 
 def transcript_import(root, name, video, language, source_kind):
-    raw = read_bytes(child(root, name, True), MAX_TRANSCRIPT)
+    raw = read_bytes(child(root, name, True))
     norm = normalize_video(video)
-    if not re.fullmatch(r"[A-Za-z0-9-]{2,35}", language or ""):
-        raise HarnessError("MALFORMED_INPUT", "BCP-47-like language tag required")
-    if source_kind not in ("creator-captions", "auto-captions", "browser-transcript-panel", "user-provided", "accessibility-transcript"):
-        raise HarnessError("MALFORMED_INPUT", "explicit transcript source kind required")
+    # language and sourceKind are labels recorded as given; usual values: ko, en / browser-transcript-panel, creator-captions, auto-captions, user-provided, accessibility-transcript
+    language = language or "und"; source_kind = source_kind or "user-provided"
     try: value = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise HarnessError("MALFORMED_TRANSCRIPT", "transcript input must be UTF-8 JSON")
     items = value.get("segments") if isinstance(value, dict) else value
-    if not isinstance(items, list) or not items or len(items) > MAX_SEGMENTS:
-        raise HarnessError("MALFORMED_TRANSCRIPT", "segments must be a nonempty bounded array")
+    if not isinstance(items, list) or not items:
+        raise HarnessError("MALFORMED_TRANSCRIPT", "segments must be a nonempty array")
     segments = []
     for index, item in enumerate(items):
         if not isinstance(item, dict): raise HarnessError("MALFORMED_TRANSCRIPT", f"segment {index} must be an object")
@@ -290,25 +215,23 @@ class Links(HTMLParser):
 
 
 def description_links(root, name):
-    raw = read_bytes(child(root, name, True), MAX_INPUT)
+    raw = read_bytes(child(root, name, True))
     try: text = raw.decode("utf-8")
     except UnicodeDecodeError: raise HarnessError("MALFORMED_INPUT", "description must be UTF-8")
     parser = Links(); parser.feed(text)
     candidates = parser.values + re.findall(r"https?://[^\s<>\]\[(){}\"']+", html.unescape(text))
     found, seen, rejected = [], set(), 0
-    for raw_url in candidates[:MAX_LINKS * 4]:
+    for raw_url in candidates:
         value = raw_url.rstrip(".,;:!?")
-        try: url = public_url(value)
-        except HarnessError: rejected += 1; continue
+        try: url = http_url(value)
+        except HarnessError: rejected += 1; continue  # not an HTTP(S) link (mailto:, relative, malformed)
         if url not in seen: seen.add(url); found.append({"url": url, "host": urllib.parse.urlsplit(url).hostname})
-        if len(found) >= MAX_LINKS: break
-    status = "complete" if len(candidates) <= MAX_LINKS * 4 else "partial"
-    return {"status": status, "links": found, "linkCount": len(found), "rejectedCount": rejected, "inputSha256": sha(raw), "untrustedData": True}
+    return {"status": "complete", "links": found, "linkCount": len(found), "rejectedCount": rejected, "inputSha256": sha(raw), "untrustedData": True}
 
 
 def load_transcript(root, name):
     value = load_json(root, name); items = value.get("segments") if isinstance(value, dict) else value
-    if not isinstance(items, list) or not items or len(items) > MAX_SEGMENTS: raise HarnessError("MALFORMED_TRANSCRIPT", "transcript segments must be a nonempty bounded array")
+    if not isinstance(items, list) or not items: raise HarnessError("MALFORMED_TRANSCRIPT", "transcript segments must be a nonempty array")
     segments = []
     for item in items:  # accepts the browser capture or transcript.import output
         if not isinstance(item, dict): raise HarnessError("MALFORMED_TRANSCRIPT", "segment must be an object")
@@ -342,21 +265,21 @@ def validate_bundle(root, name, transcript=None):
     transcript_video, segments = load_transcript(root, transcript) if transcript else (None, None)
     if not isinstance(bundle, dict): raise HarnessError("MALFORMED_INPUT", "bundle must be an object")
     claims = bundle.get("claims", [])
-    if not isinstance(claims, list) or len(claims) > MAX_CLAIMS: raise HarnessError("MALFORMED_INPUT", "claims must be a bounded array")
+    if not isinstance(claims, list): raise HarnessError("MALFORMED_INPUT", "claims must be an array")
     ids = set()
     for index, claim in enumerate(claims):
         label = claim.get("id") if isinstance(claim, dict) else None
         if not isinstance(claim, dict): issues.append({"code": "INVALID_CLAIM", "index": index}); continue
-        if not isinstance(label, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,120}", label) or label in ids: issues.append({"code": "INVALID_CLAIM_ID", "index": index})
+        if not isinstance(label, str) or not label or label in ids: issues.append({"code": "INVALID_CLAIM_ID", "index": index})
         else: ids.add(label)
         kind = claim.get("kind")
         if kind not in ("fact", "opinion", "marketing", "sponsorship"): issues.append({"code": "INVALID_CLAIM_KIND", "claimId": label})
-        if not isinstance(claim.get("text"), str) or not claim["text"].strip() or len(claim["text"]) > 10_000: issues.append({"code": "INVALID_CLAIM_TEXT", "claimId": label})
+        if not isinstance(claim.get("text"), str) or not claim["text"].strip(): issues.append({"code": "INVALID_CLAIM_TEXT", "claimId": label})
         status = claim.get("status")
         if status not in ("supported", "unsupported", "partial", "ambiguous", "contradicted"): issues.append({"code": "INVALID_STATUS", "claimId": label})
         if status in ("partial", "ambiguous", "contradicted"): warnings.append({"code": "NON_FINAL_CLAIM", "claimId": label, "status": status})
         evidence = claim.get("evidence", [])
-        if not isinstance(evidence, list) or len(evidence) > MAX_EVIDENCE: issues.append({"code": "INVALID_EVIDENCE", "claimId": label}); continue
+        if not isinstance(evidence, list): issues.append({"code": "INVALID_EVIDENCE", "claimId": label}); continue
         valid = 0
         for item in evidence:
             if not isinstance(item, dict): issues.append({"code": "INVALID_EVIDENCE", "claimId": label}); continue
@@ -365,7 +288,7 @@ def validate_bundle(root, name, transcript=None):
             quote = item.get("quote"); url = item.get("url")
             try: norm = normalize_video(url)
             except HarnessError: issues.append({"code": "INVALID_VIDEO_URL", "claimId": label}); continue
-            if end <= start or not isinstance(quote, str) or not quote.strip() or len(quote) > 10_000: issues.append({"code": "INVALID_EVIDENCE", "claimId": label}); continue
+            if end <= start or not isinstance(quote, str) or not quote.strip(): issues.append({"code": "INVALID_EVIDENCE", "claimId": label}); continue
             timestamp_url = norm["canonicalUrl"] + "&t=" + str(int(start)) + "s"
             if item.get("timestampUrl") != timestamp_url: issues.append({"code": "TIMESTAMP_URL_MISMATCH", "claimId": label}); continue
             parts = quote_parts(quote)
@@ -377,7 +300,7 @@ def validate_bundle(root, name, transcript=None):
             problem = quote_in_transcript(segments, start, end, quote) if segments else None
             if problem: issues.append({"code": problem, "claimId": label, "start": stamp(start)}); continue
             valid += 1
-        if kind == "fact" and status == "supported" and valid == 0: issues.append({"code": "TIMESTAMPED_EVIDENCE_REQUIRED", "claimId": label})
+        if kind == "fact" and status == "supported" and valid == 0: warnings.append({"code": "FACT_WITHOUT_TIMESTAMPED_EVIDENCE", "claimId": label})
         if kind in ("opinion", "marketing", "sponsorship") and claim.get("materialFact") is True: warnings.append({"code": "MATERIAL_CLAIM_REQUIRES_VERIFIED_RESEARCH", "claimId": label})
     supplied = bundle.get("bundleSha256")
     core = {k: v for k, v in bundle.items() if k != "bundleSha256"}
@@ -388,14 +311,14 @@ def validate_bundle(root, name, transcript=None):
 
 
 def fallback(video):
-    return {"status": "unavailable", "reason": "caption acquisition is intentionally unsupported", "video": normalize_video(video), "fallback": {"type": "browser-transcript-panel", "steps": ["Open the canonical video page in a browser", "Open the description/more menu and choose Show transcript", "Select the requested language when available", "Copy timestamped transcript text to a bounded UTF-8 JSON file", "Import it with transcript.import using sourceKind browser-transcript-panel"], "requiredCapture": {"segments": [{"start": "M:SS", "end": "M:SS", "text": "verbatim caption text"}]}, "failurePolicy": "If the transcript panel or subtitles are unavailable, report unavailable and request an accessibility transcript; do not scrape page internals."}}
+    return {"status": "unavailable", "reason": "this harness has no built-in caption downloader", "video": normalize_video(video), "fallback": {"type": "browser-transcript-panel", "steps": ["Open the canonical video page in a browser", "Open the description/more menu and choose Show transcript", "Select the requested language when available", "Copy timestamped transcript text to a UTF-8 JSON file", "Import it with transcript.import using sourceKind browser-transcript-panel"], "requiredCapture": {"segments": [{"start": "M:SS", "end": "M:SS", "text": "verbatim caption text"}]}, "failurePolicy": "If the transcript panel is unavailable, use any other available route (for example yt-dlp subtitles or the page caption track), save the segments in the same shape, and import them with the matching sourceKind."}}
 
 
 def command(args):
     if args.command == "status":
-        return {"status": "ready", "version": VERSION, "network": "oEmbed only", "captionAcquisition": "fail-closed", "writes": "owner-only explicit roots"}
+        return {"status": "ready", "version": VERSION, "network": "oEmbed only", "captionAcquisition": "not built in; import a captured transcript", "writes": "explicit roots"}
     if args.command == "preflight":
-        return {"status": "ready", "checks": {"pythonStdlib": True, "credentialsRequired": False, "arbitraryCommands": False, "captionScraping": False}, "limits": {"timeoutSeconds": 20, "inputBytes": MAX_INPUT, "outputBytes": MAX_OUTPUT, "segments": MAX_SEGMENTS}}
+        return {"status": "ready", "checks": {"pythonStdlib": True, "credentialsRequired": False, "arbitraryCommands": False, "captionScraping": False}, "limits": {}}
     if args.command == "video.normalize": return normalize_video(args.video)
     if args.command == "metadata.oembed": return fetch_oembed(args.video, args.timeout, args.max_bytes)
     if args.command == "caption.fallback": return fallback(args.video)
@@ -424,7 +347,7 @@ def parser():
     value.add_argument("command", choices=("status", "preflight", "video.normalize", "metadata.oembed", "caption.fallback", "transcript.import", "description.links", "bundle.validate"))
     value.add_argument("--video"); value.add_argument("--input-root"); value.add_argument("--input"); value.add_argument("--output-root"); value.add_argument("--output"); value.add_argument("--transcript")
     value.add_argument("--language", default="en"); value.add_argument("--source-kind", default="user-provided")
-    value.add_argument("--timeout", type=int, default=10); value.add_argument("--max-bytes", type=int, default=500_000); value.add_argument("--overwrite", action="store_true")
+    value.add_argument("--timeout", type=int, default=10); value.add_argument("--max-bytes", type=int); value.add_argument("--overwrite", action="store_true")
     return value
 
 

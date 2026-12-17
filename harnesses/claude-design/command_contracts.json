@@ -69,17 +69,10 @@
   ],
   "providerExecution": "Logged-in claude.ai/design browser; MCP optional only after a real authorized tool smoke",
   "errors": [
-    "APPROVAL_REQUIRED",
-    "BACKEND_UNAVAILABLE",
-    "HUMAN_VERIFICATION",
+    "BROWSER_HANDOFF",
     "INVALID_INPUT",
     "NOT_FOUND",
-    "UNSUPPORTED",
-    "VERIFICATION_FAILED",
-    "ACTIVE_FILE_MISMATCH",
-    "SLIDE_COUNT_MISMATCH",
-    "CANVAS_NOT_SERVED",
-    "QA_FAILED"
+    "UNSUPPORTED"
   ],
   "browserReadiness": "Authenticated Design UI verified through desktop/browser",
   "mcpPolicy": {

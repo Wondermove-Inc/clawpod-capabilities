@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides.",
   "descriptionI18n": {
     "ko": "UI 화면, 목업, 와이어프레임, 프로토타입, 디자인 시스템, 아이콘, 인쇄·소셜 레이아웃을 편집 가능한 Figma 방식 파일로 원하거나 Figma, FigJam, .fig를 언급할 때 사용합니다. 슬라이드 덱은 frontend-slides를 사용합니다."

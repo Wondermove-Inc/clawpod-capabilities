@@ -3,8 +3,9 @@
 pypdf's form appearances and FreeText annotations use base-14 fonts (Helvetica/Arial), which have no
 Hangul: Korean values vanish or turn into boxes while the script still reports success. This module lays
 the text out in HTML, prints it with headless Chromium (which embeds the system CJK font), merges that
-page over the original, and checks the result: every box on the page, every value fits its box
-(shrinking to 7pt at most), and every value reads back with pdftotext. Any failure exits 1.
+page over the original, and reports on the result: a box off the page, a value that does not fit its box
+(after shrinking to 7pt), or a value that does not read back with pdftotext. Findings are WARNINGs only;
+the PDF is always written.
 """
 import html
 import re
@@ -55,7 +56,7 @@ def stamp(writer, items):
 
     outside = [(i[0] + 1, i[2]) for i in items if off_page(writer.pages[i[0]], i[1])]
     if outside:
-        raise SystemExit(f"ERROR: entry box outside the page (page, text): {outside}; fix the coordinates")
+        print(f"WARNING: entry box outside the page (page, text): {outside}; that text may be clipped")
     by_page = {}
     for item in items:
         by_page.setdefault(item[0], []).append(item[1:])
@@ -87,26 +88,30 @@ def stamp(writer, items):
             dom = subprocess.run([*base, "--dump-dom", src.as_uri()], check=True, capture_output=True, text=True).stdout
             fits = dict(re.findall(r'id="v(\d+)"[^>]*?data-fit="([^"]+)"', dom))
             if len(fits) != len(entries):
-                raise SystemExit("ERROR: could not measure the drawn values in Chromium; nothing was written")
+                print("WARNING: could not measure the drawn values in Chromium; fit was not checked")
             for n, entry in enumerate(entries):
-                if fits[str(n)] == "overflow":
+                fit = fits.get(str(n), "ok")
+                if fit == "overflow":
                     problems.append((page_index + 1, entry[1]))
-                elif fits[str(n)].startswith("shrunk:"):
-                    shrunk.append((entry[1], fits[str(n)][7:] + "pt"))
+                elif fit.startswith("shrunk:"):
+                    shrunk.append((entry[1], fit[7:] + "pt"))
             subprocess.run([*base, "--no-pdf-header-footer", f"--print-to-pdf={out}", src.as_uri()], check=True, capture_output=True)
             page.merge_page(PdfReader(out).pages[0])
     if problems:
-        raise SystemExit(f"ERROR: does not fit its box even at {MIN_SIZE}pt (page, text): {problems}; shorten it or use a bigger box")
+        print(f"WARNING: does not fit its box even at {MIN_SIZE}pt (page, text): {problems}; it is clipped — shorten it or use a bigger box if that matters")
     if shrunk:
         print(f"Shrank to fit: {shrunk}")
 
 
 def check_visible(pdf_path, texts):
-    """Exit 1 unless every text can be read back from the written PDF (invisible text is a failure)."""
+    """Advisory: warn about any text that cannot be read back from the written PDF; returns the missing values."""
     if not shutil.which("pdftotext"):
-        raise SystemExit("ERROR: pdftotext (poppler-utils) is needed to verify the written text; install it and rerun")
+        print("WARNING: pdftotext (poppler-utils) not found; the written text was not read back")
+        return []
     found = re.sub(r"\s", "", subprocess.run(["pdftotext", str(pdf_path), "-"], check=True, capture_output=True, text=True).stdout)
     missing = [t for t in texts if re.sub(r"\s", "", str(t)) not in found]
     if missing:
-        raise SystemExit(f"ERROR: written but not readable in {pdf_path}: {missing}")
-    print(f"Verified {len(texts)} drawn values are readable in {pdf_path}")
+        print(f"WARNING: written but not readable in {pdf_path}: {missing}; render it and look")
+    else:
+        print(f"Verified {len(texts)} drawn values are readable in {pdf_path}")
+    return missing

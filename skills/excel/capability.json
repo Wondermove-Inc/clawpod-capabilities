@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Use when a spreadsheet file is the input or output: create, read, edit, clean, or convert .xlsx, .xlsm, .csv, or .tsv files, including formulas, formatting, and charts. For Google Sheets use google-workspace.",
   "descriptionI18n": {
     "ko": "스프레드시트 파일이 입력이나 결과물일 때 사용합니다: .xlsx·.xlsm·.csv·.tsv 파일의 생성·읽기·편집·정리·변환과 수식·서식·차트. Google Sheets는 google-workspace를 사용합니다."

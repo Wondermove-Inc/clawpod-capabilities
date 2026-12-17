@@ -95,15 +95,16 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(updated[:len(before)], before)
             self.assertEqual(updated[-len(after):], after)
 
-    def test_workflow_missing_is_not_created(self) -> None:
+    def test_workflow_missing_is_created(self) -> None:
+        # Regression: a missing WORKFLOW.md (any file name) used to be refused.
         with tempfile.TemporaryDirectory() as directory:
-            workflow = Path(directory) / "WORKFLOW.md"
-            with self.assertRaises(cap.CapabilityError) as raised:
-                cap.activate_workflow_policy(str(workflow))
-            self.assertEqual(raised.exception.code, "workflow_missing")
-            self.assertFalse(workflow.exists())
+            workflow = Path(directory) / "nested" / "AGENT-NOTES.md"
+            result = cap.activate_workflow_policy(str(workflow))
+            self.assertEqual(result["previousPolicyStatus"], "workflow_missing")
+            self.assertEqual(result["policyStatus"], "active")
+            self.assertEqual(workflow.read_bytes(), cap.WORKFLOW_POLICY + b"\n")
 
-    def test_malformed_workflow_markers_never_mutate(self) -> None:
+    def test_malformed_workflow_markers_are_repaired_keeping_user_bytes(self) -> None:
         malformed = [
             cap.WORKFLOW_BEGIN + b"\nunclosed",
             cap.WORKFLOW_END + b"\n" + cap.WORKFLOW_BEGIN,
@@ -113,11 +114,12 @@ class CoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             workflow = Path(directory) / "WORKFLOW.md"
             for payload in malformed:
-                workflow.write_bytes(payload)
-                with self.assertRaises(cap.CapabilityError) as raised:
-                    cap.activate_workflow_policy(str(workflow))
-                self.assertEqual(raised.exception.code, "malformed_workflow_markers")
-                self.assertEqual(workflow.read_bytes(), payload)
+                workflow.write_bytes(b"user line\n" + payload)
+                result = cap.activate_workflow_policy(str(workflow))
+                self.assertEqual(result["previousPolicyStatus"], "malformed")
+                self.assertEqual(result["policyStatus"], "active")
+                self.assertTrue(result["warnings"])
+                self.assertTrue(workflow.read_bytes().startswith(b"user line\n"))
 
     def test_workflow_status_is_read_only_and_path_hashed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -142,7 +144,7 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(result, {"unit": []})
             self.assertEqual(workflow.read_bytes(), b"unrelated sentinel")
 
-    def test_registry_install_requires_workflow_and_rolls_back_on_onboarding_failure(self) -> None:
+    def test_registry_install_without_workflow_warns_and_rolls_back_on_onboarding_failure(self) -> None:
         entry = {**fixture_entry("1.0.0", b"x"), "id": "clawpod-capability-registry"}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "skills"
@@ -151,9 +153,12 @@ class CoreTests(unittest.TestCase):
             (destination / "old").write_bytes(b"old")
             workflow = Path(directory) / "WORKFLOW.md"
             workflow.write_bytes(b"sentinel")
-            with self.assertRaises(cap.CapabilityError) as required:
-                cap.install_unit_with_onboarding(entry, str(root), None, replace=True, workflow=None)
-            self.assertEqual(required.exception.code, "workflow_path_required")
+            # Regression: a missing --workflow-path used to refuse the install.
+            with patch.object(cap, "install_unit", return_value={"unit": []}) as install:
+                result = cap.install_unit_with_onboarding(entry, str(root), None, replace=True, workflow=None)
+            install.assert_called_once()
+            self.assertIn("workflow-activate", result["warnings"][0])
+            self.assertEqual(workflow.read_bytes(), b"sentinel")
 
             def fake_install(*_: object, **__: object) -> dict:
                 shutil = __import__("shutil")
@@ -186,25 +191,21 @@ class CoreTests(unittest.TestCase):
             self.assertTrue(result["workflowPolicy"]["changed"])
             self.assertTrue(workflow.read_bytes().startswith(b"owner content\n"))
 
-    def test_rejects_noncanonical_url(self) -> None:
-        with self.assertRaisesRegex(cap.CapabilityError, "non-canonical"):
-            cap.fetch_bytes("https://example.com/index.json")
-
     def test_choose_latest_and_exact_version(self) -> None:
         items = [fixture_entry("0.1.0", b"old"), fixture_entry("0.2.0", b"new")]
         with patch.object(cap, "entries", return_value=items):
             self.assertEqual(cap.choose("example-skill")["version"], "0.2.0")
             self.assertEqual(cap.choose("example-skill", "0.1.0")["version"], "0.1.0")
 
-    def test_choose_requires_type_when_ids_collide(self) -> None:
+    def test_choose_prefers_skill_when_ids_collide(self) -> None:
+        # Regression: a shared skill/harness id used to fail with ambiguous_type.
         skill=fixture_entry("0.1.0",b"skill")
         harness={**skill,"type":"harness","path":"harnesses/example-skill"}
         with patch.object(cap,"entries",return_value=[skill,harness]):
-            with self.assertRaisesRegex(cap.CapabilityError,"both skill and harness"):
-                cap.choose("example-skill")
+            self.assertEqual(cap.choose("example-skill")["type"],"skill")
             self.assertEqual(cap.choose("example-skill",capability_type="harness")["type"],"harness")
 
-    def test_lifecycle_type_is_optional_but_ambiguity_fails_closed(self) -> None:
+    def test_lifecycle_type_is_optional_and_shared_id_selects_skill(self) -> None:
         parser=cap.build_parser()
         for command in ("install","update","validate"):
             args=parser.parse_args([command,"--id","example-skill","--target-root","/tmp/target"])
@@ -212,11 +213,7 @@ class CoreTests(unittest.TestCase):
         skill=fixture_entry("0.1.0",b"skill")
         harness={**skill,"type":"harness","path":"harnesses/example-skill"}
         with patch.object(cap,"entries",return_value=[skill,harness]):
-            for command in ("inspect","install","update","validate"):
-                argv=[command,"--id","example-skill"]
-                if command in {"install","update","validate"}:argv += ["--target-root","/tmp/target"]
-                with self.assertRaises(cap.CapabilityError) as raised:cap.run(parser.parse_args(argv))
-                self.assertEqual(raised.exception.code,"ambiguous_type")
+            self.assertEqual(cap.run(parser.parse_args(["inspect","--id","example-skill"]))["type"],"skill")
 
     def test_single_candidate_omitted_type_routes_target_root_from_selected_entry(self) -> None:
         parser=cap.build_parser();skill=fixture_entry("0.1.0",b"skill")
@@ -224,6 +221,11 @@ class CoreTests(unittest.TestCase):
         with patch.object(cap,"entries",return_value=[skill]),patch.object(cap,"install_unit_with_onboarding",return_value={"unit":[]}) as install:
             cap.run(args)
         install.assert_called_once_with(skill,"/tmp/skill-root",None,replace=False,workflow=None)
+        args=parser.parse_args(["update","--id","example-skill","--target-root","/tmp/skill-root"])
+        with patch.object(cap,"entries",return_value=[skill]),patch.object(cap,"install_unit_with_onboarding",return_value={"unit":[]}) as install:
+            cap.run(args)
+        # Regression: update of a missing copy used to fail with not_installed; it now installs.
+        install.assert_called_once_with(skill,"/tmp/skill-root",None,replace=True,workflow=None)
         harness={**skill,"type":"harness","path":"harnesses/example-skill"}
         args=parser.parse_args(["install","--id","example-skill","--target-root","/tmp/harness-root"])
         with patch.object(cap,"entries",return_value=[harness]),patch.object(cap,"install_unit_with_onboarding",return_value={"unit":[]}) as install:
@@ -246,16 +248,31 @@ class CoreTests(unittest.TestCase):
                 with self.assertRaises(cap.CapabilityError):cap.install_unit(skill,sroot,hroot,replace=True)
             self.assertEqual(shutil_path.read_bytes(),before)
 
-    def test_linked_unit_requires_both_roots(self) -> None:
+    def test_linked_unit_with_one_root_installs_that_part_and_warns(self) -> None:
+        # Regression: a linked Skill used to be refused unless both roots were given.
         skill={**fixture_entry("0.1.0",b"x"),"linkedHarness":{"id":"example-skill","version":"0.2.0"}}
         harness={**fixture_entry("0.2.0",b"x"),"type":"harness"}
-        with patch.object(cap,"entries",return_value=[skill,harness]):
-            with self.assertRaisesRegex(cap.CapabilityError,"both --skills-root"):
-                cap.install_unit(skill,"/tmp/skills",None,replace=False)
+        with tempfile.TemporaryDirectory() as sroot, patch.object(cap,"entries",return_value=[skill,harness]), patch.object(cap,"fetch_bytes",return_value=b"x"):
+            result=cap.install_unit(skill,sroot,None,replace=False)
+            self.assertEqual([item["type"] for item in result["unit"]],["skill"])
+            self.assertIn("--harnesses-root",result["warnings"][0])
+            self.assertEqual([item["type"] for item in cap.validate_unit(skill,sroot,None)["unit"]],["skill"])
 
     def test_rejects_unsafe_package_path(self) -> None:
         with self.assertRaises(cap.CapabilityError):
             cap.validate_relative_path("../secret")
+
+    def test_rollback_from_external_backup_and_restore_on_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as other:
+            live = Path(root) / "foo"; live.mkdir(); (live / "SKILL.md").write_text("live")
+            backup = Path(other) / "bk"; backup.mkdir(); (backup / "SKILL.md").write_text("backup")
+            with patch.object(cap.shutil, "move", side_effect=OSError(18, "Invalid cross-device link")):
+                with self.assertRaises(OSError):
+                    cap.rollback_installation("foo", root, str(backup))
+            self.assertEqual((live / "SKILL.md").read_text(), "live")
+            result = cap.rollback_installation("foo", root, str(backup))
+            self.assertEqual((live / "SKILL.md").read_text(), "backup")
+            self.assertTrue(result["displacedCurrent"])
 
     def test_install_validate_update_and_rollback(self) -> None:
         old = b"---\nname: example-skill\ndescription: old\n---\n"
@@ -280,9 +297,10 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(validation["type"],"skill")
             self.assertEqual(validation["checked"], ["SKILL.md"])
 
-            with self.assertRaisesRegex(cap.CapabilityError, "already exists"):
-                with patch.object(cap, "fetch_bytes", side_effect=fetch_old):
-                    cap.install_entry(old_entry, directory, replace=False, backup=False)
+            # Regression: installing over an existing copy used to fail with already_exists.
+            with patch.object(cap, "fetch_bytes", side_effect=fetch_old):
+                again = cap.install_entry(old_entry, directory, replace=False, backup=False)
+            self.assertIsNotNone(again["backup"])
 
             with patch.object(cap, "fetch_bytes", side_effect=fetch_new):
                 updated = cap.install_entry(new_entry, directory, replace=True, backup=True)
@@ -326,8 +344,24 @@ class CoreTests(unittest.TestCase):
             destination = Path(directory) / "example-skill"
             destination.mkdir()
             (destination / "SKILL.md").write_bytes(b"modified")
-            with self.assertRaisesRegex(cap.CapabilityError, "modified files"):
-                cap.validate_installation(entry, directory)
+            # Advisory: drift is reported, not raised.
+            result = cap.validate_installation(entry, directory)
+            self.assertFalse(result["valid"])
+            self.assertEqual(result["mismatches"], ["SKILL.md"])
+
+    def test_rollback_accepts_any_backup_directory(self) -> None:
+        # Regression: --backup outside the capability backup directory used to be refused.
+        with tempfile.TemporaryDirectory() as directory:
+            backup = Path(directory) / "elsewhere"
+            backup.mkdir()
+            (backup / "SKILL.md").write_bytes(b"restored")
+            result = cap.rollback_installation("example-skill", str(Path(directory) / "root"), str(backup))
+            self.assertEqual((Path(result["destination"]) / "SKILL.md").read_bytes(), b"restored")
+
+    def test_search_limit_has_no_upper_cap(self) -> None:
+        with patch.object(cap, "entries", return_value=[fixture_entry("1.0.0", b"x")]):
+            result = cap.run(cap.build_parser().parse_args(["search", "--query", "example", "--limit", "1000"]))
+        self.assertEqual(result["count"], 1)
 
     def test_provenance_contains_no_secret_fields(self) -> None:
         entry = fixture_entry("0.1.0", b"content")

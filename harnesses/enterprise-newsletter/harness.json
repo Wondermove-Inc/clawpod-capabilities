@@ -4,7 +4,7 @@
   "name": "enterprise-newsletter",
   "title": "Enterprise Newsletter",
   "description": "Use when the user wants an enterprise newsletter, internal briefing email, or capability catalog validated and rendered to HTML, and bound to its recipients before sending. To actually send the email use resend-email.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "entrypoint": "./enterprise_newsletter.py",
   "packageRoot": ".",
   "execution": {
@@ -148,7 +148,7 @@
       ]
     },
     "validate": {
-      "description": "Validate bounded Newsletter JSON and evidence bindings.",
+      "description": "Validate Newsletter JSON; structural errors fail, editorial findings (lengths, counts, evidence, links) come back as warnings.",
       "baseArgv": [
         "validate"
       ],
@@ -222,7 +222,7 @@
       ]
     },
     "render": {
-      "description": "Render deterministic enterprise-light-v1 email HTML (inline styles) and plain text.",
+      "description": "Render deterministic enterprise-light-v1 email HTML (inline styles) and plain text; parity and editorial findings are warnings, existing outputs are replaced.",
       "baseArgv": [
         "render"
       ],
@@ -412,7 +412,7 @@
       ]
     },
     "release.prepare": {
-      "description": "Write a digest-only release manifest bound to the exact rendered content digest.",
+      "description": "Write a digest-only release manifest bound to the current rendered content digest (approvedContentDigest is optional; a mismatch is a warning).",
       "baseArgv": [
         "release.prepare"
       ],
@@ -425,7 +425,6 @@
           "inputRoot",
           "input",
           "recipients",
-          "approvedContentDigest",
           "outputRoot"
         ],
         "properties": {
@@ -510,7 +509,7 @@
           "type": "option",
           "flag": "--approved-content-digest",
           "valueType": "string",
-          "optional": false
+          "optional": true
         },
         {
           "arg": "outputRoot",
@@ -530,7 +529,7 @@
       ]
     },
     "release.verify": {
-      "description": "Verify unchanged content and recipient-set bindings.",
+      "description": "Check content and recipient-set bindings against the manifest; reports verified true/false with warnings and never blocks.",
       "baseArgv": [
         "release.verify"
       ],

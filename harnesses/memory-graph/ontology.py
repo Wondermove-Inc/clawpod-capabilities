@@ -56,11 +56,11 @@ def entity_proposal_id(namespace: str, item: dict[str, Any]) -> str:
     return "ep_" + digest(identity)
 
 
-def _safe_record(reason: str, item: Any, kind: str = "assertion") -> dict[str, Any]:
+def _safe_record(reason: str, item: Any, kind: str = "assertion", secret: bool = False) -> dict[str, Any]:
     safe_hash = digest(item)
     key = "entity_proposal_id" if kind == "entity_proposal" else "assertion_id"
     prefix = "ep_" if kind == "entity_proposal" else "as_"
-    if reason.startswith("secret_like_"):
+    if secret or reason.startswith("secret_like_"):  # output redaction only; secret-like input is not refused
         return {key: prefix + safe_hash, "reason_code": reason, "safe_input_hash": safe_hash,
                 "record_kind": kind, "redacted": True}
     result = {key: item.get(key, prefix + safe_hash) if isinstance(item, dict) else prefix + safe_hash,
@@ -72,8 +72,8 @@ def _safe_record(reason: str, item: Any, kind: str = "assertion") -> dict[str, A
     return result
 
 
-def quarantine(reason: str, item: Any) -> dict[str, Any]:
-    return _safe_record(reason, item)
+def quarantine(reason: str, item: Any, secret: bool = False) -> dict[str, Any]:
+    return _safe_record(reason, item, secret=secret)
 
 
 def timestamp(value: Any) -> bool:
@@ -142,7 +142,6 @@ def proposal_shape_reason(item: Any, namespace: str, hash_re: Any, id_re: Any, s
     if entity["type"] in {"Person", "Project"} and item["temporal"] is not None: return "invalid_temporal_shape"
     if entity["type"] in {"Decision", "Event"} and not temporal(item["temporal"]): return "invalid_temporal_shape"
     if entity["type"] in {"Decision", "Event"} and item["temporal"] is None: return "invalid_temporal_shape"
-    if secret_like(item): return "secret_like_entity_proposal"
     return None
 
 
@@ -170,10 +169,8 @@ def shape_reason(item: Any, hash_re: Any, id_re: Any, secret_like: Callable[[Any
     elif extractor is not None or confidence is not None: return "invalid_lifecycle"
     if item["method"] == "human_approved" and review is None: return "missing_review"
     if item["method"] == "explicit" and (review is not None or item["status"] not in {"approved", "quarantined", "superseded"}): return "invalid_lifecycle"
-    if item["predicate"] == "caused" and (item["method"] != "human_approved" or item["status"] != "approved" or review is None): return "causality_requires_human_approval"
     if item["predicate"] == "caused" and review is not None and review.get("review_reason") != "direct_causal_statement": return "causality_not_direct"
     if not temporal(item["valid_time"]): return "invalid_temporal_shape"
-    if secret_like(item): return "secret_like_assertion"
     return None
 
 
@@ -223,7 +220,7 @@ def validate_bundle(root: Path, bundle: Any, agent_id: str, workspace_id: str | 
                 endpoint = (item["entity"].get("type"), item["entity"].get("entity_id"))
                 if all(isinstance(x, str) for x in endpoint):
                     invalid_proposal_endpoints.setdefault(endpoint, set()).add(reason)
-            proposal_quarantine.append(_safe_record(reason, item, "entity_proposal")); continue
+            proposal_quarantine.append(_safe_record(reason, item, "entity_proposal", api["secret_like"](item))); continue
         normalized = json.loads(canonical_bytes(item)); normalized.update({"canonical": False, "locator_only": True, "rehydration_required": True, "entity_source": "approved_private_proposal" if item["status"] == "approved" else "private_entity_proposal"})
         accepted_proposals.append(normalized)
     accepted_proposals = sorted({x["entity_proposal_id"]: x for x in accepted_proposals}.values(), key=lambda x: x["entity_proposal_id"])
@@ -253,7 +250,7 @@ def validate_bundle(root: Path, bundle: Any, agent_id: str, workspace_id: str | 
                 if any(ep in known_inert for ep in endpoints): reason = "unapproved_entity_proposal"
                 elif any(ep in invalid_proposal_endpoints for ep in endpoints): reason = "stale_entity_proposal"
                 else: reason = "dangling_endpoint"
-        if reason: rejected.append(quarantine(reason, item)); continue
+        if reason: rejected.append(quarantine(reason, item, api["secret_like"](item))); continue
         value = json.loads(canonical_bytes(item)); sub = entities[(item["subject"]["type"], item["subject"]["entity_id"])]; obj = entities[(item["object"]["type"], item["object"]["entity_id"])]
         value.update({"canonical": item["method"] == "explicit" and sub["entity_source"] == obj["entity_source"] == "canonical_explicit", "locator_only": True, "rehydration_required": True,
             "subject_name": sub["name"], "object_name": obj["name"], "subject_entity_source": sub["entity_source"], "object_entity_source": obj["entity_source"],
@@ -283,7 +280,7 @@ def validate_bundle(root: Path, bundle: Any, agent_id: str, workspace_id: str | 
         endpoints_ok = isinstance(candidate, dict) and all(isinstance(candidate.get(k), dict) and set(candidate[k]) == epkeys for k in ("left", "right"))
         endpoint_values = endpoints_ok and all((ep["type"], ep["entity_id"]) in entities for ep in (candidate["left"], candidate["right"]))
         score = candidate.get("score") if isinstance(candidate, dict) else None
-        valid = (isinstance(candidate, dict) and set(candidate) == keys and not api["secret_like"](candidate)
+        valid = (isinstance(candidate, dict) and set(candidate) == keys
             and isinstance(candidate.get("candidate_id"), str) and api["id_re"].fullmatch(candidate["candidate_id"])
             and isinstance(score, (int, float)) and not isinstance(score, bool) and math.isfinite(score) and 0 <= score <= 1
             and endpoints_ok and endpoint_values and candidate["left"] != candidate["right"] and candidate["left"]["type"] == candidate["right"]["type"]
@@ -291,7 +288,7 @@ def validate_bundle(root: Path, bundle: Any, agent_id: str, workspace_id: str | 
             and isinstance(candidate.get("source_claim_ids"), list) and candidate["source_claim_ids"] and all(x in claims for x in candidate["source_claim_ids"])
             and all(isinstance(candidate.get(k), str) and candidate[k] for k in ("method", "version"))
             and isinstance(candidate.get("config_hash"), str) and api["hash_re"].fullmatch(candidate["config_hash"]))
-        if not valid: rejected.append(quarantine("invalid_identity_candidate", candidate)); continue
+        if not valid: rejected.append(quarantine("invalid_identity_candidate", candidate, api["secret_like"](candidate))); continue
         safe_identity.append({**candidate, "status": "candidate", "auto_merge": False, "projected": False, "aliases_inert": True})
     rejected.sort(key=lambda x: (x["reason_code"], x.get("source_claim_id", ""), x.get("entity_proposal_id", x.get("assertion_id", ""))))
     endpoint_catalog = [{"type": k[0], "entity_id": k[1], **v} for k, v in sorted(entities.items())]

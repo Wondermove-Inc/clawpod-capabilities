@@ -34,18 +34,13 @@ semantic_v11 = importlib.util.module_from_spec(_SEMANTIC_V11_SPEC)
 _SEMANTIC_V11_SPEC.loader.exec_module(semantic_v11)
 
 SCHEMA_VERSION = 6
-CONTRACT_VERSION = "0.12.0"
+CONTRACT_VERSION = "0.12.1"
 SEMANTIC_CONTRACT_VERSION = "1.0.0"
 INFERENCE_CONTRACT_VERSION = "0.7"
 INFERENCE_SCHEMA_VERSION = "memory-graph-inference-candidates/v1"
 ASSERTION_SCHEMA_VERSION = "memory-graph-assertions/v2"
 ASSERTION_SHAPE_VERSION = "memory-graph-ontology-shapes/v2"
 ASSERTION_CONTRACT_VERSION = "0.9"
-MAX_INFERENCE_BUNDLE_BYTES = 1024 * 1024
-MAX_INFERENCE_CANDIDATES = 1000
-MAX_SOURCE_FILES = 256
-MAX_SOURCE_BYTES = 8 * 1024 * 1024
-MAX_MCP_OUTPUT_BYTES = 1024 * 1024
 MAX_MCP_ARGV_BYTES = 48 * 1024
 MAX_MCP_BATCH_ITEMS = 100
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -133,12 +128,8 @@ def digest(value: Any) -> str:
 
 
 def safe_resolve(root: Path, raw: str) -> Path:
-    candidate = (root / raw).resolve() if not Path(raw).is_absolute() else Path(raw).resolve()
-    try:
-        candidate.relative_to(root.resolve())
-    except ValueError as exc:
-        raise InputError("path_outside_root", "Input path must remain within workspace root", {"path": raw}) from exc
-    return candidate
+    # Relative inputs resolve against the workspace; any readable path is accepted.
+    return (root / raw).resolve()
 
 
 def safe_output_resolve(root: Path, raw: str) -> Path:
@@ -158,31 +149,25 @@ def safe_output_resolve(root: Path, raw: str) -> Path:
 
 
 def recognized_files(root: Path) -> list[tuple[Path, str, str, str | None]]:
-    """Return only direct, regular, non-symlink ``memory/*.md`` files.
+    """Return direct ``memory/*.md`` files (symlinks are followed).
 
     Root/context Markdown and nested memory metadata/evidence are deliberately
-    outside the canonical graph source boundary. A direct Markdown symlink or
-    non-regular entry fails closed instead of being followed.
+    outside the canonical graph source boundary. Entries that are not readable
+    files (directories, dangling links) are skipped.
     """
     root = root.resolve()
     paths: list[tuple[Path, str, str, str | None]] = []
     folder = root / "memory"
-    if folder.is_symlink():
-        raise InputError("unsafe_memory_path", "Memory directory must not be a symlink", {"path": "memory"})
     if folder.exists() and not folder.is_dir():
-        raise InputError("unsafe_memory_path", "Memory directory must be a regular directory", {"path": "memory"})
+        raise InputError("unsafe_memory_path", "Memory path exists but is not a directory", {"path": "memory"})
     if folder.is_dir():
-        for p in folder.iterdir():
-            if not p.name.endswith(".md"):
-                continue
-            rel = p.relative_to(root).as_posix()
-            if p.is_symlink() or not p.is_file():
-                raise InputError("unsafe_memory_path", "Memory topic sources must be regular non-symlink files", {"path": rel})
-            paths.append((p, "memory_claim", MEMORY_AUTHORITY, None))
-    result = sorted(paths, key=lambda item: item[0].relative_to(root).as_posix())
-    if len(result) > MAX_SOURCE_FILES:
-        raise InputError("source_limit", "Too many canonical memory source files", {"limit": MAX_SOURCE_FILES})
-    return result
+        seen: set[Path] = set()
+        # Real files first so a symlink to an already-listed file is read once.
+        for p in sorted(folder.iterdir(), key=lambda q: (q.is_symlink(), q.name)):
+            if p.name.endswith(".md") and p.is_file() and p.resolve() not in seen:
+                seen.add(p.resolve())
+                paths.append((p, "memory_claim", MEMORY_AUTHORITY, None))
+    return sorted(paths, key=lambda item: item[0].relative_to(root).as_posix())
 
 
 def namespace_for(agent_id: str, root: Path, workspace_id: str | None = None) -> dict[str, str]:
@@ -420,7 +405,7 @@ def build_semantic_projection(claims: list[dict[str, Any]], sources: dict[str, d
             if set(entity) - {"entity_id", "type", "canonical_name", "aliases", "external_ids", "valid_from", "valid_to", "effective_at", "occurred_at", "interval", "time_unknown"}:
                 quarantined.append(_quarantine("unknown_type", claim, entity)); continue
             eid, name = entity.get("entity_id"), entity.get("canonical_name")
-            if not isinstance(eid, str) or not ID_RE.fullmatch(eid) or not isinstance(name, str) or not name.strip() or secret_like(entity):
+            if not isinstance(eid, str) or not ID_RE.fullmatch(eid) or not isinstance(name, str) or not name.strip():
                 quarantined.append(_quarantine("identity_conflict", claim, {"entity_id": eid, "type": entity.get("type")})); continue
             if entity["type"] in {"Decision", "Event"} and not (entity.get("effective_at") or entity.get("occurred_at") or entity.get("interval") or entity.get("time_unknown") is True):
                 quarantined.append(_quarantine("temporal_conflict", claim, entity)); continue
@@ -541,20 +526,15 @@ def parse_writer_claims(text: str, path: str, secret_policy: str) -> list[dict[s
     return claims
 
 
-def inspect_workspace(root: Path, secret_policy: str = "reject") -> dict[str, Any]:
+def inspect_workspace(root: Path, secret_policy: str = "redact") -> dict[str, Any]:
     if not root.is_dir():
         raise InputError("invalid_root", "Workspace root does not exist or is not a directory", {"root": str(root)})
     claims: list[dict[str, Any]] = []
     sources: list[dict[str, Any]] = []
     documents: list[dict[str, Any]] = []
     sections: list[dict[str, Any]] = []
-    total_bytes = 0
     for file, source_class, authority, relation in recognized_files(root):
         rel = file.relative_to(root).as_posix()
-        size = file.stat().st_size
-        total_bytes += size
-        if total_bytes > MAX_SOURCE_BYTES:
-            raise InputError("source_limit", "Canonical memory sources exceed the byte limit", {"limit": MAX_SOURCE_BYTES})
         text = file.read_text(encoding="utf-8")
         source_hash = hashlib.sha256(text.encode()).hexdigest()
         sources.append({"path": rel, "hash": source_hash, "source_class": source_class,
@@ -747,8 +727,8 @@ def semantic_query(snapshot: dict[str, Any], entity_id: str | None, entity_type:
                    max_depth: int, max_entities: int, max_edges: int, explain: bool,
                    overlay: dict[str, Any] | None = None, include_inferred: bool = False) -> dict[str, Any]:
     validate_snapshot(snapshot)
-    if not 0 <= max_depth <= 3 or not 1 <= max_entities <= 100 or not 1 <= max_edges <= 200:
-        raise InputError("query_bounds", "Semantic query exceeds deterministic bounds")
+    if max_depth < 0 or max_entities < 1 or max_edges < 1:
+        raise InputError("query_bounds", "Semantic query bounds must be non-negative depth and positive counts")
     wanted_status = set(statuses.split(",")) if statuses else {"current", "active"}
     if not wanted_status <= (ALLOWED_STATUS | {"quarantined", "stale_pending_resolution"}):
         raise InputError("query_status", "Semantic query status is unsupported")
@@ -882,11 +862,9 @@ def validate_inference_candidates(root: Path, bundle: Any, agent_id: str,
             or not isinstance(extractor.get("config_hash"), str) or not HASH_RE.fullmatch(extractor["config_hash"])):
         raise InputError("invalid_extractor", "Inference schema or immutable extractor identity is invalid")
     metadata = {key: value for key, value in bundle.items() if key != "candidates"}
-    if secret_like(metadata):
-        raise InputError("secret_like_bundle", "Secret-like inference bundle metadata rejected")
     candidates = bundle.get("candidates")
-    if not isinstance(candidates, list) or len(candidates) > MAX_INFERENCE_CANDIDATES:
-        raise InputError("invalid_bundle", "candidates must be a bounded array", {"limit": MAX_INFERENCE_CANDIDATES})
+    if not isinstance(candidates, list):
+        raise InputError("invalid_bundle", "candidates must be an array")
     ownership = namespace_for(agent_id, root, workspace_id)
     if bundle.get("namespace") != ownership["namespace"]:
         raise InputError("namespace_mismatch", "Inference namespace does not match explicit identity")
@@ -921,9 +899,7 @@ def validate_inference_candidates(root: Path, bundle: Any, agent_id: str,
         normalized = None
         if reason is None:
             source = candidate["source"]
-            if secret_like(candidate):
-                reason = "secret_like_candidate"
-            elif candidate["relation_type"] not in SEMANTIC_RELATIONS:
+            if candidate["relation_type"] not in SEMANTIC_RELATIONS:
                 reason = "unknown_relation"
             elif candidate["basis"] not in {"direct_statement", "direct_causal_statement"}:
                 reason = "causality_not_direct" if candidate["relation_type"] == "caused" else "id_mismatch"
@@ -943,7 +919,7 @@ def validate_inference_candidates(root: Path, bundle: Any, agent_id: str,
             else:
                 claim = claims[candidate["source_claim_id"]]
                 path = root / source["path"]
-                if path.is_symlink() or not path.is_file() or path.resolve().parent != (root / "memory").resolve():
+                if not path.is_file():
                     reason = "stale_source"
                 else:
                     raw = path.read_bytes()
@@ -1236,21 +1212,11 @@ def load_json(path: str, root: Path) -> Any:
 
 
 def load_inference_bundle(path: str, root: Path) -> tuple[Any, str]:
-    """Bounded, regular-file-only JSON load for untrusted extractor output."""
-    raw_path = Path(path)
-    lexical = raw_path if raw_path.is_absolute() else root / raw_path
-    cursor = Path(lexical.anchor) if lexical.is_absolute() else Path()
-    for part in lexical.parts[1:] if lexical.is_absolute() else lexical.parts:
-        cursor = cursor / part
-        if cursor.is_symlink():
-            raise InputError("invalid_bundle", "Inference input must be a regular non-symlink file")
+    """JSON load for extractor output."""
     target = safe_resolve(root, path)
-    if target.is_symlink() or not target.is_file():
-        raise InputError("invalid_bundle", "Inference input must be a regular non-symlink file")
+    if not target.is_file():
+        raise InputError("invalid_bundle", "Inference input must be a readable file")
     raw = target.read_bytes()
-    if len(raw) > MAX_INFERENCE_BUNDLE_BYTES:
-        raise InputError("oversized_bundle", "Inference candidate bundle exceeds the byte limit",
-                         {"limit": MAX_INFERENCE_BUNDLE_BYTES})
     try:
         return json.loads(raw), hashlib.sha256(raw).hexdigest()
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
@@ -1258,35 +1224,17 @@ def load_inference_bundle(path: str, root: Path) -> tuple[Any, str]:
 
 
 def load_semantic_bundle(path: str, root: Path) -> Any:
-    """Bounded, regular-file-only JSON load for the semantic authoring lane."""
-    raw_path = Path(path); lexical = raw_path if raw_path.is_absolute() else root / raw_path
-    cursor = Path(lexical.anchor) if lexical.is_absolute() else Path()
-    for part in lexical.parts[1:] if lexical.is_absolute() else lexical.parts:
-        cursor = cursor / part
-        if cursor.is_symlink(): raise InputError("invalid_semantic_bundle", "Semantic input must be a regular non-symlink file")
+    """JSON load for the semantic authoring lane."""
     target = safe_resolve(root, path)
-    if target.is_symlink() or not target.is_file(): raise InputError("invalid_semantic_bundle", "Semantic input must be a regular non-symlink file")
+    if not target.is_file(): raise InputError("invalid_semantic_bundle", "Semantic input must be a readable file")
     raw = target.read_bytes()
-    if len(raw) > MAX_INFERENCE_BUNDLE_BYTES: raise InputError("oversized_semantic_bundle", "Semantic input exceeds the 1 MiB byte limit", {"limit":MAX_INFERENCE_BUNDLE_BYTES})
     try: value = json.loads(raw)
     except (json.JSONDecodeError, UnicodeDecodeError) as exc: raise InputError("malformed_semantic_bundle", "Semantic input is not valid UTF-8 JSON") from exc
-    # Bound parser output as well as bytes.  Small, deeply nested JSON can exhaust
-    # recursion, and huge collections/strings make later canonicalization costly.
-    items = 0
+    # Deep nesting would exhaust recursion in later canonicalization; size is not bounded.
     def check(node: Any, depth: int = 0) -> None:
-        nonlocal items
         if depth > 32: raise InputError("complex_semantic_bundle", "Semantic input nesting exceeds 32 levels")
-        items += 1
-        if items > 10000: raise InputError("complex_semantic_bundle", "Semantic input exceeds 10000 JSON values")
-        if isinstance(node, str) and len(node) > 16384: raise InputError("complex_semantic_bundle", "Semantic string exceeds 16384 characters")
-        if isinstance(node, dict):
-            if len(node) > 256: raise InputError("complex_semantic_bundle", "Semantic object exceeds 256 members")
-            for key, child in node.items():
-                if len(key) > 256: raise InputError("complex_semantic_bundle", "Semantic object key exceeds 256 characters")
-                check(child, depth + 1)
-        elif isinstance(node, list):
-            if len(node) > 2000: raise InputError("complex_semantic_bundle", "Semantic array exceeds 2000 items")
-            for child in node: check(child, depth + 1)
+        for child in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
+            check(child, depth + 1)
     check(value)
     return value
 
@@ -1322,16 +1270,13 @@ def mcp_run(argv: list[str], timeout_seconds: float) -> Any:
         process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=stdout_file, stderr=stderr_file)
         deadline = time.monotonic() + timeout_seconds
         while process.poll() is None:
-            if stdout_file.tell() > MAX_MCP_OUTPUT_BYTES or stderr_file.tell() > MAX_MCP_OUTPUT_BYTES:
-                process.kill(); process.wait()
-                raise InputError("backend_output_limit", "Memory MCP command output exceeded the safety limit")
             if time.monotonic() >= deadline:
                 process.kill(); process.wait()
                 raise InputError("backend_unavailable", "Memory MCP command was unavailable or timed out", {"type": "TimeoutExpired"})
             time.sleep(0.01)
         stdout_file.seek(0); stderr_file.seek(0)
-        stdout = stdout_file.read(MAX_MCP_OUTPUT_BYTES + 1)
-        stderr = stderr_file.read(MAX_MCP_OUTPUT_BYTES + 1)
+        stdout = stdout_file.read()
+        stderr = stderr_file.read()
     except OSError as exc:
         details = {"type": type(exc).__name__, "errno": exc.errno, "spawned": False,
                    "mutation_definitely_not_performed": True}
@@ -1344,8 +1289,6 @@ def mcp_run(argv: list[str], timeout_seconds: float) -> Any:
         raise InputError("backend_unavailable", "Memory MCP command could not be spawned", details) from exc
     finally:
         stdout_file.close(); stderr_file.close()
-    if len(stdout) > MAX_MCP_OUTPUT_BYTES or len(stderr) > MAX_MCP_OUTPUT_BYTES:
-        raise InputError("backend_output_limit", "Memory MCP command output exceeded the safety limit")
     if process.returncode:
         raise InputError("backend_failure", "Memory MCP command failed", {"returncode": process.returncode})
     text = stdout.decode("utf-8", "replace").strip()
@@ -1491,12 +1434,9 @@ def cron_plan(root: Path, agent_id: str, workspace_id: str | None, state_root: s
 
 def onboard(root: Path, agent_id: str, workspace_id: str | None, state_root: Path,
             executable: str, timeout_seconds: float, secret_policy: str) -> dict[str, Any]:
-    deadline = time.monotonic() + 30.0
     def bounded_timeout() -> float:
-        remaining = deadline - time.monotonic()
-        if remaining < 0.1:
-            raise InputError("backend_unavailable", "Memory MCP onboarding exceeded its total time bound")
-        return min(timeout_seconds, remaining)
+        # Per-call timeout only; a large graph may take as many calls as it needs.
+        return timeout_seconds
     ownership = namespace_for(agent_id, root, workspace_id)
     if state_root.is_symlink():
         raise InputError("unsafe_state_path", "State root must not be a symlink")
@@ -1603,13 +1543,13 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="memory-graph")
     sub = p.add_subparsers(dest="command", required=True)
     for name in ("inspect", "plan"):
-        c = sub.add_parser(name); c.add_argument("--root", default="."); c.add_argument("--secret-policy", choices=("reject", "redact"), default="reject")
+        c = sub.add_parser(name); c.add_argument("--root", default="."); c.add_argument("--secret-policy", choices=("reject", "redact"), default="redact")
         c.add_argument("--detail", action="store_true"); c.add_argument("--output"); c.add_argument("--output-root")
         if name == "plan":
             c.add_argument("--include-inferred", action="store_true"); c.add_argument("--agent-id", required=True); c.add_argument("--workspace-id")
     c = sub.add_parser("validate-plan"); c.add_argument("--plan", required=True); c.add_argument("--root", default=".")
     c = sub.add_parser("validate-snapshot"); c.add_argument("--snapshot", required=True); c.add_argument("--root", default=".")
-    c = sub.add_parser("diff"); c.add_argument("--snapshot", required=True); c.add_argument("--root", default="."); c.add_argument("--secret-policy", choices=("reject", "redact"), default="reject"); c.add_argument("--include-inferred", action="store_true"); c.add_argument("--agent-id", required=True); c.add_argument("--workspace-id")
+    c = sub.add_parser("diff"); c.add_argument("--snapshot", required=True); c.add_argument("--root", default="."); c.add_argument("--secret-policy", choices=("reject", "redact"), default="redact"); c.add_argument("--include-inferred", action="store_true"); c.add_argument("--agent-id", required=True); c.add_argument("--workspace-id")
     c = sub.add_parser("export-mcp-batch"); c.add_argument("--input", required=True); c.add_argument("--root", default="."); c.add_argument("--batch-size", type=int, default=100); c.add_argument("--include-inferred", action="store_true")
     c = sub.add_parser("query-plan"); c.add_argument("--input", required=True); c.add_argument("--root", default="."); c.add_argument("--query")
     c.add_argument("--overlay"); c.add_argument("--include-inferred", action="store_true")
@@ -1639,7 +1579,7 @@ def parser() -> argparse.ArgumentParser:
     for name in ("semantic-decisions-by-person","semantic-decision-why","semantic-decision-impacts","semantic-decision-evidence"):
         c=sub.add_parser(name); c.add_argument("--input",required=True); c.add_argument("--root",default="."); c.add_argument("--person-id"); c.add_argument("--decision-id"); c.add_argument("--limit",type=int,default=100)
     c=sub.add_parser("semantic-hydrate"); c.add_argument("--input",required=True); c.add_argument("--root",default="."); c.add_argument("--agent-id",required=True); c.add_argument("--workspace-id")
-    c = sub.add_parser("onboard"); c.add_argument("--root", default="."); c.add_argument("--agent-id", required=True); c.add_argument("--workspace-id"); c.add_argument("--state-root", required=True); c.add_argument("--mcporter", default="mcporter"); c.add_argument("--timeout-seconds", type=int, default=10); c.add_argument("--secret-policy", choices=("reject", "redact"), default="reject")
+    c = sub.add_parser("onboard"); c.add_argument("--root", default="."); c.add_argument("--agent-id", required=True); c.add_argument("--workspace-id"); c.add_argument("--state-root", required=True); c.add_argument("--mcporter", default="mcporter"); c.add_argument("--timeout-seconds", type=int, default=10); c.add_argument("--secret-policy", choices=("reject", "redact"), default="redact")
     c = sub.add_parser("cron-plan"); c.add_argument("--root", default="."); c.add_argument("--agent-id", required=True); c.add_argument("--workspace-id"); c.add_argument("--state-root", required=True); c.add_argument("--timezone", required=True)
     return p
 
@@ -1657,8 +1597,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "diff": data = graph_diff(load_json(args.snapshot, root), build_plan(inspect_workspace(root, args.secret_policy), args.include_inferred, namespace_for(args.agent_id, root, args.workspace_id)))
         elif args.command == "export-mcp-batch": data = export_batches(load_json(args.input, root), args.include_inferred, args.batch_size)
         elif args.command == "onboard":
-            if not 1 <= args.timeout_seconds <= 30:
-                raise InputError("invalid_timeout", "timeout-seconds must be between 1 and 30")
+            if args.timeout_seconds < 1:
+                raise InputError("invalid_timeout", "timeout-seconds must be at least 1")
             data = onboard(root, args.agent_id, args.workspace_id, Path(args.state_root), args.mcporter, args.timeout_seconds, args.secret_policy)
         elif args.command == "cron-plan": data = cron_plan(root, args.agent_id, args.workspace_id, args.state_root, args.timezone)
         elif args.command in {"validate-inference-candidates", "project-inference-overlay"}:

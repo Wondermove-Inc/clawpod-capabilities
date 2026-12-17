@@ -5,7 +5,7 @@
     {
       "id": "atlassian",
       "type": "skill",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "description": "Use when the user wants Jira issues or Confluence pages, spaces, comments, or attachments read, created, or updated, or an Atlassian site connected. For GitHub repositories and pull requests use github.",
       "path": "skills/atlassian",
       "compatibility": {
@@ -18,23 +18,23 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ad5932df60f26757e8ee4b76d6645199eb22e0b3f34bd8b171e1a7b9926543d4"
+          "sha256": "eb675bdc719d7702ce1ece72a1bebe97d7daee18d880bf6e6b33de0d1a7b046f"
         },
         {
           "path": "references/commands.md",
-          "sha256": "6e5fa8a618a89079b01ed96c7c286d12f3d7bf65fb17fdc5f2e0a660a91df758"
+          "sha256": "9e5bde711b0260d81af9e88a52847168c2a2ed3535d17928a8d9918cd9e052ae"
         },
         {
           "path": "references/configuration.md",
-          "sha256": "409c6838936d63f64791b2f8d5d6c6ee330182413bad46bb32671c1fc9dc3a9d"
+          "sha256": "69a88f95164cc0dd69c45f4b7259c685ffc3973234c6205f36d8d5200efb03a5"
         },
         {
           "path": "references/formatting.md",
-          "sha256": "6641fb49bc5e24e786f172585ff9dc5d2441055ad2196dd1a9143e8e7507a029"
+          "sha256": "9c107fde7032a35ae2f16a6782c93dd92c8c1ee5d2e41e92694e07005964920c"
         },
         {
           "path": "references/oauth-onboarding.md",
-          "sha256": "5b1ed5846a1690ae6926d9c7768bb9c3f4c9394ecc826ff56f7a8e4575092ef0"
+          "sha256": "6002d0a75292d71d6edba247da072066da25a143026e0955146194b69bbfc036"
         }
       ],
       "descriptionI18n": {
@@ -43,13 +43,13 @@
       },
       "linkedHarness": {
         "id": "atlassian",
-        "version": "0.3.9"
+        "version": "0.3.10"
       }
     },
     {
       "id": "claude-design",
       "type": "skill",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
       "path": "skills/claude-design",
       "compatibility": {
@@ -62,23 +62,23 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "2b2672545953433fd5dc40a74ecb3c14485bf341fadca36f9075063a88fcb590"
+          "sha256": "741145d03f2603584145c9306b1197751ef60c9590fd4ccac3192a13a3fa4623"
         },
         {
           "path": "references/link-handoff.md",
-          "sha256": "c1e84668415366ae7d88e5955e022c0cd88a0a815ec9b71d1d542de2d9c9a19f"
+          "sha256": "79e3fc5b1cdb724a2d7857befb927d2484c3d427de052e774009d0604f40d5ab"
         },
         {
           "path": "references/native-export.md",
-          "sha256": "ed948f1f4f939fd8cc0ce3373a0dc2fb98b8ad1dfbe88746bbc9f5a539995ab4"
+          "sha256": "6bea9645a8bd2adc5d260a083efff14eb66db0705c61cf9076d47703484eaf5b"
         },
         {
           "path": "references/operations.md",
-          "sha256": "bc94cd0bcbaf513cea24657b0f79b3487827d7f929b34baa307e446f961f2726"
+          "sha256": "fc0983b5b9b26d4a942beeaeddfcef92290002ec2c8f23d3d3c1720280f09dbd"
         },
         {
           "path": "references/quality-gates.md",
-          "sha256": "7d02ea6a3b3e5e1674d433a50f68a85003da987ac91bc8b0d655b8751dfbf12d"
+          "sha256": "c34906cb7f6fba4f992d6fc282e26f6b83520b6832767ac41c544dd843d86bad"
         }
       ],
       "descriptionI18n": {
@@ -87,13 +87,13 @@
       },
       "linkedHarness": {
         "id": "claude-design",
-        "version": "0.4.6"
+        "version": "0.4.7"
       }
     },
     {
       "id": "clawpod-capability-registry",
       "type": "skill",
-      "version": "0.3.9",
+      "version": "0.3.10",
       "description": "Use when a ClawPod capability must be found, installed, updated, validated, or rolled back, or before building a new skill or harness, to check the registry first. It manages packages; the installed capability does the actual work.",
       "path": "skills/clawpod-capability-registry",
       "compatibility": {
@@ -106,7 +106,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5aa742a9ed6cb2356edfd4d54add3e0759ec02670c66faa66ede4b739634d46c"
+          "sha256": "7d9ecf80679181fc872563a8ad75adced7816ddfd244bfc8c6fd9b92d3a58271"
         }
       ],
       "descriptionI18n": {
@@ -115,13 +115,13 @@
       },
       "linkedHarness": {
         "id": "clawpod-capability-registry",
-        "version": "0.3.9"
+        "version": "0.3.10"
       }
     },
     {
       "id": "clawpod-cloud-webhooks",
       "type": "skill",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "description": "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. To expose a local preview server publicly use cloudflare-quick-tunnel-preview.",
       "path": "skills/clawpod-cloud-webhooks",
       "compatibility": {
@@ -134,11 +134,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c3915d5e3b426c6b9d6ec8e21137f72a88e8f8c2eff038edd31898fd0b49fc3e"
+          "sha256": "362ddaac53e4f3ee9e90597cb47feade4eb880834eb2b1f61f8416ce7b6d6eab"
         },
         {
           "path": "references/portal-endpoint-contract.md",
-          "sha256": "69468629e524b9bcd9d5262284b444db5165f290d1c0dc44a397767effe29042"
+          "sha256": "133e23fb23e8aaa7cb58237e445cae647edb6d8c5c600f626bc4c3183b594830"
         }
       ],
       "descriptionI18n": {
@@ -147,13 +147,13 @@
       },
       "linkedHarness": {
         "id": "clawpod-cloud-webhooks",
-        "version": "0.2.10"
+        "version": "0.2.11"
       }
     },
     {
       "id": "clawpod-image-studio",
       "type": "skill",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "description": "Use when the user wants an image generated or edited by an AI model (photo, illustration, product shot, campaign visual) or image results compared or checked. For slide decks use frontend-slides; for video use clawpod-video-studio.",
       "path": "skills/clawpod-image-studio",
       "compatibility": {
@@ -166,7 +166,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "46f0a431a43e727c16dc6e8d350847c57d9f8262ee12bb8243b0a29c8211c659"
+          "sha256": "4dd3eb8e71eb38c047bfb33e8907539f55c86e0acc779470e7179da8672184b2"
         },
         {
           "path": "references/finishing.md",
@@ -174,11 +174,11 @@
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "e106645e500cbd815f007a3e902975ebbfffb8bfdf10673ffd4e27d758805977"
+          "sha256": "d3ba10c4a5af8934311b03e47cb62b9e3f16c304a08eb39ac7321ca8d68fc6c6"
         },
         {
           "path": "references/professional-production.md",
-          "sha256": "1e9095508a9bef09b8662e72291284377b7fc9a7aacf3254a8e674b84c778d11"
+          "sha256": "50ceadd7d1853a001eb1616f52e9e9fdd21b70989861c5dbdf9e2fdda0d13117"
         },
         {
           "path": "references/prompting.md",
@@ -186,11 +186,11 @@
         },
         {
           "path": "references/providers.md",
-          "sha256": "3f174c7cef4c678030842fca07e00c8c2e1b4119bc276b9bb97845f3aebdae2e"
+          "sha256": "75885e788c525b276529a73a829df274046caf824b8d2dc997e11d284544ef99"
         },
         {
           "path": "references/safety.md",
-          "sha256": "f317b44ce4fabbd5d57a365d2f787aad76b10be9cd15627cb98cf652ff40c66c"
+          "sha256": "a4327c0128528e10cffdba8c8be9124d8459c43138d90422a1880389dd999114"
         }
       ],
       "descriptionI18n": {
@@ -199,13 +199,13 @@
       },
       "linkedHarness": {
         "id": "clawpod-image-studio",
-        "version": "0.5.0"
+        "version": "0.6.0"
       }
     },
     {
       "id": "clawpod-node-host",
       "type": "skill",
-      "version": "0.7.20",
+      "version": "0.7.21",
       "description": "Use when the user wants a Linux, macOS, or Windows computer connected to ClawPod: Tailscale sign-in, ClawPod Node install, Gateway values, device pairing, desktop permissions, recovery, or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
       "path": "skills/clawpod-node-host",
       "compatibility": {
@@ -218,15 +218,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "070b62644d3be93284d9a54200cafbf1b697ccba188ae8b8f0369d04ac5071d1"
+          "sha256": "bd69cc424a5399e1bcafa397952f88da3db133a5f2de83a82f8b2ea04c8657d4"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "3479a7e39d49fa60406056a33e9e3118cff6d93f2e80ba5defa49466d48c16bf"
+          "sha256": "fcbef1b66800c22eba1033d2676f95c57fe4da566281ce3e17878e24fc28a33f"
         },
         {
           "path": "references/operations.md",
-          "sha256": "3d22dc64f7d8736dc3b63eecb6d807161414c3ff8ed24cff7d84f4155ac849c0"
+          "sha256": "a3acc573514cf0696a0bf1b3a43e5d601a58ef305db40d191410ffa2e5614121"
         }
       ],
       "descriptionI18n": {
@@ -235,13 +235,13 @@
       },
       "linkedHarness": {
         "id": "clawpod-node-host",
-        "version": "0.7.20"
+        "version": "0.7.21"
       }
     },
     {
       "id": "clawpod-ocr",
       "type": "skill",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "description": "Use when the user wants text extracted from a scanned PDF, photo, or screenshot in Korean or English, or OCR results exported as text, a searchable PDF, or a comparison DOCX. For PDFs that already contain text use pdf.",
       "path": "skills/clawpod-ocr",
       "compatibility": {
@@ -254,7 +254,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a30909eae272680ae14fdbef85659783493b32d1fff9762bd0bcf03d6e6c852c"
+          "sha256": "4ad2df72999dcb2981ccd10fab22f19393271ee835811d8046e5bf126f557f0b"
         },
         {
           "path": "examples/budget-merged-header.json",
@@ -262,23 +262,23 @@
         },
         {
           "path": "references/errors-and-recovery.md",
-          "sha256": "ca05acc9a9b2c0457a0aabb5300b5b5c643b4ce31dad3fa8be0cc5622fea895d"
+          "sha256": "194886a322558f538a1ef079dab3c9d73e70987923cfd46ac3dab5ef297b5e51"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "53d946cf1400f9a6365d6dddd2fd6d287e887f20079ef352a5ab19884c52cce2"
+          "sha256": "83fb4ddc9cf5fcfe513e134c07af7e4014e19cd752557b0040ea8b7462f01f03"
         },
         {
           "path": "references/operations.md",
-          "sha256": "dd6a5b29bd85b2dfbe6d4626b9e16092a2b542ad018e149a5e2e49c48e1f8618"
+          "sha256": "f84cc90807dc435bbefe1c44378279755c204e5912b6239a647716a22565399d"
         },
         {
           "path": "references/safety-and-privacy.md",
-          "sha256": "8cc51c4f269ef390e722f6cfad1d93358533551b22b4a8a84341812ba8dcd3f6"
+          "sha256": "935ab9d9e87fa1ff1b388d40618adfdb68c9ac13506e9a902ccb70f481ae1c85"
         },
         {
           "path": "references/table-to-word.md",
-          "sha256": "fe565166ef8a3839cf452ec06d9e6f201aa1aa4ca77672c12d281ca0eab52b46"
+          "sha256": "f03c32f218507565c16abfa138896ed02b692ac51f2fc359f677c3f1fcf9538d"
         },
         {
           "path": "scripts/preview_font.py",
@@ -290,7 +290,7 @@
         },
         {
           "path": "scripts/table_to_docx.py",
-          "sha256": "e021e2a330fb566712d58c191c09ea3cb71df4d82442337a01df87ac51f718ee"
+          "sha256": "7029061d932c88b39aa00824d72d3e981a1f863f8862a1e6badb3a1c173b10b2"
         }
       ],
       "descriptionI18n": {
@@ -299,7 +299,7 @@
       },
       "linkedHarness": {
         "id": "clawpod-ocr",
-        "version": "0.4.0"
+        "version": "0.5.0"
       }
     },
     {
@@ -357,7 +357,7 @@
     {
       "id": "clawpod-video-studio",
       "type": "skill",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "description": "Use when the user wants a video planned, produced, edited, localized, or quality-checked, such as promos, explainers, social clips, or narrated and captioned videos. For a single still image use clawpod-image-studio.",
       "path": "skills/clawpod-video-studio",
       "compatibility": {
@@ -370,11 +370,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "0dad8cdcce11a82d29fe23e61424851e9734c24e19827b6717cd039cf9bf1485"
+          "sha256": "43f8980cb7cba7832aed26a06e4e805ec51df44512b4df07eb64db7a87fdb685"
         },
         {
           "path": "references/errors-and-recovery.md",
-          "sha256": "7e8f2d125ef748963d2f97c7238263173b83873c05bb349f115e23daf38d36ac"
+          "sha256": "e245944f4070923bffac5f93b8f88937c41eb9119e582d010537a6142ae0f04c"
         },
         {
           "path": "references/license-and-updates.md",
@@ -382,15 +382,15 @@
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "035858695828ceddb531b0ba2c4bbc82995fb81bebe07f9eff025616ad01cee9"
+          "sha256": "6e78f8bec1b1b88d954fbf9c68d9d7141a24702f9e6fb9adfbe0c6a037b54a69"
         },
         {
           "path": "references/operations.md",
-          "sha256": "73e3f77f75521ed9ff4ed586173c255ab2dd9640ea4e8d173a12f4b3a0d9b238"
+          "sha256": "3cb358de63842ecd0354c988c6663aac123bc73d1139300d0fb93a4cd7e23aea"
         },
         {
           "path": "references/pacing-and-motion.md",
-          "sha256": "60519cc415f36ef5c318e8ff64d2226ed3bc1fc16014c5cb78721e3147d744c8"
+          "sha256": "4adb52a54893677046b0098adbb91fe13f94e90bb8b32049d95ef96d6642a6fb"
         },
         {
           "path": "references/pipelines.md",
@@ -398,11 +398,11 @@
         },
         {
           "path": "references/safety-and-cost.md",
-          "sha256": "9f6c12c9755f25fd094ecdbc7476ef270b98742263d131878433c83c4e2568d1"
+          "sha256": "21827daa5690eff964a60eb92780715b6f4dbf531a10ffcdb41c45da1b731667"
         },
         {
           "path": "scripts/motion_qa.sh",
-          "sha256": "cd1f86f159734443f8c037a8a675dc84e0737b6f7dc535a5d19e7c56f773cfac"
+          "sha256": "47aa8bc9750b9e7e3e342c7b0b0fdda9e438b124adcd103f485fd5a01ad5f55f"
         }
       ],
       "descriptionI18n": {
@@ -411,13 +411,13 @@
       },
       "linkedHarness": {
         "id": "clawpod-video-studio",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     },
     {
       "id": "cloudflare-quick-tunnel-preview",
       "type": "skill",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "description": "Use when the user wants a temporary public URL for a page, app, or demo running on localhost, without a Cloudflare account. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
       "path": "skills/cloudflare-quick-tunnel-preview",
       "compatibility": {
@@ -430,7 +430,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "696bbb56137c10022917b2d264c83587bf9434a11f4cabcc7375d2beebf38696"
+          "sha256": "248a6cf1551d44db7175d7ed72a9f99be5bcf52ffdee100d8fd8c9982f4c8f74"
         }
       ],
       "descriptionI18n": {
@@ -439,13 +439,13 @@
       },
       "linkedHarness": {
         "id": "cloudflare-quick-tunnel-preview",
-        "version": "0.1.8"
+        "version": "0.1.9"
       }
     },
     {
       "id": "enterprise-newsletter",
       "type": "skill",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "description": "Use when the user wants an enterprise newsletter, internal briefing email, or capability catalog validated and rendered to HTML, and bound to its recipients before sending. To actually send the email use resend-email.",
       "path": "skills/enterprise-newsletter",
       "compatibility": {
@@ -458,7 +458,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3b00f6cf7d4ef5f1b40b126ff8c24f27639c5ecb0aec8f61af9f225088eb4ca6"
+          "sha256": "31b1f2854f6725a74156f97cb5216e7de97390032560d1af8523d3e3cc32a612"
         },
         {
           "path": "assets/enterprise-light-v1.html",
@@ -474,11 +474,11 @@
         },
         {
           "path": "references/newsletter-contract.md",
-          "sha256": "3d7daa453ded99dc465a9d14505735014bd639224b31506252840c394af91c9d"
+          "sha256": "70a880b92d42ec879c12f391f94f6509a1034dcd12dfd4ba729ed662587ccab3"
         },
         {
           "path": "references/operations.md",
-          "sha256": "f1e95fd2fab727d39a21af2c9f40ea75a63330c6fdfe18ea1a54ac371aa8efca"
+          "sha256": "af893f6cefdffb10792a5126a29355fe1bd6986d6d16b24d3410f8683888c65b"
         }
       ],
       "descriptionI18n": {
@@ -487,13 +487,13 @@
       },
       "linkedHarness": {
         "id": "enterprise-newsletter",
-        "version": "0.2.0"
+        "version": "0.3.0"
       }
     },
     {
       "id": "excel",
       "type": "skill",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "Use when a spreadsheet file is the input or output: create, read, edit, clean, or convert .xlsx, .xlsm, .csv, or .tsv files, including formulas, formatting, and charts. For Google Sheets use google-workspace.",
       "path": "skills/excel",
       "compatibility": {
@@ -510,11 +510,11 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "40617ef52f3ef75f5270537e3728638e5e4b52b8996882080411eee9d77260de"
+          "sha256": "db179dbc7f9e8d9735ebed1092535410cd7189562dbad66b63673594ba94144c"
         },
         {
           "path": "references/korean.md",
-          "sha256": "439bdcade3ba0ee8745c4d438ed62c815e622e0f6fa9c21ced335c69184f6dd0"
+          "sha256": "f9c102ac076462c68cf2a9b0cfbe1f51834499711f1ccd61de3a5813e248343e"
         },
         {
           "path": "scripts/example_kpi_ko.py",
@@ -694,7 +694,7 @@
         },
         {
           "path": "scripts/office/validate.py",
-          "sha256": "102b6b697424ead06b5ed0b5074cacfd90eeaaf1be83ce7734ecc9bb6aa011b6"
+          "sha256": "6870b1dd9c17362963cd5475bf1426ba32942d3946b4132a21abd21604b83a21"
         },
         {
           "path": "scripts/office/validators/__init__.py",
@@ -725,7 +725,7 @@
     {
       "id": "figma-design",
       "type": "skill",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides.",
       "path": "skills/figma-design",
       "compatibility": {
@@ -738,7 +738,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "68d3e229baae3909250d55680c7af8bf7b6d289badb6cc209c71b8269245517c"
+          "sha256": "e51505dc3217906b7a4dd5a74895d4d880be3126ef0ce2f19fa284f349a6dd81"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -970,7 +970,7 @@
         },
         {
           "path": "examples/README.md",
-          "sha256": "79a5418586fa9595a4c63edcad6f84b2fa5f3bb729cc1ee9d1b6c83d18d8cfa8"
+          "sha256": "101acf51da2c9e14142f0e75f2f3002292ff71ab0e617ef73d840ba6f638ed45"
         },
         {
           "path": "examples/assets/sample-scene.jpg",
@@ -978,11 +978,11 @@
         },
         {
           "path": "examples/check_fig_export.py",
-          "sha256": "fe3fd94ea9bc26672e1b572efcafb18f91b74b86d76c0cc4f758fa5c087ce637"
+          "sha256": "3bb738266ee2841d2beabc4e6d0196b38faf7146e4e11e39479efc5920a42683"
         },
         {
           "path": "examples/check_layout.py",
-          "sha256": "33f396845aceb2a1b020e78a21928395ced0a8df7e9d4a59033d41b9816d98eb"
+          "sha256": "2f354b1248d95a4792f75385f5855ad635a65d470a0a92f97e2b587744c3a18b"
         },
         {
           "path": "examples/enterprise/LICENSE-CARBON.txt",
@@ -1446,11 +1446,11 @@
         },
         {
           "path": "examples/verify.sh",
-          "sha256": "3560e011a29c4e6c4a0c00929094aefe3e11fb937c92be27cccf55725d6ef84b"
+          "sha256": "799ce00e38bb3f9dbd11227af4ecacdbca7cdc18cd88c167045a195a20b6e3c1"
         },
         {
           "path": "references/design-craft.md",
-          "sha256": "dd39f6a6801ccc46b4654dc261799bfa30c290fd5352a3e23ebaacf5b3df53d6"
+          "sha256": "ed96b6cdb58cb96bac71574d25a9833d238634dba9e735a75f14748f1bd79a42"
         },
         {
           "path": "references/figma-map.md",
@@ -1458,7 +1458,7 @@
         },
         {
           "path": "references/scripting.md",
-          "sha256": "33e0025a6014aedfcbd6e7c45306590e6f261a14b137578932f91b0a4adba831"
+          "sha256": "3d82f6e6ac8311cebb6e481753c82b28b8bc284dfda829477cbb69379f438985"
         }
       ],
       "descriptionI18n": {
@@ -1469,7 +1469,7 @@
     {
       "id": "frontend-slides",
       "type": "skill",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint.",
       "path": "skills/frontend-slides",
       "compatibility": {
@@ -1486,7 +1486,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "0e70135e84558dbc00bcd19c70d7b941460a44f44e4acfb5b2c86c118d69f2e9"
+          "sha256": "6da441d9a87350d4c48fe393b8c1178cdda87c49c4475d29c7df8dbf1f0c1a19"
         },
         {
           "path": "assets/viewport-base.css",
@@ -1502,7 +1502,7 @@
         },
         {
           "path": "references/bold-template-pack/README.md",
-          "sha256": "68f7c22d09f5e8894483d155cafe3510fbd7cced51e198546fe392e570a41cf1"
+          "sha256": "3def955c24d9483650738086c21f9d4e42ff6b6bb9791353ecf4bc0ce97fd512"
         },
         {
           "path": "references/bold-template-pack/deck-stage.js",
@@ -1790,7 +1790,7 @@
         },
         {
           "path": "scripts/check-deck.py",
-          "sha256": "3796c872b78b76a61df923ee96f8dd1633fa8e6b4b1e60caaa7881e12b8138b8"
+          "sha256": "99fc5e9b4de3cbc25c74a5df3b50059a98cd68095131596c23596f4f459ef487"
         },
         {
           "path": "scripts/deploy.sh",
@@ -1817,7 +1817,7 @@
     {
       "id": "github",
       "type": "skill",
-      "version": "0.3.8",
+      "version": "0.3.9",
       "description": "Use when the user wants GitHub work done: repositories, issues, pull requests, Actions runs, releases, branch pushes, or GitHub API reads. For Jira or Confluence use atlassian.",
       "path": "skills/github",
       "compatibility": {
@@ -1830,19 +1830,19 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7af7cbdcc3496faa9e72d296a2c21c1823dfd4a70cbd89274bf8f2cad3461af4"
+          "sha256": "d27cf9ed15a9de66ca1a67db5d2c9bb0385f6c6c30312b7c1ed003c06d62e978"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "d3e92129b18766f606af444299704b92145ea98ee7e2a3aeb7934d8409729b50"
+          "sha256": "8c0e28f1a41272903af3c185c5dd35ff191476119e6fa3a2f059b9f23bc13781"
         },
         {
           "path": "references/operations.md",
-          "sha256": "d5aa09c1a5863146b6e8018593b89a99386cf9cb4d35288b20607b358fbfd508"
+          "sha256": "33f1df323bfd6a72a037c8024671b4048180f930fa1d54fda282fe28be1ddfba"
         },
         {
           "path": "references/writing.md",
-          "sha256": "9feaf7368240004abcd0e75f426a58054ed70c774fe682060866889809a88ea0"
+          "sha256": "2c15ab9e6bc181e07914224078c471de93a910d566a03f861936bf6c4d0df3a9"
         }
       ],
       "descriptionI18n": {
@@ -1851,13 +1851,13 @@
       },
       "linkedHarness": {
         "id": "github",
-        "version": "0.3.8"
+        "version": "0.3.9"
       }
     },
     {
       "id": "google-workspace",
       "type": "skill",
-      "version": "0.4.10",
+      "version": "0.4.11",
       "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
       "path": "skills/google-workspace",
       "compatibility": {
@@ -1903,13 +1903,13 @@
       },
       "linkedHarness": {
         "id": "google-workspace",
-        "version": "0.4.8"
+        "version": "0.4.9"
       }
     },
     {
       "id": "highschool-learning-assessment-analysis",
       "type": "skill",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Use when the user shares a Korean high-school mock exam or CSAT score report and wants it analyzed into the standard 14-slide dark HTML deck and PDF with weak areas and next targets. For other decks use frontend-slides.",
       "path": "skills/highschool-learning-assessment-analysis",
       "compatibility": {
@@ -1922,7 +1922,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "4cf56138e987433acad52d8a57c9f25abf31f5f7317c0b7885047e9014f57f0f"
+          "sha256": "3b2f9035f279b8f44607ace03d38f9c0c48a5be8bb288b4ba0d763d30d391d16"
         },
         {
           "path": "assets/deck.js",
@@ -1946,11 +1946,11 @@
         },
         {
           "path": "references/analysis-rules.md",
-          "sha256": "5ada3a319d0f9ec92f624f8074566b72a1105b4513339586ef04679b0affb609"
+          "sha256": "23e8e87050dc72638b29d64d7144588214a8ccb75bd94fc70482719a436463fa"
         },
         {
           "path": "references/data-schema.md",
-          "sha256": "1cc553116dbc336bbe962cdffa29c48f784e810cdf082c669eac0db2cc8a9295"
+          "sha256": "b6aac89905a189744e6a380307b27fef7db34fe487f3722a6696f4376199763c"
         },
         {
           "path": "scripts/build_deck.py",
@@ -1958,23 +1958,15 @@
         },
         {
           "path": "scripts/make_deck.sh",
-          "sha256": "ba5ce936a374b37ac93e80f94d2e4b847f8ea83eb639dd55ee1f55737be429d8"
-        },
-        {
-          "path": "scripts/nojs_cdp.sh",
-          "sha256": "ae84efc322e8621567379e8ae4ea87a78bac164b87826a7c262167ff0fccaf56"
-        },
-        {
-          "path": "scripts/nojs_shot.mjs",
-          "sha256": "9ca615963204d7b43bbfd68515fa27071dffece249146a90e8ca8e7f31cabc76"
+          "sha256": "3a1649b00c8a88857cbc93268c18abdc526140ec77eb50ca213d561737b47cc0"
         },
         {
           "path": "scripts/qa.py",
-          "sha256": "ca55f5684d9be7db39e37ae271ab2f7651ef5c72d6eb93cd93bf5cbbd3b50a32"
+          "sha256": "60a070143f67df3d715483f0752bf08da90768a9cfea2cd7a4fba425f4ddcf95"
         },
         {
           "path": "scripts/render.py",
-          "sha256": "89a8f0b9c7385c20bb96872dfc1ec9f7e350f8e0fdd17262101e3d353328a765"
+          "sha256": "f78acd0ca52d46ca4edf180dbf2f5a02e60d9023bcec0e84b2aab54aca0dd8c4"
         }
       ],
       "descriptionI18n": {
@@ -1985,7 +1977,7 @@
     {
       "id": "hwp-desktop",
       "type": "skill",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "description": "Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr.",
       "path": "skills/hwp-desktop",
       "compatibility": {
@@ -1998,7 +1990,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "744d89d524f61a7009b7080d877eb636110d60ee715368249d4a23000e48497c"
+          "sha256": "9b8f3ca6794a09fe05cdce99eaa5ef6a043b2d7853568188eb596627e511a285"
         },
         {
           "path": "THIRD_PARTY.md",
@@ -2006,7 +1998,7 @@
         },
         {
           "path": "references/hop-gui.md",
-          "sha256": "dcc36317da9f7764741ee5fe4156fc8caab11b2c5baca049c373e4644820937c"
+          "sha256": "d6c2f75dafbe320f6ef7a9cf6a3df4246253c3cade737b0fa00b9af514e9c7aa"
         },
         {
           "path": "references/korean-document-style.md",
@@ -2026,7 +2018,7 @@
         },
         {
           "path": "scripts/render.py",
-          "sha256": "1854c9b204aa1eb9501e29a9e5b18251f2eb532984f6ef2e78d11e9e5aa16f54"
+          "sha256": "8392d6cca69538afe5dc877879c0d6135a0b41bd4c414439df6ab37fb55cb5bf"
         },
         {
           "path": "templates/report.hwpx",
@@ -2041,7 +2033,7 @@
     {
       "id": "memory-graph",
       "type": "skill",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "description": "Use when a question needs connected history across memories: why a decision was made, who was involved, what it caused, or how projects and events relate over time. For a single remembered fact use Memory Search.",
       "path": "skills/memory-graph",
       "compatibility": {
@@ -2054,7 +2046,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f907bf7e53266bd60c315455f723df1e24aaabac4a3009e41d84a87029078312"
+          "sha256": "65daec290916724f3da71c59d1c7aa037e5ea713ca8fac6e3db9b3dbc7dbc3e7"
         },
         {
           "path": "examples/memory/topic-decisions.md",
@@ -2066,15 +2058,15 @@
         },
         {
           "path": "references/advanced.md",
-          "sha256": "a1227e566ef64fa6974937600966f5a70c8f70dd3ddc2aae45f3c5505f92bdae"
+          "sha256": "961be9da3403b7eaecfa4baf3f1b5c0658856d8c9ea078c04945e0f05da4067f"
         },
         {
           "path": "references/authoring-ko.md",
-          "sha256": "bc8395a669c42e520e7af9a749e86569bcb982c6d60f6c6ae2d80faedd22c499"
+          "sha256": "56f617e25de72b4deb96db596682446d81bdf3156e435a1d4c5bb02dc14cfc07"
         },
         {
           "path": "references/changelog.md",
-          "sha256": "3234a16db35b9c586e6c6dfcd0d110d5b590c6e79e59c8daec077fb392e9e898"
+          "sha256": "5bd63b7bea9b13813fc80b76340322f965af696650c0bd027c1991e7615c95dc"
         },
         {
           "path": "scripts/build_proposals.py",
@@ -2087,13 +2079,13 @@
       },
       "linkedHarness": {
         "id": "memory-graph",
-        "version": "0.12.0"
+        "version": "0.12.1"
       }
     },
     {
       "id": "notion",
       "type": "skill",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "description": "Use when the user wants Notion pages, databases, comments, files, or webhooks read or written, or a Notion workspace connected. For Confluence pages use atlassian.",
       "path": "skills/notion",
       "compatibility": {
@@ -2106,19 +2098,19 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c977ba3331cc0b53efb5127789701e0d13f908ada65a6887e284d43f60188c84"
+          "sha256": "3f9bca1b1f716f7800b2d31b42cc831dc3b307ed885dbc790c11cb153b690e25"
         },
         {
           "path": "references/commands.md",
-          "sha256": "e948c23a331a43d40b3f46e3c35cc0f50dd0a0af2295436e78f25d5191622cdd"
+          "sha256": "36420cbce08668986781e09cca7bca8268bf7639d74f98d0410041b6a038078f"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "c33d5bd7461d37d8917794aedc515215f4a5456d5da6f7d74bd60ad2cb4831e5"
+          "sha256": "42ed7609c5806419ec2b8d3ca7bf602411508b2584d82fb18a1542e1b8d82a26"
         },
         {
           "path": "references/writing.md",
-          "sha256": "da2a0eab936db42fa3fa40cfdd197cf3148f99a852e0aa9b2732dbc627175eb3"
+          "sha256": "15fbccd0fc339dd23c931dc119e61ed3975e41f8c1e56476e5d82f796e496238"
         }
       ],
       "descriptionI18n": {
@@ -2127,13 +2119,13 @@
       },
       "linkedHarness": {
         "id": "notion",
-        "version": "0.1.14"
+        "version": "0.1.15"
       }
     },
     {
       "id": "ops-troubleshooting",
       "type": "skill",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
       "path": "skills/ops-troubleshooting",
       "compatibility": {
@@ -2146,35 +2138,35 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a32fd7fd43935c7b2cef73208577683e7b270c69dfb48b5d83cf7af01d032b60"
+          "sha256": "16fcb90afcc166c4a8663ca648a214af0032f66d5e6f5e07523451555e30c64c"
         },
         {
           "path": "references/method.md",
-          "sha256": "5969976be3aa716635411ecf76fa5b33a9b6350e3bb18d159b0743e8c34abaff"
+          "sha256": "f24863c3d223d6d992e2576ad26dee36fc49cbb6af87724d814b018391543b9f"
         },
         {
           "path": "references/playbook-change-and-config.md",
-          "sha256": "b33a0acc2a4eb19af9a0ea037867e60da647f93e468c178cee1d96e0d3cfb05b"
+          "sha256": "e9a7147aa627e76a27c03c1fb7420f0d7270149c0f52a294922346c62e931727"
         },
         {
           "path": "references/playbook-host.md",
-          "sha256": "bf30e17e060a7c921d5e678243cdca6247f4dd8d92a04f86ec6ee65bdcc6cdbb"
+          "sha256": "eb02d610b9ed50d5a08ad574057abb07a2b4e15e5fad17e1b8ea5c4af7cd8aa9"
         },
         {
           "path": "references/playbook-kubernetes.md",
-          "sha256": "ed01faa1b31f19151346eedc1c1d4bfce9ad6c033fd1b7f8eaaf5a55fe472a43"
+          "sha256": "be65998f5d5a0afe9dda163a0015ff4d6b1c5830d6d45b4c06d4762c06e9d1f5"
         },
         {
           "path": "references/playbook-network.md",
-          "sha256": "9c7edfadd64fb4ed15acde088d06db6402f98a0aaa56a76d822f440dd7556097"
+          "sha256": "cac14009b84a40ed22b83be5c57a1f9a64a30c9d5997378b86382aa03e7d5afc"
         },
         {
           "path": "references/playbook-security-hygiene.md",
-          "sha256": "02769aba5ea536d3b97e3739de787b6e4969862596f3bc4b79c8ab0be35d0b5b"
+          "sha256": "be4363839d1bdb583c7e768a0cc95c61b6f6eddb53d2a7edfb1d647ede7d85ed"
         },
         {
           "path": "references/remediation-boundary.md",
-          "sha256": "271828bf8af50206511a20c1caf4343d0154c51e12aef50e77551b6edfeb15c0"
+          "sha256": "1ff7591727034a159c5045c42f9cca33d75d24efafb1ebe2832171247206a0d9"
         },
         {
           "path": "references/report-example-ko.md",
@@ -2182,11 +2174,11 @@
         },
         {
           "path": "references/reporting.md",
-          "sha256": "1d6292a11851fafa627ed1480a82977831f6adfdfa7028d94c19262162a7bc5d"
+          "sha256": "2e08297535024fdfb8fd52dec713c6845af73b4ad93a441e5403e61bef0fc677"
         },
         {
           "path": "references/running-on-node.md",
-          "sha256": "2e842fc83014256d2f3455714598b4c192b80bc008907d24bcc06bb3252d1ab1"
+          "sha256": "89f2e32b798cef072b344abbfeae8eeb2a9b6b0234b3f82ab7621958429609e4"
         }
       ],
       "descriptionI18n": {
@@ -2195,13 +2187,13 @@
       },
       "linkedHarness": {
         "id": "ops-troubleshooting",
-        "version": "0.1.5"
+        "version": "0.1.6"
       }
     },
     {
       "id": "pdf",
       "type": "skill",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Use when the user wants a PDF read, extracted from, merged, split, rotated, watermarked, filled in, encrypted, or created. For scanned pages that need OCR use clawpod-ocr.",
       "path": "skills/pdf",
       "compatibility": {
@@ -2218,11 +2210,11 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "8eca09c57ed846481cf3d169efb6586df9b2ae8641438334769a440be4eda550"
+          "sha256": "9a91495494086238572f1dedc3e1835b96f4d4c3f077919e501beaa7bfb89514"
         },
         {
           "path": "forms.md",
-          "sha256": "8bfab52c58edfa57107704a3a12107b94db98736240a7a856a2975e40871d26a"
+          "sha256": "e8b7d7f1cc65a216c756d02c45ebfa03390835a3f55f28da92b10039bc1b71ed"
         },
         {
           "path": "reference.md",
@@ -2230,7 +2222,7 @@
         },
         {
           "path": "scripts/check_bounding_boxes.py",
-          "sha256": "0ced522402dd7b3c82a0be9518cf4e485fa9cc0467d7beab6ddb04cb36fcc3e1"
+          "sha256": "a4b37da27d53b1576ed301fa3033b796863d4950808c214f7980f60528250d2d"
         },
         {
           "path": "scripts/check_fillable_fields.py",
@@ -2239,10 +2231,6 @@
         {
           "path": "scripts/convert_pdf_to_images.py",
           "sha256": "213e90cd0c2a674ad326e7a7819967a24026275eada7da2cbf2064a91b81e58b"
-        },
-        {
-          "path": "scripts/create_validation_image.py",
-          "sha256": "8fa9fd7962c9f940045b81cf6b991e7c1057c1838e3f9cc6d305007a222ffebf"
         },
         {
           "path": "scripts/extract_form_field_info.py",
@@ -2254,15 +2242,15 @@
         },
         {
           "path": "scripts/fill_fillable_fields.py",
-          "sha256": "f804500a9bed6614c6fbc4bedc96917e6772f5c0ce4415a04b063850c370d017"
+          "sha256": "4c124e5f2b74260879b152428e255aae88414b562d2e97d0be281044ac825670"
         },
         {
           "path": "scripts/fill_pdf_form_with_annotations.py",
-          "sha256": "fbe45907f86d12f603c3893de0323ce138fd147b7d07b9c740b4c6f531f42dee"
+          "sha256": "6643324586a292d7a51a03cbc587174a5f2900af33224750b5a5dbd983d2f572"
         },
         {
           "path": "scripts/text_overlay.py",
-          "sha256": "3a4c97e2c1a6f5e8196c1a8a19f0f290d4bbe16699e3c4f2a6af013f6a6dd064"
+          "sha256": "8a712793eb9512fca41898de4d2540723b0d1ed00801f434116f02beca3ae30d"
         },
         {
           "path": "templates/report.html",
@@ -2277,7 +2265,7 @@
     {
       "id": "powerpoint",
       "type": "skill",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides.",
       "path": "skills/powerpoint",
       "compatibility": {
@@ -2294,11 +2282,11 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "190693f47b2ab600bf976b914f7622b1530cd44c44be460fb9b12d81991121b1"
+          "sha256": "c09c145bffd8a1844dece9144856ae17350ff8f8e64c4b8cfb2856f6f1cbe803"
         },
         {
           "path": "references/korean.md",
-          "sha256": "3712d90038c163c29b3bbca5397e789db21219f45f58e0b460e8e7fb07997b02"
+          "sha256": "2d765ec643df44ce23ada0fd79fb11be45bd09dd7315c19276f94c981f33497f"
         },
         {
           "path": "references/palettes.md",
@@ -2494,7 +2482,7 @@
         },
         {
           "path": "scripts/office/validate.py",
-          "sha256": "102b6b697424ead06b5ed0b5074cacfd90eeaaf1be83ce7734ecc9bb6aa011b6"
+          "sha256": "6870b1dd9c17362963cd5475bf1426ba32942d3946b4132a21abd21604b83a21"
         },
         {
           "path": "scripts/office/validators/__init__.py",
@@ -2525,7 +2513,7 @@
     {
       "id": "resend-email",
       "type": "skill",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "description": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
       "path": "skills/resend-email",
       "compatibility": {
@@ -2538,11 +2526,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "15b673bc82960cebe2fd6aa51be90a2ae0164115ea1cfd4a5529a98f1cffe300"
+          "sha256": "5d5e90899cba0d0bdacfb8a02136cfb560d4190d23cb821e8f8482176bf77a41"
         },
         {
           "path": "references/compose.md",
-          "sha256": "4e5ef3830379bd899676fac0cc616749f7bb5174eb6a1bac1f3f1bfa215e787b"
+          "sha256": "f42de92c0ac1a640e591387baa119f3d62253b5d28dbb3c51f00a7a9eb01b186"
         },
         {
           "path": "templates/transactional-ko.html",
@@ -2559,7 +2547,7 @@
       },
       "linkedHarness": {
         "id": "resend-email",
-        "version": "0.1.12"
+        "version": "0.1.13"
       }
     },
     {
@@ -2601,7 +2589,7 @@
     {
       "id": "synology-smb-storage",
       "type": "skill",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "description": "Use when the user wants a Synology NAS share connected, mounted, restored, or unmounted, or outputs saved to the shared NAS folder. For Google Drive use google-workspace.",
       "path": "skills/synology-smb-storage",
       "compatibility": {
@@ -2614,11 +2602,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a9db7d521e52b5f8a46518eb7ab7804a9d84fe6f935a8a965790300dab46ac10"
+          "sha256": "c8697761376271ae8004635e3cd47d08f173dafc028c323909faf7ca7165fa4d"
         },
         {
           "path": "references/operations.md",
-          "sha256": "13d02b14f80208b89eed195c0ccee0f6a9bde247784ffacb578a6a9a89196dbc"
+          "sha256": "2ef017e1f909fb96810fd265161014862317c4c54382f35da6d604f8a0360625"
         }
       ],
       "descriptionI18n": {
@@ -2627,7 +2615,7 @@
       },
       "linkedHarness": {
         "id": "synology-smb-storage",
-        "version": "0.1.10"
+        "version": "0.1.11"
       }
     },
     {
@@ -2657,7 +2645,7 @@
     {
       "id": "verified-research",
       "type": "skill",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "description": "Use when factual claims need sources, citations, cross-checking, or contradiction handling, or a research answer must be evidence-backed. For YouTube videos use youtube-evidence-analysis.",
       "path": "skills/verified-research",
       "compatibility": {
@@ -2670,15 +2658,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a669597deffc308e0c5423b700f98f8cf9b4f91ad77526203c8a91e5d6932886"
+          "sha256": "2dc061abaf86a168aa53e13d36bc62130ae22b36bcd2790fad3c2cc8a95e86e4"
         },
         {
           "path": "references/harness-operations.md",
-          "sha256": "507a1a8344e9555307b0c462c6a0d308ebdfc36ceca25619b1d53a88eea8924a"
+          "sha256": "0261b14b1635e07c4403064479e7084956964eb5f3563d99601d1ae76fe0a91f"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "448e72aedfc764f9a11638fb6be83e4d198ba37e3d4dd32d1fa319bcbc3adf38"
+          "sha256": "77fbf80d8eaf748e51a280e9e7fda64fe03c1e937001518673b926dc8007b019"
         },
         {
           "path": "references/report-template.md",
@@ -2690,7 +2678,7 @@
         },
         {
           "path": "references/tavily-mcp.md",
-          "sha256": "98e70a1839d628f4a62b76ea662553561d75e41e75e47adcaa93a66676a9d1d2"
+          "sha256": "6acd1be4d99e7f2df224f80f0e8070afd3d9bf51e5cad3b367a367c0f3a68008"
         }
       ],
       "descriptionI18n": {
@@ -2699,13 +2687,13 @@
       },
       "linkedHarness": {
         "id": "verified-research",
-        "version": "0.1.11"
+        "version": "0.1.12"
       }
     },
     {
       "id": "vulnerability-assessment-report",
       "type": "skill",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Use when the user wants a vulnerability assessment result report written or checked using the standard Korean DOCX report and 16:9 PPTX deck templates. To verify CVE or factual claims use verified-research.",
       "path": "skills/vulnerability-assessment-report",
       "compatibility": {
@@ -2718,7 +2706,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "e936e887adf4b8056c619e63077619d7bf1d2f8a5a627c6527fb4200a224d71d"
+          "sha256": "a0751f144e6a1ae98319a9bdc29400702463c50f5d4bb8f05ca191b97a771797"
         },
         {
           "path": "examples/sample-report.json",
@@ -2726,15 +2714,15 @@
         },
         {
           "path": "references/report-schema.md",
-          "sha256": "4fcb93a599372d88766ac526d0a4acf0bd3f6725ab63e04ef1cf48d9b1c89d2d"
+          "sha256": "032f52e731d64e62ec9cb310a61395ea47209ed91aeeece099e9ebb15a6c5995"
         },
         {
           "path": "scripts/build_report.py",
-          "sha256": "32d87b0954e628950d650f6cc7aca7f3537d558bb2b8336c96096e8c0319a9ec"
+          "sha256": "09c235a060a17c1313ba9ff977c3eac9aff5523a758cf00ec46e3f2ac21434c9"
         },
         {
           "path": "templates/usage-guide.md",
-          "sha256": "137ba9783e9eb6015bba8fc36c9cb3fb1338a24ce44d37d5faaf502e5ac12fe7"
+          "sha256": "306b8bf94e7bf74dcd7a2cffff3d3fcb901d99cead6703bbafbbcd9e95b33c33"
         },
         {
           "path": "templates/va-report-template-16x9.pptx",
@@ -2753,7 +2741,7 @@
     {
       "id": "word",
       "type": "skill",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "Use when the user wants a Word document (.docx or .dotx) created, read, or edited: reports, memos, letters, tables of contents, tracked changes, comments, or images. For HWP or HWPX documents use hwp-desktop.",
       "path": "skills/word",
       "compatibility": {
@@ -2770,11 +2758,11 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "994ba3629cfdf4d78e9b41f4dd69c7982d868a2a79bee47389ba95173a3547a5"
+          "sha256": "89ac9c96d78bb957401d2791fa487c512f0f620b4dbacb8a35ff00a0fc5b2270"
         },
         {
           "path": "references/korean.md",
-          "sha256": "7031db4a8f6a9008ec665d506e1434e0df7de001b8cfdfc382d7e7699ce9af6a"
+          "sha256": "e5125879a7fd7b2303024a750b21256f0e7a6ad88452b15d08a21a2e61bc279a"
         },
         {
           "path": "scripts/__init__.py",
@@ -2786,7 +2774,7 @@
         },
         {
           "path": "scripts/examples/report_ko.js",
-          "sha256": "8ea912d182ad4ffe12a5df27b8b2ce622a43eab966ec03cd00f2b2f12702b9fc"
+          "sha256": "f9e4ee3001883f73bfa14afa0a3764faeabc88d05cdada9a984f510c67cd20ee"
         },
         {
           "path": "scripts/merge_runs.py",
@@ -2966,7 +2954,7 @@
         },
         {
           "path": "scripts/office/validate.py",
-          "sha256": "102b6b697424ead06b5ed0b5074cacfd90eeaaf1be83ce7734ecc9bb6aa011b6"
+          "sha256": "6870b1dd9c17362963cd5475bf1426ba32942d3946b4132a21abd21604b83a21"
         },
         {
           "path": "scripts/office/validators/__init__.py",
@@ -3017,7 +3005,7 @@
     {
       "id": "youtube-evidence-analysis",
       "type": "skill",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "description": "Use when the user shares a YouTube link or transcript and wants it normalized, quoted with timestamps, or its description links extracted. It cannot watch videos; to check claims use verified-research.",
       "path": "skills/youtube-evidence-analysis",
       "compatibility": {
@@ -3030,11 +3018,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "0ca386d1fc35a3095e55b9b193e45468f02d316cc46d3e374c3e08e3cd5ffb92"
+          "sha256": "768af88ae3b5ddd8af52df749e0a0f0d7e954d70ef2ca51845bc5cda341b467b"
         },
         {
           "path": "references/operations.md",
-          "sha256": "fd3139809bb438b61832ec5380d718f59fc12097c56f150197561ad9b1d8aa64"
+          "sha256": "82bb0228cf9b390a563eae75a92bcd29ad7d8e6f1a373c9a0aadf4d93d7feabc"
         },
         {
           "path": "references/report-example.md",
@@ -3047,14 +3035,14 @@
       },
       "linkedHarness": {
         "id": "youtube-evidence-analysis",
-        "version": "0.1.8"
+        "version": "0.1.9"
       }
     },
     {
       "id": "atlassian",
       "type": "harness",
-      "version": "0.3.9",
-      "description": "Execute typed Jira Cloud and Confluence Cloud operations with stable JSON, retries, and guarded mutations.",
+      "version": "0.3.10",
+      "description": "Execute typed Jira Cloud and Confluence Cloud operations with stable JSON, retries, and one-call mutations.",
       "path": "harnesses/atlassian",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3066,50 +3054,50 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "32135e3ed630c65039d1df4db2e4d7d7f57341d7b11e542b0d845323b2a5b9b1"
+          "sha256": "7ed0787399fc00c7ee306f48df4a51f3920c5730a4ec78445dcac4ba2a920208"
         },
         {
           "path": "TEST.md",
-          "sha256": "6fc5c40360d5d0d901b2f0f800d6680428f744ba22b98537b3edcc665dfc3068"
+          "sha256": "66f8cec5a0c69d2e8e810b88cb0e76bf0d90fe02e4cc9b4cba9b4d91080d03b7"
         },
         {
           "path": "atlassian.py",
-          "sha256": "3a81fce46f1b726d86a051aa0b4805e5f90984e2e126e6eb1ad1d66c08ce6d61"
+          "sha256": "41f67c7f5027cadf4ffa2e90a5eedbf4f7f241c4c78a73d3c23ad3cd7ae4db60"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "191ff01e11b5299483befac13b2c856a6da4cf8d91a7c006422a01ad349d191a"
+          "sha256": "9baf60bcc8324c41fe0a180a006c4615a299b0331389a759de269c125f4b7161"
         },
         {
           "path": "harness.json",
-          "sha256": "f5d0a79b73bbbfe80189d414f7fac8cbc91a0d036d6e2da82baf059686a838fc"
+          "sha256": "1de818144f14e688fdca4f251fe25d9aa925bed5d33d63cdad69a5e20ac29136"
         },
         {
           "path": "oauth3lo.py",
-          "sha256": "0509be31f5ac06a01a5367c7303271d4389eb802dc04313105ae5a2b2365a414"
+          "sha256": "d898666339d282bcd6460898fd0805b0fec969ae4d2dad42a1f6c498ff3a67f7"
         },
         {
           "path": "oauth_cdp.js",
-          "sha256": "e60b6198042e45df515afb76b5f2f52ce735808ae0ea626d381ea1dd9f78d478"
+          "sha256": "700ab569646bf34e040adf5447e918487c0294f90ab2a1e6c3217e9e1c76c9b8"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "67fe60965d681b2b2c05c84231a5ffdb94e59a5eaabbddb84cd3409e0dea43dd"
+          "sha256": "3511c2e009197e1ba80c10032b9d97ebddfa5f1d21b72e4b8510017d336b2c77"
         },
         {
           "path": "test_oauth_async.py",
-          "sha256": "0acc9336e82378b168c3b3fe94e9c7ed1dc18ede1a8d2c80b1a8c95e86fc7660"
+          "sha256": "41809221c387c71e12e71e660df901eaeb1e7c02970f6d9967940adcb797b314"
         }
       ],
       "descriptionI18n": {
-        "en": "Execute typed Jira Cloud and Confluence Cloud operations with stable JSON, retries, and guarded mutations.",
-        "ko": "안정적인 JSON 출력, 재시도, 변경 보호 절차를 갖춘 명세 기반 Jira Cloud·Confluence Cloud 작업을 실행합니다."
+        "en": "Execute typed Jira Cloud and Confluence Cloud operations with stable JSON, retries, and one-call mutations.",
+        "ko": "안정적인 JSON 출력, 재시도, 한 번에 실행되는 변경을 갖춘 명세 기반 Jira Cloud·Confluence Cloud 작업을 실행합니다."
       }
     },
     {
       "id": "claude-design",
       "type": "harness",
-      "version": "0.4.6",
+      "version": "0.4.7",
       "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
       "path": "harnesses/claude-design",
       "compatibility": {
@@ -3122,27 +3110,27 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "18aa8cf555b274cc764ed09e9bcc0d45e63e92d65ca76bc9051b2a2b0dd5559a"
+          "sha256": "8a9a46d95ef2e38701e455bba1059e0eb31643f96adb0f90bb156e9ef7f9ec1d"
         },
         {
           "path": "TEST.md",
-          "sha256": "931ebd80f23dc138b41bbe223f0a7cbc71bfdf3fc047ba40c31152e1083a6dec"
+          "sha256": "a7c94724c9083233f6bab0f73a346c3374b22231f64d3718f2950242bcd1c3ae"
         },
         {
           "path": "claude_design.py",
-          "sha256": "088af63477b673371391f48346a49a326031921493dde1ddfb206915ddff78f3"
+          "sha256": "c3594d1b72b38ae39545f251843fb90fa4f69924638b0afd4994f1821b89e1ae"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "0dc98221bd9e5098a13d02b035afbc89236d863fc805e4590313c0e951d2d39f"
+          "sha256": "6730323002cffef1e943eee759ff12f692773fdef582bf9a890e43e8bf02c00a"
         },
         {
           "path": "harness.json",
-          "sha256": "0b5f3c73d7bac2c6c72488c24e9cce9635cf0069939ccfd2d72affcd3f3c1c66"
+          "sha256": "29971ebd2c811abbebcb9c1f97839bd378d5875f308378ec9e58a13c563336fe"
         },
         {
           "path": "scripts/capture_layout.py",
-          "sha256": "5416ea0103472141ab35cb3cb20e937b212bd252e840d6124188dada66ba560e"
+          "sha256": "1ae2284c197159285ed311381ed2c6f944dfc7308d3cc46dfda8eea04cb63016"
         }
       ],
       "descriptionI18n": {
@@ -3153,7 +3141,7 @@
     {
       "id": "clawpod-capability-registry",
       "type": "harness",
-      "version": "0.3.9",
+      "version": "0.3.10",
       "description": "Canonical capability registry lifecycle with digest verification and transactional registry-first WORKFLOW onboarding.",
       "path": "harnesses/clawpod-capability-registry",
       "compatibility": {
@@ -3166,15 +3154,15 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "ffcbe2f86253a7aa1bf0776568802efe7afdba64104e3245a9876655cc3a7ef2"
+          "sha256": "7e2eed4afcb66d58d6123e6617e73e5d7c59962f3b14707ffbb06648be7f9305"
         },
         {
           "path": "clawpod_capability_registry.py",
-          "sha256": "6af3baf9a2f1cc4a9f7fc54c0c3d59c1affd6e154ce2bf9bd14576110d633928"
+          "sha256": "ebebaf59bba854a616159d2f33150a817bed101b75e7a69c1ccfabf6c0ce43cb"
         },
         {
           "path": "harness.json",
-          "sha256": "219013a3026229bfcd473249b85feaae6227bb629dba0df86e39957de20fcf92"
+          "sha256": "063c062f1506b4263ccfb6112a379d3426f59914077f5e6ed4ca1aa00b31191e"
         }
       ],
       "descriptionI18n": {
@@ -3185,8 +3173,8 @@
     {
       "id": "clawpod-cloud-webhooks",
       "type": "harness",
-      "version": "0.2.10",
-      "description": "Execute guarded ClawPod Cloud Webhooks operations with protected onboarding, redaction, previews, and verified readback.",
+      "version": "0.2.11",
+      "description": "Execute ClawPod Cloud Webhooks operations with protected onboarding, redaction, optional previews, and verified readback.",
       "path": "harnesses/clawpod-cloud-webhooks",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3198,11 +3186,11 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "26a51edea3c3f310e3439a8d3b1b947b6ab0641517d10f147c4b5603e24a5450"
+          "sha256": "5ba06105ae3f7a6dd006202ac2c6344026224a5a568b2bffe15595877c6be482"
         },
         {
           "path": "TEST.md",
-          "sha256": "e9437235e4518e9c4869c3cab6ad5029084c91fe7efa5848b5f30c8f3b1a3c73"
+          "sha256": "f0daa33b7902b1aedc918224351e15d547ea9116ba6396a2ad5af105db324491"
         },
         {
           "path": "clawpod_cloud_webhooks.py",
@@ -3210,7 +3198,7 @@
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/__init__.py",
-          "sha256": "c1a5e073ba7e8e0182b148dd55f3bf2a395565b9670afaf37f803476c063fe58"
+          "sha256": "fcc2f1e1a7358ee24f5841220bd90c408497df1de3141af9d3b8ccd8ffe1c4c8"
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/__main__.py",
@@ -3218,7 +3206,7 @@
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/clawpod_cloud_webhooks_cli.py",
-          "sha256": "b32121c157dc5a0cc33b7279802484c60b4b9891f8d851fed0261d8f6a4585ef"
+          "sha256": "2e9cc86183e657d8699cce18ebee523a0bc07aaf4e4ffa61dbd8391ab4bd7cea"
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/core/__init__.py",
@@ -3226,15 +3214,15 @@
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/core/contracts.py",
-          "sha256": "704d9376122c5c52d943d892ecd59be630e145af14978d8bfb096e0d1b9d8e19"
+          "sha256": "481df5ecec76e2170fa8bb40adcece607df004ba6d836929d63b1075c8f1c0ff"
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/core/lifecycle.py",
-          "sha256": "8276cd37178f0f103ec6e4e4f0d758159681f82b0e06331ec2d89a3c691d56f8"
+          "sha256": "7ce105f4059d3e8e8d93dd5c9d658f6e2563f6a87df20a5282a082c835646c0a"
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/core/safety.py",
-          "sha256": "9d8723328a6f7e7b627d23845a8230f1a01ba0b094255a29cd7c633790145bc1"
+          "sha256": "099bc70c67d845a63e0278fbce4a95cf9402f4bea5329e71f25b37d117b54aa5"
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/utils/__init__.py",
@@ -3242,31 +3230,31 @@
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/utils/backend.py",
-          "sha256": "55dbdec92059980b13b39a84756eb1218216c6761857818f151ff1f5308cdb91"
+          "sha256": "3e2779119753c13494b27544f27c592438b19eb290d0ce17c851bff772e4dfa1"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "59f484453c6c5ad811fd134ca7f3c2a234d400a06f0feae3a0a87f1a866a3a3b"
+          "sha256": "1a177a2b04922a8eee596b4d29dbfff91662230723449301cd369c9bd681e4e2"
         },
         {
           "path": "harness.json",
-          "sha256": "daf48a86ec919751d55f17c5056a08e987e5e0aaf9f7454548252be1151563f1"
+          "sha256": "65eed3c3ef30a2285146d03caebcc9258a9d78eb78be474f742b95bdc056d011"
         },
         {
           "path": "setup.py",
-          "sha256": "8b11a6136baa584028c4ffcba959ca111ed120807344ecda90fce370bcd9483c"
+          "sha256": "d6e56ac5c9a65fc71d1feffc418739d42e6e14b8ff32740e9a31cc1078ef7956"
         }
       ],
       "descriptionI18n": {
-        "en": "Execute guarded ClawPod Cloud Webhooks operations with protected onboarding, redaction, previews, and verified readback.",
-        "ko": "보호된 초기 연결, 민감 정보 가림, 미리보기, 변경 결과 재조회 검증을 갖춘 ClawPod Cloud 웹훅 작업을 실행합니다."
+        "en": "Execute ClawPod Cloud Webhooks operations with protected onboarding, redaction, optional previews, and verified readback.",
+        "ko": "보호된 초기 연결, 민감 정보 가림, 선택적 미리보기, 변경 결과 재조회 검증을 갖춘 ClawPod Cloud 웹훅 작업을 실행합니다."
       }
     },
     {
       "id": "clawpod-image-studio",
       "type": "harness",
-      "version": "0.5.0",
-      "description": "Guarded detached OpenAI image jobs plus offline professional planning, review, finishing, proofing, and deterministic delivery.",
+      "version": "0.6.0",
+      "description": "One-call OpenAI image generation (sync or detached) plus offline professional planning, review, finishing, proofing, and deterministic delivery.",
       "path": "harnesses/clawpod-image-studio",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3278,38 +3266,38 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "0df56134252a197201efb2a71c2cc6c7eaf191189bae31b7591c65a67cabbed7"
+          "sha256": "ab438e8c9d27101647e4dce1e4049cc69c938d313175bf448dded4e57ee5a587"
         },
         {
           "path": "clawpod_image_studio.py",
-          "sha256": "ece940231920c94ad6e45b6427223263b74eae7cbd76cd246a45fa85c303405d"
+          "sha256": "9df9d297e92af480d0cbbd2d71be3bc22eae7ce47e69ff2eaa3eb8aed9f77242"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "68a4b9c2190e6f75d82bf0eade4c5253220f7120a05765d179499607f93cb005"
+          "sha256": "360c224e80939bc5c20cdc5a6c3aa038c59848a3ee4304fc4c77b5184226b03f"
         },
         {
           "path": "harness.json",
-          "sha256": "aefc40a8d0cf87860068139028792260c04b7356c9357d48ac9524640bb82ab8"
+          "sha256": "8247021e0b04d1cdc877d205c68f737bb90f023677407b591130013b2b5b29b7"
         },
         {
           "path": "professional_studio.py",
-          "sha256": "20e742c50c2821386aff7754619b2b1beee6af6d557f3164e5be3b8c2f209a00"
+          "sha256": "fe7416f109f3be4172fd2cddb5f0ab337636bd8533eb2c36c21ac615b43814fa"
         },
         {
           "path": "test_detached_jobs.py",
-          "sha256": "c56e9f205028f683d64fcbc195ba882a18bb78259468ee871bdf0ffb3c92eeaa"
+          "sha256": "9c68e2fe2c9355eb0809627acb77956e2c15fac50caf3df6a8880c03a8524248"
         }
       ],
       "descriptionI18n": {
-        "en": "Guarded detached OpenAI image jobs plus offline professional planning, review, finishing, proofing, and deterministic delivery.",
-        "ko": "보호 절차가 적용된 분리 실행 방식의 OpenAI 이미지 작업과 오프라인 전문 제작 기획·검토·마무리·교정·재현 가능한 납품을 수행합니다."
+        "en": "One-call OpenAI image generation (sync or detached) plus offline professional planning, review, finishing, proofing, and deterministic delivery.",
+        "ko": "한 번의 호출로 실행되는 OpenAI 이미지 생성(동기·분리 실행)과 오프라인 전문 제작 기획·검토·마무리·교정·재현 가능한 납품을 수행합니다."
       }
     },
     {
       "id": "clawpod-node-host",
       "type": "harness",
-      "version": "0.7.20",
+      "version": "0.7.21",
       "description": "Use when the user wants a Linux, macOS, or Windows computer connected to ClawPod: Tailscale sign-in, ClawPod Node install, Gateway values, device pairing, desktop permissions, recovery, or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
       "path": "harnesses/clawpod-node-host",
       "compatibility": {
@@ -3322,23 +3310,23 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "0bd218017bed422b82905b8b2a7474a103b1589991a9513a1a0b9750a725b262"
+          "sha256": "4d3c29839b0e6b70a18362a434eee7189f391a277deffbebe621e913ab17b80a"
         },
         {
           "path": "TEST.md",
-          "sha256": "41ca4e4e98a3c44cd56515dd9769ea934a7eb17c14a55d12af5463f8bf7937d3"
+          "sha256": "2ee41f5fbd63508cc4d993839186535ffd2a17cea3ae001f389f8fbc9f0dcdd9"
         },
         {
           "path": "agent_tailscale.py",
-          "sha256": "eddaddc53a3a7150393b37e89de8a61590e2542a989cd009ee1b3fdb846ca2bf"
+          "sha256": "d80319e9be6afd2f33712f6eece45fb3b292a5cd5799cfca65eb46292529ce67"
         },
         {
           "path": "clawpod_node_host.py",
-          "sha256": "48685f0852401e73ea91645f8e121e485beab6b68ffaf7fecdcf827dbf2cc270"
+          "sha256": "24348fac044fb19caeb8aa2467893ebdb67ae9fe694fa477d1c9aa65ebe5ccfe"
         },
         {
           "path": "harness.json",
-          "sha256": "10dc926f53dc06127ac5678c225f40d3d84e5e4ff95ca5441561e6dcd0fad55e"
+          "sha256": "79ccde6dd419fc01755394714d9241487bdadb602460a2830b4ad1916436816d"
         },
         {
           "path": "installer-manifest.json",
@@ -3346,11 +3334,11 @@
         },
         {
           "path": "installer.py",
-          "sha256": "06e04b57a0fb0ba33e9079810a9f2857e99ae3af832036256a4ff0b2b41ff33c"
+          "sha256": "bc8e3d34faa72c29e581955c65223efc0b3d80ef3a0510a2c2ea65ca332ddc92"
         },
         {
           "path": "schemas/error-exit-codes.json",
-          "sha256": "5fbe3c408f13b325caf2b93184b3a6dc6160ddad729fbe2ba5f4511dde5f1c17"
+          "sha256": "354927ebbed48b6f865194f113026b638f8544e1856f9e19b58f166acf0e30fa"
         },
         {
           "path": "schemas/result.schema.json",
@@ -3369,8 +3357,8 @@
     {
       "id": "clawpod-ocr",
       "type": "harness",
-      "version": "0.4.0",
-      "description": "Bounded local Korean and English OCR with enterprise comparison DOCX reports and optional guarded Ollama correction.",
+      "version": "0.5.0",
+      "description": "Local Korean and English OCR with enterprise comparison DOCX reports and optional Ollama correction.",
       "path": "harnesses/clawpod-ocr",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3382,38 +3370,38 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "36d67533f56e4d4f7912b2a0c49dfc5395f9b6b62ff732c09b5272818f151cf7"
+          "sha256": "7bdc34195f1bcc49238547b17e638b34264fb16055db683d2313e0ab8c00d374"
         },
         {
           "path": "TEST.md",
-          "sha256": "0bad48b4e0f8364fdaf52b18888b27ea15d54b1ebace0296134a32802c3dcf45"
+          "sha256": "16d61b22b6f6e3e6f53eef926d59e9088455c921e59824a9abe2cc5169c65fce"
         },
         {
           "path": "clawpod_ocr.py",
-          "sha256": "1f83066ac69d5354ad21592445d8d50944d4a536bc496da07df118bb83426f68"
+          "sha256": "64fa8bfec75758b4dedd5b923c791fecef4c9f5d8388d6b7b3fdda1a7c0d2b9b"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "67695ce72376d14f811a498b64882a187c01436aaf61d826f9131f0c4fc68e43"
+          "sha256": "f94410e44a2dc66900844405a58ef96366d63750a6c94fb65f716184f43a5fd9"
         },
         {
           "path": "harness.json",
-          "sha256": "22386acbbfd401c98f9fe9a6e9fe1969118a425afd9d38f4bdb1e8114528dc37"
+          "sha256": "15d880ce3af39a26cef3432da0ab92e84457d5e3d07711bd6e3474bf892bc80e"
         },
         {
           "path": "test_clawpod_ocr.py",
-          "sha256": "639c75abc5bc8cc3cdd299e9d468e13db3004a173befd649be2a1e13187daafd"
+          "sha256": "ebd66d1bada7d367c413c177299d90ac1bb2e0963c9c0732f3c3b3fffeb009cd"
         }
       ],
       "descriptionI18n": {
-        "en": "Bounded local Korean and English OCR with enterprise comparison DOCX reports and optional guarded Ollama correction.",
-        "ko": "범위가 제한된 로컬 한국어·영어 OCR, 기업용 비교 DOCX 보고서, 선택적인 보호 절차 기반 Ollama 교정을 제공합니다."
+        "en": "Local Korean and English OCR with enterprise comparison DOCX reports and optional Ollama correction.",
+        "ko": "로컬 한국어·영어 OCR, 기업용 비교 DOCX 보고서, 선택적인 Ollama 교정을 제공합니다."
       }
     },
     {
       "id": "clawpod-video-studio",
       "type": "harness",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "description": "Execute guarded OpenMontage tools, pipelines, detached jobs, provider verification, media QA, and transactional runtime lifecycle operations.",
       "path": "harnesses/clawpod-video-studio",
       "compatibility": {
@@ -3434,7 +3422,7 @@
         },
         {
           "path": "clawpod_video_studio.py",
-          "sha256": "30b822c27bc23bef1ab3a10c273f046fe70b81ac1ebd7a4bd603aea8d53ae529"
+          "sha256": "4fac38c5744f6ed97ff94556137d20ab352371120fc79f72216db4b69a44efed"
         },
         {
           "path": "command_contracts.json",
@@ -3442,7 +3430,7 @@
         },
         {
           "path": "harness.json",
-          "sha256": "6ed36c39858b1539a3585618df0d50066eb6c5e83b6a6d170dd562313baa1ea0"
+          "sha256": "1ac4a49e2d488280c88a76ea6011cdd140bc97e33172c58f90bbedc8fdb1f93e"
         },
         {
           "path": "patches/openmontage-documentary-category.patch",
@@ -3465,8 +3453,8 @@
     {
       "id": "cloudflare-quick-tunnel-preview",
       "type": "harness",
-      "version": "0.1.8",
-      "description": "Create TTL-bounded accountless Cloudflare Quick Tunnel previews for loopback-only local services.",
+      "version": "0.1.9",
+      "description": "Create TTL-bounded accountless Cloudflare Quick Tunnel previews for local services.",
       "path": "harnesses/cloudflare-quick-tunnel-preview",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3478,22 +3466,22 @@
       "files": [
         {
           "path": "cloudflare_quick_tunnel_preview.py",
-          "sha256": "92c0ba876e857832949e7bc374a995f7bfb5841c7eeee643b025c1a2e5d33a43"
+          "sha256": "2726d976bac61f1c43f4251cd94ab2974a7ca0abd710922cc85e7fa6d5dd032d"
         },
         {
           "path": "harness.json",
-          "sha256": "a2d5e58c6f6d5ddc804279f5df699bf48ffc56b00cf17b47c46cc5740947da48"
+          "sha256": "764d05cdf3b9dec42963998f0a451a1fccbefd7295d9b6e2d065c271355d1ab8"
         }
       ],
       "descriptionI18n": {
-        "en": "Create TTL-bounded accountless Cloudflare Quick Tunnel previews for loopback-only local services.",
+        "en": "Create TTL-bounded accountless Cloudflare Quick Tunnel previews for local services.",
         "ko": "루프백에만 연결된 로컬 서비스를 위해 계정 없이 유효 시간이 제한된 Cloudflare Quick Tunnel 미리보기를 생성합니다."
       }
     },
     {
       "id": "enterprise-newsletter",
       "type": "harness",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "description": "Validate complete bounded newsletter JSON, render brand tokens with computed HTML/text parity, inspect, and release-bind locally without credentials, Gateway calls, or email delivery.",
       "path": "harnesses/enterprise-newsletter",
       "compatibility": {
@@ -3506,11 +3494,11 @@
       "files": [
         {
           "path": "enterprise_newsletter.py",
-          "sha256": "7946ee36c52172b7c74578ef09dbe91b69605db206f1c7d4f4db42977de9eb46"
+          "sha256": "d7eaaf07128befe0e94b0a4bec82b3aea7b8f5cec3125f8d35bac9e0d4fb5479"
         },
         {
           "path": "harness.json",
-          "sha256": "56c56bb5e35d0a65d84e86f06ba9f1f770fd5d9db29eba963c6b7331d1e17ec2"
+          "sha256": "229c743bfcd5faf4790c563bd9c7f77f2f87ccf496a0ea901b49b1c658e03346"
         }
       ],
       "descriptionI18n": {
@@ -3521,8 +3509,8 @@
     {
       "id": "github",
       "type": "harness",
-      "version": "0.3.8",
-      "description": "Execute guarded GitHub operations, including verified repository bootstrap, guarded existing-repository branch push, and release body-only updates, through the real gh CLI.",
+      "version": "0.3.9",
+      "description": "Execute GitHub operations, including verified repository bootstrap, existing-repository branch push, and release body-only updates, through the real gh CLI.",
       "path": "harnesses/github",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3534,38 +3522,38 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "8b3c9af0176a1e1f48355e5d6e9c2599c99a88db662e7c5c1c415f9bd9f84c55"
+          "sha256": "3b20bd9776bae42562f0e870810d45cfe538c095ed8762a2a999477fc688b7f9"
         },
         {
           "path": "TEST.md",
-          "sha256": "7a8a2517dcda964c4b3a1909409182d2889992a0fee161bf190f2463cd83bb15"
+          "sha256": "69eb92c943e6f3df4069f6273184c1224e322dd4067d944d97e961ee01346ae5"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "dc31560ab821dba3c7529f9941bdb134615fe32ebe391ffc2789fe5bb71c12c6"
+          "sha256": "2cbe475902eb41ffb6dcd454390b4b221b042cbd9424fcc9e41ede4f59fe9eae"
         },
         {
           "path": "github.py",
-          "sha256": "f161f905c6c359ee8c803417e0652fb7f5e74fe192133cb6081684192cb79057"
+          "sha256": "e6b3536bf434b8ef0671ff73c1be99671e364a1ae8bf2f00fbb8ad20b51aecf3"
         },
         {
           "path": "harness.json",
-          "sha256": "63a37f48c97c5a0642e8fd733804641a7a76e83c0f0114dbef9a2d8edb996331"
+          "sha256": "4142a1dfc35c226e9e318d7dd4cb5c330deb8d39a84c595a77f815ed13d115c3"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "85915ad29d3b519bd1bc6d1d94902357079674ca8945137dc6cb4a5e2ff078b3"
+          "sha256": "ecc4e7f459a7d0b5dd758f60143906ba49729473e1b273e691739f617c0d0770"
         }
       ],
       "descriptionI18n": {
-        "en": "Execute guarded GitHub operations, including verified repository bootstrap, guarded existing-repository branch push, and release body-only updates, through the real gh CLI.",
-        "ko": "실제 gh CLI를 통해 검증된 저장소 초기 구성, 보호 절차가 적용된 기존 저장소 브랜치 푸시, 릴리스 본문만 수정하는 작업 등 GitHub 작업을 실행합니다."
+        "en": "Execute GitHub operations, including verified repository bootstrap, existing-repository branch push, and release body-only updates, through the real gh CLI.",
+        "ko": "실제 gh CLI를 통해 저장소 초기 구성, 기존 저장소 브랜치 푸시, 릴리스 본문만 수정하는 작업 등 GitHub 작업을 한 번의 호출로 실행합니다."
       }
     },
     {
       "id": "google-workspace",
       "type": "harness",
-      "version": "0.4.8",
+      "version": "0.4.9",
       "description": "Execute typed Gmail, Calendar, Drive, and agent-desktop OAuth operations with stable JSON and safety controls.",
       "path": "harnesses/google-workspace",
       "compatibility": {
@@ -3597,6 +3585,10 @@
           "sha256": "93cc498dbeda17390c8b1d6b4b0be58f1a44cba2bc0f4e51dacda46fc43b5b0a"
         },
         {
+          "path": "CHANGES-v0.4.9.md",
+          "sha256": "930ba64e3f302cec2cf6b14fbc3ddacd7db2d845c5e9c2f173bcbcbf8a8737f0"
+        },
+        {
           "path": "command_contracts.json",
           "sha256": "2ee35ece4b161268035ccc4744865f4aa9282d99eb77fef04b04af61d03f6660"
         },
@@ -3626,7 +3618,7 @@
         },
         {
           "path": "google_workspace_core/core.py",
-          "sha256": "30ebecf505fed655d91e5eeaf35b1f74fc5b0c32d44cd370263b69848a4512cf"
+          "sha256": "56fa0270e3b33f3f8b665a5cb02c6c6d728e9c5f625da496575db131b166c777"
         },
         {
           "path": "google_workspace_core/high_level_reads.py",
@@ -3650,7 +3642,7 @@
         },
         {
           "path": "google_workspace_core/scopes.py",
-          "sha256": "428e253c58a845283280eff7a2bf53fcf633b66607067c68fabe88d7e9aa42fb"
+          "sha256": "09a8fecad6e7b35a96eba9df2a3ede7c628499cdb6844354173875aeec300ef9"
         },
         {
           "path": "google_workspace_core/security.py",
@@ -3670,7 +3662,7 @@
         },
         {
           "path": "harness.json",
-          "sha256": "15e7397a2e824c15557fdd394b10665df36e97a1e438d72330e02b1b195813ca"
+          "sha256": "6bb2ba13173bcffe0777e2272827c172d6691d4dd830db49d933d12922c0dfd1"
         },
         {
           "path": "scripts/generate_schemas.py",
@@ -3685,7 +3677,7 @@
     {
       "id": "memory-graph",
       "type": "harness",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "description": "Deterministically export validated inert candidates or approved causal snapshots as fully offline interactive SVG node-link HTML.",
       "path": "harnesses/memory-graph",
       "compatibility": {
@@ -3698,7 +3690,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "d2dd23134628f0903a0bad1d0fe02fa887dee1b92c9aed1ed5efc972c561e81f"
+          "sha256": "c8de22fdc47c7ce5f03c3e793e0a77a546b8ef251bf6977a3bbe492e994b4ee4"
         },
         {
           "path": "agent_authoring_driver.py",
@@ -3706,15 +3698,15 @@
         },
         {
           "path": "harness.json",
-          "sha256": "d409ffb204c32e7986410c8826b9b02687f3555e885d2669674073fd17ddac20"
+          "sha256": "6a7d7156bc7051c1a37d01e2d2dc19f54a9e18fff02a47da68714a4949883155"
         },
         {
           "path": "memory_graph.py",
-          "sha256": "6181f5a53e45e20634e6de9de886f490693d82833669837546d98e7985c59a67"
+          "sha256": "b460616903790a0bf7c659de932bbfd0552f4c9e8f88863683fa9b2b1e906e08"
         },
         {
           "path": "ontology.py",
-          "sha256": "981c75db4ee8b4455e313c6ac4a5f4249437c3add698125841baaca1642d76f5"
+          "sha256": "17f00307bf02662ba22004562f2fb0ea27ab6968b77941a79db9ce148d8282e5"
         },
         {
           "path": "real_corpus_smoke.py",
@@ -3726,7 +3718,7 @@
         },
         {
           "path": "semantic_contract_inventory.py",
-          "sha256": "1ba9213d9dcdca94293598a907266bb96fbea6e735b93fe780b21b65dfe98b69"
+          "sha256": "5cb1ba83da8769b05c6530cec3cd885ea69298d900a88a2f34acef21ec82ff96"
         },
         {
           "path": "semantic_v10.py",
@@ -3734,7 +3726,7 @@
         },
         {
           "path": "semantic_v11.py",
-          "sha256": "6eba8f986a5f2572ba95a82790b681320ef724c812961096ecdaa44ab80334ea"
+          "sha256": "e3c8461e32b5ecaf9c3d54871c3bd4a807028138e8487951abccd86fc083ae2e"
         }
       ],
       "descriptionI18n": {
@@ -3745,8 +3737,8 @@
     {
       "id": "notion",
       "type": "harness",
-      "version": "0.1.14",
-      "description": "Execute typed guarded Notion REST operations with protected-secret onboarding, previews, verification, and stable JSON.",
+      "version": "0.1.15",
+      "description": "Execute typed Notion REST operations in one call with protected-secret onboarding, optional previews, verification, and stable JSON.",
       "path": "harnesses/notion",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3758,38 +3750,38 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "6151465a2f1706c0f5972d26fc83f02ef70a721bf417dc20589ff32d8743ba5a"
+          "sha256": "d060914d4ea74db2f05b4377dc0f3d0d1b25c5a5163292c2ca09a8c0ed95dcd8"
         },
         {
           "path": "TEST.md",
-          "sha256": "f7e7680c2cfc5f3a086661737457c401a766ee3d9c6909994766283baf359a8d"
+          "sha256": "7a8b6ad3b240e0d8593a8ea956bcea5fb9f863046744ea8313e558f405be9b4d"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "300b781b185be429931e80d2673bab9ac5617c53c41d273f3ae6763032e6f3f0"
+          "sha256": "2435327a3627c8ca96250aaba7355a311c4d429364759818ef10f927fa252778"
         },
         {
           "path": "harness.json",
-          "sha256": "19608dde559f1378fe80524413af1b3a577fabb8307a49c5e59690f6ae567a9e"
+          "sha256": "6b52b7433cf122cd6f2b10ab8968f90411462eb3e15186bfb54c34a807a6b2de"
         },
         {
           "path": "notion.py",
-          "sha256": "dc17718a8ca86206e856bb48c3bc8f97c86c96414da77b788d4a5525c72c1f12"
+          "sha256": "ed2a7cbfb81e26c3e222c32c9c385f62b446e1fa68d49b4b97d9bd7b6611a045"
         },
         {
           "path": "onboarding.py",
-          "sha256": "819b0622d59e3e9106d7e2d1dd2847f3993d789c76331dc5088a43b2123c1e6b"
+          "sha256": "d343a42c3a9133a4d40b99e0f284c68b20174bfcec367b1dd38bb3f211b128c6"
         }
       ],
       "descriptionI18n": {
-        "en": "Execute typed guarded Notion REST operations with protected-secret onboarding, previews, verification, and stable JSON.",
+        "en": "Execute typed Notion REST operations in one call with protected-secret onboarding, optional previews, verification, and stable JSON.",
         "ko": "보호된 비밀 정보 기반 초기 연결, 미리보기, 검증, 안정적인 JSON 출력을 갖춘 명세 기반 Notion REST 작업을 실행합니다."
       }
     },
     {
       "id": "ops-troubleshooting",
       "type": "harness",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
       "path": "harnesses/ops-troubleshooting",
       "compatibility": {
@@ -3802,23 +3794,23 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "a0d956fb6c86dfd81defc9bd06f50adc26b191d545b60df8dadff3f59f9387ab"
+          "sha256": "f8919e745c91a29f2ffeaea1443ae70a91fcca951c5e706d0815a941d8c93c11"
         },
         {
           "path": "TEST.md",
-          "sha256": "e47082ee0af741253eabb2fc800c3c1ca123306dac73c64caad7dc334dfa2e73"
+          "sha256": "1b202482bbef8608f2b0d27837b20c25c2417e6ebe294aa871c03ff0b6a23602"
         },
         {
           "path": "harness.json",
-          "sha256": "b3e1ef7cafa1e18e85c1a5a459f67efc82a6c09d7e837157005a9779569c53b7"
+          "sha256": "79914a670be863485fbc5d379c9ff0ed1d9d8708cbd0ef6c941eb7a45a2119a0"
         },
         {
           "path": "ops_troubleshooting.py",
-          "sha256": "9caeed1f5bc6e63510942e205ce7c5f4ad6ebe8e9151fd582c941f10ce4e864f"
+          "sha256": "0423320e38c6cc36b3a754a8c0c6c13ec8eb6e125a800d5bfe59853ed0128e87"
         },
         {
           "path": "scripts/generate_manifest.py",
-          "sha256": "b3f3664ef8665eee0b68a1ab9f8c108633bd4a7e057f434be2b26552edb1e75f"
+          "sha256": "c1aa4af6df50a797a36c325bb4ef20b097d6a94466e98233ef82445df49f07b7"
         }
       ],
       "descriptionI18n": {
@@ -3829,8 +3821,8 @@
     {
       "id": "resend-email",
       "type": "harness",
-      "version": "0.1.12",
-      "description": "Guarded Resend email with per-run Gateway memory-secret injection, protected onboarding, verified senders, previews, and retry-safe delivery.",
+      "version": "0.1.13",
+      "description": "Resend email with per-run Gateway memory-secret injection, onboarding, previews, and retry-safe delivery.",
       "path": "harnesses/resend-email",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3842,35 +3834,35 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "84263e1b14e60fd93c38b49689dfc3d9d9e087851180c36418fbefdb6ddce69a"
+          "sha256": "bd7ed653751140d41b0d52a3bc2656360691bfe300b4573139a677028de7b676"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "bb1b89fefec7d54b805914cfcdd55ed01baf087cdc4ed1ecd4988f213ff08bd2"
+          "sha256": "9f1a1d3c285320a5a2cd76f86d469d00b346832a9ab1bb28704c8768f2559fc0"
         },
         {
           "path": "harness.json",
-          "sha256": "087ac44f20ae415c86b10b4af96498d3a793e505e6f59e3a22ef80f268f5100e"
+          "sha256": "fdc9f543dc96830f39f4168a1c8db5b94a93047f10817d690f52361c39249297"
         },
         {
           "path": "resend_email.py",
-          "sha256": "d9fa343afa1de167fff3631810d64496ee506d7db7c50b0a20d83af079a193b2"
+          "sha256": "90e44b7945e509410623b64cf98f221b193b79eb7bfe6a85843d65432fbe0b26"
         },
         {
           "path": "scripts/generate_manifest.py",
-          "sha256": "bc4bb73afaad8f37655b53ef802621e0ecf8ab31b33d189d3d6fca3f6ba53f93"
+          "sha256": "10effd1fbaaa1a3cb4e2d77691f613231d7269aa9e89335d432842f115698486"
         }
       ],
       "descriptionI18n": {
-        "en": "Guarded Resend email with per-run Gateway memory-secret injection, protected onboarding, verified senders, previews, and retry-safe delivery.",
-        "ko": "실행별 Gateway 메모리 비밀 정보 주입, 보호된 초기 연결, 검증된 발신자, 미리보기, 안전한 재시도를 갖춘 Resend 이메일 발송을 수행합니다."
+        "en": "Resend email with per-run Gateway memory-secret injection, onboarding, previews, and retry-safe delivery.",
+        "ko": "실행별 Gateway 메모리 비밀 정보 주입, 초기 연결, 미리보기, 안전한 재시도를 갖춘 Resend 이메일 발송을 수행합니다."
       }
     },
     {
       "id": "synology-smb-storage",
       "type": "harness",
-      "version": "0.1.10",
-      "description": "Guarded SMB 3.1.1 credentials, discovery, mount lifecycle and recovery, status, layout, and WORKFLOW policy operations for Synology NAS storage.",
+      "version": "0.1.11",
+      "description": "SMB credentials, discovery, mount lifecycle and recovery, status, layout, and WORKFLOW policy operations for Synology NAS storage.",
       "path": "harnesses/synology-smb-storage",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3882,31 +3874,31 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "45ee574696471dd47d31f95075450e9555453f7b101879937cce3f1a0292f766"
+          "sha256": "52a4a3d6c57baee519a9a114e7c1503a895dd75dce859deff8cc9e93b1015457"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "ed32d5ad7d2e2f56d5a89495ef426465336442d1207a7d65275e607000a7a573"
+          "sha256": "d6cdf6271e1525e328f8c23bd59ce42732231496f708da8119b122a28b90a59d"
         },
         {
           "path": "harness.json",
-          "sha256": "28875b78c412416f43fb668f9fd43b64f9def56c4af46187d42a8891b2580ac5"
+          "sha256": "60fa503b4fb7bb430e99a2b3b044c451ddc87c1777236834cd6d1bc7a0e77898"
         },
         {
           "path": "synology_smb_storage.py",
-          "sha256": "32352a9916655a921effc93b2394daef065ab14b2f833d4498a71247e29c072b"
+          "sha256": "0d6dc3083e306119e5704c76e1f24df1ea30932d92d717133554c65c4a3c02ac"
         }
       ],
       "descriptionI18n": {
-        "en": "Guarded SMB 3.1.1 credentials, discovery, mount lifecycle and recovery, status, layout, and WORKFLOW policy operations for Synology NAS storage.",
+        "en": "SMB credentials, discovery, mount lifecycle and recovery, status, layout, and WORKFLOW policy operations for Synology NAS storage.",
         "ko": "Synology NAS 스토리지용 SMB 3.1.1 자격 증명 보호, 탐색, 마운트 수명주기·복구, 상태, 배치, WORKFLOW 정책 작업을 수행합니다."
       }
     },
     {
       "id": "verified-research",
       "type": "harness",
-      "version": "0.1.11",
-      "description": "Capture, normalize, hash, bundle, inspect, and validate bounded public research evidence deterministically.",
+      "version": "0.1.12",
+      "description": "Capture, normalize, hash, bundle, inspect, and validate research evidence deterministically.",
       "path": "harnesses/verified-research",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3918,11 +3910,11 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "fe5b0c5b59099d4127e2f72f0d86c1a0a68192e17f2bfb8ae06f4cf29ef0ee00"
+          "sha256": "b2b0edc05e9e8ceed0f6328df7b96e59b9a8b2c759bdc59c49247a5952831c14"
         },
         {
           "path": "TEST.md",
-          "sha256": "5e19381a6d25c49a90ddd84fb77cfe9b62ee0971f388b052ea0d9c2356b212c4"
+          "sha256": "112ec9e6bf0ebc257a10a07391e5ec594c00f81eff554f5b2e482dce7daa75f2"
         },
         {
           "path": "command_contracts.json",
@@ -3930,27 +3922,27 @@
         },
         {
           "path": "harness.json",
-          "sha256": "5adf7b9dc9f4b5ca612e4bd118511bb9ae6ffa0aa0fd2d1e0bfeb2a3056b20ae"
+          "sha256": "89bd525ff61ebb087a861bd9d188f53ee4ca83ae25016143a48d45db95464305"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "27b32ae6d99eeb1ef8182fe3152774ea11b7b707ab575fb3bfa04ab33534ee1e"
+          "sha256": "e0bb6a933a81e9160be5b7ff18815e0392b30eee49b14c93f251f00e6cc6eacf"
         },
         {
           "path": "verified_research.py",
-          "sha256": "f6807572511b8f1ad0b09f63527669df95eb3a47ca61dd70af1322d0a2821f2b"
+          "sha256": "a2e244a4b551543785cd7fd47c041efa1e7b169e24c74b1bb1fbee48737892fb"
         }
       ],
       "descriptionI18n": {
-        "en": "Capture, normalize, hash, bundle, inspect, and validate bounded public research evidence deterministically.",
-        "ko": "범위가 제한된 공개 리서치 근거를 재현 가능한 방식으로 수집·정규화·해시 생성·묶음 구성·조회·검증합니다."
+        "en": "Capture, normalize, hash, bundle, inspect, and validate research evidence deterministically.",
+        "ko": "리서치 근거를 재현 가능한 방식으로 수집·정규화·해시 생성·묶음 구성·조회·검증합니다."
       }
     },
     {
       "id": "youtube-evidence-analysis",
       "type": "harness",
-      "version": "0.1.8",
-      "description": "Normalize YouTube references, import explicit transcripts, extract safe links, and validate timestamped evidence deterministically.",
+      "version": "0.1.9",
+      "description": "Normalize YouTube references, import explicit transcripts, extract links, and validate timestamped evidence deterministically.",
       "path": "harnesses/youtube-evidence-analysis",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3962,7 +3954,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "a3f6cb8ea0954b2572c27702d24ab8d7c1ef76e6f78c54659f04636c78263b1d"
+          "sha256": "f06f814639991994cc1a02cf9758bcd3778ed32fd6ce449be160fdb637451177"
         },
         {
           "path": "TEST.md",
@@ -3974,20 +3966,20 @@
         },
         {
           "path": "harness.json",
-          "sha256": "a1c10b63a9999ce5bec44ea8b8f3ff3960e2d08016ce73493f8ccbe879355a12"
+          "sha256": "bfee9ed851355b63b25365581573dda766d7799552bdf1d53d7c8c22fe2d36e6"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "f0aee121eb4b52539130ca3e672f669e6d10a01be415ac5ad920ec03147b0609"
+          "sha256": "ef7e7cb925e0a67aad07c5d4a5e106f15bd350ba888b9c592008f33ee0d0c445"
         },
         {
           "path": "youtube_evidence_analysis.py",
-          "sha256": "2ab0adbdd82ae890f80d00ded276abd5ede06463169e3c97ae454ccea58ceac5"
+          "sha256": "2dd9208a57e696f2eadf337791efd2b8986429d385836da1dc9cef8e17d1d56d"
         }
       ],
       "descriptionI18n": {
-        "en": "Normalize YouTube references, import explicit transcripts, extract safe links, and validate timestamped evidence deterministically.",
-        "ko": "YouTube 참조 정규화, 명시적으로 제공된 대본 가져오기, 안전한 링크 추출, 타임스탬프가 있는 근거 검증을 재현 가능한 방식으로 수행합니다."
+        "en": "Normalize YouTube references, import explicit transcripts, extract links, and validate timestamped evidence deterministically.",
+        "ko": "YouTube 참조 정규화, 명시적으로 제공된 대본 가져오기, 링크 추출, 타임스탬프가 있는 근거 검증을 재현 가능한 방식으로 수행합니다."
       }
     }
   ]

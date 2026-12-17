@@ -53,12 +53,34 @@ def test_connected_agent_is_not_reauthenticated(tmp_path, command):
 
 
 @pytest.mark.parametrize('state', ['Stopped', 'NeedsMachineAuth', 'Starting', 'Unknown'])
-@pytest.mark.parametrize('command', ['agent status', 'agent login'])
-def test_non_login_states_do_not_start_new_signin(tmp_path, state, command):
-    result, out = call(tmp_path, command, state={'present': True, 'backendState': state})
+def test_status_reports_non_login_states_without_signin(tmp_path, state):
+    result, out = call(tmp_path, 'agent status', state={'present': True, 'backendState': state})
     assert result.returncode == 3 and out['nextAction']['step'] == 1
     assert out['nextAction']['resumeCommand'] == 'agent status'
     assert not (tmp_path / 'record.jsonl').exists()
+
+
+@pytest.mark.parametrize('state', ['Stopped', 'NeedsMachineAuth', 'Starting', 'Unknown'])
+def test_login_starts_signin_in_any_non_running_state(tmp_path, state):
+    # Regression: agent login used to refuse unless the state was exactly NeedsLogin.
+    link = 'https://login.tailscale.com/a/example'
+    result, out = call(tmp_path, 'agent login', state={'present': True, 'backendState': state, 'loginUrl': link})
+    assert result.returncode == 3 and out['agentTailscale']['url'] == link
+    assert state in out['warnings'][0]
+    assert json.loads((tmp_path / 'record.jsonl').read_text())['argv'] == ['tailscale', 'login']
+
+
+def test_target_and_installer_options_on_agent_commands_warn_and_proceed(tmp_path):
+    # Regression: non-local --target and installer options used to be refused as INVALID_INPUT.
+    result, out = call(tmp_path, 'agent status', state={'backendState': 'Running'},
+                       extra=('--target', 'remote', '--platform', 'linux'))
+    assert result.returncode == 0 and out['ok'] and len(out['warnings']) == 2
+
+
+def test_json_flag_is_optional(tmp_path):
+    result = subprocess.run([sys.executable, str(CLI), 'installer', 'info', '--platform', 'linux', '--arch', 'x64'],
+                            cwd=tmp_path, capture_output=True, text=True, timeout=15)
+    assert result.returncode == 0 and json.loads(result.stdout)['ok']
 
 
 @pytest.mark.parametrize('state,code', [({'present': False}, 'AGENT_TAILSCALE_ABSENT'),

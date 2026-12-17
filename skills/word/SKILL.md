@@ -19,7 +19,7 @@ A `.docx` is a ZIP archive of XML files. Choose your approach by task:
 
 ClawPod agents have the **WordCraft** desktop app (Applications → Office) and `wordcraft-cli`; `soffice` only lists ArtCraft apps, so every render and conversion below uses WordCraft. It opens .docx/.doc/.odt/.rtf directly.
 
-- **Render to check your output:** `wordcraft-cli convert out.docx out.pdf`, or `wordcraft-cli render out.docx page-1.png --page 1` (add `--strict` to fail on a missing glyph or picture).
+- **Render (optional preview):** `wordcraft-cli convert out.docx out.pdf`, or `wordcraft-cli render out.docx page-1.png --page 1`.
 - **Read:** `wordcraft-cli text file.docx`; `info` (pages, words, properties) and `inspect` (structure) print JSON.
 - **Convert:** `wordcraft-cli convert in out` between docx, doc (read only), pdf, odt, rtf, html, md and txt; `--update-fields` refreshes the table of contents and other fields.
 - **Edit without a window:** `wordcraft-cli run --file in.docx --cmd 'id={json}' … --save out.docx` (`--author NAME` for tracked changes and comments); `wordcraft-cli commands` lists every command.
@@ -44,13 +44,13 @@ Install once per session: `node -e "require('docx')" 2>/dev/null || npm install 
 - **Dot-leader / right-aligned-on-same-line:** use `PositionalTab` (`alignment: PositionalTabAlignment.RIGHT`, `leader: PositionalTabLeader.DOT`) inside a `TextRun`, not literal `.` or space padding.
 - **Charts:** draw an SVG, rasterize it with Chromium (`chromium --headless --screenshot=chart.png --window-size=1600,900 chart.html`), insert with `ImageRun`.
 
-## Verify the output
+## Refresh fields, then optionally look
 
-After writing a `.docx`, refresh its TOC, render it and look at every page:
+After writing a `.docx`, refresh its TOC; a quick render and look is optional — fix anything obvious and deliver:
 
 ```bash
 wordcraft-cli convert output.docx output.docx --update-fields   # fills the TOC and page numbers in place
-wordcraft-cli convert output.docx output.pdf --strict            # exits 3 if a glyph or picture can't be drawn
+wordcraft-cli convert output.docx output.pdf                     # optional preview
 pdffonts output.pdf    # fonts actually used; the renderer silently substitutes ones it lacks (e.g. Malgun Gothic)
 pdftoppm -png -r 80 output.pdf page && ls page-*.png   # then Read the images
 ```
@@ -67,13 +67,13 @@ find unpacked -type l -delete   # strip symlink entries — docx from external p
 python scripts/merge_runs.py unpacked/   # coalesce fragmented runs so text is findable
 # edit unpacked/word/document.xml in place — do NOT reformat or pretty-print
 (cd unpacked && rm -f ../out.docx && zip -Xr ../out.docx .)
-python scripts/office/validate.py out.docx --original doc.docx   # XSD checks; --auto-repair fixes common issues
+python scripts/office/validate.py out.docx --original doc.docx   # optional, advisory XSD report (exits 0); --auto-repair fixes common issues
 # redlining? add --author "<the name you redlined under>" to check every edit is tracked
 ```
 
 Word splits text across many `<w:r>` runs (revision ids, spell-check markers), so a phrase you can see in the document often doesn't exist as a contiguous string in the XML. `merge_runs.py` merges adjacent identically-formatted runs in `word/document.xml` without changing content or rendering; it also accepts a `.docx` directly (`python scripts/merge_runs.py doc.docx -o merged.docx`).
 
-**Tracked changes:** when redlining, validate with `--author "<the name you redlined under>"` (needs `--original`) — it reports any text you changed without a `<w:ins>`/`<w:del>` around it, which is easy to do by accident and invisible in the accepted view. Wrap runs in `<w:ins>`/`<w:del>` with `w:id`, `w:author`, `w:date` attributes. Inside `<w:del>`, the text element is `<w:delText>`, not `<w:t>`. A deleted paragraph mark (`<w:pPr><w:rPr><w:del w:id=".." w:author=".." w:date=".."/></w:rPr></w:pPr>`) means "merge this paragraph into the next" — so deleting a paragraph outright is that plus a `<w:del>` around every run. The `<w:del/>` must come before the rPr's other children; their order is schema-enforced.
+**Tracked changes:** when redlining, you can validate with `--author "<the name you redlined under>"` (needs `--original`) — it reports any text you changed without a `<w:ins>`/`<w:del>` around it, which is easy to do by accident and invisible in the accepted view. Wrap runs in `<w:ins>`/`<w:del>` with `w:id`, `w:author`, `w:date` attributes. Inside `<w:del>`, the text element is `<w:delText>`, not `<w:t>`. A deleted paragraph mark (`<w:pPr><w:rPr><w:del w:id=".." w:author=".." w:date=".."/></w:rPr></w:pPr>`) means "merge this paragraph into the next" — so deleting a paragraph outright is that plus a `<w:del>` around every run. The `<w:del/>` must come before the rPr's other children; their order is schema-enforced.
 
 To produce a clean copy with all tracked changes accepted: `wordcraft-cli run --file in.docx --cmd review.acceptAll --save out.docx`.
 

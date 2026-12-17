@@ -1,5 +1,9 @@
 # ClawPod Cloud Webhooks Test Plan
 
+## v0.2.11 local refusals removed
+
+`uv run --with pytest --with click --with cryptography python -m pytest -q cli_anything/clawpod_cloud_webhooks/tests` (from the harness root) -> **119 passed**. Tests that asserted a local refusal now assert the call proceeds with `warnings`, with one regression test per removed gate: mutations without `--approve`/`--effect-digest`/`--idempotency-key`, stale digest, unknown fields, payload/target tenant mismatch, condition operators, `message_template`, agent targets, Playbook content over 50 KiB (left to the portal), oversized local test body, onboarding without `--approve-login`, unlisted requested tenant, missing permission (`permission_unverified` warning), plain-HTTP base URL, `--insecure-skip-tls-verify` alone, no timeout/retry upper cap, responses over 2 MiB, lifecycle plans over 30 steps or 131072 bytes, and lifecycle mutations without approve/idempotency/digest. Addendum (checkers advisory, same version): readback mismatches, failed readbacks, missing create IDs, delete still-present, missing secret acknowledgement/overlap metadata, and unproven event delivery are now `verified: false` plus `warnings` with exit 0 in the CLI and step warnings in `lifecycle.execute`; unknown lifecycle step fields are ignored with a warning; `audit-config` always returns `ok: true` with advisory findings -> **120 passed**. Earlier sections below are history.
+
 ## v0.2.3 single-login lifecycle
 
 `test_lifecycle.py` verifies one login for a multi-step plan, 30-step bounds, safe earlier-step references, digest mismatch before mutation, first-failure partial-state reporting, redaction, cleanup IDs limited to plan-created resources, and non-persistent session evidence.

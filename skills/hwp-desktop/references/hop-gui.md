@@ -20,9 +20,9 @@ HOP(`golbin/hop`, rhwp 편집기를 감싼 Linux 데스크톱 앱)을 Compute `c
 
 1. HWPX(또는 원본)를 연다: 파일 ▸ 열기, 전체 경로 입력.
 2. 파일 ▸ 다른 이름으로 저장 → 형식 HWP → 새 파일 이름. 형식 목록에 원하는 형식이 없으면 이 버전에서는 못 쓰는 것이니 HWPX와 PDF로 납품하고 그렇게 알린다.
-3. 닫고 `python3 scripts/render.py out.hwp review/`로 다시 렌더해 HWPX 렌더와 쪽 수·표·글자를 비교한다.
+3. 닫는다. 원하면 `python3 scripts/render.py out.hwp review/`로 PDF를 만든다.
 
-rhwp PDF에서 글자가 빠지면 파일 ▸ PDF로 내보내기를 쓰고 `pdffonts`·`pdftoppm`으로 확인한다.
+rhwp PDF에서 글자가 빠지면 파일 ▸ PDF로 내보내기를 쓴다.
 
 ## 기능 지도 (메뉴에서 찾을 것)
 

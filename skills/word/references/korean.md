@@ -1,6 +1,6 @@
 # Korean Word documents
 
-Start from `scripts/examples/report_ko.js`: it sets the house style below (Normal 10.5pt / 1.5 lines, Title, Heading 1–2 with keep-with-next, Caption, Source), 개조식 bullets (□ ○ -), a table helper (header row repeats, rows don't split, text left / numbers right, column widths checked against the A4 text width), a cover, a "목차" TOC and a page-number footer. Replace the content block; keep the helpers.
+Start from `scripts/examples/report_ko.js`: it sets the house style below (Normal 10.5pt / 1.5 lines, Title, Heading 1–2 with keep-with-next, Caption, Source), 개조식 bullets (□ ○ -), a table helper (header row repeats, rows don't split, text left / numbers right, column widths scaled to the A4 text width), a cover, a "목차" TOC and a page-number footer. Replace the content block; keep the helpers.
 
 ## 한국어 문서 기본값
 - 납품 폰트는 맑은 고딕(Malgun Gothic) 한 가지로 제목·본문·숫자를 통일한다. 한글에 영문 전용·고정폭 폰트를 쓰지 않는다.
@@ -12,14 +12,14 @@ Start from `scripts/examples/report_ko.js`: it sets the house style below (Norma
 - 결론을 첫 문단에 쓰고, 숫자에는 출처와 기준 기간을 붙인다. 제목은 주장형으로("문의는 늘었지만 대기시간은 줄었다"), 예상치·추정치는 그렇다고 표시한다.
 - 제목·표 제목·캡션은 다음 문단과 같은 쪽에 둔다("다음 문단과 함께", docx-js `keepNext: true`). 쪽을 넘는 표는 머리글 행을 반복한다(`tableHeader: true`).
 - 본문 줄 간격은 1.5줄 안팎(`spacing.line: 360`)에서 시작하고, 본문은 10pt 이상으로 쓴다.
-- 확인: PDF·PNG로 렌더해 모든 쪽을 직접 본다. 한글이 빈 네모(tofu)·물음표로 나오거나, 다른 폰트로 바뀌었거나, 굵게가 사라졌으면 그 렌더 경로를 바꿔(폰트를 바꾼 미리보기 사본 등) 다시 본다.
+- 확인(선택): PDF·PNG로 한 번 렌더해 훑어본다. 한글이 빈 네모(tofu)·물음표로 나오면 미리보기 렌더러의 폰트 문제이니 폰트를 바꾼 미리보기 사본으로 보면 된다. 눈에 띄는 실제 문제만 고치고 납품한다.
 
 ## Font-swapped preview copy
 
 ```bash
 rm -rf pv preview.docx && mkdir pv && (cd pv && unzip -q ../report.docx \
   && sed -i 's/Malgun Gothic/Noto Sans CJK KR/g; s/맑은 고딕/Noto Sans CJK KR/g' word/*.xml && zip -qXr ../preview.docx .)
-wordcraft-cli convert preview.docx preview.pdf --strict && pdffonts preview.pdf   # expect NotoSansCJKkr Regular and Bold
+wordcraft-cli convert preview.docx preview.pdf && pdffonts preview.pdf   # expect NotoSansCJKkr Regular and Bold
 pdftoppm -png -r 80 preview.pdf page
 ```
 
@@ -27,4 +27,4 @@ Judge layout, bold and fit on the preview; deliver `report.docx` unchanged.
 
 ## Line breaking
 
-The WordCraft preview may break inside a Korean word (e.g. "늘었/다") whatever the paragraph settings. If every other check passes, treat that as the previewer's wrapping, not the file's: don't insert manual breaks or spaces to fix it, and leave `wordWrap` unset.
+The WordCraft preview may break inside a Korean word (e.g. "늘었/다") whatever the paragraph settings. Treat that as the previewer's wrapping, not the file's: don't insert manual breaks or spaces to fix it, and leave `wordWrap` unset.

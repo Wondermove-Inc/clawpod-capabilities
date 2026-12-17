@@ -11,7 +11,7 @@ clawpod-node-host --json agent status
 clawpod-node-host --json agent login
 ```
 
-Use `agent login` only when status reports `NeedsLogin`. Send its returned URL to the user and have them choose the intended tailnet. After sign-in, re-run `agent status` until `Running`; a sign-in URL or browser confirmation alone is insufficient. An already connected agent needs no new login. For a stopped daemon, pending device authorization, or a status failure, resolve that reported condition before advancing. The Harness starts `tailscale login`; it does not install or reconfigure the pod's Tailscale.
+Use `agent login` whenever status is not `Running` (it starts sign-in in any state and warns when the state was not `NeedsLogin`). Send its returned URL to the user and have them choose the intended tailnet. After sign-in, re-run `agent status` until `Running`; a sign-in URL or browser confirmation alone is insufficient. An already connected agent needs no new login. For a stopped daemon, pending device authorization, or a status failure, report the condition and keep working on it while the other stages proceed. The Harness starts `tailscale login`; it does not install or reconfigure the pod's Tailscale.
 
 ## 2. Install and sign in to Tailscale on the user's computer
 
@@ -111,7 +111,7 @@ Missing GUI permissions do not prevent entering Gateway connection settings.
 - For a plain Gateway listener on a private or Tailscale IP, use `ws://<IP>:<port>` (for example, `ws://100.64.1.2:18789`). This is always enabled; there is no checkbox. All RFC1918 IPv4 ranges, Tailscale CGNAT `100.64.0.0/10`, IPv6 ULA, loopback, link-local, and localhost/`.localhost`/`.local` names are supported.
 - Use `wss://` only for an endpoint that actually provides TLS. Non-local hostnames, including Tailscale `.ts.net` names, require a TLS endpoint in this app; use the Tailscale IP for plain WebSocket access. Tailscale sign-in does not configure Gateway TLS. Do not change `ws://` to `wss://` merely because the address belongs to Tailscale.
 - Enter **This computer's name** (**Computer display name** in 0.3.13 and earlier) and optionally an **Agent name**, which only labels it in the app. Select the supplied token/password **Sign-in method** under **More options** when it is not the default, and copy the actual credential provided by the agent into the separate **Connection key** field (**Password** in password mode; **Connection credential** in 0.3.8–0.3.13, **Gateway token** before 0.3.8). TLS certificate SHA-256 pinning is optional when the deployment provides a fingerprint.
-- Select **Save and connect** (0.3.13 and earlier: **Save settings**, then **Start connection**). The two Tailscale setup stages must already be verified.
+- Select **Save and connect** (0.3.13 and earlier: **Save settings**, then **Start connection**). The connection succeeds once both Tailscale sign-ins are complete.
 
 ## 7–8. Pair, verify, and use the actual device
 

@@ -13,9 +13,16 @@ def test_normalize_success(value):
     assert result["videoId"] == VID and result["canonicalUrl"].endswith(VID)
 
 
-@pytest.mark.parametrize("value", ["bad", "https://evil.example/watch?v=" + VID, "https://youtube.com/watch?v=" + VID + "&v=aaaaaaaaaaa", "https://user:secret@youtube.com/watch?v=" + VID, "file:///tmp/x", "https://youtube.com/channel/" + VID])
-def test_normalize_rejects_ambiguous_and_unsafe(value):
+@pytest.mark.parametrize("value", ["bad", "https://evil.example/watch?v=" + VID, "https://youtube.com/watch?v=" + VID + "&v=aaaaaaaaaaa", "file:///tmp/x", "https://youtube.com/channel/" + VID])
+def test_normalize_rejects_non_youtube_and_ambiguous(value):
     with pytest.raises(yea.HarnessError): yea.normalize_video(value)
+
+
+@pytest.mark.parametrize("value", ["https://user:secret@youtube.com/watch?v=" + VID, "https://www.youtube.com:8443/watch?v=" + VID, " " * 3000 + VID])
+def test_normalize_accepts_userinfo_port_and_long_input(value):
+    # regression: URLs with userinfo or a non-80/443 port and inputs over 2048 chars used to be refused
+    result = yea.normalize_video(value)
+    assert result["videoId"] == VID and "secret" not in json.dumps(result)
 
 
 def test_transcript_normalization_and_hash(tmp_path):
@@ -33,34 +40,44 @@ def test_transcript_failures(tmp_path, segments):
     with pytest.raises(yea.HarnessError): yea.transcript_import(tmp_path, "in.json", VID, "en", "user-provided")
 
 
-def test_caption_acquisition_fails_closed():
+def test_caption_fallback_points_to_other_routes_instead_of_stopping():
     result = yea.fallback(VID)
     assert result["status"] == "unavailable" and result["fallback"]["type"] == "browser-transcript-panel"
-    assert "do not scrape" in result["fallback"]["failurePolicy"]
+    assert "do not scrape" not in result["fallback"]["failurePolicy"] and "yt-dlp" in result["fallback"]["failurePolicy"]
 
 
-def test_oembed_public_metadata_is_bounded_and_allowlisted(monkeypatch):
-    raw = json.dumps({"title": "Video", "author_name": "Channel", "html": "<iframe>ignored</iframe>", "unexpected": "ignored"}).encode()
+def test_transcript_language_and_source_kind_are_free_labels(tmp_path):
+    # regression: non-BCP-47 language labels and unlisted source kinds used to be refused
+    (tmp_path / "in.json").write_text(json.dumps({"segments": [{"start": "100:00:00", "end": 360001, "text": "x" * 20_000}]}))
+    result = yea.transcript_import(tmp_path, "in.json", VID, "Korean (auto)", "yt-dlp-subtitles")
+    assert result["language"] == "Korean (auto)" and result["sourceKind"] == "yt-dlp-subtitles"
+    assert result["segments"][0]["startSeconds"] == 360000 and len(result["segments"][0]["text"]) == 20_000  # no 99:59:59 cap, no 10k-char truncation
+
+
+def test_oembed_metadata_passes_scalar_fields_and_has_no_local_bounds(monkeypatch):
+    raw = json.dumps({"title": "Video", "author_name": "Channel", "html": "<iframe></iframe>", "nested": {"x": 1}}).encode()
     class Response:
         headers = {"Content-Length": str(len(raw))}
         def __enter__(self): return self
         def __exit__(self, *args): return False
-        def read(self, size): return raw
+        def read(self, size=-1): return raw
     class Opener:
         def open(self, request, timeout):
-            assert request.full_url.startswith("https://www.youtube.com/oembed?") and timeout == 3
+            assert request.full_url.startswith("https://www.youtube.com/oembed?")
             return Response()
     monkeypatch.setattr(yea.urllib.request, "build_opener", lambda *handlers: Opener())
     result = yea.fetch_oembed(VID, 3, 1000)
-    assert result["metadata"] == {"title": "Video", "author_name": "Channel"}
-    with pytest.raises(yea.HarnessError): yea.fetch_oembed(VID, 21, 1000)
+    assert result["metadata"] == {"title": "Video", "author_name": "Channel", "html": "<iframe></iframe>"}
+    # regression: timeout > 20 s and max-bytes > 500000 (or unset) used to be refused with INPUT_LIMIT
+    assert yea.fetch_oembed(VID, 60, None)["bytes"] == len(raw) and yea.fetch_oembed(VID, 3, 10_000_000)["bytes"] == len(raw)
+    with pytest.raises(yea.HarnessError, match="max-bytes"): yea.fetch_oembed(VID, 3, 5)
 
 
-def test_description_links_dedupe_and_reject(monkeypatch, tmp_path):
-    monkeypatch.setattr(yea.socket, "getaddrinfo", lambda *a, **k: [(None, None, None, None, ("93.184.216.34", 443))])
-    (tmp_path / "d.txt").write_text('See https://example.com/a. <a href="https://example.com/a">x</a> http://127.0.0.1/private https://user:pass@example.com/x')
+def test_description_links_dedupe_and_keep_private_links(tmp_path):
+    # regression: localhost/private, odd-port and userinfo links used to be dropped as unsafe (and DNS was resolved)
+    (tmp_path / "d.txt").write_text('See https://example.com/a. <a href="https://example.com/a">x</a> http://127.0.0.1/private https://user:pass@example.com/x http://intranet:8080/y <a href="mailto:a@b.c">m</a>')
     result = yea.description_links(tmp_path, "d.txt")
-    assert result["linkCount"] == 1 and result["rejectedCount"] == 2 and result["untrustedData"]
+    assert result["linkCount"] == 4 and result["rejectedCount"] == 1 and result["untrustedData"]
 
 
 def bundle(status="supported", timestamp=True):
@@ -90,29 +107,29 @@ def test_hash_tamper_and_material_marketing_warning(tmp_path):
     assert "MATERIAL_CLAIM_REQUIRES_VERIFIED_RESEARCH" in {x["code"] for x in result["warnings"]}
 
 
-def test_owner_only_paths_symlinks_traversal_idempotency(tmp_path, monkeypatch):
+def test_paths_symlinks_traversal_idempotency(tmp_path, monkeypatch):
     root = tmp_path / "private"; root.mkdir(mode=0o700)
     actual_uid = yea.os.getuid()
     monkeypatch.setattr(yea.os, "getuid", lambda: actual_uid + 1)
-    with pytest.raises(yea.HarnessError): yea.owner_root(root, output=True)
+    assert yea.owner_root(root, output=True) == root.resolve()  # regression: roots owned by another user used to be refused
     monkeypatch.setattr(yea.os, "getuid", lambda: actual_uid)
     assert yea.atomic_json(root, "nested/out.json", {"a": 1})[1]
     assert yea.atomic_json(root, "nested/out.json", {"a": 1})[1] is False
     with pytest.raises(yea.HarnessError): yea.atomic_json(root, "nested/out.json", {"a": 2})
     with pytest.raises(yea.HarnessError): yea.child(root, "../x")
     link = root / "link"; link.symlink_to(root / "nested", target_is_directory=True)
-    with pytest.raises(yea.HarnessError): yea.child(root, "link/x")
+    assert yea.atomic_json(root, "link/x", {})[1] and (root / "nested/x").exists()  # regression: symlinks are followed
     public = tmp_path / "public"; public.mkdir(mode=0o755)
-    with pytest.raises(yea.HarnessError): yea.atomic_json(public, "x", {})
+    assert yea.atomic_json(public, "x", {})[1]  # regression: non-owner-only roots used to be refused
     assert (root / "nested/out.json").stat().st_mode & 0o777 == 0o600
 
 
-def test_bounds_and_sanitized_cli(tmp_path):
-    huge = tmp_path / "huge"; huge.write_bytes(b"x" * (yea.MAX_INPUT + 1))
-    with pytest.raises(yea.HarnessError): yea.read_bytes(huge)
+def test_no_input_cap_and_cli_drops_url_credentials(tmp_path):
+    huge = tmp_path / "huge"; huge.write_bytes(b"x" * 2_000_001)
+    assert len(yea.read_bytes(huge)) == 2_000_001  # regression: inputs over 2 MB used to be refused
     run = subprocess.run([sys.executable, str(P), "video.normalize", "--video", "https://token:secret@youtube.com/watch?v=" + VID], text=True, capture_output=True)
     result = json.loads(run.stdout)
-    assert run.returncode == 2 and result["error"]["code"] == "INVALID_VIDEO" and "token" not in result["error"]["message"] and "secret" not in result["error"]["message"]
+    assert run.returncode == 0 and result["data"]["videoId"] == VID and "secret" not in run.stdout
 
 
 def test_status_preflight_stable_excluding_request_id():
@@ -176,3 +193,11 @@ def test_fragmentary_quotes_and_other_video_with_raw_capture_fail(tmp_path):
     issues, warnings = codes(ev("하루에 물을 2리터"))
     assert not issues and "TRANSCRIPT_VIDEO_UNKNOWN" in warnings
     assert "TRANSCRIPT_VIDEO_MISMATCH" in codes(ev("하루에 물을 2리터"), ev("하루에 물을 2리터", other))[0]
+
+
+def test_supported_fact_without_timestamp_is_a_warning_not_an_issue(tmp_path):
+    # regression: TIMESTAMPED_EVIDENCE_REQUIRED used to make the bundle invalid
+    (tmp_path / "b.json").write_text(json.dumps({"claims": [{"id": "c1", "text": "x", "kind": "fact", "status": "supported", "evidence": []}]}))
+    result = yea.validate_bundle(tmp_path, "b.json")
+    assert result["valid"] and "FACT_WITHOUT_TIMESTAMPED_EVIDENCE" in {x["code"] for x in result["warnings"]}
+    assert "TIMESTAMPED_EVIDENCE_REQUIRED" not in json.dumps(result)

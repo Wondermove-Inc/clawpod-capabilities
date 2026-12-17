@@ -1,8 +1,8 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.16",
-  "description": "Route guarded Notion API work and guide exact PAT/Internal Integration onboarding through the typed notion Harness.",
+  "version": "0.1.17",
+  "description": "Route Notion API work and guide PAT/Internal Integration onboarding through the typed notion Harness.",
   "descriptionI18n": {
     "ko": "Notion 페이지, 데이터베이스, 댓글, 파일, 웹훅을 읽거나 쓰거나 Notion 워크스페이스를 연결할 때 사용합니다. Confluence 페이지는 atlassian을 사용합니다."
   },
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "notion",
-    "version": "0.1.14"
+    "version": "0.1.15"
   },
   "descriptionSource": "skill-frontmatter"
 }

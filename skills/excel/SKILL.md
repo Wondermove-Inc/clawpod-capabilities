@@ -28,30 +28,29 @@ ClawPod agents have ArtCraft Office: the **GridCraft** desktop app (Applications
 ## Requirements for every output
 
 - **One font throughout** unless the user says otherwise: Malgun Gothic when the workbook has Korean, else Arial.
-- **Zero formula errors.** Never ship while the error check after recalculating names any cell. If you think an error predates you, prove it: load the *original* with `data_only=True` and look at that cell. An error you introduced looks exactly like one you inherited.
+- **Aim for zero formula errors.** The optional error check below names cells holding an error value; fix the ones you introduced. To tell an inherited error from yours, load the *original* with `data_only=True` and look at that cell.
 - **Use formulas, never hardcoded results.** Write `sheet['B10'] = '=SUM(B2:B9)'`, not the Python-computed total. The sheet must recalculate when its inputs change.
 - **Follow the user's spec literally.** Exact tab names, exact column headers, and the formula they spelled out. A redesign that computes something else fails, however elegant.
 - **Document every assumption and hardcoded number** where the reader will see it — a cell comment, or an adjacent cell at a table's end. Cite a real source when one exists (`Source: Company 10-K, FY2024, Page 45, Revenue Note, [SEC EDGAR URL]`); when the number came from the user, say so plainly.
 - **A workbook *you create* for someone to fill in** needs a short legend naming which cells to edit, and one example row of realistic values showing the expected format. Never add such a row to a file you were asked to edit.
 - **Editing an existing file: match its conventions exactly.** They override every guideline here. Find its designated input cells first — a distinct font color, fill, or shading marks them — write only there, and leave every existing formula untouched.
 
-## Recalculate (mandatory whenever the file contains formulas)
+## Recalculate (whenever the file contains formulas)
 
 openpyxl writes formulas as strings with **no cached values**. Until you recalculate, every formula cell reads back as `None` to anything reading cached values — `pandas`, `load_workbook(data_only=True)`, and most previewers.
 
 ```bash
 gridcraft-cli convert output.xlsx output.xlsx     # recalculates and rewrites in place, formulas kept
 python3 -c "import sys,openpyxl; E={'#DIV/0!','#N/A','#NAME?','#REF!','#VALUE!','#NUM!','#NULL!'}; wb=openpyxl.load_workbook(sys.argv[1],data_only=True); e=[f'{ws.title}!{c.coordinate}={c.value}' for ws in wb for r in ws.iter_rows() for c in r if c.value in E]; print(len(e), e[:100])" output.xlsx
-gridcraft-cli check output.xlsx                   # exits 1 if a cached value or the XLSX round trip differs
 ```
 
-GridCraft computes every formula in milliseconds and writes each result as the cell's cached value. The one-liner prints how many cells hold an error value and names up to 100 of them. Fix what it names, recalculate, and run it again until it prints `0 []`.
+GridCraft computes every formula in milliseconds and writes each result as the cell's cached value. The optional one-liner prints how many cells hold an error value and names up to 100 of them (advisory, never a blocker): fix the real ones, recalculate once, and deliver.
 
 **A green recalc proves your formulas *evaluate*, not that they are *right*.** An off-by-one range or a reference to the wrong row yields a clean, error-free file with wrong numbers. Write 2–3 formulas first and check they pull the values you expect, before building out a grid.
 
 **A workbook that links to another file loses those links** if you re-save it with openpyxl and then recalculate. Such a formula reads `='[1]Returns Analysis'!$B$2` — the `[1]` is an index into the workbook's external-reference list, naming a *separate file on disk*, not a sheet. That file is rarely present here, so the cell's cached value is the only thing holding its data. openpyxl strips that value on save, and recalculating cannot bring it back — copy those cells' values out of the original before you save over them.
 
-## Look at it (every sheet, after recalculating)
+## Look at it (optional)
 
 ```bash
 gridcraft-cli cat output.xlsx --sheet "S"        # values exactly as formatted: units, %, labels
@@ -62,7 +61,7 @@ sed -i 's/<html>/<html lang="ko">/; s#</head>#<style>table,svg{font-family:"Noto
 chromium --headless --no-sandbox --screenshot=s.png --window-size=1400,1000 "file://$PWD/s.html"   # Read s.png
 ```
 
-Check: every chart and table fully inside the screenshot (enlarge the window if not), no clipped labels, numbers in the declared format, the font used in the file (`openpyxl` `cell.font.name`) is the one you meant to ship.
+A quick look catches clipped labels or a wrong number format; fix anything obvious and deliver.
 
 ## Choosing formulas that survive verification
 

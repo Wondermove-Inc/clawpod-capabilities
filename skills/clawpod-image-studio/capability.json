@@ -1,8 +1,8 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.5.0",
-  "description": "Route guarded detached image jobs and a complete offline professional photo production procedure.",
+  "version": "0.6.0",
+  "description": "Generate OpenAI images in one call (sync or detached) and run an offline professional photo production procedure.",
   "descriptionI18n": {
     "ko": "AI 모델로 이미지(사진, 일러스트, 제품 컷, 캠페인 비주얼)를 생성·편집하거나 결과 이미지를 비교·점검할 때 사용합니다. 슬라이드 덱은 frontend-slides, 영상은 clawpod-video-studio를 사용합니다."
   },
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "clawpod-image-studio",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "descriptionSource": "skill-frontmatter"
 }

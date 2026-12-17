@@ -1,5 +1,7 @@
 # Detached paid-image job contract
 
+> **Superseded in Image Studio 0.6.0 (2026-12-17):** the harness no longer refuses locally. Approval, cost-ceiling, gate, duplicate-job, rights/policy and hash checks described below now return `warnings` and the request proceeds; only malformed input still fails. The harness README is the current contract.
+
 Status: implementation specification for ClawPod Image Studio after v0.3.0. This design does not authorize or perform a paid provider call.
 
 ## 1. Scope and provider semantics

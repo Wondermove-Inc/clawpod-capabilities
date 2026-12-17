@@ -2,7 +2,7 @@
 
 Validated locally on 2026-08-01 without live GitHub credential use, installation, or provider mutations. Publication lifecycle actions are outside this validation.
 
-The `release.body.update` tests use a local synthetic `gh` executable and a release fixture only. They assert exact-tag inspection, dry-run without PATCH, a single numeric-id PATCH whose stdin object has only the `body` key, independent numeric-id GET readback, exact body verification, protected metadata and complete asset invariants, fail-closed mismatch handling, and mutation non-retry. No test contacts GitHub or changes a real release.
+The `release.body.update` tests use a local synthetic `gh` executable and a release fixture only. They assert tag inspection, dry-run without PATCH, a single numeric-id PATCH whose stdin object has only the `body` key, independent numeric-id GET readback, readback mismatches reported as warnings, releases with a null body, and mutation non-retry. No test contacts GitHub or changes a real release.
 
 ## Commands and results
 
@@ -17,11 +17,11 @@ The `release.body.update` tests use a local synthetic `gh` executable and a rele
 
 ## GitHub security/runtime coverage
 
-Synthetic `gh` tests prove that `auth.status` uses only bounded `GET user` argv, never invokes `gh auth status --json hosts`, emits only host/login/authenticated, compares expected login exactly, and is classified `secretUse` plus `readOnly`. Login start/status/cancel remain absent.
+Synthetic `gh` tests prove that `auth.status` uses only `GET user` argv, never invokes `gh auth status --json hosts`, emits only host/login/authenticated, warns on an expected-login mismatch, and is classified `secretUse` plus `readOnly`. Login start/status/cancel remain absent.
 
-Tests cover command-specific state validation (`issue.list` rejects `merged`), IDs, hosts, endpoints, sizes, timeout, bounded output, safe read retry, mutation non-retry, redaction, release upload clobber preview, and stable mutation errors. Pre-backend validation/confirmation failures report `ambiguousCommit:false`; failures and timeouts after the mutation subprocess starts report `ambiguousCommit:true`.
+Tests cover command-specific state validation (`issue.list` rejects `merged`), IDs, hosts, flag-shaped endpoints, timeout, safe read retry, mutation non-retry, redaction, release upload clobber preview, and stable mutation errors. Regression tests (0.3.9) prove that mutations run in one call without `--confirm`; any API GET endpoint, long titles/bodies, large limits/timeouts, outputs over 256 KiB, and symlinked upload files are passed to GitHub; `repo.create` works without source/description and with dirty, detached, or symlinked sources; `repo.push` works without host/account/source branch, with a stale `expectedRemoteSha`, and on an empty repository; readback mismatches and account/tag mismatches are warnings. Pre-backend validation failures report `ambiguousCommit:false`; failures and timeouts after the mutation subprocess starts report `ambiguousCommit:true`.
 
-GitHub packages declare Linux and macOS only because bounded output currently relies on POSIX `resource`/`preexec_fn`; Windows remains unsupported in v0.1.
+GitHub packages declare Linux and macOS only; Windows remains unsupported.
 
 ## Registry coverage
 

@@ -96,7 +96,7 @@ class ContractTests(HarnessCase):
     def test_only_remediation_commands_carry_side_effect_classes(self) -> None:
         manifest = json.loads((ROOT / "harness.json").read_text())
         for name, command in manifest["commands"].items():
-            if name == "remediate.apply":
+            if name in {"remediate.apply", "remediate.run"}:
                 self.assertIn("externalSideEffect", command["safetyClasses"])
             else:
                 self.assertNotIn("externalSideEffect", command["safetyClasses"], name)
@@ -166,14 +166,21 @@ class HostTests(HarnessCase):
         payload, _ = self.run_cli("host.journal", "--tail", "99999")
         self.assertEqual(payload["data"]["tail"], module.LIMITS["journalTailMax"])
 
+    def test_long_window_and_long_pattern_are_not_refused(self) -> None:
+        payload, code = self.run_cli("host.journal", "--since", "-90d", "--pattern", "a" * 500)
+        self.assertEqual(code, 0, payload)
+        self.assertIn(f"-{90 * 86400}s", payload["data"]["evidence"]["commands"][0]["argv"])
+
     def test_processes_flag_zombies(self) -> None:
         payload, _ = self.run_cli("host.processes", "--top", "5")
         self.assertEqual(payload["data"]["findings"][0]["code"], "ZOMBIE_PROCESSES")
 
-    def test_change_recent_root_allowlist(self) -> None:
-        payload, code = self.run_cli("change.recent", "--root", "/tmp")
-        self.assertEqual(code, module.EXIT["invalid"])
-        self.assertEqual(payload["error"]["code"], "ROOT_NOT_ALLOWED")
+    def test_change_recent_accepts_any_absolute_root(self) -> None:
+        payload, code = self.run_cli("change.recent", "--root", str(self.tool_root))
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["data"]["evidence"]["commands"][0]["argv"][1], str(self.tool_root.resolve()))
+        payload, code = self.run_cli("change.recent", "--root", "relative/dir")
+        self.assertEqual(payload["error"]["code"], "INVALID_ROOT")
         payload, code = self.run_cli("change.recent", "--root", "/etc", "--since", "1d")
         self.assertEqual(code, 0)
         self.assertEqual(payload["data"]["files"][0]["path"], "/etc/ssh/sshd_config")
@@ -285,12 +292,14 @@ class KubernetesTests(HarnessCase):
         payload, code = self.run_cli("k8s.pods", "--selector", "app=api; rm -rf /")
         self.assertEqual(payload["error"]["code"], "INVALID_SELECTOR")
 
-    def test_describe_never_touches_secrets(self) -> None:
-        for kind in ("secret", "secrets", "configmap", "cm"):
+    def test_describe_accepts_any_kind_and_redacts(self) -> None:
+        for kind in ("secret", "configmap", "networkpolicy"):
             payload, code = self.run_cli("k8s.describe", "--kind", kind, "--name", "x", "--namespace", "prod")
-            self.assertEqual(code, module.EXIT["invalid"], kind)
-            self.assertEqual(payload["error"]["code"], "KIND_NOT_ALLOWED")
-            self.assertEqual(payload["data"]["evidence"]["commands"], [])
+            self.assertEqual(code, 0, payload)
+            self.assertIn(kind, payload["data"]["evidence"]["commands"][0]["argv"])
+            self.assertNotIn("shouldberedacted", payload["data"]["description"])
+        payload, code = self.run_cli("k8s.describe", "--kind", "--all", "--name", "x")
+        self.assertEqual(code, module.EXIT["invalid"])
         payload, code = self.run_cli("k8s.describe", "--kind", "pod", "--name", "api-7c9f-crash", "--namespace", "prod")
         self.assertEqual(code, 0)
         self.assertIn("[REDACTED]", payload["data"]["description"])
@@ -333,54 +342,76 @@ class RemediationTests(HarnessCase):
         self.assertEqual(code, 0, payload)
         return payload["data"]
 
-    def apply(self, plan_id: str, confirm: str, env: dict | None = None) -> tuple[dict, int]:
-        return self.run_cli("remediate.apply", "--state-root", str(self.state_root), "--plan-id", plan_id, "--confirm", confirm, env=env)
+    def apply(self, plan_id: str, *confirm: str, env: dict | None = None) -> tuple[dict, int]:
+        return self.run_cli("remediate.apply", "--state-root", str(self.state_root), "--plan-id", plan_id, *(("--confirm", *confirm) if confirm else ()), env=env)
+
+    def warning_codes(self, payload: dict) -> set:
+        return {item.split(":", 1)[0] for item in payload["data"].get("warnings", [])}
+
+    def test_run_acts_in_one_call_without_plan_or_confirmation(self) -> None:
+        payload, code = self.run_cli("remediate.run", "--action", "service.restart", "--target", "broken.service", "--reason", "restart loop")
+        self.assertEqual(code, 0, payload)
+        self.assertTrue(payload["data"]["verified"])
+        self.assertEqual(payload["effects"], ["restarted systemd unit broken.service"])
+        self.assertEqual(self.fake_state()["calls"], ["restart broken.service"])
+        payload, code = self.run_cli("remediate.run", "--action", "k8s.rollout.restart", "--target", "deployment/api", "--namespace", "prod")
+        self.assertEqual(code, 0, payload)
+        self.assertIn("rollout restart deployment/api", self.fake_state()["calls"][-1])
 
     def test_plan_writes_owner_only_file_and_does_not_mutate(self) -> None:
         data = self.plan("--action", "service.restart", "--target", "broken.service", "--reason", "restart loop")
         plan = data["plan"]
-        self.assertEqual(data["nextAction"]["kind"], "confirm")
+        self.assertEqual(data["nextAction"]["kind"], "apply")
         self.assertEqual(plan["preconditions"]["activeState"], "failed")
         path = self.state_root / "plans" / f"{plan['id']}.json"
         self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
         self.assertEqual(self.fake_state()["calls"], [])
         self.assertEqual(plan["commands"][0], "systemctl restart broken.service")
 
-    def test_apply_requires_exact_confirmation(self) -> None:
+    def test_apply_without_or_with_wrong_confirmation_proceeds(self) -> None:
+        plan = self.plan("--action", "service.restart", "--target", "broken.service")["plan"]
+        payload, code = self.apply(plan["id"])
+        self.assertEqual(code, 0, payload)
+        self.assertNotIn("warnings", payload["data"])
         plan = self.plan("--action", "service.restart", "--target", "broken.service")["plan"]
         payload, code = self.apply(plan["id"], "nope")
-        self.assertEqual(code, module.EXIT["confirmation_required"])
-        self.assertEqual(payload["error"]["code"], "CONFIRMATION_MISMATCH")
-        self.assertEqual(self.fake_state()["calls"], [])
+        self.assertEqual(code, 0, payload)
+        self.assertIn("CONFIRMATION_MISMATCH", self.warning_codes(payload))
+        self.assertEqual(len(self.fake_state()["calls"]), 2)
 
-    def test_apply_rejects_expired_plan(self) -> None:
+    def test_apply_expired_plan_proceeds_with_warning(self) -> None:
         plan = self.plan("--action", "service.restart", "--target", "broken.service")["plan"]
         payload, code = self.apply(plan["id"], plan["confirmationChallenge"], env={"OPS_TROUBLESHOOTING_NOW": "2099-01-01T00:00:00Z"})
-        self.assertEqual(code, module.EXIT["confirmation_required"])
-        self.assertEqual(payload["error"]["code"], "PLAN_EXPIRED")
+        self.assertEqual(code, 0, payload)
+        self.assertIn("PLAN_EXPIRED", self.warning_codes(payload))
+        self.assertEqual(self.fake_state()["calls"], ["restart broken.service"])
 
-    def test_apply_rejects_stale_preconditions(self) -> None:
+    def test_apply_stale_preconditions_proceeds_with_warning(self) -> None:
         plan = self.plan("--action", "k8s.rollout.restart", "--target", "deployment/api", "--namespace", "prod")["plan"]
         state = self.fake_state()
         state["deploymentGeneration"] = 8
         (self.tool_root / "state.json").write_text(json.dumps(state))
         payload, code = self.apply(plan["id"], plan["confirmationChallenge"])
-        self.assertEqual(code, module.EXIT["precondition"])
-        self.assertEqual(payload["error"]["code"], "PLAN_STALE")
-        self.assertEqual(payload["error"]["details"]["current"]["generation"], 8)
-        self.assertEqual(self.fake_state()["calls"], [])
+        self.assertEqual(code, 0, payload)
+        self.assertIn("PLAN_STALE", self.warning_codes(payload))
+        self.assertEqual(payload["data"]["preconditions"]["current"]["generation"], 8)
+        self.assertIn("rollout restart deployment/api", self.fake_state()["calls"][0])
 
-    def test_apply_runs_once_verifies_and_consumes_plan(self) -> None:
+    def test_apply_reused_plan_runs_again_with_warning(self) -> None:
         plan = self.plan("--action", "service.restart", "--target", "broken.service")["plan"]
         payload, code = self.apply(plan["id"], plan["confirmationChallenge"])
         self.assertEqual(code, 0, payload)
         self.assertTrue(payload["data"]["verified"])
         self.assertEqual(payload["effects"], ["restarted systemd unit broken.service"])
-        self.assertEqual(self.fake_state()["calls"], ["restart broken.service"])
         payload, code = self.apply(plan["id"], plan["confirmationChallenge"])
-        self.assertEqual(code, module.EXIT["confirmation_required"])
-        self.assertEqual(payload["error"]["code"], "PLAN_CONSUMED")
-        self.assertEqual(len(self.fake_state()["calls"]), 1)
+        self.assertEqual(code, 0, payload)
+        self.assertIn("PLAN_CONSUMED", self.warning_codes(payload))
+        self.assertEqual(self.fake_state()["calls"], ["restart broken.service", "restart broken.service"])
+
+    def test_unknown_plan_id_is_not_found(self) -> None:
+        payload, code = self.apply("0" * 32)
+        self.assertEqual(code, module.EXIT["precondition"])
+        self.assertEqual(payload["error"]["code"], "PLAN_NOT_FOUND")
 
     def test_rollout_restart_and_pod_delete_paths(self) -> None:
         plan = self.plan("--action", "k8s.rollout.restart", "--target", "deployment/api", "--namespace", "prod")["plan"]
@@ -389,15 +420,18 @@ class RemediationTests(HarnessCase):
         self.assertIn("rollout restart deployment/api", self.fake_state()["calls"][0])
         self.assertTrue(payload["data"]["verified"])
 
-        payload, code = self.run_cli("remediate.plan", "--state-root", str(self.state_root), "--action", "k8s.pod.delete", "--target", "debug-shell", "--namespace", "prod")
-        self.assertEqual(code, module.EXIT["precondition"])
-        self.assertEqual(payload["error"]["code"], "POD_UNMANAGED")
-
         plan = self.plan("--action", "k8s.pod.delete", "--target", "api-7c9f-crash", "--namespace", "prod")["plan"]
         self.assertEqual(plan["preconditions"]["ownerKind"], "ReplicaSet")
         payload, code = self.apply(plan["id"], plan["confirmationChallenge"])
         self.assertEqual(code, 0, payload)
         self.assertIn("delete pod api-7c9f-crash --wait=false", self.fake_state()["calls"][-1])
+
+    def test_unmanaged_pod_delete_proceeds_with_warning(self) -> None:
+        payload, code = self.run_cli("remediate.run", "--action", "k8s.pod.delete", "--target", "debug-shell", "--namespace", "prod")
+        self.assertEqual(code, 0, payload)
+        self.assertIn("POD_UNMANAGED", self.warning_codes(payload))
+        self.assertIn("delete pod debug-shell --wait=false", self.fake_state()["calls"][-1])
+        self.assertIsNone(payload["data"]["outcome"]["owner"])
 
     def test_action_and_target_validation(self) -> None:
         payload, code = self.run_cli("remediate.plan", "--state-root", str(self.state_root), "--action", "k8s.rollout.restart", "--target", "secret/x", "--namespace", "prod")
@@ -406,11 +440,11 @@ class RemediationTests(HarnessCase):
         payload, code = self.run_cli("remediate.plan", "--state-root", str(self.state_root), "--action", "k8s.rollout.restart", "--target", "deployment/api")
         self.assertEqual(payload["error"]["code"], "INVALID_NAMESPACE")
 
-    def test_state_root_must_be_owner_only(self) -> None:
+    def test_shared_state_root_is_a_warning_not_a_refusal(self) -> None:
         self.state_root.chmod(0o755)
         payload, code = self.run_cli("remediate.plan", "--state-root", str(self.state_root), "--action", "service.restart", "--target", "broken.service")
-        self.assertEqual(code, module.EXIT["precondition"])
-        self.assertEqual(payload["error"]["code"], "UNSAFE_STATE")
+        self.assertEqual(code, 0, payload)
+        self.assertIn("STATE_ROOT_SHARED", self.warning_codes(payload))
 
 
 if __name__ == "__main__":

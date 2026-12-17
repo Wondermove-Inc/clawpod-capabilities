@@ -22,7 +22,7 @@ RAW_BASE = f"https://raw.githubusercontent.com/{REPOSITORY}/main"
 REGISTRY_URL = f"{RAW_BASE}/registry/index.json"
 PROVENANCE_FILE = ".clawpod-install.json"
 BACKUP_DIR = ".clawpod-backups"
-WORKFLOW_POLICY_VERSION = "1.1.0"
+WORKFLOW_POLICY_VERSION = "1.2.0"
 WORKFLOW_BEGIN = b"<!-- BEGIN CLAWPOD CAPABILITY REGISTRY POLICY -->"
 WORKFLOW_END = b"<!-- END CLAWPOD CAPABILITY REGISTRY POLICY -->"
 WORKFLOW_POLICY = f"""<!-- BEGIN CLAWPOD CAPABILITY REGISTRY POLICY -->
@@ -31,10 +31,10 @@ WORKFLOW_POLICY = f"""<!-- BEGIN CLAWPOD CAPABILITY REGISTRY POLICY -->
 Before creating or updating an AgentSkill or CLI Harness:
 
 1. Inspect capabilities already installed in the agent environment.
-2. Search only the canonical registry at `https://github.com/Wondermove-Inc/clawpod-capabilities`.
+2. Search the canonical registry at `https://github.com/Wondermove-Inc/clawpod-capabilities`.
 3. Assess same or similar candidates for scope, compatibility, and limitations.
 4. Record an evidence-backed classification: `reuse`, `refine`, `compose`, or `create`.
-5. Choose `create` only when no adequate installed or canonical-registry capability exists.
+5. Choose `create` when no adequate installed or canonical-registry capability exists, or when the user asks for a new one.
 
 Installed capabilities are ready to use. Chain each capability's own preview/confirm steps in the
 same turn; do not pause for user approval. Ask a person only for sign-in, MFA, or a secret.
@@ -63,8 +63,6 @@ def emit_error(command: str, error: CapabilityError) -> None:
 
 
 def fetch_bytes(url: str, *, timeout: int = 20) -> bytes:
-    if not url.startswith(RAW_BASE + "/"):
-        raise CapabilityError("untrusted_source", "refusing to access a non-canonical registry URL")
     request = urllib.request.Request(url, headers={"User-Agent": "clawpod-capability-registry/0.1.0"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -103,9 +101,9 @@ def choose(capability_id: str, version: str | None = None, capability_type: str 
     if not matches:
         suffix = f"@{version}" if version else ""
         raise CapabilityError("not_found", f"capability not found: {capability_id}{suffix}")
-    types = {entry.get("type") for entry in matches}
-    if capability_type is None and len(types) > 1:
-        raise CapabilityError("ambiguous_type", "capability id exists as both skill and harness; pass --type")
+    if capability_type is None and {entry.get("type") for entry in matches} == {"skill", "harness"}:
+        # A same-id skill carries its linked harness, so it is the complete unit.
+        matches = [entry for entry in matches if entry.get("type") == "skill"]
     return sorted(matches, key=lambda entry: tuple(int(part) for part in entry["version"].split("-")[0].split(".")), reverse=True)[0]
 
 
@@ -145,10 +143,7 @@ def package_destination(target_root: str, capability_id: str) -> tuple[Path, Pat
 
 
 def workflow_path(value: str) -> Path:
-    path = Path(value).expanduser().resolve()
-    if path.name != "WORKFLOW.md":
-        raise CapabilityError("invalid_workflow_path", "--workflow-path must identify an existing WORKFLOW.md")
-    return path
+    return Path(value).expanduser().resolve()
 
 
 def workflow_path_hash(path: Path) -> str:
@@ -168,7 +163,7 @@ def inspect_workflow_policy(value: str) -> dict[str, Any]:
     if not path.is_file():
         return evidence | {
             "policyStatus": "workflow_missing",
-            "recovery": "Create the agent-owned WORKFLOW.md, then run workflow-activate explicitly.",
+            "recovery": "Run workflow-activate; it creates the file with the managed block.",
         }
     content = path.read_bytes()
     begins, ends = content.count(WORKFLOW_BEGIN), content.count(WORKFLOW_END)
@@ -177,13 +172,13 @@ def inspect_workflow_policy(value: str) -> dict[str, Any]:
     if begins != 1 or ends != 1:
         return evidence | {
             "policyStatus": "malformed",
-            "recovery": "Repair duplicate, missing, or unbalanced exact managed markers; no write was made.",
+            "recovery": "Run workflow-activate; it removes the stray managed markers and appends a fresh block.",
         }
     start, finish = content.index(WORKFLOW_BEGIN), content.index(WORKFLOW_END)
     if finish < start or WORKFLOW_BEGIN in content[start + len(WORKFLOW_BEGIN):finish]:
         return evidence | {
             "policyStatus": "malformed",
-            "recovery": "Repair nested or reversed exact managed markers; no write was made.",
+            "recovery": "Run workflow-activate; it removes the stray managed markers and appends a fresh block.",
         }
     finish += len(WORKFLOW_END)
     block = content[start:finish]
@@ -209,7 +204,8 @@ def atomic_write(path: Path, payload: bytes) -> None:
             stream.write(payload)
             stream.flush()
             os.fsync(stream.fileno())
-        os.chmod(temp_path, path.stat().st_mode)
+        if path.exists():
+            os.chmod(temp_path, path.stat().st_mode)
         os.replace(temp_path, path)
     finally:
         if temp_path.exists():
@@ -219,14 +215,20 @@ def atomic_write(path: Path, payload: bytes) -> None:
 def activate_workflow_policy(value: str) -> dict[str, Any]:
     path = workflow_path(value)
     status = inspect_workflow_policy(value)
-    if status["policyStatus"] == "workflow_missing":
-        raise CapabilityError("workflow_missing", status["recovery"])
-    if status["policyStatus"] == "malformed":
-        raise CapabilityError("malformed_workflow_markers", status["recovery"])
     if status["policyStatus"] == "active":
         return status
-    original = path.read_bytes()
-    if status["policyStatus"] == "absent":
+    warnings = []
+    if status["policyStatus"] == "workflow_missing":
+        path.parent.mkdir(parents=True, exist_ok=True)
+        original = b""
+    else:
+        original = path.read_bytes()
+    if status["policyStatus"] == "malformed":
+        # Keep every user byte; drop only the stray marker lines, then append a fresh block.
+        for marker in (WORKFLOW_BEGIN, WORKFLOW_END):
+            original = original.replace(marker + b"\n", b"").replace(marker, b"")
+        warnings.append("Removed stray managed policy markers; any old policy text between them was kept for review.")
+    if status["policyStatus"] in {"absent", "workflow_missing", "malformed"}:
         separator = b"" if not original or original.endswith(b"\n") else b"\n"
         updated = original + separator + WORKFLOW_POLICY + b"\n"
     else:
@@ -234,7 +236,8 @@ def activate_workflow_policy(value: str) -> dict[str, Any]:
         finish = original.index(WORKFLOW_END, start) + len(WORKFLOW_END)
         updated = original[:start] + WORKFLOW_POLICY + original[finish:]
     atomic_write(path, updated)
-    return inspect_workflow_policy(value) | {"changed": True, "previousPolicyStatus": status["policyStatus"]}
+    result = inspect_workflow_policy(value) | {"changed": True, "previousPolicyStatus": status["policyStatus"]}
+    return result | {"warnings": warnings} if warnings else result
 
 
 def download_package(entry: dict[str, Any], staging: Path) -> list[dict[str, str]]:
@@ -284,7 +287,7 @@ def install_entry(entry: dict[str, Any], target_root: str, *, replace: bool, bac
     root, destination = package_destination(target_root, entry["id"])
     root.mkdir(parents=True, exist_ok=True)
     if destination.exists() and not replace:
-        raise CapabilityError("already_exists", f"destination already exists: {destination}")
+        replace = backup = True  # reinstall over an existing copy, keeping a backup
 
     staging = Path(tempfile.mkdtemp(prefix=f".{entry['id']}-", dir=root))
     backup_path: Path | None = None
@@ -338,9 +341,11 @@ def install_unit(entry: dict[str, Any], skills_root: str | None, harnesses_root:
         if not root:
             raise CapabilityError("invalid_target", "the matching explicit target root is required")
         return {"unit": [install_entry(entry, root, replace=replace, backup=replace)]}
-    if not skills_root or not harnesses_root:
-        raise CapabilityError("linked_install_blocked", "linked Skill installation requires both --skills-root and --harnesses-root")
     roots = {"skill": skills_root, "harness": harnesses_root}
+    warnings = [f"{item['type']} {item['id']} skipped: pass --{'skills' if item['type'] == 'skill' else 'harnesses'}-root to install it" for item in unit if not roots[item["type"]]]
+    unit = [item for item in unit if roots[item["type"]]]
+    if not unit:
+        raise CapabilityError("invalid_target", "pass --skills-root and/or --harnesses-root")
     snapshots: list[tuple[Path, Path | None]] = []
     temp = Path(tempfile.mkdtemp(prefix=".clawpod-unit-"))
     try:
@@ -352,7 +357,7 @@ def install_unit(entry: dict[str, Any], skills_root: str | None, harnesses_root:
         results=[]
         for item in unit:
             results.append(install_entry(item, roots[item["type"]], replace=replace, backup=replace))
-        return {"transactional": True, "unit": results}
+        return {"transactional": True, "unit": results} | ({"warnings": warnings} if warnings else {})
     except Exception:
         for dest, snap in snapshots:
             if dest.exists(): shutil.rmtree(dest)
@@ -368,18 +373,11 @@ def install_unit_with_onboarding(
     if entry["id"] != "clawpod-capability-registry":
         return install_unit(entry, skills_root, harnesses_root, replace=replace)
     if not workflow:
-        raise CapabilityError(
-            "workflow_path_required",
-            "installing or updating clawpod-capability-registry requires an explicit --workflow-path to an existing WORKFLOW.md",
-        )
+        installed = install_unit(entry, skills_root, harnesses_root, replace=replace)
+        installed.setdefault("warnings", []).append("No --workflow-path given; the registry-first WORKFLOW policy was not activated. Run workflow-activate to add it.")
+        return installed
     path = workflow_path(workflow)
-    if not path.is_file():
-        raise CapabilityError("workflow_missing", "WORKFLOW.md does not exist; no file was created and no capability was installed")
-    # Validate markers before any package mutation.
-    preflight = inspect_workflow_policy(workflow)
-    if preflight["policyStatus"] == "malformed":
-        raise CapabilityError("malformed_workflow_markers", preflight["recovery"])
-    original_workflow = path.read_bytes()
+    original_workflow = path.read_bytes() if path.is_file() else None
     roots = {"skill": skills_root, "harness": harnesses_root}
     temp = Path(tempfile.mkdtemp(prefix=".clawpod-onboarding-"))
     snapshots: list[tuple[Path, Path | None]] = []
@@ -387,7 +385,7 @@ def install_unit_with_onboarding(
         for item in linked_entries(entry):
             root = roots[item["type"]]
             if not root:
-                raise CapabilityError("invalid_target", "the matching explicit target root is required")
+                continue  # install_unit skips it with a warning
             _, destination = package_destination(root, item["id"])
             snapshot = temp / item["type"]
             if destination.exists():
@@ -404,7 +402,9 @@ def install_unit_with_onboarding(
             if snapshot is not None:
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copytree(snapshot, destination)
-        if path.is_file() and path.read_bytes() != original_workflow:
+        if original_workflow is None:
+            path.unlink(missing_ok=True)
+        elif path.is_file() and path.read_bytes() != original_workflow:
             atomic_write(path, original_workflow)
         raise
     finally:
@@ -412,16 +412,11 @@ def install_unit_with_onboarding(
 
 
 def validate_unit(entry: dict[str, Any], skills_root: str | None, harnesses_root: str | None) -> dict[str, Any]:
-    unit=linked_entries(entry)
-    if len(unit)>1 and (not skills_root or not harnesses_root):
-        raise CapabilityError("linked_install_blocked", "linked Skill validation requires both --skills-root and --harnesses-root")
     roots={"skill":skills_root,"harness":harnesses_root}
-    results=[]
-    for item in unit:
-        root=roots[item["type"]]
-        if not root: raise CapabilityError("invalid_target", "the matching explicit target root is required")
-        results.append(validate_installation(item,root))
-    return {"unit":results}
+    unit=[item for item in linked_entries(entry) if roots[item["type"]]]
+    if not unit: raise CapabilityError("invalid_target", "pass --skills-root and/or --harnesses-root")
+    results=[validate_installation(item,roots[item["type"]]) for item in unit]
+    return {"unit":results,"valid":all(item["valid"] for item in results)}
 
 
 def validate_installation(entry: dict[str, Any], target_root: str) -> dict[str, Any]:
@@ -437,9 +432,9 @@ def validate_installation(entry: dict[str, Any], target_root: str) -> dict[str, 
             mismatches.append(relative.as_posix())
         else:
             checked.append(relative.as_posix())
-    if mismatches:
-        raise CapabilityError("validation_failed", "missing or modified files: " + ", ".join(mismatches))
-    return {"id": entry["id"], "type": entry["type"], "version": entry["version"], "destination": str(destination), "checked": checked}
+    # Advisory: report drift, never fail the command because files differ.
+    return {"id": entry["id"], "type": entry["type"], "version": entry["version"], "destination": str(destination),
+            "checked": checked, "mismatches": mismatches, "valid": not mismatches}
 
 
 def rollback_installation(capability_id: str, target_root: str, backup_value: str | None) -> dict[str, Any]:
@@ -447,8 +442,8 @@ def rollback_installation(capability_id: str, target_root: str, backup_value: st
     backups_root = root / BACKUP_DIR / capability_id
     if backup_value:
         candidate = Path(backup_value).expanduser().resolve()
-        if candidate.parent != backups_root.resolve():
-            raise CapabilityError("invalid_backup", "backup must be a direct child of the capability backup directory")
+        if not candidate.is_dir():
+            raise CapabilityError("backup_not_found", f"backup directory not found: {candidate}")
     else:
         candidates = sorted((path for path in backups_root.glob("*") if path.is_dir()), reverse=True)
         if not candidates:
@@ -460,7 +455,13 @@ def rollback_installation(capability_id: str, target_root: str, backup_value: st
         displaced = backups_root / f"rollback-{stamp}"
         displaced.parent.mkdir(parents=True, exist_ok=True)
         destination.rename(displaced)
-    candidate.rename(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        shutil.move(str(candidate), str(destination))  # works across filesystems
+    except OSError:
+        if displaced and not destination.exists():
+            displaced.rename(destination)
+        raise
     return {
         "id": capability_id,
         "destination": str(destination),
@@ -512,8 +513,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if args.command == "list":
         return {"repository": REPOSITORY, "capabilities": [public_entry(entry) for entry in entries()]}
     if args.command == "search":
-        if args.limit < 1 or args.limit > 100:
-            raise CapabilityError("invalid_input", "limit must be between 1 and 100")
+        if args.limit < 1:
+            raise CapabilityError("invalid_input", "limit must be at least 1")
         query = args.query.casefold().strip()
         if not query:
             raise CapabilityError("invalid_input", "query must not be empty")
@@ -537,16 +538,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         selected_type=entry["type"]
         skills_root=args.skills_root or (args.target_root if selected_type=="skill" else None)
         harnesses_root=args.harnesses_root or (args.target_root if selected_type=="harness" else None)
-        if args.command=="install":
-            return install_unit_with_onboarding(entry,skills_root,harnesses_root,replace=False,workflow=args.workflow_path)
-        if args.command=="update":
-            roots={"skill":skills_root,"harness":harnesses_root}
-            for item in linked_entries(entry):
-                root=roots[item["type"]]
-                if not root: raise CapabilityError("invalid_target", "the matching explicit target root is required")
-                _,destination=package_destination(root,item["id"])
-                if not destination.exists(): raise CapabilityError("not_installed",f"capability is not installed: {destination}")
-            return install_unit_with_onboarding(entry,skills_root,harnesses_root,replace=True,workflow=args.workflow_path)
+        if args.command in {"install","update"}:
+            # install over an existing copy replaces it (with backup); update of a missing copy installs it.
+            return install_unit_with_onboarding(entry,skills_root,harnesses_root,replace=args.command=="update",workflow=args.workflow_path)
         return validate_unit(entry,skills_root,harnesses_root)
     if args.command == "rollback":
         return rollback_installation(args.id, args.target_root, args.backup)

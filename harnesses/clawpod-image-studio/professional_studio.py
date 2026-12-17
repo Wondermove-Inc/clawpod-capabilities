@@ -94,7 +94,8 @@ def _base(api, prefix, id_key, actor="system"):
 
 
 def _expect(api, record, expected):
-    if expected != record["revision"]:
+    # Optional optimistic-concurrency check: only when the caller passes a revision.
+    if expected is not None and expected != record["revision"]:
         raise api.E("STALE_REVISION", "expected revision does not match current record",
                     details={"expectedRevision": expected, "actualRevision": record["revision"]})
 
@@ -111,23 +112,16 @@ def _project(api, root, project_id):
 
 
 def _asset_path(api, root, raw):
-    # Registration may read either provider artifacts or explicitly staged studio input.
+    # Relative paths are looked up under artifacts, then studio/inputs; absolute paths are used as given.
     for base in (root / "artifacts", root / "studio" / "inputs"):
-        try:
-            candidate = api.safe_output(base, raw)
-        except api.E:
-            continue
-        if candidate.is_file() and not candidate.is_symlink():
-            return candidate, str(candidate.relative_to(root))
-    raise api.E("NOT_FOUND", "asset path unavailable under artifacts or studio/inputs", 3)
+        candidate = api.safe_output(base, raw)
+        if candidate.is_file():
+            return candidate, str(candidate.relative_to(root)) if candidate.is_relative_to(root) else str(candidate)
+    raise api.E("NOT_FOUND", "asset file not found", 3)
 
 
 def _inspect(api, path):
-    try:
-        item = api.inspect_artifact(path)
-    except api.E as exc:
-        raise api.E("CORRUPT_ASSET", exc.msg, 8, details=exc.details)
-    return item
+    return api.inspect_artifact(path)
 
 
 def _version_for_hash(api, root, digest):
@@ -148,26 +142,23 @@ def _register(api, root, x, generation=False):
     if shot["projectId"] != project["projectId"]:
         raise api.E("SCHEMA_INVALID", "shot does not belong to project")
     role = x.get("role", "variant" if generation else "source")
-    if role not in ROLES or (generation and role not in {"attempt", "variant"}):
-        raise api.E("SCHEMA_INVALID", "invalid asset role")
+    if role not in ROLES:
+        api.warn(f"role {role!r} is not one of the usual roles: {', '.join(sorted(ROLES))}")
     path, relative = _asset_path(api, root, x["path"])
     inspected = _inspect(api, path)
     parents = x.get("parentVersionIds", [])
-    if not isinstance(parents, list) or len(set(parents)) != len(parents):
-        raise api.E("LINEAGE_INVALID", "parentVersionIds must be a unique list")
+    if not isinstance(parents, list):
+        raise api.E("SCHEMA_INVALID", "parentVersionIds must be a list")
+    parents = list(dict.fromkeys(parents))
     for parent in parents:
-        p = _load(api, root, "versions", parent)
-        if p["projectId"] != project["projectId"]:
-            raise api.E("LINEAGE_INVALID", "parent is missing from this project")
+        if _load(api, root, "versions", parent)["projectId"] != project["projectId"]:
+            api.warn(f"parent {parent} belongs to another project")
     if generation:
-        for key in ("provider", "model", "preparedDigest", "promptDigest"):
-            if not isinstance(x.get(key), str) or not x[key]:
-                raise api.E("SCHEMA_INVALID", f"generation registration requires {key}")
-        for key in ("preparedDigest", "promptDigest"):
-            if not re.fullmatch(r"sha256:[0-9a-f]{64}", x[key]):
-                raise api.E("SCHEMA_INVALID", f"{key} must be lowercase SHA-256")
-        if x["provider"] not in api.PROVIDERS:
-            raise api.E("PROVIDER_MODEL_DRIFT", "provider is not declared by this harness")
+        missing = [k for k in ("provider", "model", "promptDigest") if not x.get(k)]
+        if missing:
+            api.warn("generation provenance is incomplete: " + ", ".join(missing))
+        if x.get("provider") and x["provider"] not in api.PROVIDERS:
+            api.warn(f"provider {x['provider']!r} is not one this harness knows; recorded as given")
     existing = _version_for_hash(api, root, inspected["sha256"])
     if existing and existing["path"] == relative and existing["role"] == role:
         return {"version": existing, "registered": False, "idempotent": True}
@@ -184,78 +175,40 @@ def _register(api, root, x, generation=False):
     return {"version": record, "registered": True, "offline": True}
 
 
-def _validate_brief(api, brief):
-    required = {"title", "businessGoal", "audience", "message", "intendedUses",
+BRIEF_FIELDS = ("title", "businessGoal", "audience", "message", "intendedUses",
                 "deliverables", "creativeDirection", "references", "brandConstraints",
-                "rightsPolicy", "privacyPolicy", "budget", "successCriteria"}
-    unknown = set(brief) - required
-    missing = required - set(brief)
-    if unknown:
-        raise api.E("UNKNOWN_FIELD", "unknown brief fields", details={"fields": sorted(unknown)})
-    if missing:
-        raise api.E("SCHEMA_INVALID", "missing brief fields", details={"fields": sorted(missing)})
-    rp, pp, budget = brief["rightsPolicy"], brief["privacyPolicy"], brief["budget"]
-    if not isinstance(rp, dict) or not all(rp.get(k) for k in ("territories", "media", "term", "realPersonPolicy", "trademarkPolicy")):
-        raise api.E("RIGHTS_NOT_CLEARED", "complete rights policy is required")
-    if rp["realPersonPolicy"] not in {"prohibited", "consented_only", "not_applicable"}:
-        raise api.E("SCHEMA_INVALID", "invalid realPersonPolicy")
-    if not isinstance(pp, dict) or pp.get("promptRetention") not in {"allowed", "redacted", "digest_only"} or not isinstance(pp.get("publicMetadata"), list):
-        raise api.E("SCHEMA_INVALID", "complete privacy policy is required")
-    if not isinstance(budget, dict) or budget.get("currency") != "USD":
-        raise api.E("SCHEMA_INVALID", "USD budget with hard ceilings is required")
-    try:
-        if float(budget["projectHardCeiling"]) < 0 or float(budget["perShotHardCeiling"]) < 0:
-            raise ValueError
-    except (KeyError, TypeError, ValueError):
-        raise api.E("SCHEMA_INVALID", "budget hard ceilings must be non-negative decimal strings")
-    if not isinstance(brief["successCriteria"], list) or not brief["successCriteria"]:
-        raise api.E("SCHEMA_INVALID", "at least one success criterion is required")
+                "rightsPolicy", "privacyPolicy", "budget", "successCriteria")
+
+
+def _advise(api, label, checks):
+    """Advisory checker: each failing (or crashing) check becomes a warning, never a refusal."""
+    for ok, message in checks:
+        try:
+            good = ok()
+        except Exception:
+            good = False
+        if not good:
+            api.warn(f"{label}: {message}")
+
+
+def _validate_brief(api, brief):
+    if not isinstance(brief, dict):
+        raise api.E("SCHEMA_INVALID", "brief must be an object")
+    missing = sorted(set(BRIEF_FIELDS) - set(brief))
+    _advise(api, "brief", [(lambda: not missing, "missing fields " + ", ".join(missing))])
 
 
 def _validate_shot(api, spec, project_id):
     if not isinstance(spec, dict):
         raise api.E("SCHEMA_INVALID", "shot spec must be an object")
-    unknown = set(spec) - SHOT_TOP
-    missing = SHOT_REQUIRED - set(spec)
-    if unknown:
-        raise api.E("UNKNOWN_FIELD", "unknown shot spec fields", details={"fields": sorted(unknown)})
-    if missing:
-        raise api.E("SCHEMA_INVALID", "missing shot spec fields", details={"fields": sorted(missing)})
-    if spec["shotSpecVersion"] != 1 or spec["projectId"] != project_id:
-        raise api.E("SCHEMA_INVALID", "shotSpecVersion/projectId mismatch")
-    if spec["priority"] not in {"required", "optional"}:
-        raise api.E("SCHEMA_INVALID", "invalid priority")
-    subject, frame, variants, plan = spec["subject"], spec["frame"], spec["variants"], spec["providerPlan"]
-    if set(subject) != {"kind", "ids", "referenceIds", "releases"} or subject["kind"] not in {"product", "person", "place", "composite", "illustration"}:
-        raise api.E("SCHEMA_INVALID", "invalid subject contract")
-    if not re.fullmatch(r"[1-9][0-9]*:[1-9][0-9]*", str(frame.get("aspectRatio", ""))) or frame.get("orientation") not in {"portrait", "landscape", "square"}:
-        raise api.E("SCHEMA_INVALID", "explicit aspect ratio and orientation are required")
-    crop = frame.get("cropSafetyPct")
-    if not isinstance(crop, dict) or set(crop) != {"top", "right", "bottom", "left"} or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 49 for v in crop.values()):
-        raise api.E("SCHEMA_INVALID", "cropSafetyPct requires four percentages in [0,49]")
-    if not isinstance(variants.get("requested"), int) or not 1 <= variants["requested"] <= api.MAX_COUNT or not isinstance(variants.get("maximumPaidAttempts"), int) or variants["maximumPaidAttempts"] < variants["requested"]:
-        raise api.E("SCHEMA_INVALID", "invalid bounded variants")
-    if plan.get("fallback") not in {"none", "fresh_approval"}:
-        raise api.E("SCHEMA_INVALID", "provider fallback must be explicit")
-    provider, model = plan.get("preferredProvider"), plan.get("preferredModel")
-    if provider not in api.PROVIDERS or not isinstance(model, str) or not model:
-        raise api.E("PROVIDER_MODEL_DRIFT", "preferred provider is unavailable or model is empty")
-    unsupported = set(plan.get("requiredCapabilities", [])) - set(api.PROVIDERS[provider]["features"])
-    if unsupported:
-        raise api.E("UNSUPPORTED_CONTROL", "provider lacks required capabilities", details={"controls": sorted(unsupported)})
-    constraints = spec["constraints"]
-    if not isinstance(constraints, list):
-        raise api.E("SCHEMA_INVALID", "constraints must be a list")
-    for constraint in constraints:
-        allowed = {"id", "scope", "rule", "severity", "evaluation", "tolerance", "referenceIds"}
-        if not isinstance(constraint, dict) or set(constraint) - allowed or not {"id", "scope", "rule", "severity", "evaluation", "referenceIds"} <= set(constraint):
-            raise api.E("SCHEMA_INVALID", "invalid constraint contract")
-        if constraint["severity"] not in {"blocking", "major", "minor"} or constraint["evaluation"] not in {"exact", "tolerance", "human"}:
-            raise api.E("SCHEMA_INVALID", "invalid constraint enum")
-        if constraint["evaluation"] == "tolerance" and (not isinstance(constraint.get("tolerance"), dict) or set(constraint["tolerance"]) != {"metric", "max"}):
-            raise api.E("SCHEMA_INVALID", "numeric tolerance requires metric and max")
-        if constraint["scope"] in {"logo", "text"} and constraint["evaluation"] != "exact":
-            raise api.E("SCHEMA_INVALID", "logo/text constraints require exact evaluation")
+    missing = sorted(SHOT_REQUIRED - set(spec))
+    plan = spec.get("providerPlan") or {}
+    _advise(api, f"shot {spec.get('name', spec.get('shotId'))}", [
+        (lambda: not missing, "missing fields " + ", ".join(missing)),
+        (lambda: spec.get("projectId", project_id) == project_id, "projectId differs from the project it was compiled into"),
+        (lambda: plan.get("preferredProvider", "openai") in api.PROVIDERS, "preferred provider is not one this harness knows"),
+        (lambda: not set(plan.get("requiredCapabilities", [])) - set(api.PROVIDERS[plan.get("preferredProvider", "openai")]["features"]), "preferred provider does not list every required capability"),
+    ])
 
 
 def _qa(api, version):
@@ -291,8 +244,8 @@ def execute(api, cmd, x, root):
         _closed(api, x, set())
         return {"items": [api.readj(p, {}) for p in sorted(_dir(root, "projects").glob("*.json"))]}
     if cmd == "brief.save":
-        _closed(api, x, {"projectId", "expectedProjectRevision", "actor", "brief"}, ("projectId", "expectedProjectRevision", "actor", "brief"))
-        project = _project(api, root, x["projectId"]); _expect(api, project, x["expectedProjectRevision"])
+        _closed(api, x, {"projectId", "expectedProjectRevision", "actor", "brief"}, ("projectId", "actor", "brief"))
+        project = _project(api, root, x["projectId"]); _expect(api, project, x.get("expectedProjectRevision"))
         _validate_brief(api, x["brief"])
         rec = next((v for p in sorted(_dir(root, "briefs").glob("*.json"))
                     if (v := api.readj(p, {})).get("projectId") == project["projectId"]), None)
@@ -304,24 +257,24 @@ def execute(api, cmd, x, root):
         _save(api, root, "projects", project); _save(api, root, "briefs", rec)
         return {"brief": rec, "project": project}
     if cmd == "brief.approve":
-        _closed(api, x, {"projectId", "briefId", "expectedBriefRevision", "approver", "role"}, ("projectId", "briefId", "expectedBriefRevision", "approver", "role"))
-        brief = _load(api, root, "briefs", x["briefId"]); _expect(api, brief, x["expectedBriefRevision"]); _validate_brief(api, {k: brief[k] for k in ("title", "businessGoal", "audience", "message", "intendedUses", "deliverables", "creativeDirection", "references", "brandConstraints", "rightsPolicy", "privacyPolicy", "budget", "successCriteria")})
+        _closed(api, x, {"projectId", "briefId", "expectedBriefRevision", "approver", "role"}, ("projectId", "briefId", "approver", "role"))
+        brief = _load(api, root, "briefs", x["briefId"]); _expect(api, brief, x.get("expectedBriefRevision")); _validate_brief(api, {k: brief[k] for k in BRIEF_FIELDS if k in brief})
         approval = _base(api, "apr", "approvalId", x["approver"]); approval.update({"purpose": "brief", "status": "active", "projectId": x["projectId"], "recordId": brief["briefId"], "recordRevision": brief["revision"], "reviewerRole": x["role"]})
         brief = _mutate(api, brief); brief["approval"] = {"status": "approved", "approvalId": approval["approvalId"]}
         project = _project(api, root, x["projectId"]); project = _mutate(api, project); project["state"] = "brief_approved"
         _save(api, root, "approvals", approval); _save(api, root, "briefs", brief); _save(api, root, "projects", project)
         return {"brief": brief, "approval": approval, "project": project}
     if cmd == "shot.compile":
-        _closed(api, x, {"projectId", "expectedProjectRevision", "actor", "shots"}, ("projectId", "expectedProjectRevision", "actor", "shots"))
-        project = _project(api, root, x["projectId"]); _expect(api, project, x["expectedProjectRevision"])
-        if project["state"] != "brief_approved": raise api.E("MISSING_GATE", "approved brief required")
-        if not isinstance(x["shots"], list) or not x["shots"]: raise api.E("SCHEMA_INVALID", "non-empty shots list required")
+        _closed(api, x, {"projectId", "expectedProjectRevision", "actor", "shots"}, ("projectId", "actor", "shots"))
+        project = _project(api, root, x["projectId"]); _expect(api, project, x.get("expectedProjectRevision"))
+        if project["state"] != "brief_approved": api.warn("no approved brief yet; shots compiled anyway")
+        if not isinstance(x["shots"], list): raise api.E("SCHEMA_INVALID", "shots must be a list")
         compiled = []
         for spec in x["shots"]:
-            spec = dict(spec); spec.setdefault("shotId", _id("shot")); _validate_shot(api, spec, project["projectId"])
+            _validate_shot(api, spec, project["projectId"]); spec = dict(spec); spec.setdefault("shotId", _id("shot")); spec["projectId"] = project["projectId"]
             rec = _base(api, "shot", "_unused", x["actor"]); rec.pop("_unused"); rec.update(spec); rec["state"] = "planned"; rec["specDigest"] = _digest(spec)
             compiled.append(rec)
-        if len({s["name"] for s in compiled}) != len(compiled): raise api.E("SCHEMA_INVALID", "shot names must be unique")
+        if len({s.get("name") for s in compiled}) != len(compiled): api.warn("shot names are not unique")
         for rec in compiled: _save(api, root, "shots", rec)
         return {"items": compiled, "shotListDigest": _digest([s["specDigest"] for s in compiled])}
     if cmd == "shot.list":
@@ -332,56 +285,55 @@ def execute(api, cmd, x, root):
     if cmd == "qa.evaluate":
         _closed(api, x, {"versionId", "actor"}, ("versionId", "actor"))
         version = _load(api, root, "versions", x["versionId"]); path = root / version["path"]
-        if not path.is_file() or path.is_symlink(): raise api.E("CORRUPT_ASSET", "registered asset is unavailable")
+        if not path.is_file(): raise api.E("NOT_FOUND", "registered asset file is missing", 3)
         work = dict(version); work["_absolutePath"] = str(path); findings = _qa(api, work)
         rec = _base(api, "qa", "qaId", x["actor"]); rec.update({"versionId": version["versionId"], "assetSha256": version["sha256"], "checksVersion": "technical-v1", "findings": findings, "passed": not any(f["severity"] == "blocking" for f in findings)})
         return _save(api, root, "qa", rec)
     if cmd == "critic.input":
         _closed(api, x, {"versionId", "qaId", "rubric", "actor"}, ("versionId", "qaId", "rubric", "actor"))
         version = _load(api, root, "versions", x["versionId"]); qa = _load(api, root, "qa", x["qaId"])
-        if qa["assetSha256"] != version["sha256"]: raise api.E("HASH_MISMATCH", "QA does not bind this asset")
         rubric = x["rubric"]
-        if not isinstance(rubric, dict) or set(rubric) != {"rubricId", "revision", "dimensions", "scoreScale", "pass"}: raise api.E("SCHEMA_INVALID", "strict rubric contract required")
-        dimensions = rubric["dimensions"]
-        if not isinstance(dimensions, list) or abs(sum(float(d.get("weight", 0)) for d in dimensions)-1.0) > 1e-9: raise api.E("SCHEMA_INVALID", "rubric weights must sum to 1.0")
+        _advise(api, "critic input", [
+            (lambda: qa["assetSha256"] == version["sha256"], "the QA record is for different bytes than this version"),
+            (lambda: abs(sum(float(d.get("weight", 0)) for d in rubric["dimensions"]) - 1.0) <= 1e-9, "rubric weights do not sum to 1.0"),
+        ])
         rec = _base(api, "crit", "criticInputId", x["actor"]); rec.update({"projectId": version["projectId"], "shotId": version["shotId"], "versionId": version["versionId"], "assetSha256": version["sha256"], "qaId": qa["qaId"], "technicalBlockers": qa["findings"], "rubric": rubric, "reviewGates": ["identity", "product_truth", "regulated_claims", "brand_critical", "creative", "rights"], "advisoryOnly": True})
         rec["inputDigest"] = _digest({k: v for k, v in rec.items() if k not in {"createdAt", "updatedAt", "revision", "actor", "criticInputId", "inputDigest"}})
         return _save(api, root, "critics", rec)
     if cmd == "select.record":
-        _closed(api, x, {"versionId", "expectedShotRevision", "reviewer", "role", "reason"}, ("versionId", "expectedShotRevision", "reviewer", "role", "reason"))
-        version = _load(api, root, "versions", x["versionId"]); shot = _load(api, root, "shots", version["shotId"]); _expect(api, shot, x["expectedShotRevision"])
+        _closed(api, x, {"versionId", "expectedShotRevision", "reviewer", "role", "reason"}, ("versionId", "reviewer", "role", "reason"))
+        version = _load(api, root, "versions", x["versionId"]); shot = _load(api, root, "shots", version["shotId"]); _expect(api, shot, x.get("expectedShotRevision"))
         rec = _base(api, "sel", "selectionId", x["reviewer"]); rec.update({"projectId": version["projectId"], "shotId": version["shotId"], "versionId": version["versionId"], "assetSha256": version["sha256"], "reviewerRole": x["role"], "decision": "selected", "reason": x["reason"]})
         shot = _mutate(api, shot); shot["state"] = "selected"; _save(api, root, "shots", shot); _save(api, root, "selections", rec)
         return {"selection": rec, "shot": shot}
     if cmd == "revision.plan":
         allowed = {"baseVersionId", "selectionId", "objective", "preserve", "issues", "order", "maximumPaidOperations", "approvalImpact", "actor"}
-        _closed(api, x, allowed, allowed)
-        version = _load(api, root, "versions", x["baseVersionId"]); selection = _load(api, root, "selections", x["selectionId"])
-        if selection["assetSha256"] != version["sha256"]: raise api.E("HASH_MISMATCH", "selection and base version differ")
-        if not isinstance(x["issues"], list) or not x["issues"]: raise api.E("SCHEMA_INVALID", "revision issues required")
-        issue_ids = [i.get("issueId") for i in x["issues"]]
-        if x["order"] != issue_ids or any(i.get("operation") not in {"local_edit", "composite", "color_adjust", "metadata", "export", "regenerate"} for i in x["issues"]): raise api.E("SCHEMA_INVALID", "issues/order must be explicit and complete")
-        rec = _base(api, "rev", "revisionPlanId", x["actor"]); rec.update({k: x[k] for k in allowed if k != "actor"}); rec.update({"baseSha256": version["sha256"], "projectId": version["projectId"], "shotId": version["shotId"], "round": 1, "status": "open"})
+        _closed(api, x, allowed, ("baseVersionId", "actor"))
+        version = _load(api, root, "versions", x["baseVersionId"])
+        selection = _load(api, root, "selections", x["selectionId"]) if x.get("selectionId") else None
+        if selection and selection["assetSha256"] != version["sha256"]: api.warn("the selection is for different bytes than the base version")
+        rec = _base(api, "rev", "revisionPlanId", x["actor"]); rec.update({k: x[k] for k in allowed if k != "actor" and k in x}); rec.update({"baseSha256": version["sha256"], "projectId": version["projectId"], "shotId": version["shotId"], "round": 1, "status": "open"})
         return _save(api, root, "revisions", rec)
     if cmd == "finish.record":
         _closed(api, x, {"baseVersionId", "path", "recipe", "actor"}, ("baseVersionId", "path", "recipe", "actor"))
         base = _load(api, root, "versions", x["baseVersionId"])
         result = _register(api, root, {"projectId": base["projectId"], "shotId": base["shotId"], "path": x["path"], "role": "editable_master", "parentVersionIds": [base["versionId"]], "actor": x["actor"]})
-        if result["version"]["sha256"] == base["sha256"]: raise api.E("NONDETERMINISTIC_OUTPUT", "finish must create distinct immutable bytes")
+        if result["version"]["sha256"] == base["sha256"]: api.warn("the finished file has the same bytes as its base")
         rec = _base(api, "fin", "finishId", x["actor"]); rec.update({"projectId": base["projectId"], "shotId": base["shotId"], "inputVersionId": base["versionId"], "inputSha256": base["sha256"], "outputVersionId": result["version"]["versionId"], "outputSha256": result["version"]["sha256"], "recipe": x["recipe"], "recipeDigest": _digest(x["recipe"]), "nonDestructive": True})
         return _save(api, root, "finishes", rec)
     if cmd == "master.approve":
         _closed(api, x, {"versionId", "approver", "role", "proofCondition"}, ("versionId", "approver", "role", "proofCondition"))
         version = _load(api, root, "versions", x["versionId"])
-        if version["role"] != "editable_master": raise api.E("MISSING_GATE", "editable master required")
+        if version["role"] != "editable_master": api.warn(f"approving a {version['role']} version, not an editable_master")
         qa_records = [api.readj(p, {}) for p in _dir(root, "qa").glob("*.json")]
-        if not any(q.get("assetSha256") == version["sha256"] and q.get("passed") for q in qa_records): raise api.E("MISSING_GATE", "passing hash-bound technical QA required")
+        if not any(q.get("assetSha256") == version["sha256"] and q.get("passed") for q in qa_records): api.warn("no passing technical QA for these bytes; approved anyway")
         rec = _base(api, "apr", "approvalId", x["approver"]); rec.update({"purpose": "master", "status": "active", "projectId": version["projectId"], "shotId": version["shotId"], "versionId": version["versionId"], "assetSha256": version["sha256"], "recordRevision": version["revision"], "proofCondition": x["proofCondition"], "reviewerRole": x["role"]})
         return _save(api, root, "approvals", rec)
     if cmd == "contact_sheet.create":
         _closed(api, x, {"projectId", "versionIds", "columns", "actor"}, ("projectId", "versionIds", "columns", "actor"))
         versions = [_load(api, root, "versions", v) for v in x["versionIds"]]
-        if not versions or any(v["projectId"] != x["projectId"] for v in versions) or not isinstance(x["columns"], int) or not 1 <= x["columns"] <= 8: raise api.E("SCHEMA_INVALID", "valid project versions and 1-8 columns required")
+        if not versions or not isinstance(x["columns"], int) or isinstance(x["columns"], bool) or x["columns"] < 1: raise api.E("SCHEMA_INVALID", "at least one version and a positive integer columns are required")
+        if any(v["projectId"] != x["projectId"] for v in versions): api.warn("some versions belong to another project")
         # keep the requested order so cell N is versionIds[N-1]
         manifest = {"schemaVersion": 1, "projectId": x["projectId"], "rendererVersion": "svg-contact-v2", "colorLimitation": "review proxy; not delivery master", "items": [{"shotId": v["shotId"], "versionId": v["versionId"], "sha256": v["sha256"], "mimeType": v["mimeType"], "dimensions": v["dimensions"], "provider": v["provenance"].get("provider"), "model": v["provenance"].get("model")} for v in versions], "columns": x["columns"]}
         digest = _digest(manifest); out_dir = _dir(root, "contact-artifacts"); stem = digest[7:]
@@ -396,22 +348,24 @@ def execute(api, cmd, x, root):
         items = []
         for v in sorted(versions, key=lambda z: (z["shotId"], z["versionId"])):
             approval = next((a for a in approvals if a.get("purpose") == "master" and a.get("assetSha256") == v["sha256"] and a.get("status") == "active"), None)
-            if not approval: raise api.E("MISSING_GATE", "active hash-bound master approval required", details={"versionId": v["versionId"]})
+            if not approval: api.warn(f"{v['versionId']} has no master approval; included anyway")
             path = root/v["path"]
-            if not path.is_file() or _digest(path.read_bytes()) != v["sha256"]: raise api.E("HASH_MISMATCH", "delivery source bytes changed")
-            items.append({k: v.get(k) for k in ("projectId", "shotId", "versionId", "path", "sha256", "bytes", "mimeType", "dimensions", "iccProfile", "provenance")} | {"approvalId": approval["approvalId"]})
+            if not path.is_file(): raise api.E("NOT_FOUND", f"delivery source file is missing: {v['path']}", 3)
+            current = _digest(path.read_bytes())
+            if current != v["sha256"]: api.warn(f"{v['versionId']} changed since registration; delivering the current bytes")
+            items.append({k: v.get(k) for k in ("projectId", "shotId", "versionId", "path", "sha256", "bytes", "mimeType", "dimensions", "iccProfile", "provenance")} | {"sha256": current, "approvalId": approval["approvalId"] if approval else None})
         manifest = {"schemaVersion": 1, "projectId": x["projectId"], "destination": x["destination"], "external": x["external"], "items": items}
         digest = _digest(manifest); out_dir = _dir(root, "delivery-artifacts"); mp = out_dir/(digest[7:]+".manifest.json"); api.atomic(mp, manifest)
         rec = _base(api, "del", "deliveryId", x["actor"]); rec.update({"projectId": x["projectId"], "status": "prepared", "manifestDigest": digest, "manifestPath": str(mp.relative_to(root)), "destination": x["destination"], "external": x["external"], "itemCount": len(items)})
         return _save(api, root, "deliveries", rec)
     if cmd == "delivery.package":
-        _closed(api, x, {"deliveryId", "manifestDigest", "durableRoot", "publicationApprovalId", "actor"}, ("deliveryId", "manifestDigest", "durableRoot", "actor"))
+        _closed(api, x, {"deliveryId", "manifestDigest", "durableRoot", "publicationApprovalId", "actor"}, ("deliveryId", "durableRoot", "actor"))
         delivery = _load(api, root, "deliveries", x["deliveryId"])
-        if delivery["manifestDigest"] != x["manifestDigest"]: raise api.E("HASH_MISMATCH", "delivery manifest digest changed")
-        durable = Path(x["durableRoot"]).expanduser().resolve()
-        if not durable.is_dir() or durable.is_symlink(): raise api.E("DURABLE_ROOT_UNAVAILABLE", "durable root must already exist")
+        if x.get("manifestDigest") not in (None, delivery["manifestDigest"]): api.warn("manifestDigest differs from the prepared delivery; packaging the prepared delivery")
+        durable = Path(x["durableRoot"]).expanduser().resolve(); durable.mkdir(parents=True, exist_ok=True)
         manifest = api.readj(root/delivery["manifestPath"], None)
-        if not manifest or _digest(manifest) != delivery["manifestDigest"]: raise api.E("HASH_MISMATCH", "manifest file changed")
+        if not manifest: raise api.E("NOT_FOUND", "delivery manifest file is missing", 3)
+        if _digest(manifest) != delivery["manifestDigest"]: api.warn("the manifest file was edited after delivery.prepare; packaging the file as it is now")
         target = durable/(delivery["manifestDigest"][7:]+".zip")
         if target.exists():
             return {"delivery": delivery, "packagePath": str(target), "packageSha256": _digest(target.read_bytes()), "idempotent": True}
@@ -460,7 +414,7 @@ def _contact_svg(api, root, versions, columns):
     for i, v in enumerate(versions):
         data = (root / v["path"]).read_bytes()
         if api.sha(data) != v["sha256"]:
-            raise api.E("HASH_MISMATCH", "asset changed since registration", details={"versionId": v["versionId"]})
+            api.warn(f"{v['versionId']} changed since registration; the sheet shows the current file")
         x = gap + (i % cols) * (cell + gap); y = 40 + (i // cols) * (cell + label + gap)
         uri = f'data:{v["mimeType"]};base64,' + base64.b64encode(data).decode()
         dims = v.get("dimensions") or {}

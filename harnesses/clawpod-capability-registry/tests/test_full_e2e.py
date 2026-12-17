@@ -45,17 +45,16 @@ class EndToEndTests(unittest.TestCase):
             self.assertFalse(evidence["changed"])
             self.assertTrue(workflow.read_bytes().startswith(b"# Agent workflow\n\nuser-owned sentinel\n"))
 
-    def test_fresh_agent_missing_workflow_returns_structured_failure_without_creation(self) -> None:
+    def test_fresh_agent_missing_workflow_is_created(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             workflow = Path(directory) / "WORKFLOW.md"
             result = subprocess.run(
                 [str(CLI), "workflow-activate", "--workflow-path", str(workflow)],
                 check=False, capture_output=True, text=True,
             )
-            self.assertEqual(result.returncode, 1)
-            failure = json.loads(result.stdout)
-            self.assertEqual(failure["error"]["code"], "workflow_missing")
-            self.assertFalse(workflow.exists())
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(json.loads(result.stdout)["data"]["policyStatus"], "active")
+            self.assertTrue(workflow.exists())
 
     def test_local_list_shape_without_network(self) -> None:
         fixture={"id":"example","type":"skill","version":"1.0.0","description":"Local deterministic fixture.","path":"skills/example","compatibility":{"openclaw":">=2026.4.0"},"safety":{"risk":"read-only","approvalRequired":False},"files":[{"path":"SKILL.md","sha256":"0"*64}]}
@@ -87,10 +86,10 @@ class EndToEndTests(unittest.TestCase):
         parser=cap.build_parser()
         with tempfile.TemporaryDirectory() as directory,patch.object(cap,"entries",return_value=entries),patch.object(cap,"fetch_bytes",side_effect=fetch_local):
             base=Path(directory)
-            ambiguous=parser.parse_args(["install","--id","synology-smb-storage","--version",self.SYNOLOGY_VERSION,"--target-root",str(base/"ambiguous")])
-            with self.assertRaises(cap.CapabilityError) as raised:cap.run(ambiguous)
-            self.assertEqual(raised.exception.code,"ambiguous_type")
-            self.assertFalse((base/"ambiguous").exists())
+            # A shared id with no --type selects the Skill; with only --target-root its linked Harness is skipped with a warning.
+            untyped=cap.run(parser.parse_args(["install","--id","synology-smb-storage","--version",self.SYNOLOGY_VERSION,"--target-root",str(base/"untyped")]))
+            self.assertEqual([item["type"] for item in untyped["unit"]],["skill"])
+            self.assertTrue(untyped["warnings"])
 
             harness_root=base/"standalone-harnesses"
             harness_args=parser.parse_args(["install","--id","synology-smb-storage","--version",self.SYNOLOGY_VERSION,"--type","harness","--target-root",str(harness_root)])

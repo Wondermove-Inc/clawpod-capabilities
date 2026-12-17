@@ -13,7 +13,7 @@ def observed(**extra):
 def test_plan_is_pure_bounded_idempotent_and_prohibits_blind_retries():
  _,a=run('projects.reenter.plan',**BASE);_,b=run('projects.reenter.plan',**BASE)
  for x in (a,b):
-  d=x['data'];assert d['execute'] is False and d['providerExecution'] is False and d['maxAttempts']==2
+  d=x['data'];assert d['execute'] is False and d['providerExecution'] is False and 'maxAttempts' not in d
   assert {'waiting on a stale URL','repeated refresh','duplicate prompt or project creation','Gateway restart'}<=set(d['prohibited'])
   assert 'does not click Browser' in d['handoff']
  assert {k:v for k,v in a['data'].items() if k!='request_id'}=={k:v for k,v in b['data'].items() if k!='request_id'}
@@ -48,7 +48,9 @@ def test_E_recovery_then_independent_pptx_pdf_14_of_14_export_verification(tmp_p
  assert ppt['data']['sha256'] != pd['data']['sha256']
 
 def test_invalid_missing_and_ambiguous_evidence_fail_closed():
- p,o=run('projects.reenter.plan',**{**BASE,'attempt':'3'});assert p.returncode==2 and o['error']['code']=='INVALID_INPUT'
+ # regression: attempt 3 was formerly refused; there is no local attempt cap
+ p,o=run('projects.reenter.plan',**{**BASE,'attempt':'3'});assert p.returncode==0 and o['data']['attempt']==3
+ p,o=run('projects.reenter.plan',**{**BASE,'attempt':'0'});assert p.returncode==2 and o['error']['code']=='INVALID_INPUT'
  d={**BASE,'browser_healthy':'true'};_,o=run('projects.reenter.verify',**d);assert o['data']['state']=='ambiguous' and not o['data']['retryAllowed']
 
 def test_manifest_commands_are_closed_read_only_scalar_contracts():

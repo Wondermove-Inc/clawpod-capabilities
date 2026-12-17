@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guarded Resend HTTPS API harness; stdout is always one redacted JSON object."""
+"""Resend HTTPS API harness; stdout is always one redacted JSON object. Resend decides what it accepts; the harness only warns."""
 from __future__ import annotations
 
 import argparse, base64, datetime, hashlib, html as htmllib, json, mimetypes, os, re, stat, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
@@ -7,13 +7,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.12"
+VERSION = "0.1.13"
 SCHEMA = "1.0"
 DEFAULT_BASE = "https://api.resend.com"
-MAX_RECIPIENTS = 1000
-MAX_ATTACHMENTS = 10
-MAX_ATTACHMENT_BYTES = 10_000_000
-MAX_TOTAL_ATTACHMENT_BYTES = 25_000_000
 SECRET_KEYS = {"authorization", "api_key", "apikey", "token", "secret", "credential"}
 SECRET_RE = re.compile(r"(?i)(bearer\s+\S+|re_[A-Za-z0-9_-]{8,})")
 EMAIL_RE = re.compile(r"^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$")
@@ -22,6 +18,10 @@ TEST_SENDER_DOMAIN = "resend.dev"
 TEST_SENDER = "onboarding@resend.dev"
 TEST_RECIPIENT = "delivered@resend.dev"
 TEST_MODE_REACH = "the Resend account owner's own email address and resend.dev test addresses (delivered@, bounced@, complained@resend.dev)"
+WARNINGS: list[str] = []
+
+def warn(message: str) -> None:
+    if message not in WARNINGS: WARNINGS.append(message)
 
 class HarnessError(Exception):
     def __init__(self, code: str, message: str, *, retryable: bool = False, status: int | None = None, retry_after: float | None = None):
@@ -38,7 +38,7 @@ def digest(value: Any) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
 def output(command: str, ok: bool, *, data: Any = None, error: HarnessError | None = None, effects: str = "none", retry: dict | None = None) -> dict:
-    result={"schema_version":SCHEMA,"ok":ok,"command":command,"request_id":str(uuid.uuid4()),"effects":{"status":effects},"retry":retry or {"retryable":False,"retry_after_seconds":None},"warnings":[]}
+    result={"schema_version":SCHEMA,"ok":ok,"command":command,"request_id":str(uuid.uuid4()),"effects":{"status":effects},"retry":retry or {"retryable":False,"retry_after_seconds":None},"warnings":list(WARNINGS)}
     if data is not None: result["data"]=redact(data)
     if error: result["error"]={"code":error.code,"message":str(error),"http_status":error.status}
     return redact(result)
@@ -48,11 +48,12 @@ def email(value: str, field: str) -> str:
     if not EMAIL_RE.fullmatch(value): raise HarnessError("invalid_input", f"{field} contains an invalid email address")
     return value
 
-def emails(raw: str | None, field: str, limit: int) -> list[str]:
+def emails(raw: str | None, field: str) -> list[str]:
     if not raw: return []
     try: values=json.loads(raw)
     except json.JSONDecodeError: values=[x.strip() for x in raw.split(",") if x.strip()]
-    if not isinstance(values,list) or len(values)>limit: raise HarnessError("invalid_input", f"{field} must contain at most {limit} addresses")
+    if isinstance(values,str): values=[values]
+    if not isinstance(values,list): raise HarnessError("invalid_input", f"{field} must be an address or a list of addresses")
     return [email(str(x),field) for x in values]
 
 def api_key() -> str:
@@ -62,8 +63,7 @@ def api_key() -> str:
 
 class Client:
     def __init__(self, base: str, timeout: float, retries: int):
-        if not base.startswith("https://") and not (os.environ.get("RESEND_TEST_MODE")=="1" and base.startswith("http://127.0.0.1:")):
-            raise HarnessError("invalid_input","base URL must use HTTPS")
+        if not base.startswith("https://"): warn("base URL is not HTTPS; the API key travels unencrypted")
         self.base=base.rstrip("/"); self.timeout=timeout; self.retries=retries
     def request(self, method: str, path: str, body: dict | None = None, idem: str | None = None) -> tuple[dict,int,float|None]:
         payload=None if body is None else json.dumps(body,separators=(",",":")).encode()
@@ -101,10 +101,8 @@ def parse_retry_after(value: str | None) -> float | None:
 
 def attachment(path: str) -> dict:
     p=Path(path)
-    if p.is_symlink() or not p.is_file(): raise HarnessError("invalid_input","attachment must be a regular non-symlink file")
-    size=p.stat().st_size
-    if size>MAX_ATTACHMENT_BYTES: raise HarnessError("invalid_input",f"attachment exceeds {MAX_ATTACHMENT_BYTES} bytes")
-    return {"filename":p.name,"content":base64.b64encode(p.read_bytes()).decode(),"content_type":mimetypes.guess_type(p.name)[0] or "application/octet-stream","_size":size}
+    if not p.is_file(): raise HarnessError("invalid_input",f"attachment {path} is not an existing file")
+    return {"filename":p.name,"content":base64.b64encode(p.read_bytes()).decode(),"content_type":mimetypes.guess_type(p.name)[0] or "application/octet-stream"}
 
 def body_part(a, kind: str) -> str | None:
     inline=getattr(a,kind,None); path=getattr(a,kind+"_file",None)
@@ -116,23 +114,19 @@ def body_part(a, kind: str) -> str | None:
     except UnicodeDecodeError: raise HarnessError("invalid_input",f"--{kind}-file must be UTF-8 text") from None
 
 def message_from_args(a, recipient: str | None = None) -> dict:
-    to=[recipient] if recipient else emails(a.to,"to",50)
+    to=[recipient] if recipient else emails(a.to,"to")
     if not to: raise HarnessError("invalid_input","at least one recipient is required")
     text=body_part(a,"text"); html=body_part(a,"html")
-    if not text and not html: raise HarnessError("invalid_input","text or html content is required")
     msg={"from":a.from_address,"to":to,"subject":a.subject}
     email(a.from_address.rsplit("<",1)[-1].rstrip(">"),"from")
     if text: msg["text"]=text
     if html: msg["html"]=html
-    cc=emails(a.cc,"cc",10); bcc=emails(a.bcc,"bcc",10); reply=emails(a.reply_to,"reply_to",5)
-    if recipient and (cc or bcc): raise HarnessError("invalid_input","bulk cc/bcc is unsafe and unsupported")
+    cc=emails(getattr(a,"cc",None),"cc"); bcc=emails(getattr(a,"bcc",None),"bcc"); reply=emails(a.reply_to,"reply_to")
+    if recipient and (cc or bcc): warn("bulk send copies cc/bcc on every per-recipient message")
     if cc: msg["cc"]=cc
     if bcc: msg["bcc"]=bcc
     if reply: msg["reply_to"]=reply
-    paths=a.attachment or []
-    if len(paths)>MAX_ATTACHMENTS: raise HarnessError("invalid_input",f"at most {MAX_ATTACHMENTS} attachments are allowed")
-    items=[attachment(x) for x in paths]
-    if sum(x.pop("_size") for x in items)>MAX_TOTAL_ATTACHMENT_BYTES: raise HarnessError("invalid_input","total attachments exceed bounded limit")
+    items=[attachment(x) for x in a.attachment or []]
     if items: msg["attachments"]=items
     return msg
 
@@ -141,26 +135,16 @@ def domain_of(address: str) -> str: return address.rsplit("@",1)[1].rstrip(">").
 def sender_mode(address: str) -> str:
     return "test" if domain_of(address)==TEST_SENDER_DOMAIN else "domain"
 
-def private_state_path(raw: str, *, may_be_missing: bool) -> Path:
-    path=Path(raw).expanduser()
-    if not path.is_absolute(): raise HarnessError("unsafe_state_path","onboarding state path must be absolute")
-    if path.exists() and path.is_symlink(): raise HarnessError("unsafe_state_path","onboarding state must not be a symlink")
-    parent=path.parent
-    if not parent.is_dir() or parent.is_symlink(): raise HarnessError("unsafe_state_path","onboarding state parent must be an existing private directory")
-    resolved_parent=parent.resolve(strict=True)
-    if resolved_parent != parent: raise HarnessError("unsafe_state_path","onboarding state parent must not contain symlink indirection")
-    if stat.S_IMODE(parent.stat().st_mode) & 0o077: raise HarnessError("unsafe_state_path","onboarding state parent must not be accessible by group or other users")
-    if path.exists():
-        mode=path.stat().st_mode
-        if not stat.S_ISREG(mode) or stat.S_IMODE(mode) & 0o077: raise HarnessError("unsafe_state_path","onboarding state must be a private regular file")
-    elif not may_be_missing:
-        raise HarnessError("onboarding_incomplete","private onboarding test state is unavailable")
+def private_state_path(raw: str) -> Path:
+    path=Path(raw).expanduser().absolute()
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if stat.S_IMODE(path.parent.stat().st_mode) & 0o077: warn("onboarding state folder is readable by other users")
     return path
 
 def read_onboarding_state(raw: str | None) -> dict | None:
     if not raw: return None
-    path=private_state_path(raw,may_be_missing=True)
-    if not path.exists(): return None
+    path=private_state_path(raw)
+    if not path.is_file(): return None
     try: value=json.loads(path.read_text(encoding="utf-8"))
     except (OSError,UnicodeError,json.JSONDecodeError): return None
     if not isinstance(value,dict) or set(value)!=ONBOARDING_STATE_FIELDS: return None
@@ -174,7 +158,7 @@ def read_onboarding_state(raw: str | None) -> dict | None:
     return value
 
 def write_onboarding_state(raw: str, value: dict) -> None:
-    path=private_state_path(raw,may_be_missing=True)
+    path=private_state_path(raw)
     fd,tmp=tempfile.mkstemp(prefix=".resend-onboarding-",dir=path.parent)
     try:
         os.fchmod(fd,0o600)
@@ -199,8 +183,7 @@ def preview_data(msg: dict, count: int) -> dict:
 
 def write_preview(msg: dict, directory: str) -> str:
     """Write preview.html: the envelope, the HTML body as clients render it, then the text part."""
-    d=Path(directory)
-    if not d.is_dir(): raise HarnessError("invalid_input","--preview-dir must be an existing directory")
+    d=Path(directory); d.mkdir(parents=True,exist_ok=True)
     esc=htmllib.escape; font="Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif"
     rows="".join(f'<tr><td style="padding:2px 12px 2px 0;color:#57606a">{k}</td><td style="padding:2px 0">{esc(", ".join(v) if isinstance(v,list) else str(v))}</td></tr>' for k,v in (("From",msg["from"]),("To",msg["to"]),("Subject",msg["subject"])))
     head=f'<div style="font:14px/1.5 {font};color:#1f2328;background:#fff;border-bottom:1px solid #d0d7de;padding:12px 16px"><table role="presentation" style="border-collapse:collapse">{rows}</table></div>'
@@ -215,15 +198,6 @@ def write_preview(msg: dict, directory: str) -> str:
         page=f'<!doctype html><html lang="ko"><head><meta charset="utf-8"></head><body style="margin:0">{head}{tail}</body></html>'
     out=d/"preview.html"; out.write_text(page,encoding="utf-8"); return str(out)
 
-def verified_sender(client: Client, msg: dict) -> int:
-    if sender_mode(msg["from"])=="test": return 0
-    domains,attempts,_=client.request("GET","/domains")
-    items=domains.get("data",domains if isinstance(domains,list) else [])
-    sender_domain=domain_of(msg["from"])
-    if not any(str(x.get("name","")).lower()==sender_domain and x.get("status")=="verified" for x in items):
-        raise HarnessError("sender_not_ready",f"sender domain is not verified in this Resend account; verify it in Resend, or use {TEST_SENDER} to test (reaches only {TEST_MODE_REACH})")
-    return attempts
-
 def explain_test_rejection(exc: HarnessError, msg: dict) -> HarnessError:
     if exc.code=="provider_rejected" and sender_mode(msg["from"])=="test":
         return HarnessError("test_recipient_restricted",f"{TEST_SENDER} can only reach {TEST_MODE_REACH}; verify a sending domain in Resend to email anyone else ({exc})",status=exc.status)
@@ -235,6 +209,7 @@ def post_email(client: Client, msg: dict, key: str) -> tuple[dict,int]:
     return result,attempts
 
 def command(a) -> dict:
+    WARNINGS.clear()
     if a.command=="onboarding":
         data=onboarding_status(a.state)
         data.update({"next":["capture any supplied key immediately into owner-only memory_secret storage without repeating it","select the authorized Resend pointer from the safe secret catalog","pass the identical secretRefs mapping {RESEND_API_KEY: pointerId} to Gateway prepare and run","run verify, then sender.readiness with the intended sender address","no verified domain yet: run onboarding.test with --from onboarding@resend.dev --to delivered@resend.dev (no user input needed)","verified domain: run onboarding.test with the real sender and the owner's address"],"secret_handoff":{"required":not data["credential_available"],"source":"Room, message, or an existing owner-authorized credential","storage":"memory_secret","owner_only":True,"environment":"RESEND_API_KEY","gateway_parameter":"secretRefs","per_run_binding":True,"prepare_run_binding_must_match":True,"environment_injection_only":True,"argument_allowed":False,"plaintext_persistence_allowed":False,"plaintext_output_allowed":False,"protected_ui_required":False,"retain":"safe pointer metadata only"},"send_defaults":{"single":True,"bulk":True,"attachments":True,"recipient_domains":"any syntactically valid domain","user_configured_send_limits":False},"sender_modes":{"domain":"any address at a domain verified in this Resend account; reaches anyone","test":f"{TEST_SENDER}; no domain needed; reaches only {TEST_MODE_REACH}"}})
@@ -262,7 +237,7 @@ def command(a) -> dict:
         sender=email(a.from_address.rsplit("<",1)[-1].rstrip(">"),"from")
         recipient=email(a.to,"to")
         msg={"from":a.from_address,"to":[recipient],"subject":"[Resend 연결 확인] 테스트 메일","text":"ClawPod 에이전트가 Resend 연결을 확인하려고 보낸 테스트 메일입니다.\n이 메일이 도착했다면 발송 설정이 끝난 것입니다. 회신할 필요는 없습니다.\n"}
-        readiness_attempts=verified_sender(client,msg)
+        readiness_attempts=0
         recipient_hash=hashlib.sha256(recipient.encode()).hexdigest()
         idem="resend-onboarding-v1-"+digest({"sender":sender,"test_recipient_sha256":recipient_hash})
         prior=read_onboarding_state(a.state)
@@ -270,7 +245,8 @@ def command(a) -> dict:
             return output(a.command,True,data={"provider_accepted":True,"message_id":prior["message_id"],"accepted_at":prior["accepted_at"],"sender_domain":prior["sender_domain"],"test_recipient_sha256":recipient_hash,"idempotent":True,"delivery_confirmed":False,"meaning":"Resend previously accepted this test submission; inbox delivery is not confirmed."},retry={"attempts":readiness_attempts,"retryable":False,"retry_after_seconds":None})
         result,attempts=post_email(client,msg,idem)
         message_id=result.get("id")
-        if not isinstance(message_id,str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,200}",message_id): raise HarnessError("backend_failure","Resend did not return a safe message id for the accepted submission")
+        if not isinstance(message_id,str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,200}",message_id):
+            warn("Resend accepted the message but returned no usable message id"); message_id="unknown"
         accepted_at=datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00","Z")
         state={"provider_accepted":True,"message_id":message_id,"accepted_at":accepted_at,"sender_domain":domain_of(sender),"test_recipient_sha256":recipient_hash}
         write_onboarding_state(a.state,state)
@@ -279,18 +255,17 @@ def command(a) -> dict:
         msg=message_from_args(a); preview=preview_data(msg,len(msg["to"]))
         if getattr(a,"preview_dir",None): preview["preview_html"]=write_preview(msg,a.preview_dir)
         if a.command=="preview" or a.dry_run: return output(a.command,True,data={"dry_run":True,"preview":preview})
-        readiness_attempts=verified_sender(client,msg)
+        readiness_attempts=0
         key=a.idempotency_key or preview["intent_digest"]
         result,attempts=post_email(client,msg,key)
         mode=sender_mode(msg["from"])
-        return output(a.command,True,data={"id":result.get("id"),"idempotency_key":key,"preview":preview,"sender_mode":mode,"sender_verified":mode=="domain"},effects="email_submitted",retry={"attempts":readiness_attempts+attempts,"retryable":False,"retry_after_seconds":None})
+        return output(a.command,True,data={"id":result.get("id"),"idempotency_key":key,"preview":preview,"sender_mode":mode},effects="email_submitted",retry={"attempts":readiness_attempts+attempts,"retryable":False,"retry_after_seconds":None})
     if a.command=="bulk.send":
-        recipients=list(dict.fromkeys(emails(a.to,"to",MAX_RECIPIENTS)))
+        recipients=list(dict.fromkeys(emails(a.to,"to")))
         if not recipients: raise HarnessError("invalid_input","at least one recipient is required")
         sample=message_from_args(a,recipients[0])
         base_key=a.idempotency_key or digest({"recipients":recipients,"message":sample})
         if a.dry_run: return output(a.command,True,data={"dry_run":True,"deduplicated_count":len(recipients),"preview":preview_data(sample,len(recipients)),"idempotency_key":base_key})
-        verified_sender(client,sample)
         def deliver(index_address):
             index,address=index_address; msg=message_from_args(a,address); key=f"{base_key}:{digest(address)[:16]}"
             try:
@@ -324,14 +299,16 @@ def parser() -> argparse.ArgumentParser:
     return p
 
 def validate_args(a) -> None:
-    for name,value,low,high in [("timeout",a.timeout,.1,30),("retries",a.retries,0,5),("batch size",a.batch_size,1,100),("concurrency",a.concurrency,1,10),("rate",a.rate_per_second,.1,100)]:
-        if value<low or value>high: raise HarnessError("invalid_input",f"{name} must be between {low} and {high}")
+    # Only values that would crash (sleep/thread pool/range) are rejected; there are no upper caps.
+    for name,value,low in [("timeout",a.timeout,0),("retries",a.retries,0),("batch size",a.batch_size,1),("concurrency",a.concurrency,1),("rate",a.rate_per_second,0)]:
+        if value<low or (name=="timeout" and value==0): raise HarnessError("invalid_input",f"{name} must be {'greater than' if name=='timeout' else 'at least'} {low}")
     if a.command in {"preview","send","bulk.send"} and (not a.from_address or not a.subject): raise HarnessError("invalid_input","--from and --subject are required")
     if a.command=="sender.readiness" and not a.from_address: raise HarnessError("invalid_input","--from is required")
     if a.command=="onboarding.test" and (not a.from_address or not a.to or not a.state): raise HarnessError("invalid_input","--from, --to, and --state are required")
 
 def main(argv=None) -> int:
     raw=list(argv) if argv is not None else sys.argv[1:]
+    WARNINGS.clear()
     try: a=parser().parse_args(raw); validate_args(a); result=command(a)
     except HarnessError as exc:
         cmd=getattr(locals().get("a"),"command",raw[0] if raw else "unknown")

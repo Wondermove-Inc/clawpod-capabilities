@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Use when the user shares a Korean high-school mock exam or CSAT score report and wants it analyzed into the standard 14-slide dark HTML deck and PDF with weak areas and next targets. For other decks use frontend-slides.",
   "descriptionI18n": {
     "ko": "고등학교 학평·모평·수능 성적표를 받아 약한 영역과 다음 목표를 담은 표준 14장 다크 HTML 덱과 PDF로 분석할 때 사용합니다. 다른 덱은 frontend-slides를 사용합니다."

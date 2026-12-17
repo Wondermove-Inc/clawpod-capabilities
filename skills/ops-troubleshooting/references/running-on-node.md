@@ -11,7 +11,7 @@ The symptom lives on the user's machine, not in the agent pod. The agent pod is 
    hostname; uname -sr; id -un; date -u +%FT%TZ; command -v python3 systemctl journalctl ss
    ```
 
-   The hostname must match the machine the user named (or the alert's host). If it does not, ask which machine; do not diagnose the wrong one. Note `id -un`: a non-root user sees only part of the journal.
+   The hostname must match the machine the user named (or the alert's host). If it does not, check the other connected nodes for the matching hostname; if none matches, report that the named machine is not connected. Note `id -un`: a non-root user sees only part of the journal.
 
 ## 2. Run the checks there
 

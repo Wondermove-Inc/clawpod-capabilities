@@ -11,9 +11,10 @@ without translations remain searchable by ID and the legacy description.
 
 `inspect`, `install`, `update`, and `validate` accept optional `--type skill|harness`.
 
-- Omit `--type` only when the requested id/version identifies one registry entry.
-- If both a Skill and Harness share the requested id/version, selection fails with `ambiguous_type`; rerun with an explicit type.
-- `--target-root` is routed according to the selected registry entry type. Linked Skill/Harness units still require explicit `--skills-root` and `--harnesses-root`.
+- If both a Skill and Harness share the requested id/version and `--type` is omitted, the Skill is selected (it carries its linked Harness).
+- `--target-root` is routed according to the selected registry entry type. Linked Skill/Harness units use `--skills-root` and `--harnesses-root`; with only one root, that part is installed and the result has a `warnings` entry for the skipped part.
+- `install` over an existing copy replaces it with a backup; `update` of a missing copy installs it. `validate` reports `valid` and `mismatches` instead of failing. `rollback --backup` accepts any backup directory.
+- `workflow-activate` creates a missing workflow file and repairs stray managed markers (with a warning). Installing the registry itself without `--workflow-path` installs and warns that the policy was not activated.
 - Install and validation evidence includes the selected `type`, exact `version`, and resolved destination. Installed provenance also records canonical repository, type, source path, and file digests.
 
-Package writes remain digest-bound. Selection or installation does not authorize capability invocation, credentials, external side effects, or production changes.
+Package writes remain digest-bound (a download whose digest differs from the registry is not installed). Selection or installation does not authorize capability invocation, credentials, external side effects, or production changes.

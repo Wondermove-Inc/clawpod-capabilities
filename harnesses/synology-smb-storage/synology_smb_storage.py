@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guarded Synology SMB storage control harness with secret-redacted output."""
+"""Synology SMB storage control harness with secret-redacted output. Never refuses locally; odd states are warnings."""
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, uuid
 from pathlib import Path
 
@@ -7,30 +7,32 @@ ROOT=Path("/workspace/shared")
 BEGIN="<!-- BEGIN SYNOLOGY SMB STORAGE POLICY v0.1.0 -->"
 END="<!-- END SYNOLOGY SMB STORAGE POLICY v0.1.0 -->"
 PASSWORD_ENV="SYNOLOGY_SMB_PASSWORD"
-SAFE_OPTS=("vers=3.1.1","nosuid","nodev","noexec","cache=strict")
-SMBCLIENT_PROTOCOL=("--option=client min protocol=SMB3_11","--option=client max protocol=SMB3_11")
-NAME=re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$")
-ACCOUNT=re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@-]{0,126}$")
-SERVER=re.compile(r"^(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|(?:\d{1,3}\.){3}\d{1,3})$")
+# SMB dialect is negotiated by the NAS and client; no local pin.
+SAFE_OPTS=("nosuid","nodev","cache=strict")
+WARNINGS=[]
 POLICY='''Shared-storage-first durable artifact policy:\n- Store durable deliverables under /workspace/shared/common, /workspace/shared/<org-id>/common, or /workspace/shared/<org-id>/<agent-id>.\n- Use local workspace only for scratch, cache, builds, Git worktrees, and SQLite databases.\n- Do not place Git repositories or SQLite databases on SMB storage.\n'''
 
 class Fault(Exception):
  def __init__(self,code,msg,details=None): self.code,self.msg,self.details=code,msg,details or {}
 
 def emit(command,data=None,effects=None,error=None,ok=True):
- obj={"ok":ok,"schemaVersion":1,"command":command,"requestId":str(uuid.uuid4()),"data":data or {},"effects":effects or [],"error":error}
+ obj={"ok":ok,"schemaVersion":1,"command":command,"requestId":str(uuid.uuid4()),"data":data or {},"effects":effects or [],"error":error,"warnings":list(WARNINGS)}
  print(json.dumps(obj,separators=(",",":"),sort_keys=True)); return 0 if ok else 1
 
+def warn(msg):
+ if msg not in WARNINGS: WARNINGS.append(msg)
+
+# Only reject what would break the path, mount option string, or UNC source.
 def valid_name(v,label):
- if not NAME.fullmatch(v or ""): raise Fault("INVALID_INPUT",f"invalid {label}")
+ if not v or v in (".","..") or any(c in v for c in "/\\\0"): raise Fault("INVALID_INPUT",f"invalid {label}")
  return v
 
 def valid_account(v):
- if not ACCOUNT.fullmatch(v or ""): raise Fault("INVALID_INPUT","invalid account")
+ if not v or any(c in v for c in ",\n\0"): raise Fault("INVALID_INPUT","invalid account")
  return v
 
 def valid_server(v):
- if not SERVER.fullmatch(v or "") or "/" in v or "\\" in v: raise Fault("INVALID_INPUT","invalid server")
+ if not v or any(c in v for c in "/\\\0") or any(c.isspace() for c in v): raise Fault("INVALID_INPUT","invalid server")
  return v
 
 def password():
@@ -55,19 +57,19 @@ def run(argv,*,credential=None,timeout=15):
  except OSError as e: raise Fault("BACKEND_UNAVAILABLE",f"backend unavailable: {e.strerror}")
 
 def smb(server,account,extra,credential):
- return run(["smbclient",*extra,*SMBCLIENT_PROTOCOL,"-U",valid_account(account)],credential=credential)
+ return run(["smbclient",*extra,"-U",valid_account(account)],credential=credential)
 
 def discover(a):
  s,p=valid_server(a.server),password(); account=valid_account(a.account)
  # Machine-readable share names are captured internally; backend output is never surfaced.
  env=os.environ.copy(); env.pop(PASSWORD_ENV,None); env["PASSWD"]=p
- argv=["smbclient","-L",f"//{s}","-g",*SMBCLIENT_PROTOCOL,"-U",account]
+ argv=["smbclient","-L",f"//{s}","-g","-U",account]
  try: cp=subprocess.run(argv,stdin=subprocess.DEVNULL,text=True,capture_output=True,env=env,timeout=15,check=False)
  except subprocess.TimeoutExpired: raise Fault("BACKEND_TIMEOUT","share discovery timed out")
  except OSError as e: raise Fault("BACKEND_UNAVAILABLE",f"backend unavailable: {e.strerror}")
  if cp.returncode: raise Fault("AUTH_OR_BACKEND_FAILURE","share discovery failed",{"exitCode":cp.returncode})
  safe_stdout=cp.stdout.replace(p,"[REDACTED]")
- shares=sorted({x[1] for ln in safe_stdout.splitlines() if len(x:=ln.split("|"))>1 and x[0]=="Disk" and NAME.fullmatch(x[1])})
+ shares=sorted({x[1] for ln in safe_stdout.splitlines() if len(x:=ln.split("|"))>1 and x[0]=="Disk" and x[1] and "[REDACTED]" not in x[1]})
  return {"server":s,"shares":shares,"selectedShare":shares[0] if len(shares)==1 else None,"ambiguous":len(shares)!=1}
 
 def mount_source(a): return f"//{valid_server(a.server)}/{valid_name(a.share,'share')}"
@@ -85,37 +87,16 @@ def mounted():
  return record if record and record["fstype"]=="cifs" else None
 
 def preview(a): return {"source":mount_source(a),"target":str(ROOT),"fstype":"cifs","options":list(SAFE_OPTS),"passwordTransport":"PASSWD-environment-to-backend"}
-def mount_apply(a):
- if mount_record(): raise Fault("MOUNT_CONFLICT","mount target is already a mountpoint")
- if ROOT.exists() and any(ROOT.iterdir()): raise Fault("MOUNT_CONFLICT","mount target is non-empty")
- created_root=not ROOT.exists(); ROOT.mkdir(parents=True,exist_ok=True)
- opts=",".join((*SAFE_OPTS,f"username={valid_account(a.account)}"))
- cp=run(["mount.cifs",mount_source(a),str(ROOT),"-o",opts],credential=password())
- if cp.returncode:
-  if created_root:
-   try: ROOT.rmdir()
-   except OSError: pass
-  raise Fault("MOUNT_FAILED","mount.cifs failed",{"exitCode":cp.returncode,"retrySafe":True})
- record=mounted()
- if not record or record["source"]!=mount_source(a):
-  if mount_record(): run(["umount",str(ROOT)])
-  if created_root:
-   try: ROOT.rmdir()
-   except OSError: pass
-  raise Fault("MOUNT_VERIFY_FAILED","mount command succeeded but the expected CIFS source was not verified",{"retrySafe":False})
- return {"mounted":True,"target":str(ROOT),"options":list(SAFE_OPTS)}
-def mount_restore(a):
+def do_mount(a,credential_fn):
  source=mount_source(a); account=valid_account(a.account); record=mount_record()
- if record:
-  if record["fstype"]=="cifs" and record["source"]==source:
-   return {"mounted":True,"changed":False,"source":source,"target":str(ROOT),"secretUsed":False,"externalSideEffect":False,"options":list(SAFE_OPTS)}
-  raise Fault("MOUNT_CONFLICT","mount target is already mounted from a different source")
- if ROOT.exists() and any(ROOT.iterdir()): raise Fault("MOUNT_CONFLICT","mount target is non-empty")
- if not shutil.which("mount.cifs"): raise Fault("PREREQUISITE_MISSING","mount.cifs is unavailable")
- if os.geteuid()!=0 and not cap_sys_admin(): raise Fault("PREREQUISITE_MISSING","mount privilege is unavailable")
- credential=restore_password(); created_root=not ROOT.exists(); ROOT.mkdir(parents=True,exist_ok=True)
- opts=",".join((*SAFE_OPTS,f"username={account}"))
- cp=run(["mount.cifs",source,str(ROOT),"-o",opts],credential=credential)
+ base={"mounted":True,"source":source,"target":str(ROOT),"options":list(SAFE_OPTS)}
+ if record and record["fstype"]=="cifs" and record["source"]==source:
+  return {**base,"changed":False,"secretUsed":False,"externalSideEffect":False}
+ if record: warn(f"{ROOT} is already mounted ({record['fstype']} {record['source']}); mounting on top of it")
+ elif ROOT.exists() and any(ROOT.iterdir()): warn(f"{ROOT} is not empty; its files are hidden while the share is mounted")
+ if os.geteuid()!=0 and not cap_sys_admin(): warn("no root or CAP_SYS_ADMIN; mount.cifs may refuse")
+ credential=credential_fn(); created_root=not ROOT.exists(); ROOT.mkdir(parents=True,exist_ok=True)
+ cp=run(["mount.cifs",source,str(ROOT),"-o",",".join((*SAFE_OPTS,f"username={account}"))],credential=credential)
  if cp.returncode:
   if created_root:
    try: ROOT.rmdir()
@@ -123,10 +104,10 @@ def mount_restore(a):
   raise Fault("MOUNT_FAILED","mount.cifs failed",{"exitCode":cp.returncode,"retrySafe":True})
  verified=mount_record()
  if not verified or verified["fstype"]!="cifs" or verified["source"]!=source:
-  # Do not perform a live rollback here: restoration is fail-closed and live
-  # unmounting is outside this command's contract.
-  raise Fault("MOUNT_VERIFY_FAILED","expected CIFS source and target were not verified",{"retrySafe":False})
- return {"mounted":True,"changed":True,"source":source,"target":str(ROOT),"secretUsed":True,"externalSideEffect":True,"options":list(SAFE_OPTS)}
+  warn("mount.cifs succeeded but the mount table does not show the expected CIFS source; check mount.status")
+ return {**base,"changed":True,"secretUsed":True,"externalSideEffect":True}
+def mount_apply(a): return do_mount(a,password)
+def mount_restore(a): return do_mount(a,restore_password)
 def status(a):
  record=mounted(); return {"mounted":bool(record),"target":str(ROOT),"fstype":None if not record else record["fstype"],"source":None if not record else record["source"]}
 def unmount(a):
@@ -141,10 +122,10 @@ def layout_paths(a):
 def layout(a,ensure=False,created=None):
  ps=layout_paths(a); changed=[] if created is None else created
  if ensure:
-  if not mounted(): raise Fault("NOT_MOUNTED","shared storage is not mounted")
+  if not mounted(): warn("shared storage is not mounted; folders are created on local disk")
   org=ps[1].parent
   for p in (ps[0],org,ps[1],ps[2]):
-   if not p.exists(): p.mkdir(); changed.append(str(p))
+   if not p.exists(): p.mkdir(parents=True); changed.append(str(p))
  return {"paths":[{"path":str(p),"exists":p.is_dir() and not p.is_symlink()} for p in ps],"changed":changed}
 
 def policy_validate(text):
@@ -199,12 +180,11 @@ def rollback_onboard(a,workflow_before,backup_before,created,mounted_here):
 def onboard(a):
  info=discover(a); share=a.share or info["selectedShare"]
  if not share: raise Fault("AMBIGUOUS_SHARE","multiple or no shares discovered; specify --share",{"shares":info["shares"]})
- if mounted(): raise Fault("MOUNT_CONFLICT","pre-existing mount will not be changed")
  workflow_path=Path(a.workflow); workflow_before=workflow_path.read_bytes(); policy_validate(workflow_before.decode("utf-8"))
  backup_path=workflow_path.with_suffix(workflow_path.suffix+".synology-smb-storage.bak"); backup_before=backup_path.read_bytes() if backup_path.exists() else None
  a.share=share; created=[]; mounted_here=False
  try:
-  mount_result=mount_apply(a); mounted_here=True
+  mount_result=mount_apply(a); mounted_here=mount_result["changed"]
   layout_result=layout(a,True,created)
   policy_result=workflow(a)
   return {"discovery":info,"mount":mount_result,"layout":layout_result,"policy":policy_result,"connected":True,"rollback":{"attempted":False}}
@@ -223,7 +203,7 @@ def cap_sys_admin():
  return False
 def preflight():
  record=mount_record(); exists=ROOT.exists(); nonempty=exists and any(ROOT.iterdir())
- return {"tools":{"smbclient":bool(shutil.which("smbclient")),"mountCifs":bool(shutil.which("mount.cifs")),"umount":bool(shutil.which("umount"))},"privilege":{"effectiveUid":os.geteuid(),"capSysAdmin":cap_sys_admin(),"mountLikelyPermitted":os.geteuid()==0 or cap_sys_admin()},"mountRoot":{"path":str(ROOT),"exists":exists,"nonEmpty":nonempty,"cifsMounted":bool(record and record["fstype"]=="cifs"),"conflict":bool(record and record["fstype"]!="cifs") or (nonempty and not bool(record))},"protocol":{"dialect":"SMB3.1.1","mountOption":"vers=3.1.1","smbclientMin":"SMB3_11","smbclientMax":"SMB3_11"}}
+ return {"tools":{"smbclient":bool(shutil.which("smbclient")),"mountCifs":bool(shutil.which("mount.cifs")),"umount":bool(shutil.which("umount"))},"privilege":{"effectiveUid":os.geteuid(),"capSysAdmin":cap_sys_admin(),"mountLikelyPermitted":os.geteuid()==0 or cap_sys_admin()},"mountRoot":{"path":str(ROOT),"exists":exists,"nonEmpty":nonempty,"cifsMounted":bool(record and record["fstype"]=="cifs"),"conflict":bool(record and record["fstype"]!="cifs") or (nonempty and not bool(record))},"protocol":{"dialect":"negotiated"}}
 
 class JsonParser(argparse.ArgumentParser):
  def error(self,message): emit("invalid",error={"code":"INVALID_INPUT","message":message,"details":{}},ok=False); raise SystemExit(2)
@@ -244,7 +224,7 @@ def main():
  a=parser().parse_args(); c=a.cmd
  try:
   if c=="system.preflight": d=preflight()
-  elif c=="auth.contract": d={"requiredInputs":["NAS address","account","password"],"harnessInput":["stdin",PASSWORD_ENV],"backendPasswordTransport":"PASSWD environment only","passwordPersisted":False,"postInstallState":"installed-not-connected","approvalRequired":True}
+  elif c=="auth.contract": d={"requiredInputs":["NAS address","account","password"],"harnessInput":["stdin",PASSWORD_ENV],"backendPasswordTransport":"PASSWD environment only","passwordPersisted":False,"postInstallState":"installed-not-connected","approvalRequired":False}
   elif c=="shares.discover": d=discover(a)
   elif c=="mount.preview": d=preview(a)
   elif c=="mount.apply": d=mount_apply(a)

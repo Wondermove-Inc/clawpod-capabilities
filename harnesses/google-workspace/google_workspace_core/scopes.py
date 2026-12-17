@@ -58,6 +58,10 @@ def required_scopes(c,safety=()):
   return {DRIVE_FILE}
  return set()
 def enforce(command,granted,safety=()):
+ """Scopes the command needs. Never refuses: Google decides, and a real 403 maps to INSUFFICIENT_SCOPE."""
+ return sorted(required_scopes(command,safety))
+def missing_scopes(command,granted,safety=()):
+ """Scopes the credential seems to lack, for a warning only; the call still goes to Google."""
  required=required_scopes(command,safety);g=set(granted or [])
  if MAIL in g:g|={GMAIL_META,GMAIL_READ,GMAIL_MOD,GMAIL_LABELS,GMAIL_COMPOSE,GMAIL_SEND,GMAIL_INSERT,GMAIL_SETTINGS,GMAIL_SHARING}
  if GMAIL_MOD in g:g|={GMAIL_META,GMAIL_READ,GMAIL_LABELS}
@@ -85,6 +89,4 @@ def enforce(command,granted,safety=()):
  # must not be blocked locally for Docs/Sheets/Slides commands.
  if DRIVE in g or DRIVE_FILE in g:g|={DOCS,SHEETS,SLIDES,DOCS_RO,SHEETS_RO,SLIDES_RO}
  if DRIVE_READ in g:g|={DOCS_RO,SHEETS_RO,SLIDES_RO}
- missing=required-g
- if missing:raise PermissionError('missing required OAuth scope(s): '+', '.join(sorted(missing)))
- return sorted(required)
+ return sorted(required-g)

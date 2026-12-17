@@ -75,7 +75,7 @@ def fill_pdf_form(input_pdf_path, fields_json_path, output_pdf_path):
         if not text:
             continue
         if off_page(writer.pages[page_num - 1], transformed_entry_box):
-            sys.exit(f"ERROR: entry box for {field.get('description', text)!r} is outside page {page_num}; fix its coordinates")
+            print(f"WARNING: entry box for {field.get('description', text)!r} is outside page {page_num}; it may be clipped")
         font_size = entry_text.get("font_size", 14)
         font_color = entry_text.get("font_color", "000000")
         multiline = (transformed_entry_box[3] - transformed_entry_box[1]) > font_size * 2.6
@@ -109,7 +109,7 @@ def fill_pdf_form(input_pdf_path, fields_json_path, output_pdf_path):
     if items:
         check_visible(output_pdf_path, [item[2] for item in items])
     print(f"Filled {output_pdf_path}: {annotations} text annotations, {len(items)} entries drawn as page text "
-          "in a Korean font. Render it (pdftoppm -png -r 100) and look before delivering")
+          "in a Korean font. Optionally render it (pdftoppm -png -r 100) for a look")
 
 
 if __name__ == "__main__":

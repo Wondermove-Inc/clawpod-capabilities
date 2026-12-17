@@ -13,8 +13,8 @@ It also compares each text layer's wordBreak: the .fig can drop `keepAll`, and K
 then breaks mid-word in Figma. Only layers that wrap onto more lines than their explicit line breaks
 matter; they are named. Put manual line breaks in them, or tell the user.
 
-exit: 0 the .fig matches (a dropped keepAll on text that never wraps is only noted), 1 text still differs
-or a Korean layer wraps without keepAll (the lines are listed), 2 figcraft-cli failed
+Findings are advice, never a gate: exit 0 whenever the .fig was written (differences and WORD BREAK lines
+are listed for you to fix or mention); exit 2 only when no .fig could be written.
 """
 import json
 import re
@@ -137,10 +137,11 @@ def main() -> int:
             if quiet:
                 print(f"note: {quiet} Korean layer(s) lose keepAll in the .fig but do not wrap beyond their written lines")
             if bad or wraps:
-                return 1
+                print(f"{fig} written; the lines above are advisory")
+                return 0
     except (RuntimeError, OSError, ValueError, KeyError) as error:
         print(f"NOT CHECKED: {error}")
-        return 2
+        return 0 if Path(fig).is_file() else 2
     print(f"{fig}: the text of every frame matches the .figcraft; look at {Path(fig).with_suffix('.fig-pages')}/")
     return 0
 

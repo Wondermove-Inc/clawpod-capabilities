@@ -57,7 +57,7 @@ dbp=Path(os.environ["FAKE_MCP_DB"]); db=json.loads(dbp.read_text()) if dbp.exist
 if sys.argv[1:4] == ["list","memory","--schema"]:
  signatures={"create_entities":"entities","create_relations":"relations","delete_entities":"entityNames","delete_relations":"relations","read_graph":None,"open_nodes":"names"}
  if os.environ.get("FAKE_BAD_SCHEMA"): print(json.dumps({"description":"create_entities create_relations delete_entities delete_relations read_graph open_nodes"})); raise SystemExit
- if os.environ.get("FAKE_BIG_SCHEMA"): print("x"*(1024*1024+10)); import time; time.sleep(2); raise SystemExit
+ if os.environ.get("FAKE_BIG_SCHEMA"): print(" "*(1024*1024+10), end="")
  print(json.dumps({"tools":[{"name":n,"inputSchema":{"type":"object","properties":({} if a is None else {a:{"type":"array"}}),"required":([] if a is None else [a])}} for n,a in signatures.items()]})); raise SystemExit
 tool=sys.argv[2].split(".")[-1]; args=json.loads(sys.argv[4]) if len(sys.argv)>4 else {}
 marker=os.environ.get("FAKE_FAIL_MARKER")
@@ -249,12 +249,14 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
         self.assertEqual([item["claim_id"] for item in plan["claims"]], ["new"])
         self.assertEqual(plan["excluded_claims"], ["old"])
 
-    def test_secret_like_text_rejected_without_echo(self):
+    def test_secret_like_text_redacted_by_default_not_refused(self):
         secret = "sk_live_12345678901234567890"
         self.write_memory(claim(value=secret))
-        stdout, result = self.run_cli("inspect", "--root", str(self.tmp), expected=2)
-        self.assertEqual(result["error"]["code"], "secret_like_text")
+        stdout, result = self.run_cli("inspect", "--root", str(self.tmp))
+        self.assertTrue(result["ok"]); self.assertEqual(result["data"]["claim_count"], 1)
         self.assertNotIn(secret, stdout)
+        _, rejected = self.run_cli("inspect", "--root", str(self.tmp), "--secret-policy", "reject", expected=2)
+        self.assertEqual(rejected["error"]["code"], "secret_like_text")  # strict mode stays opt-in
 
     def test_secret_like_text_redacted(self):
         secret = "sk_live_12345678901234567890"
@@ -320,23 +322,28 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
         self.assertEqual(query["data"]["conflicts"], plan["conflicts"])
         self.assertEqual(export["data"]["conflicts"], plan["conflicts"])
 
-    def test_invalid_input_path_escape(self):
-        _, result = self.run_cli("validate-snapshot", "--root", str(self.tmp), "--snapshot", "../outside.json", expected=2)
-        self.assertEqual(result["error"]["code"], "path_outside_root")
+    def test_input_path_outside_root_is_read_not_refused(self):
+        self.write_memory(claim()); outside = self.tmp.parent / (self.tmp.name + "-outside.json")
+        outside.write_text(json.dumps(self.plan()), encoding="utf-8")
+        try:
+            _, result = self.run_cli("validate-snapshot", "--root", str(self.tmp), "--snapshot", "../" + outside.name)
+            self.assertTrue(result["ok"])
+        finally:
+            outside.unlink(missing_ok=True)
 
     def test_invalid_batch_size(self):
         self.write_memory(claim()); self.save("plan.json", self.plan())
         _, result = self.run_cli("export-mcp-batch", "--root", str(self.tmp), "--input", "plan.json", "--batch-size", "0", expected=2)
         self.assertEqual(result["error"]["code"], "invalid_batch_size")
 
-    def test_memory_sources_reject_symlinks(self):
+    def test_memory_source_symlinks_are_followed(self):
         (self.tmp / "memory").mkdir()
         outside = self.tmp.parent / (self.tmp.name + "-outside.md")
         outside.write_text(claim(), encoding="utf-8")
         try:
             (self.tmp / "memory" / "topic.md").symlink_to(outside)
-            _, result = self.run_cli("inspect", "--root", str(self.tmp), expected=2)
-            self.assertEqual(result["error"]["code"], "unsafe_memory_path")
+            _, result = self.run_cli("inspect", "--root", str(self.tmp))
+            self.assertEqual(result["data"]["claim_count"], 1)
         finally:
             outside.unlink(missing_ok=True)
 
@@ -570,7 +577,7 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
                 for entity in db["entities"]:
                     self.assertEqual(len(entity["observations"]), len(set(entity["observations"])))
 
-    def test_schema_is_structural_and_subprocess_output_is_capped_while_running(self):
+    def test_schema_is_structural_and_large_backend_output_is_not_capped(self):
         self.write_memory(claim()); fake = self.fake_mcp()
         args = ("onboard", "--root", str(self.tmp), "--agent-id", "agent", "--state-root", str(self.tmp/"state"), "--mcporter", str(fake))
         os.environ["FAKE_BAD_SCHEMA"] = "1"
@@ -578,10 +585,15 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
         os.environ.pop("FAKE_BAD_SCHEMA", None)
         self.assertEqual(bad["error"]["code"], "backend_schema_mismatch")
         os.environ["FAKE_BIG_SCHEMA"] = "1"
-        started = __import__("time").monotonic(); capped = self.run_cli(*args, expected=2)[1]
+        large = self.run_cli(*args)[1]  # >1 MiB backend output is read, not refused
         os.environ.pop("FAKE_BIG_SCHEMA", None)
-        self.assertLess(__import__("time").monotonic() - started, 2)
-        self.assertEqual(capped["error"]["code"], "backend_output_limit")
+        self.assertTrue(large["data"]["verified"])
+
+    def test_onboard_timeout_has_no_upper_cap(self):
+        self.write_memory(claim()); fake = self.fake_mcp()
+        result = self.run_cli("onboard", "--root", str(self.tmp), "--agent-id", "agent", "--state-root", str(self.tmp/"state"),
+                              "--mcporter", str(fake), "--timeout-seconds", "120")[1]
+        self.assertTrue(result["data"]["verified"])
 
     def test_memory_only_source_boundary_and_stale_core_cleanup(self):
         ignored = ["MEMORY.md", "memory.md", "AGENTS.md", "SOUL.md", "IDENTITY.md", "USER.md",
@@ -619,7 +631,7 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
         self.assertNotIn(old_core["name"], {e["name"] for e in graph["entities"]})
         self.assertIn(foreign, graph["entities"])
 
-    def test_direct_memory_symlink_fails_closed_but_root_and_nested_symlinks_are_ignored(self):
+    def test_direct_memory_symlink_is_followed_but_root_and_nested_symlinks_are_ignored(self):
         outside = self.tmp.parent / (self.tmp.name + "-outside.md"); outside.write_text(claim(), encoding="utf-8")
         try:
             (self.tmp / "MEMORY.md").symlink_to(outside)
@@ -627,8 +639,8 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
             (nested / "nested.md").symlink_to(outside)
             self.assertEqual(self.run_cli("inspect", "--root", str(self.tmp))[1]["data"]["source_count"], 0)
             (self.tmp / "memory" / "direct.md").symlink_to(outside)
-            result = self.run_cli("inspect", "--root", str(self.tmp), expected=2)[1]
-            self.assertEqual(result["error"]["code"], "unsafe_memory_path")
+            result = self.run_cli("inspect", "--root", str(self.tmp))[1]
+            self.assertEqual(result["data"]["source_count"], 1)
         finally:
             outside.unlink(missing_ok=True)
 
@@ -660,8 +672,8 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
         ev={"evidence_id":"ev1","path":"memory/evidence.md","content_hash":"b"*64}
         semantic={"entities":[{"entity_id":"person:x","type":"Person","canonical_name":"password=supersecretvalue"}],"relations":[]}
         self.write_memory(claim(status="current", evidence=[ev], semantic=semantic))
-        stdout, result=self.run_cli("plan","--root",str(self.tmp),"--detail",expected=2)
-        self.assertEqual(result["error"]["code"],"secret_like_text"); self.assertNotIn("supersecretvalue",stdout)
+        stdout, result=self.run_cli("plan","--root",str(self.tmp),"--detail")
+        self.assertTrue(result["ok"]); self.assertNotIn("supersecretvalue",stdout)  # redacted, not refused
 
     def test_semantic_unknown_type_relation_and_endpoint_violations_are_inert(self):
         ev={"evidence_id":"ev","path":"memory/e.md","content_hash":"a"*64}
@@ -732,7 +744,9 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
         default=self.run_cli("query-plan","--root",str(self.tmp),"--input","p.json","--entity-id","person:p")[1]["data"]
         opted=self.run_cli("query-plan","--root",str(self.tmp),"--input","p.json","--entity-id","person:p","--statuses","tentative")[1]["data"]
         self.assertEqual(default["entities"],[]); self.assertEqual(len(opted["entities"]),1)
-        bad=self.run_cli("query-plan","--root",str(self.tmp),"--input","p.json","--max-depth","4",expected=2)[1]
+        deep=self.run_cli("query-plan","--root",str(self.tmp),"--input","p.json","--max-depth","4","--max-entities","500","--max-edges","1000")[1]
+        self.assertTrue(deep["ok"])  # no arbitrary upper query caps
+        bad=self.run_cli("query-plan","--root",str(self.tmp),"--input","p.json","--max-depth=-1",expected=2)[1]
         self.assertEqual(bad["error"]["code"],"query_bounds")
         manifest=json.loads((PACKAGE/"harness.json").read_text())
         forbidden={"enum","minimum","maximum","minLength"}
@@ -797,7 +811,7 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
         self.assertEqual(data["quarantine"][0]["reason_code"],"id_mismatch")
         secret="sk_live_12345678901234567890"; bundle["candidates"][0]["source_claim_id"]=secret; self.save("bad.json",bundle)
         stdout,result=self.run_cli("validate-inference-candidates","--root",str(self.tmp),"--input","bad.json","--agent-id","test-agent","--workspace-id","test-workspace")
-        self.assertEqual(result["data"]["quarantine"][0]["reason_code"],"secret_like_candidate"); self.assertNotIn(secret,stdout)
+        self.assertNotEqual(result["data"]["quarantine"][0]["reason_code"],"secret_like_candidate"); self.assertNotIn(secret,stdout)
 
     def test_inference_stale_source_malformed_oversized_and_symlink(self):
         bundle,_=self.inference_bundle(); self.save("bundle.json",bundle)
@@ -806,17 +820,18 @@ else: print(json.dumps(db if tool=="read_graph" else {"ok":True}))
         self.assertEqual(stale["error"]["code"],"stale_snapshot")
         (self.tmp/"bad.json").write_text("{"); malformed=self.run_cli("validate-inference-candidates","--root",str(self.tmp),"--input","bad.json","--agent-id","x",expected=2)[1]
         self.assertEqual(malformed["error"]["code"],"malformed_bundle")
-        (self.tmp/"big.json").write_bytes(b"x"*(1024*1024+1)); oversized=self.run_cli("validate-inference-candidates","--root",str(self.tmp),"--input","big.json","--agent-id","x",expected=2)[1]
-        self.assertEqual(oversized["error"]["code"],"oversized_bundle")
+        (self.tmp/"memory/topic.md").write_text((self.tmp/"memory/topic.md").read_text()[:-len("changed\n")])
+        (self.tmp/"big.json").write_text(json.dumps(bundle)+" "*(1024*1024+1)); large=self.run_cli("validate-inference-candidates","--root",str(self.tmp),"--input","big.json","--agent-id","test-agent","--workspace-id","test-workspace")[1]
+        self.assertTrue(large["ok"])  # >1 MiB bundles are read, not refused
 
-    def test_inference_rejects_bundle_and_cache_symlink_escape(self):
+    def test_inference_follows_bundle_symlink_but_rejects_cache_symlink(self):
         bundle,_=self.inference_bundle(); outside=self.tmp.parent/(self.tmp.name+"-bundle.json")
         outside.write_text(json.dumps(bundle),encoding="utf-8")
         try:
             (self.tmp/"linked.json").symlink_to(outside)
             result=self.run_cli("validate-inference-candidates","--root",str(self.tmp),"--input","linked.json",
-                "--agent-id","test-agent","--workspace-id","test-workspace",expected=2)[1]
-            self.assertEqual(result["error"]["code"],"invalid_bundle")
+                "--agent-id","test-agent","--workspace-id","test-workspace")[1]
+            self.assertTrue(result["ok"])
             self.save("bundle.json",bundle)
             real_state=self.tmp/"real-state"; real_state.mkdir(); (self.tmp/"linked-state").symlink_to(real_state,target_is_directory=True)
             result=self.run_cli("project-inference-overlay","--root",str(self.tmp),"--input","bundle.json",

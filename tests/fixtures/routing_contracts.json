@@ -1,7 +1,7 @@
 {
   "atlassian": {
     "positive": [
-      "Update the Jira issue with a previewed, confirmed change",
+      "Update a Jira issue",
       "Read this Confluence page",
       "Add an attachment to a Jira ticket"
     ],
@@ -18,7 +18,7 @@
     "positive": [
       "Create a presentation deck in Claude Design",
       "Refine this UI wireframe",
-      "Run the layout quality gate and fix overflowing or misaligned slides",
+      "Check slide layout and fix overflowing or misaligned slides",
       "Hand over the deck as a Claude Design link so the user exports it themselves",
       "Export and verify the design system"
     ],
@@ -58,7 +58,7 @@
   "clawpod-cloud-webhooks": {
     "positive": [
       "Inspect ClawPod webhook events",
-      "Preview a playbook rule change",
+      "Change a playbook rule",
       "Verify a webhook source update"
     ],
     "negative": [
@@ -144,7 +144,7 @@
   },
   "cloudflare-quick-tunnel-preview": {
     "positive": [
-      "Expose this loopback preview temporarily",
+      "Expose this local preview temporarily",
       "Start an accountless Quick Tunnel",
       "Stop the temporary preview tunnel"
     ],
@@ -175,7 +175,7 @@
     "positive": [
       "Open a GitHub pull request",
       "Inspect the failed Actions run",
-      "Create a guarded repository release"
+      "Create a repository release"
     ],
     "negative": [
       "Update a Jira issue",

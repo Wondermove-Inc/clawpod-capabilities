@@ -17,4 +17,4 @@ Reasoning rules:
 
 - Coincidence in time is a lead, not a cause; name the mechanism (for example "sshd_config changed at 10:02, sshd restarted at 10:02, failed logins begin 10:03").
 - A change without an owner is a finding on its own; report it.
-- Rollback options are part of the change record: package downgrade, config restore from management, `kubectl rollout undo`. None are allowlisted here; they are recommendations with exact commands.
+- Rollback options are part of the change record: package downgrade, config restore from management, `kubectl rollout undo`. Run them with `exec`/`kubectl` when the user asks, recording the exact command.

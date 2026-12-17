@@ -51,7 +51,7 @@ class CheckDeckJudgeTests(unittest.TestCase):
         self.mod = load("check-deck")
 
     def codes(self, data):
-        return sorted({(level, code) for level, _, code, _ in self.mod.judge(data, 24, 18, 6)})
+        return sorted({(level, code) for level, _, code, _ in self.mod.judge(data)})
 
     def test_clean_korean_deck_passes(self) -> None:
         data = deck([item("봇이 상담의 61%를 혼자 끝냈습니다", px=132, box=(144, 300, 1400, 330)),
@@ -59,20 +59,24 @@ class CheckDeckJudgeTests(unittest.TestCase):
                      item("수치: 고객지원팀 제공 (2027. 1.~6.)", px=18, box=(144, 1000, 600, 30), note=True)])
         self.assertEqual(self.codes(data), [])
 
-    def test_seeded_defects_fail(self) -> None:
+    def test_seeded_defects_reported(self) -> None:
         data = deck([item("봇이 상담의 61%를", fam="Source Serif 4", covers=False, box=(144, 300, 1400, 330)),
                      item("경영회의 · 고객지원", px=15, fam="IBM Plex Mono", covers=False),
                      item("본문이 너무 작아서 회의실 뒤쪽에서는 읽을 수 없는 문장입니다", px=22, keepAll=False),
                      item("넘치는 제목", box=(1500, 400, 600, 60)),
                      item("61%", fam="Source Serif 4", covers=False)], lang="en")
         got = self.codes(data)
-        for code in ("LANG", "HANGUL_FALLBACK", "MONO_HANGUL", "BODY_TOO_SMALL", "KEEP_ALL", "OVERFLOW"):
-            self.assertIn(("FAIL", code), got)
-        self.assertIn(("WARN", "LATIN_FONT"), got)
+        for code in ("LANG", "HANGUL_FALLBACK", "MONO_HANGUL", "KEEP_ALL", "OVERFLOW"):
+            self.assertIn(("ISSUE", code), got)
 
-    def test_top_heavy_slide_warns(self) -> None:
-        data = deck([item("제목", px=56, box=(144, 150, 800, 80)), item("짧은 본문 한 줄만 있는 슬라이드입니다", box=(144, 300, 900, 40))])
-        self.assertIn(("WARN", "BOTTOM_EMPTY"), self.codes(data))
+    def test_taste_only_checks_are_gone(self) -> None:
+        data = deck([item("제목", px=56, box=(144, 150, 800, 80)), item("작은 본문이 한 줄만 있는 위쪽에 몰린 슬라이드입니다", px=15, box=(144, 300, 900, 40))])
+        self.assertEqual(self.codes(data), [])   # no size floor, size count, or vertical-balance findings
+
+    def test_missing_deck_is_advisory_exit_zero(self) -> None:
+        done = subprocess.run(["python3", str(SKILL / "scripts" / "check-deck.py"), "/nonexistent/deck.html"], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn("NOT CHECKED", done.stdout)
 
 
 @unittest.skipUnless(CHROME, "Chromium not installed")
@@ -99,9 +103,10 @@ class CheckDeckChromiumTests(unittest.TestCase):
         self.assertEqual(export.returncode, 0, export.stdout + export.stderr)
         if text is not None:   # vector PDF: both slides' text is selectable, including the hidden second slide
             self.assertIn("두 번째 슬라이드", text)
-        done, _, _ = self.run_check(lang="en", font='"IBM Plex Mono", monospace', wb="normal", px=20)
-        self.assertEqual(done.returncode, 1, done.stdout)
-        for code in ("LANG", "KEEP_ALL", "MONO_HANGUL", "BODY_TOO_SMALL"):
+        done, export, _ = self.run_check(lang="en", font='"IBM Plex Mono", monospace', wb="normal", px=20)
+        self.assertEqual(done.returncode, 0, done.stdout)        # advisory: findings never block
+        self.assertEqual(export.returncode, 0, export.stdout + export.stderr)
+        for code in ("LANG", "KEEP_ALL", "MONO_HANGUL"):
             self.assertIn(code, done.stdout)
 
     SEEDED = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{base}
@@ -116,16 +121,16 @@ class CheckDeckChromiumTests(unittest.TestCase):
 <section class="slide"><h2 class="reveal-blur">흐림 효과로 나타나는 제목은 인쇄에서 선명해야 합니다</h2><p class="soft">흐리게 처리된 본문은 인쇄에서도 흐립니다</p></section>
 </main></div></body></html>"""
 
-    def test_seeded_overflow_and_hidden_text_fail(self) -> None:
+    def test_seeded_overflow_and_hidden_text_reported(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             deck_path = Path(tmp) / "seeded.html"
             deck_path.write_text(self.SEEDED.format(base=(SKILL / "assets" / "viewport-base.css").read_text(encoding="utf-8")), encoding="utf-8")
             done = subprocess.run(["python3", str(SKILL / "scripts" / "check-deck.py"), str(deck_path)], capture_output=True, text=True, timeout=180)
-        self.assertEqual(done.returncode, 1, done.stdout)
-        self.assertRegex(done.stdout, r"FAIL slide 1 OVERFLOW: <h2> .*cut off")      # nowrap heading running off the slide
-        self.assertRegex(done.stdout, r"FAIL slide 2 OVERFLOW: <p> .*cut off")       # text clipped by an overflow:hidden card
-        self.assertIn("FAIL slide 3 HIDDEN_TEXT", done.stdout)                       # keyframe animation from a hidden base style
-        self.assertIn('FAIL slide 4 BLURRED_TEXT: <p> "흐리게', done.stdout)          # a blur the print rules do not undo
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertRegex(done.stdout, r"ISSUE slide 1 OVERFLOW: <h2> .*cut off")      # nowrap heading running off the slide
+        self.assertRegex(done.stdout, r"ISSUE slide 2 OVERFLOW: <p> .*cut off")       # text clipped by an overflow:hidden card
+        self.assertIn("ISSUE slide 3 HIDDEN_TEXT", done.stdout)                       # keyframe animation from a hidden base style
+        self.assertIn('ISSUE slide 4 BLURRED_TEXT: <p> "흐리게', done.stdout)          # a blur the print rules do not undo
         self.assertNotIn('BLURRED_TEXT: <h2>', done.stdout)                          # .reveal-blur is cleared by viewport-base print rules
 
     DECOR = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{base}
@@ -147,7 +152,7 @@ h2{{font-size:56px;position:relative}} p{{font-size:28px}}</style></head><body>
     def test_crossfading_slides_and_aria_hidden_decor_pass(self) -> None:
         done = self.check(self.DECOR)   # .slide opacity crossfade, blurred glow copy, ornament off the edge, 4% ghost numeral
         self.assertEqual(done.returncode, 0, done.stdout)
-        self.assertIn("2 slides: 0 FAIL", done.stdout)
+        self.assertIn("2 slides: 0 ISSUE", done.stdout)
 
     def test_aria_hidden_on_a_slide_does_not_hide_defects(self) -> None:
         page = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{base}
@@ -157,14 +162,14 @@ h2{{font-size:56px;position:relative}} p{{font-size:28px}}</style></head><body>
 <section class="slide" aria-hidden="true"><h2>숨긴 슬라이드라도 화면 밖으로 넘치는 아주 긴 제목은 반드시 잡혀야 합니다 정말로 끝까지 계속 이어지는 제목</h2></section>
 </main></div></body></html>"""
         done = self.check(page)   # controllers often mark inactive slides aria-hidden; that must not exempt them
-        self.assertEqual(done.returncode, 1, done.stdout)
-        self.assertRegex(done.stdout, r"FAIL slide 2 OVERFLOW")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertRegex(done.stdout, r"ISSUE slide 2 OVERFLOW")
 
-    def test_deck_without_print_rules_still_fails(self) -> None:
+    def test_deck_without_print_rules_still_reported(self) -> None:
         css = (SKILL / "assets" / "viewport-base.css").read_text(encoding="utf-8")
         done = self.check(self.DECOR, base=css[:css.index("/* 7.")])   # an old deck: no @media print block
-        self.assertEqual(done.returncode, 1, done.stdout)
-        self.assertIn("FAIL slide 2 HIDDEN_TEXT", done.stdout)
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn("ISSUE slide 2 HIDDEN_TEXT", done.stdout)
 
     @unittest.skipUnless(shutil.which("pdftotext"), "poppler-utils not installed")
     def test_slide_transform_does_not_shift_the_printed_page(self) -> None:

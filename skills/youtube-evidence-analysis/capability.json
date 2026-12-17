@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Analyze YouTube claims with timestamped citations, explicit source hierarchy, and verified-research composition.",
   "descriptionI18n": {
     "ko": "YouTube 링크나 대본을 받아 정규화하거나 타임스탬프 인용, 설명란 링크 추출이 필요할 때 사용합니다. 영상을 직접 시청하지 못하므로 주장 확인은 verified-research를 사용합니다."
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "youtube-evidence-analysis",
-    "version": "0.1.8"
+    "version": "0.1.9"
   },
   "descriptionSource": "skill-frontmatter"
 }

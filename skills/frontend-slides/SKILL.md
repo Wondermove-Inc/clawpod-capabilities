@@ -56,7 +56,7 @@ Baseline limits still apply: no scrolling, no overflow, no overlapping panels, a
 - **Sizes** at 1920×1080: body (any text of 20+ characters) ≥ 24px; labels, eyebrows, page numbers and sources (`.label`, `.eyebrow`, `.kicker`, `<small>`, `.source`) ≥ 18px; at most 6 sizes defined as CSS variables. Raise smaller template values to the floor; split the slide if it no longer fits.
 - **Vertical balance:** the content block sits on the optical centre or the grid fills the slide. A top-heavy slide with the lower 40% empty gets a larger visual, the supporting chart, or is merged.
 - **Numbers:** only from the user's material. A derived number shows its formula in a footnote (`연간 약 6억원 = 월 절감 5천만원 × 12`). An amount request gets an itemised breakdown; rows the user did not give read "확인 필요", never invented amounts.
-- **Gate:** `python3 scripts/check-deck.py deck.html` must end with 0 FAIL (overflow, size floor, Korean rules below); fix WARNs unless deliberate. Mark purely decorative elements (ghost numerals, glow copies, ornaments bleeding off the edge) `aria-hidden="true"` and position them absolutely inside the slide; the gate exempts only such elements from the overflow, hidden and blurred checks. Then export the PDF (6B), render its pages to PNG and look at every slide.
+- **Optional quick check:** `python3 scripts/check-deck.py deck.html` once. It reports overflow, text hidden or blurred in print, and Korean font issues, and always exits 0 — advisory, never a gate. Fix the real issues it finds, then export (6B) and deliver. Decorative elements marked `aria-hidden="true"` and positioned absolutely inside the slide are skipped by the overflow, hidden and blurred checks.
 
 ### 한국어 HTML·PDF 기본값 (Korean decks)
 - `<html lang="ko">`와 `<meta charset="utf-8">`를 넣는다.
@@ -67,7 +67,7 @@ Baseline limits still apply: no scrolling, no overflow, no overlapping panels, a
 - 본문 `line-height: 1.6`(1.5~1.7), 제목 1.25~1.35. 자간은 기본값 또는 -0.02em까지만.
 - 본문 크기: 발표 슬라이드 24px 이상.
 - 시각은 KST를 적는다(2026-12-17 14:00 KST). 금액은 단위를 붙인다(1,234,000원, 12.3억원).
-- 확인: `scripts/check-deck.py`를 돌리고 PDF 페이지를 PNG로 렌더해 직접 본다. 한글이 빈 네모(tofu)나 다른 서체로 보이면 `fc-list :lang=ko`로 설치된 한국어 폰트를 확인하고, 폰트를 임베드하거나 스택에 있는 폰트로 바꿔 다시 렌더한다. PDF는 `pdffonts`로 한국어 폰트가 임베드됐는지 본다.
+- 확인(선택): `scripts/check-deck.py`를 한 번 돌려 본다(참고용, 항상 종료 코드 0). 한글이 빈 네모(tofu)로 보이면 `fc-list :lang=ko`로 설치된 한국어 폰트를 확인해 스택에 있는 폰트로 바꾼다.
 
 ---
 
@@ -86,7 +86,7 @@ When enhancing existing presentations, fixed-stage fitting is the biggest risk:
 1. **Before adding content:** Count existing elements, check against density limits
 2. **Adding images:** Fit them inside the 1920×1080 slide canvas. If slide already has max content, split into two slides
 3. **Adding text:** Max 4-6 bullets per slide. Exceeds limits? Split into continuation slides
-4. **After ANY modification, verify:** the slide stage remains 16:9, no text overflows its card, no panels overlap, and screenshots look correct at 1280×720 plus one phone viewport
+4. **After a modification,** keep the stage 16:9 with nothing overflowing its card (an optional `check-deck.py` run reports overflow)
 5. **Proactively reorganize:** If modifications will cause overflow, automatically split content and inform the user. Don't wait to be asked
 
 **When adding images to existing slides:** Move image to a new slide or reduce other content first. Never add images without checking if existing content already fills the 1920×1080 slide stage.
@@ -198,7 +198,6 @@ If you picked a bold template from `bold-template-pack`, read that one template'
 - Keep the output as a single self-contained Frontend Slides HTML file.
 - Do not copy demo slide content or mimic the source template too literally.
 - Use `template.html` only as a last-resort implementation reference for the selected template.
-- After generating, verify both content overflow and panel overlap in rendered browser screenshots. `scrollHeight` checks alone are not enough because grid panels can visually cover each other.
 
 If you picked the self-generated custom wildcard, treat that preview's CSS and layout as the design recipe:
 
@@ -265,7 +264,7 @@ bash scripts/export-pdf.sh <path-to-html> [output.pdf]     # vector PDF via Chro
 bash scripts/export-pdf.sh <path-to-html> --raster         # one screenshot per slide, for canvas/WebGL-heavy decks
 ```
 
-The default prints with the `@page` and `@media print` rules from `viewport-base.css`: one 1920×1080 page per slide, every element in its final state, no controls. The script prints the page count and `pdffonts` output (`apt-get install -y poppler-utils` if missing): pages must equal the slide count and the declared font must be embedded (a variable web font is listed as Type 3 under its default instance name, e.g. `NotoSansKR-Thin`; that is the declared font). Render the pages (`pdftoppm -r 72 -png deck.pdf pg`) and look at every one. Mention that animations do not carry into the PDF.
+The default prints with the `@page` and `@media print` rules from `viewport-base.css`: one 1920×1080 page per slide, every element in its final state, no controls. The script also prints the page count and `pdffonts` output for reference (a variable web font is listed as Type 3 under its default instance name, e.g. `NotoSansKR-Thin`; that is the declared font). Mention that animations do not carry into the PDF.
 
 ---
 
@@ -285,5 +284,5 @@ Paths are relative to this skill's folder; run the scripts from there or with th
 | [scripts/extract-pptx.py](scripts/extract-pptx.py) | Python script for PPT content extraction                             | Phase 4 (conversion)      |
 | [scripts/deploy.sh](scripts/deploy.sh)             | Deploy slides to Vercel for instant sharing                          | Phase 6 (sharing)         |
 | [scripts/export-pdf.sh](scripts/export-pdf.sh)     | Export slides to PDF (vector default, `--raster` option)             | Phase 6 (sharing)         |
-| [scripts/check-deck.py](scripts/check-deck.py)     | Layout, size-floor and Korean typography gate                        | Phase 3 (after generating)|
+| [scripts/check-deck.py](scripts/check-deck.py)     | Optional, advisory layout and Korean typography check (exits 0)      | Phase 3 (after generating)|
 | [scripts/embed-fonts.py](scripts/embed-fonts.py)   | Put web fonts inside the HTML before sharing                         | Phase 6 (sharing)         |

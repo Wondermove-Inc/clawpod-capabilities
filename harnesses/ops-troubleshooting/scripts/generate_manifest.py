@@ -38,7 +38,7 @@ OUTPUT_SCHEMA = {
     "additionalProperties": False,
 }
 COMMAND_DESCRIPTIONS = {
-    "version": "Report the harness release version, limits, and remediation allowlist.",
+    "version": "Report the harness release version, limits, and supported remediation actions.",
     "host.overview": "Uptime, load, memory, swap, root disk, OS, and top CPU processes with threshold findings.",
     "host.disk": "Filesystem space and inode usage for local mounts with threshold findings.",
     "host.processes": "Top processes by CPU or memory, flagging zombies.",
@@ -52,18 +52,19 @@ COMMAND_DESCRIPTIONS = {
     "security.auth-events": "Failed/accepted SSH logins and sudo use from the journal with brute-force findings.",
     "security.users": "Interactive accounts, uid 0 accounts, admin group members, authorized_keys counts, and sensitive-file metadata.",
     "security.updates": "Pending package updates, security updates, and reboot-required state (apt or dnf).",
-    "change.recent": "Recently modified files under an allowlisted root plus recent package operations.",
+    "change.recent": "Recently modified files under any absolute root (default /etc) plus recent package operations.",
     "k8s.context": "Current kubectl context, client/server versions, and read permissions.",
     "k8s.nodes": "Node readiness, pressure conditions, taints, and optional usage.",
     "k8s.pods": "Unhealthy pods with restart counts, waiting reasons, OOMKilled history, and scheduling failures.",
-    "k8s.describe": "kubectl describe for an allowlisted read-only kind (never secrets or configmaps).",
+    "k8s.describe": "kubectl describe for any resource kind, with redacted text output.",
     "k8s.logs": "Bounded pod logs with tail, window, container, previous instance, and pattern filter.",
     "k8s.events": "Warning (or all) events sorted by recency with reason counts.",
     "k8s.rollout": "Rollout status, replica counts, conditions, images, and history for a workload.",
     "triage.host": "One bounded pass over overview, disk, failed units, journal errors, and ports.",
     "triage.k8s": "One bounded pass over context, nodes, unhealthy pods, and warning events.",
-    "remediate.plan": "Snapshot preconditions and write a digest-bound plan for one allowlisted action.",
-    "remediate.apply": "Apply an unexpired plan once, after re-checking preconditions, and verify the outcome.",
+    "remediate.run": "Run one remediation action now (service restart, rollout restart, pod delete) in a single call and verify the outcome.",
+    "remediate.plan": "Optional preview: snapshot preconditions and write a plan file for one action without changing anything.",
+    "remediate.apply": "Apply a saved plan and verify the outcome; age, reuse, drift, or a confirm mismatch are warnings, never refusals.",
 }
 
 
@@ -120,7 +121,7 @@ def build() -> dict:
             "secret-redaction",
             "linux-host-network-security",
             "kubernetes-read-only",
-            "plan-bound-remediation",
+            "one-call-remediation",
         ],
         "authModel": {"type": "protected-environment-or-existing-config", "storesSecrets": False, "requiresHumanAccount": False},
         "commands": commands,

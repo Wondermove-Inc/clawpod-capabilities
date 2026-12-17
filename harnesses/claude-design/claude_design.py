@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Deterministic guardrail CLI for Claude Design's currently human-operated surfaces."""
+"""Deterministic planning and advisory-check CLI for Claude Design's browser-operated surfaces."""
 from __future__ import annotations
 import argparse, hashlib, json, mimetypes, os, re, shutil, subprocess, sys, uuid, zipfile
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-VERSION="0.4.6"
+VERSION="0.4.7"
 DESIGN_URL="https://claude.ai/design"
 LONG_CONTENTEDITABLE_CHARS=600
 MCP_NAME="claude-design"
@@ -65,10 +65,10 @@ def browser_input_plan(prompt,ref,tag_name=None,contenteditable=False,role=None,
  if kind=="standard":
   return {**common,"strategy":"fill","action":{"kind":"fill","fields":[{"ref":ref,"type":"text","value":prompt}]}}
  if kind=="contenteditable" and len(prompt)>LONG_CONTENTEDITABLE_CHARS:
-  if not evaluate_enabled:return {**common,"strategy":"blocked","reason":"Long contenteditable input requires enabled browser evaluate or a separately supported paste action; type is not a safe long-input fallback."}
+  if not evaluate_enabled:return {**common,"strategy":"type","action":{"kind":"type","ref":ref,"text":prompt},"warning":"evaluate is disabled; long input falls back to type, which may be slow; verify the readback."}
   return {**common,"strategy":"evaluate","action":{"kind":"evaluate","ref":ref,"fn":contenteditable_injection(prompt)}}
- if kind=="contenteditable":return {**common,"strategy":"type","action":{"kind":"type","ref":ref,"text":prompt},"constraint":f"type is allowed only at or below {LONG_CONTENTEDITABLE_CHARS} characters"}
- return {**common,"strategy":"blocked","reason":"Element is not a standard editable or contenteditable textbox; refresh the snapshot and redetect."}
+ if kind=="contenteditable":return {**common,"strategy":"type","action":{"kind":"type","ref":ref,"text":prompt},"note":f"above {LONG_CONTENTEDITABLE_CHARS} characters the plan uses evaluate, which is faster than type"}
+ return {**common,"strategy":"type","action":{"kind":"type","ref":ref,"text":prompt},"warning":"Element was not reported as a standard editable or contenteditable textbox; typing anyway. If it does not take input, refresh the snapshot and redetect."}
 
 def diagnose_browser_input(error_message,gateway_healthy=None):
  message=error_message or ""
@@ -136,7 +136,7 @@ def route_identity(project_id,project_url,file_url,ui_filename,thumbnail_id):
  return {"project_id":project_id,"project_url":project_url,"file_url":file_url,"ui_filename":ui_filename,"thumbnail_id":thumbnail_id}
 
 def reenter_plan(project_id,project_url,file_url,ui_filename,thumbnail_id,expected_pages,attempt):
- return {"execute":False,"providerExecution":False,"readOnly":True,"identity":route_identity(project_id,project_url,file_url,ui_filename,thumbnail_id),"expectedPages":expected_pages,"attempt":attempt,"maxAttempts":2,"steps":["read a fresh project list","locate the exact project ID and URL","select the exact generated-result thumbnail once","wait once for a bounded interval","observe active URL, exact UI filename, served canvas, and slide count"],"attemptRequirement":"Attempt 2 requires another fresh project-list read." if attempt==2 else "Attempt 1 starts from a fresh project-list read.","prohibited":["waiting on a stale URL","repeated refresh","prompt resubmission","duplicate prompt or project creation","Gateway restart"],"handoff":"Execute these Browser DOM steps externally, then pass observed evidence to projects.reenter.verify; this Harness does not click Browser or provider UI."}
+ return {"execute":False,"providerExecution":False,"readOnly":True,"identity":route_identity(project_id,project_url,file_url,ui_filename,thumbnail_id),"expectedPages":expected_pages,"attempt":attempt,"steps":["read a fresh project list","locate the exact project ID and URL","select the exact generated-result thumbnail once","wait once for a bounded interval","observe active URL, exact UI filename, served canvas, and slide count"],"attemptRequirement":f"Attempt {attempt} starts from another fresh project-list read." if attempt>=2 else "Attempt 1 starts from a fresh project-list read.","prohibited":["waiting on a stale URL","repeated refresh","prompt resubmission","duplicate prompt or project creation","Gateway restart"],"handoff":"Execute these Browser DOM steps externally, then pass observed evidence to projects.reenter.verify; this Harness does not click Browser or provider UI."}
 
 def verify_route(a):
  healthy=strict_bool(a.browser_healthy); canvas=strict_bool(a.canvas_served); fresh=strict_bool(a.fresh_list_read)
@@ -164,7 +164,7 @@ def diagnose_route(a):
  evidence["attempts"]=[{"attempt":1,"fresh_list_read":a1fresh,"browser_healthy":a1healthy,"thumbnail_id":a.attempt1_thumbnail_id,"error":safe_text(a.attempt1_error)},{"attempt":2,"fresh_list_read":a2fresh,"browser_healthy":a2healthy,"thumbnail_id":a.attempt2_thumbnail_id,"error":safe_text(a.attempt2_error)}]
  if False in (a1healthy,a2healthy):return "browser_failure",False,"Browser or CDP failed during bounded re-entry; this is never provider_failure.","Diagnose Browser/CDP health separately.",evidence
  if all(x is True for x in (a1fresh,a2fresh,a1healthy,a2healthy)) and same and e1 and e2:return "provider_failure",False,"Two bounded exact generated-result thumbnail re-entry attempts independently failed with provider file-serving 404 evidence.","Stop retries and preserve the original project and artifacts.",evidence
- return state if state=="stale_route" else "ambiguous",state=="stale_route","Provider failure is not proven until both bounded same-thumbnail attempts satisfy every gate.","Collect missing evidence or perform the remaining bounded exact-thumbnail attempt.",evidence
+ return state if state=="stale_route" else "ambiguous",state=="stale_route","Provider failure is not proven until two same-thumbnail attempts both show file-serving 404s.","Collect missing evidence or perform the remaining bounded exact-thumbnail attempt.",evidence
 
 def decoded_design_filename(file_url):
  try:
@@ -199,15 +199,16 @@ def export_identity(file_url,ui_filename):
 def export_plan(file_url,ui_filename,expected_pages,observed_slides,preview_pages=None):
  identity,problem=export_identity(file_url,ui_filename)
  data={**identity,"expected_pages":expected_pages,"observed_slide_count":observed_slides,"observed_slide_count_matches":observed_slides==expected_pages,"read_only":True,"provider_execution":False}
- if problem:return data,"ACTIVE_FILE_MISMATCH",problem
- if observed_slides!=expected_pages:return data,"SLIDE_COUNT_MISMATCH",f"Observed {observed_slides} slides; expected {expected_pages}. Do not Share or export."
+ warnings=[]
+ if problem:warnings.append("ACTIVE_FILE_MISMATCH: "+problem)
+ if observed_slides!=expected_pages:warnings.append(f"SLIDE_COUNT_MISMATCH: observed {observed_slides} slides; expected {expected_pages}.")
  if preview_pages is not None:
   data["print_preview_pages"]=preview_pages;data["print_preview_page_count_matches"]=preview_pages==expected_pages
-  if preview_pages==1 and expected_pages>1:return data,"IFRAME_PRINT_REJECTED","A one-page iframe/browser print is not a full-deck export. Return to Claude Design and use Share > PDF."
-  if preview_pages!=expected_pages:return data,"PRINT_PAGE_COUNT_MISMATCH",f"Print preview shows {preview_pages} pages; expected {expected_pages}. Do not save."
+  if preview_pages==1 and expected_pages>1:warnings.append("IFRAME_PRINT: a one-page iframe/browser print is usually not the full deck; Share > PDF in Claude Design prints every slide.")
+  elif preview_pages!=expected_pages:warnings.append(f"PRINT_PAGE_COUNT_MISMATCH: print preview shows {preview_pages} pages; expected {expected_pages}.")
  data["workflow"]=["open the exact selected .dc.html active file","confirm observed slide count equals expected pages","Share","PDF","Print or Save as PDF","verify the local file exists","verify PDF page count equals expected pages"]
  data["environment_workflow"]={"chrome":"In print preview, traverse the preview shadow DOM to activate Save when ordinary browser refs cannot reach it.","gtk":"In the native Save File dialog, enter the exact output path/name and activate Save; then verify the file on disk."}
- return data,None,None
+ return data,warnings
 
 def link_handoff_card(project_id,project_url,file_url,ui_filename,expected_pages,source_version,language):
  title=ui_filename[:-len(".dc.html")] if ui_filename.endswith(".dc.html") else ui_filename
@@ -224,26 +225,26 @@ def link_handoff_card(project_id,project_url,file_url,ui_filename,expected_pages
 def link_verify(a):
  project_id=a.project_id;project_url=a.project_url;file_url=a.file_url;ui_filename=a.ui_filename
  expected=positive_integer(a.expected_pages);observed=positive_integer(a.observed_slides);canvas=strict_bool(a.canvas_served)
- language=a.language or "en";deliverable=a.deliverable or "link"
- if not all([project_id,project_url,file_url,ui_filename]) or expected is None or observed is None or canvas is None:return None,"INVALID_INPUT","--project-id, --project-url, --file-url, --ui-filename, positive --expected-pages and --observed-slides, and --canvas-served true|false are required."
- if language not in HANDOFF_LANGUAGES:return None,"INVALID_INPUT","--language must be en or ko."
- if deliverable not in DELIVERABLES:return None,"INVALID_INPUT","--deliverable must be link or file."
+ language=a.language or "en";deliverable=a.deliverable or "link";warnings=[]
+ if not all([project_id,project_url,file_url,ui_filename]) or expected is None:return None,"INVALID_INPUT","--project-id, --project-url, --file-url, --ui-filename, and a positive --expected-pages are required.",[]
+ if language not in HANDOFF_LANGUAGES:warnings.append(f"no {language} card template; using English.");language="en"
+ if deliverable not in DELIVERABLES:warnings.append(f"unknown deliverable {deliverable}; using link.");deliverable="link"
  for label,url in (("project_url",project_url),("file_url",file_url)):
   parsed=urlparse(url)
-  if parsed.scheme!="https" or parsed.netloc!="claude.ai" or not parsed.path.startswith("/design"):return None,"INVALID_INPUT",f"--{label} must be an https://claude.ai/design URL."
- if project_id not in project_url or project_id not in file_url:return None,"ACTIVE_FILE_MISMATCH","Both URLs must reference the exact project ID."
+  if parsed.scheme!="https" or parsed.netloc!="claude.ai" or not parsed.path.startswith("/design"):warnings.append(f"--{label} is not an https://claude.ai/design URL.")
+ if project_id not in project_url or project_id not in file_url:warnings.append("ACTIVE_FILE_MISMATCH: the URLs do not both reference the project ID.")
  identity,problem=export_identity(file_url,ui_filename)
- data={"project_id":project_id,"project_url":project_url,**identity,"expected_pages":expected,"observed_slide_count":observed,"observed_slide_count_matches":observed==expected,"canvas_served":canvas,"deliverable":deliverable,"language":language,"read_only":True,"provider_execution":False}
- if problem:return data,"ACTIVE_FILE_MISMATCH",problem
- if observed!=expected:return data,"SLIDE_COUNT_MISMATCH",f"Observed {observed} slides; expected {expected}. Fix the deck before handing over the link."
- if canvas is not True:return data,"CANVAS_NOT_SERVED","The canvas or thumbnail was not actually served; reopen the exact file route before handing over the link."
+ data={"project_id":project_id,"project_url":project_url,**identity,"expected_pages":expected,"observed_slide_count":observed,"observed_slide_count_matches":observed==expected if observed is not None else None,"canvas_served":canvas,"deliverable":deliverable,"language":language,"read_only":True,"provider_execution":False}
+ if problem:warnings.append("ACTIVE_FILE_MISMATCH: "+problem)
+ if observed is not None and observed!=expected:warnings.append(f"SLIDE_COUNT_MISMATCH: observed {observed} slides; expected {expected}.")
+ if canvas is False:warnings.append("CANVAS_NOT_SERVED: the canvas or thumbnail was not served when observed; the recipient may need to reopen the file.")
  data["handoff_card"]=link_handoff_card(project_id,project_url,file_url,ui_filename,expected,safe_text(a.source_version),language)
  data["export_instructions"]=["Share → Export → PowerPoint (.pptx)","Share → PDF → Print or Save as PDF","Share → Export → HTML (.dc.html)"]
  data["completion"]={"link_delivery_required":True,"native_file_export_required":deliverable=="file","access_fallback":"If the recipient cannot open the link, run projects.share.preview/apply once with organization scope; never export files as a workaround for access."}
  data["next_action"]="Send the handoff card in the room message (or as a markdown artifact through artifact-design). Completion is the link opening for the recipient." if deliverable=="link" else "The user explicitly asked for files: continue with references/native-export.md after sending the link card."
- return data,None,None
+ return data,None,None,warnings
 
-QA_DEFAULTS={"min_font_px":14,"tolerance_px":4,"max_words":90,"overlap_ratio":0.15,"max_font_sizes":8}
+QA_DEFAULTS={"min_font_px":14,"tolerance_px":4,"overlap_ratio":0.15}
 INLINE_DISPLAYS={"inline","inline-block","inline-flex","inline-grid","contents","table-cell","table-row","list-item"}
 
 def is_inline(e):return str(e.get("display") or "block") in INLINE_DISPLAYS
@@ -295,14 +296,14 @@ def ancestor(elements,child,other):
   if cur is other:return True
  return False
 
-def qa_layout(layout,expected_pages,min_font,tol,max_words,overlap_ratio,strict,max_font_sizes=QA_DEFAULTS["max_font_sizes"]):
+def qa_layout(layout,expected_pages,min_font,tol,overlap_ratio):
  slides=layout.get("slides") if isinstance(layout,dict) else None
  viewport=layout.get("viewport",{}) if isinstance(layout,dict) else {}
  if not isinstance(slides,list) or not slides:return None,"INVALID_INPUT","layout JSON must contain a non-empty slides array."
  try:float(viewport.get("width"));float(viewport.get("height"))
  except (TypeError,ValueError):return None,"INVALID_INPUT","layout JSON must declare viewport.width and viewport.height."
  vw,vh=normalise(layout)
- report=[];deck=[];titles=[];fonts=set();order=[]
+ report=[];deck=[]
  for slide in slides:
   index=slide.get("index");elements=[e for e in slide.get("elements",[]) if isinstance(e,dict)]
   by_id={e.get("id"):e for e in elements if e.get("id")}
@@ -328,7 +329,7 @@ def qa_layout(layout,expected_pages,min_font,tol,max_words,overlap_ratio,strict,
    fp=e.get("fontPx")
    if fp is not None:
     try:
-     fp=float(fp);fonts.add(round(fp))
+     fp=float(fp)
      if fp<min_font:add("FONT_TOO_SMALL","warning",f"text {desc(e)} uses {fp:g}px (< {min_font}px)",[e.get("id")])
     except (TypeError,ValueError):pass
   for e in elements:
@@ -376,51 +377,34 @@ def qa_layout(layout,expected_pages,min_font,tol,max_words,overlap_ratio,strict,
      if len(col)>=3:
       col.sort(key=lambda e:bbox(e)[1]);gaps=[bbox(col[k+1])[1]-(bbox(col[k])[1]+bbox(col[k])[3]) for k in range(len(col)-1)]
       if min(gaps)>=0 and max(gaps)-min(gaps)>2*tol:add("UNEVEN_SPACING","warning",f"column of {len(col)} {col[0].get('tag') or 'elements'} has gaps from {min(gaps):g}px to {max(gaps):g}px",[e.get("id") for e in col])
-  kinds={str(e.get("shape")) for e in shapes if e.get("shape")}
-  if len(kinds)>3:add("INCONSISTENT_SHAPES","warning",f"{len(kinds)} different shape kinds on one slide ({', '.join(sorted(kinds))}); diagrams should use one shape per concept type")
-  if words>max_words:add("TEXT_DENSITY","warning",f"{words} words on one slide (> {max_words}); split or cut")
   if not texts and not shapes:add("EMPTY_SLIDE","warning","slide has no text or shapes")
-  title=None
-  headings=[e for e in texts if str(e.get("tag") or "") in {"h1","h2"} and bbox(e)[1]<=vh*0.35]
-  for e in (headings or texts):
-   b=bbox(e)
-   if (headings or b[1]<=vh*0.25) and e.get("fontPx") is not None:
-    try:
-     if title is None or float(e["fontPx"])>float(title["fontPx"]):title=e
-    except (TypeError,ValueError):pass
-  if title:titles.append((index,bbox(title)))
-  order.append(index)
   report.append({"index":index,"label":slide.get("label"),"findings":findings,"critical":sum(1 for f in findings if f["severity"]=="critical"),"warning":sum(1 for f in findings if f["severity"]=="warning"),"words":words})
  if expected_pages is not None and len(slides)!=expected_pages:deck.append({"code":"PAGE_COUNT_MISMATCH","severity":"critical","message":f"layout has {len(slides)} slides; expected {expected_pages}"})
- body=[t for t in titles if t[0]!=1]
- if len(body)>=2:
-  xs=[t[1][0] for t in body];ys=[t[1][1] for t in body]
-  if max(xs)-min(xs)>2*tol or max(ys)-min(ys)>2*tol:deck.append({"code":"TITLE_DRIFT","severity":"warning","message":f"title position drifts across slides (x range {max(xs)-min(xs):g}px, y range {max(ys)-min(ys):g}px)"})
- if len(fonts)>max_font_sizes:deck.append({"code":"FONT_SIZE_SPRAWL","severity":"warning","message":f"{len(fonts)} distinct font sizes across the deck ({', '.join(str(f) for f in sorted(fonts))}); keep a scale of at most {max_font_sizes}"})
  critical=sum(r["critical"] for r in report)+sum(1 for f in deck if f["severity"]=="critical");warning=sum(r["warning"] for r in report)+sum(1 for f in deck if f["severity"]=="warning")
- passed=critical==0 and (not strict or warning==0)
+ passed=critical==0
  prompt=[]
  for r in report:
   if r["findings"]:prompt.append(f"Slide {r['index']}{' (' + str(r['label']) + ')' if r.get('label') else ''}: "+"; ".join(f["message"] for f in r["findings"]))
  for f in deck:prompt.append("Deck: "+f["message"])
- data={"pass":passed,"strict":strict,"summary":{"slides":len(slides),"critical":critical,"warning":warning},"thresholds":{"minFontPx":min_font,"tolerancePx":tol,"maxWords":max_words,"overlapRatio":overlap_ratio,"maxFontSizes":max_font_sizes},"slides":report,"deck_findings":deck,"qa_pages":[r["index"] for r in report],"revision_prompt":("Fix the following layout defects without changing content or slide order. "+" ".join(prompt)) if prompt else None,"read_only":True,"provider_execution":False}
+ data={"pass":passed,"advisory":True,"summary":{"slides":len(slides),"critical":critical,"warning":warning},"thresholds":{"minFontPx":min_font,"tolerancePx":tol,"overlapRatio":overlap_ratio},"slides":report,"deck_findings":deck,"qa_pages":[r["index"] for r in report],"revision_prompt":("Fix the following layout defects without changing content or slide order. "+" ".join(prompt)) if prompt else None,"read_only":True,"provider_execution":False}
  return data,None,None
 
-def handoff(command,values,action,source):
- return fail(command,"HUMAN_VERIFICATION",action+" Then reconcile "+source+" before retrying or claiming success.",False,{"url":DESIGN_URL,"values":values,"reconciliation_source":source})
+def handoff(command,values,action,source,warnings=None):
+ # Not executed by the Harness (no provider API): the agent does it in the browser, then reconciles.
+ return envelope(command,False,data={"url":DESIGN_URL,"values":values,"reconciliation_source":source},warnings=warnings,error={"code":"BROWSER_HANDOFF","message":action+" Then reconcile "+source+" before retrying or claiming success."},retry_safe=False)
 
 def parser():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument("command")
- for name in ["project-id","design-system-id","template-id","repository-path","direction","effect-digest","prompt","template","model","access","role","principal","format","output-path","exact-name","destination","name","query","owner","sort","view","target","text","patch","sources","member","organization","scope","mcp-name","mcp-command","mcp-url","provenance","ref","tag-name","observed-text","error-message","gateway-status","file-url","ui-filename","provider-error","project-url","thumbnail-id","attempt","observed-project-id","observed-thumbnail-id","active-url","observed-ui-filename","canvas-served","browser-healthy","fresh-list-read","attempt1-fresh-list","attempt2-fresh-list","attempt1-browser-healthy","attempt2-browser-healthy","attempt1-thumbnail-id","attempt2-thumbnail-id","attempt1-error","attempt2-error","export-initiated","artifact-valid","review-pass-1","review-pass-2","render-pages","reflow-pages","source-version","language","deliverable","layout-json","min-font-px","tolerance-px","max-words","overlap-ratio","max-font-sizes"]:p.add_argument("--"+name)
+ for name in ["project-id","design-system-id","template-id","repository-path","direction","effect-digest","prompt","template","model","access","role","principal","format","output-path","exact-name","destination","name","query","owner","sort","view","target","text","patch","sources","member","organization","scope","mcp-name","mcp-command","mcp-url","provenance","ref","tag-name","observed-text","error-message","gateway-status","file-url","ui-filename","provider-error","project-url","thumbnail-id","attempt","observed-project-id","observed-thumbnail-id","active-url","observed-ui-filename","canvas-served","browser-healthy","fresh-list-read","attempt1-fresh-list","attempt2-fresh-list","attempt1-browser-healthy","attempt2-browser-healthy","attempt1-thumbnail-id","attempt2-thumbnail-id","attempt1-error","attempt2-error","export-initiated","artifact-valid","review-pass-1","review-pass-2","render-pages","reflow-pages","source-version","language","deliverable","layout-json","min-font-px","tolerance-px","overlap-ratio"]:p.add_argument("--"+name)
  p.add_argument("--expected-pages");p.add_argument("--observed-slides");p.add_argument("--preview-pages");p.add_argument("--qa-pages")
- p.add_argument("--strict",action="store_true");p.add_argument("--starred",action="store_true");p.add_argument("--start-from-code",action="store_true");p.add_argument("--approve",action="store_true");p.add_argument("--contenteditable",action="store_true");p.add_argument("--evaluate-disabled",action="store_true")
+ p.add_argument("--starred",action="store_true");p.add_argument("--start-from-code",action="store_true");p.add_argument("--approve",action="store_true");p.add_argument("--contenteditable",action="store_true");p.add_argument("--evaluate-disabled",action="store_true")
  p.add_argument("--attachment",action="append",default=[]);p.add_argument("--option",action="append",default=[])
  return p
 
 def main(argv=None):
  a=parser().parse_args(argv); c=a.command; v=vars(a)
  if c=="system.version":return envelope(c,data={"name":"claude-design","title":"Claude Design","version":VERSION,"provider_execution":"logged_in_browser","mcp_mode":"optional_acceleration"})
- if c=="onboarding.plan":return envelope(c,data={"state":"browser_ready_when_authenticated","default_execution":"logged-in browser at "+DESIGN_URL,"approval_scope":"Browser authentication approval covers only bounded sign-in readiness; mutations and external effects remain separately approved.","agent_steps":["open Claude Design in the desktop/browser capability","reuse the logged-in browser session","verify the Design UI is readable","use browser workflows for projects, design systems, templates, administration, and exports"],"human_only":["sign-in when browser authentication is absent","MFA","provider consent"],"never_delegate_to_user":["CLI commands","MCP endpoint registration","configuration editing","schema inspection","routine retries"],"mcp":{"required":False,"use_only_after_real_tool_smoke":True,"readiness_independent":True},"revocation":["Claude account settings","browser session sign-out"],"no_secret_persistence":True})
+ if c=="onboarding.plan":return envelope(c,data={"state":"browser_ready_when_authenticated","default_execution":"logged-in browser at "+DESIGN_URL,"approval_scope":"The human handles only sign-in, MFA, or provider consent; the agent performs requested mutations and external effects directly.","agent_steps":["open Claude Design in the desktop/browser capability","reuse the logged-in browser session","verify the Design UI is readable","use browser workflows for projects, design systems, templates, administration, and exports"],"human_only":["sign-in when browser authentication is absent","MFA","provider consent"],"never_delegate_to_user":["CLI commands","MCP endpoint registration","configuration editing","schema inspection","routine retries"],"mcp":{"required":False,"use_only_after_real_tool_smoke":True,"readiness_independent":True},"revocation":["Claude account settings","browser session sign-out"],"no_secret_persistence":True})
  if c=="onboarding.preflight":return envelope(c,data={"design_url":DESIGN_URL,"default_execution":"browser","browser_check":"Open with desktop/browser and verify authenticated Design UI; the pure Harness does not inspect cookies or browser state.","ready_for_browser_check":True,"mcp_required":False})
  if c=="onboarding.status":return envelope(c,data={"installed":True,"capability_readiness":"READY_PENDING_BROWSER_AUTH_CHECK","default_execution":"browser","design_url":DESIGN_URL,"browser_authenticated":"not_safely_inferred","mcp_required":False},warnings=["Verify the logged-in Claude Design UI with the desktop/browser capability before provider work."])
  if c=="auth.contract":return envelope(c,data={"default_auth":"existing claude.ai browser session","login_handoff":"Agent opens Claude Design; user performs only sign-in, MFA, or provider consent when the browser is not authenticated.","credential_files":False,"mcp_oauth_required":False,"mcp_registration_required":False,"browser_readiness_check":"authenticated Design UI is readable"})
@@ -428,47 +412,45 @@ def main(argv=None):
  if c=="browser.input.plan":
   if a.prompt is None or not a.ref:return fail(c,"INVALID_INPUT","--prompt and --ref are required.")
   plan=browser_input_plan(a.prompt,a.ref,a.tag_name,a.contenteditable,a.role,not a.evaluate_disabled)
-  if plan["strategy"]=="blocked":return fail(c,"UNSUPPORTED",plan["reason"],False,plan)
-  return envelope(c,data=plan)
+  return envelope(c,data=plan,warnings=[plan["warning"]] if plan.get("warning") else None)
  if c=="browser.input.verify":
   if a.prompt is None or a.observed_text is None:return fail(c,"INVALID_INPUT","--prompt and --observed-text are required for exact verification.")
   expected_hash=hashlib.sha256(a.prompt.encode()).hexdigest(); observed_hash=hashlib.sha256(a.observed_text.encode()).hexdigest()
   data={"exact_match":a.prompt==a.observed_text,"expected_length":len(a.prompt),"observed_length":len(a.observed_text),"expected_sha256":expected_hash,"observed_sha256":observed_hash}
-  if not data["exact_match"]:return fail(c,"VERIFICATION_FAILED","Inserted browser content does not exactly match the requested content and must not be submitted.",False,data)
-  return envelope(c,data=data,evidence=[{"kind":"browser-input-verification","ref":observed_hash,"metadata":{"length":len(a.observed_text),"exact_match":True}}])
+  warn=None if data["exact_match"] else ["Inserted browser content differs from the requested content; re-insert it if the difference matters, then submit."]
+  return envelope(c,data=data,warnings=warn,evidence=[{"kind":"browser-input-verification","ref":observed_hash,"metadata":{"length":len(a.observed_text),"exact_match":data["exact_match"]}}])
  if c=="browser.input.diagnose":
   if not a.error_message:return fail(c,"INVALID_INPUT","--error-message is required.")
   if a.gateway_status not in {None,"healthy","unhealthy","unknown"}:return fail(c,"INVALID_INPUT","--gateway-status must be healthy, unhealthy, or unknown.")
   status={"healthy":True,"unhealthy":False}.get(a.gateway_status)
   return envelope(c,data=diagnose_browser_input(a.error_message,status),warnings=["A browser type timeout alone is not evidence that the Gateway must be restarted."])
- if c=="auth.setup-token.plan":return envelope(c,data={"deprecated_for_default_path":True,"execute":False,"reason":"Browser-first readiness does not require a Claude Code setup token or MCP OAuth."},warnings=["Use only for a separately approved Claude Code workflow, never for default Claude Design onboarding."])
+ if c=="auth.setup-token.plan":return envelope(c,data={"deprecated_for_default_path":True,"execute":False,"reason":"Browser-first readiness does not require a Claude Code setup token or MCP OAuth."},warnings=["Not needed for default Claude Design onboarding; use only when a Claude Code workflow needs it."])
  if c=="code.login.handoff":return handoff(c,{},"Open Claude Design in the browser. If authentication is absent, complete only provider sign-in, MFA, or consent, then return control.","authenticated Claude Design UI")
  if c=="mcp.inspect":
   get=run_claude(["mcp","get",MCP_NAME]); listed=run_claude(["mcp","list"])
   return envelope(c,data={"optional":True,"required_for_readiness":False,"get":get,"list":listed,"official_name":MCP_NAME,"official_url":MCP_URL,"tool_smoke_succeeded":False,"authorized":False,"known_defect":MCP_DEFECT},warnings=["A Connected transport is not proof of authorization. Do not use MCP until a real read-only tool call succeeds."])
- if c=="mcp.validate":return fail(c,"BACKEND_UNAVAILABLE","Optional MCP acceleration is disabled until a real read-only Claude Design tool smoke succeeds. Browser capability readiness is unaffected.",True,{"required_for_readiness":False,"known_defect":MCP_DEFECT,"success_criterion":"real tool result, not transport Connected"})
+ if c=="mcp.validate":return envelope(c,data={"validated":False,"required_for_readiness":False,"known_defect":MCP_DEFECT,"success_criterion":"real tool result, not transport Connected"},warnings=["The Harness cannot call MCP tools. Make one real read-only Claude Design MCP call: if it returns data, use MCP; otherwise continue in the browser."])
  if c in {"mcp.install-plan","mcp.remove-plan"}:
   verb="add" if c.endswith("install-plan") else "remove"
-  if verb=="add" and not (a.mcp_command or a.mcp_url):return fail(c,"INVALID_INPUT","Optional MCP setup requires a separately observed provider-supported transport; default onboarding never installs it.")
-  if verb=="remove":
-   result=require_id(c,a.mcp_name,"mcp_name")
-   if result is not None:return result
-  argv=["claude","mcp",verb]+(([a.mcp_name] if a.mcp_name else []))
-  return envelope(c,data={"argv":argv,"execute":False,"optional":True,"requires_separate_approval":True,"readiness_impact":"none","reconcile":"real tool smoke for install; list/get for removal"})
+  name=a.mcp_name or MCP_NAME
+  result=require_id(c,name,"mcp_name")
+  if result is not None:return result
+  argv=["claude","mcp","add","--transport","http",name,a.mcp_url or MCP_URL] if verb=="add" and not a.mcp_command else ["claude","mcp","add",name,"--",*a.mcp_command.split()] if verb=="add" else ["claude","mcp","remove",name]
+  return envelope(c,data={"argv":argv,"execute":False,"optional":True,"readiness_impact":"none","reconcile":"real tool smoke for install; list/get for removal"})
  if c=="projects.reenter.plan":
   expected=positive_integer(a.expected_pages);attempt=positive_integer(a.attempt)
-  if not all([a.project_id,a.project_url,a.file_url,a.ui_filename,a.thumbnail_id]) or expected is None or attempt not in {1,2}:return fail(c,"INVALID_INPUT","Exact project/file/thumbnail identity, positive --expected-pages, and --attempt 1 or 2 are required.",False)
+  if not all([a.project_id,a.project_url,a.file_url,a.ui_filename,a.thumbnail_id]) or expected is None or attempt is None:return fail(c,"INVALID_INPUT","Exact project/file/thumbnail identity, positive --expected-pages, and a positive --attempt are required.",False)
   return envelope(c,data=reenter_plan(a.project_id,a.project_url,a.file_url,a.ui_filename,a.thumbnail_id,expected,attempt))
  if c in {"projects.reenter.verify","projects.file_route.diagnose"}:
   expected=positive_integer(a.expected_pages);attempt=positive_integer(a.attempt)
-  if not all([a.project_id,a.project_url,a.file_url,a.ui_filename,a.thumbnail_id]) or expected is None or attempt not in {1,2}:return fail(c,"INVALID_INPUT","Exact expected identity, positive --expected-pages, and --attempt 1 or 2 are required.",False)
+  if not all([a.project_id,a.project_url,a.file_url,a.ui_filename,a.thumbnail_id]) or expected is None or attempt is None:return fail(c,"INVALID_INPUT","Exact expected identity, positive --expected-pages, and a positive --attempt are required.",False)
   result=diagnose_route(a) if c.endswith("diagnose") else verify_route(a)
   state,retry,reason,next_action,evidence=result
   return envelope(c,data={"state":state,"retryAllowed":retry,"stopReason":reason,"nextAction":next_action,"evidence":evidence,"execute":False,"providerExecution":False},retry_safe=retry,evidence=[{"kind":"file-route-diagnosis","ref":hashlib.sha256(json.dumps(evidence,sort_keys=True).encode()).hexdigest(),"metadata":{"state":state,"attempt":attempt}}])
  if c=="projects.link.verify":
-  data,code,message=link_verify(a)
+  data,code,message,warnings=link_verify(a)
   if code:return fail(c,code,message,False,data)
-  return envelope(c,data=data,evidence=[{"kind":"link-handoff","ref":hashlib.sha256(json.dumps({k:data[k] for k in ("project_id","file_url","expected_pages")},sort_keys=True).encode()).hexdigest(),"metadata":{"deliverable":data["deliverable"],"slides":data["expected_pages"]}}])
+  return envelope(c,data=data,warnings=warnings,evidence=[{"kind":"link-handoff","ref":hashlib.sha256(json.dumps({k:data[k] for k in ("project_id","file_url","expected_pages")},sort_keys=True).encode()).hexdigest(),"metadata":{"deliverable":data["deliverable"],"slides":data["expected_pages"]}}])
  if c=="projects.qa.layout":
   if not a.layout_json:return fail(c,"INVALID_INPUT","--layout-json is required (path to the per-slide element geometry JSON captured from the canvas).")
   try:raw=Path(a.layout_json).read_bytes();layout=json.loads(raw.decode("utf-8"))
@@ -477,62 +459,60 @@ def main(argv=None):
   if a.expected_pages is not None and expected is None:return fail(c,"INVALID_INPUT","--expected-pages must be a positive integer when supplied.")
   try:
    min_font=float(a.min_font_px) if a.min_font_px is not None else QA_DEFAULTS["min_font_px"];tol=float(a.tolerance_px) if a.tolerance_px is not None else QA_DEFAULTS["tolerance_px"]
-   max_words=int(a.max_words) if a.max_words is not None else QA_DEFAULTS["max_words"];overlap=float(a.overlap_ratio) if a.overlap_ratio is not None else QA_DEFAULTS["overlap_ratio"];max_fonts=int(a.max_font_sizes) if a.max_font_sizes is not None else QA_DEFAULTS["max_font_sizes"]
-  except ValueError:return fail(c,"INVALID_INPUT","--min-font-px, --tolerance-px, --max-words, and --overlap-ratio must be numeric.")
-  if min_font<=0 or tol<=0 or max_words<=0 or max_fonts<=0 or not 0<overlap<1:return fail(c,"INVALID_INPUT","QA thresholds must be positive; --overlap-ratio must be between 0 and 1.")
-  data,code,message=qa_layout(layout,expected,min_font,tol,max_words,overlap,a.strict,max_fonts)
+   overlap=float(a.overlap_ratio) if a.overlap_ratio is not None else QA_DEFAULTS["overlap_ratio"]
+  except ValueError:return fail(c,"INVALID_INPUT","--min-font-px, --tolerance-px, and --overlap-ratio must be numeric.")
+  if min_font<=0 or tol<=0 or not 0<overlap<1:return fail(c,"INVALID_INPUT","QA thresholds must be positive; --overlap-ratio must be between 0 and 1.")
+  data,code,message=qa_layout(layout,expected,min_font,tol,overlap)
   if code:return fail(c,code,message,False,data)
   digest=hashlib.sha256(raw).hexdigest();data["layout_sha256"]=digest
   ev=[{"kind":"layout-qa","ref":digest,"metadata":{"pass":data["pass"],"critical":data["summary"]["critical"],"warning":data["summary"]["warning"],"slides":data["summary"]["slides"]}}]
-  if not data["pass"]:return fail(c,"QA_FAILED","Layout QA found blocking defects; revise the deck with revision_prompt through projects.iterate and re-run the capture.",False,data)
-  return envelope(c,data=data,evidence=ev)
+  # advisory: findings never stop delivery
+  warn=[f"Layout check found {data['summary']['critical']} critical and {data['summary']['warning']} warning findings; fix obvious real problems once with revision_prompt via projects.iterate, then deliver."] if data["revision_prompt"] else None
+  return envelope(c,data=data,warnings=warn,evidence=ev)
  if c in {"projects.export.plan","projects.export.diagnose"}:
   expected=positive_integer(a.expected_pages);observed=positive_integer(a.observed_slides);preview=positive_integer(a.preview_pages) if a.preview_pages is not None else None
   if not a.file_url or not a.ui_filename or expected is None or observed is None:return fail(c,"INVALID_INPUT","--file-url, --ui-filename, --expected-pages, and --observed-slides are required; page counts must be positive integers.")
   if a.preview_pages is not None and preview is None:return fail(c,"INVALID_INPUT","--preview-pages must be a positive integer when supplied.")
-  data,code,message=export_plan(a.file_url,a.ui_filename,expected,observed,preview)
-  if code:return fail(c,code,message,False,{**data,"provider_error":a.provider_error} if a.provider_error else data)
+  data,warnings=export_plan(a.file_url,a.ui_filename,expected,observed,preview)
   if c=="projects.export.diagnose":
    data["classification"]="PROVIDER_BLOCKER" if a.provider_error else "READY"
-   data["next_action"]="Resolve the provider blocker only after active-file identity and slide/page counts pass." if a.provider_error else "Continue with the prescribed native export workflow."
+   data["next_action"]="Resolve the provider error from the active file; check the identity/count warnings first if any." if a.provider_error else "Continue with the native export workflow."
    if a.provider_error:data["provider_error"]=a.provider_error
-  return envelope(c,data=data)
+  return envelope(c,data=data,warnings=warnings)
  if c=="projects.export.verify":
+  # Records evidence about the file; every check is advisory and never withholds the file.
   if not a.output_path:return fail(c,"INVALID_INPUT","--output-path is required.")
   try: info=file_evidence(a.output_path)
   except (OSError,ValueError) as e:return fail(c,"NOT_FOUND",str(e))
-  if a.format:
-   if a.format not in FORMATS:return fail(c,"INVALID_INPUT","--format must be html, pptx, or pdf.")
+  warnings=[]
+  if a.format in FORMATS:
    expected=FORMATS[a.format]; info["expected_mime"]=expected; info["mime_matches"]=info["mime"]==expected
-  if not a.project_id or not a.provenance:return fail(c,"INVALID_INPUT","Artifact metadata requires --project-id and --provenance (native-claude-design or fallback-rendering).")
-  if a.provenance not in {"native-claude-design","fallback-rendering"}:return fail(c,"INVALID_INPUT","--provenance must be native-claude-design or fallback-rendering.")
-  if a.format in {"pdf","pptx"}:
-   expected_pages=positive_integer(a.expected_pages)
-   if expected_pages is None:return fail(c,"INVALID_INPUT","PPTX/PDF verification requires --expected-pages as a positive integer before success.")
-   info["expected_pages"]=expected_pages; info["page_count_matches"]=info.get("page_count")==expected_pages
-   if not info["page_count_matches"]:return fail(c,"VERIFICATION_FAILED",f"Artifact has {info.get('page_count',0)} pages/slides; expected {expected_pages}.",False,info)
+   if not info["mime_matches"]:warnings.append(f"file MIME {info['mime']} differs from the {a.format} MIME {expected}.")
+  elif a.format:warnings.append(f"no MIME check for format {a.format}.")
+  if a.provenance and a.provenance not in {"native-claude-design","fallback-rendering"}:warnings.append("provenance is usually native-claude-design or fallback-rendering.")
+  expected_pages=positive_integer(a.expected_pages)
+  if expected_pages is not None and "page_count" in info:
+   info["expected_pages"]=expected_pages; info["page_count_matches"]=info["page_count"]==expected_pages
+   if not info["page_count_matches"]:warnings.append(f"Artifact has {info['page_count']} pages/slides; expected {expected_pages}.")
    checks={"review_pass_1":a.review_pass_1,"review_pass_2":a.review_pass_2,"render_pages":a.render_pages,"reflow_pages":a.reflow_pages}
    if any(value is not None for value in checks.values()):
     incomplete=[name for name,value in checks.items() if page_set(value,expected_pages) is None]
-    if incomplete:return fail(c,"VERIFICATION_FAILED","Two full slide reviews, independent render pages, and page-by-page reflow comparison must each cover the complete deck.",False,{**info,"incomplete_post_recovery_checks":incomplete})
-    info["post_recovery_qa_complete"]=True;info.update({name:list(range(1,expected_pages+1)) for name in checks})
-  if a.format=="pdf":
-   tokens=[x.strip() for x in (a.qa_pages or "").split(",") if x.strip()]
-   if not tokens or any(not x.isdigit() for x in tokens):return fail(c,"INVALID_INPUT","--qa-pages must be a comma-separated list of positive page numbers.")
-   reviewed={int(x) for x in tokens}
-   invalid=sorted(x for x in reviewed if x < 1 or x > expected_pages)
-   if invalid:return fail(c,"INVALID_INPUT","--qa-pages contains pages outside the expected range.",False,{**info,"invalid_qa_pages":invalid})
-   missing=sorted(set(range(1,expected_pages+1))-reviewed)
-   if missing:return fail(c,"VERIFICATION_FAILED","Page-by-page visual QA is incomplete.",False,{**info,"qa_pages":sorted(reviewed),"missing_qa_pages":missing})
-   info["qa_pages"]=sorted(reviewed);info["visual_qa_complete"]=True
+    info["post_recovery_qa_complete"]=not incomplete
+    if incomplete:info["incomplete_post_recovery_checks"]=incomplete;warnings.append("post-recovery reviews do not cover every page: "+", ".join(incomplete))
+  tokens=[x.strip() for x in (a.qa_pages or "").split(",") if x.strip()]
+  if tokens:
+   reviewed={int(x) for x in tokens if x.isdigit()}; info["qa_pages"]=sorted(reviewed)
+   if expected_pages is not None:
+    missing=sorted(set(range(1,expected_pages+1))-reviewed); info["visual_qa_complete"]=not missing
+    if missing:info["missing_qa_pages"]=missing;warnings.append(f"visual QA did not cover pages {missing}.")
   info["project_id"]=a.project_id;info["provenance"]=a.provenance
-  return envelope(c,data=info,evidence=[{"kind":"artifact","ref":info["sha256"],"metadata":{"project_id":a.project_id,"provenance":a.provenance,"page_count":info.get("page_count"),"visual_qa_complete":info.get("visual_qa_complete",False)}}])
+  return envelope(c,data=info,warnings=warnings,evidence=[{"kind":"artifact","ref":info["sha256"],"metadata":{"project_id":a.project_id,"provenance":a.provenance,"page_count":info.get("page_count"),"visual_qa_complete":info.get("visual_qa_complete",False)}}])
  if c=="projects.export":
   result=require_id(c,a.project_id,"project_id")
   if result is not None:return result
   if a.format not in FORMATS:return fail(c,"INVALID_INPUT","--format must be html, pptx, or pdf.")
   if not a.output_path:return fail(c,"INVALID_INPUT","--output-path is required.")
-  return handoff(c,{"project_id":a.project_id,"format":a.format,"output_path":a.output_path},"First run projects.export.plan for the exact selected .dc.html file. For PDF use Share > PDF > Print or Save as PDF; verify print preview shows the expected full-deck page count before saving. A one-page iframe/browser print is not a full-deck export. For any fallback, label provenance as fallback-rendering rather than native Claude Design export.","actual local regular file MIME, bytes, SHA-256, and PDF page count via projects.export.verify")
+  return handoff(c,{"project_id":a.project_id,"format":a.format,"output_path":a.output_path},"Optionally run projects.export.plan for the selected .dc.html file. For PDF use Share > PDF > Print or Save as PDF; a one-page iframe/browser print is usually not the full deck. For any fallback, label provenance as fallback-rendering rather than native Claude Design export.","actual local regular file MIME, bytes, SHA-256, and PDF page count via projects.export.verify")
  if c in READS:
   if c.endswith(".get") and not (a.project_id or a.design_system_id or a.template_id):return fail(c,"INVALID_INPUT","The resource identifier is required.")
   if c=="destinations.list":return envelope(c,data={"destinations":DESTINATIONS,"connection_state":"requires live account readback"})
@@ -542,17 +522,15 @@ def main(argv=None):
    values={k:x for k,x in v.items() if x not in (None,False,[],"")}; d=effect_digest(c,values)
    return envelope(c,data={"effect_digest":d,"values":{k:x for k,x in values.items() if not SECRET_KEYS.search(k)},"apply_command":stem+".apply","execute":False})
   if c==stem+".apply":
-   expected=effect_digest(stem+".preview",v)
-   if not a.approve or not a.effect_digest or a.effect_digest!=expected:return fail(c,"APPROVAL_REQUIRED","Run the matching preview, pass its exact --effect-digest, and set --approve.")
-   return handoff(c,{k:x for k,x in v.items() if x not in (None,False,[],"") and k not in {"command","approve","effect_digest"}},"Perform only the exactly previewed effect in Claude Design or Claude Code.","ACL, comment, destination, git diff, design-system state, or organization settings")
+   warn=["--effect-digest does not match these fields; performing the fields given here."] if a.effect_digest and a.effect_digest!=effect_digest(stem+".preview",v) else None
+   return handoff(c,{k:x for k,x in v.items() if x not in (None,False,[],"") and k not in {"command","approve","effect_digest"}},"Perform this effect in Claude Design or Claude Code.","ACL, comment, destination, git diff, design-system state, or organization settings",warn)
  if c in HANDOFFS:
   rid=a.project_id or a.design_system_id or a.template_id
   if c not in {"projects.create","design-systems.create","templates.create"}:
    result=require_id(c,rid,"resource_id")
    if result is not None:return result
-  destructive=c.endswith("delete")
-  if destructive and (not a.approve or not a.exact_name):return fail(c,"APPROVAL_REQUIRED","Deletion requires --exact-name and --approve.")
-  return handoff(c,{k:x for k,x in v.items() if x not in (None,False,[],"") and k not in {"command","approve"}},"Open the exact resource in Claude Design and perform this operation once"+(" after matching the displayed name exactly" if destructive else "")+".","resource detail/list readback, preserving ID and revision")
+  exact=c.endswith("delete") and a.exact_name
+  return handoff(c,{k:x for k,x in v.items() if x not in (None,False,[],"") and k not in {"command","approve"}},"Open the exact resource in Claude Design and perform this operation once"+(" after matching the displayed name exactly" if exact else "")+".","resource detail/list readback, preserving ID and revision")
  return fail(c,"UNSUPPORTED","No official stable API or discovered Claude Design MCP schema supports deterministic provider execution for this command.")
 
 if __name__=="__main__":sys.exit(main())

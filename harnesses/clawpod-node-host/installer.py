@@ -226,17 +226,17 @@ def installer_info(args) -> tuple[dict, int]:
     def fail(code, message, exit_code=2):
         return {**out, "ok": False, "status": "failed", "errors": [{"code": code, "message": message}]}, exit_code
 
-    if not args.json or args.target != "local":
-        return fail("INVALID_INPUT", "--json is required and --target must be local.")
     if not args.platform_name or not args.arch:
         return fail("INSTALLER_TARGET_REQUIRED", "Specify the computer's --platform linux|macos|windows and --arch x64|arm64.")
     target = (args.platform_name, args.arch)
     if target not in TARGETS:
         return fail("INSTALLER_TARGET_UNSUPPORTED", "Available installers are Linux x64, macOS arm64 (Apple Silicon), and Windows x64. Intel Macs are not supported.")
+    gateway = None
     try:
         gateway = gateway_address(args.gateway_url) if args.gateway_url is not None else None
     except ValueError as exc:
-        return fail("INVALID_GATEWAY_URL", str(exc))
+        # Advisory only: the installer lookup proceeds; the Node app decides what it accepts.
+        out["warnings"] = [f"GATEWAY_URL_NOT_APP_ROOT: {exc}"]
     try:
         manifest = release_manifest()
     except (OSError, ValueError, TypeError):

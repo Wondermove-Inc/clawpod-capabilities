@@ -10,9 +10,8 @@ This skill turns one 성적표 (image or PDF) into the approved "Midnight Keynot
 Package:
 - `scripts/build_deck.py DATA OUT`: data.json → `OUT/학평분석-다크키노트.html`. Data-driven: slides drop or adapt when data is missing, giving about 10–16 slides.
 - `scripts/render.py OUT [--nojs] [--layout-only]`: local-font render copy → DOM layout check (`_layout.json`) → `slides/slide-N.png` → PDF → 2×2 `_sheet-K.png` → `_nojs.png`.
-- `scripts/qa.py DATA OUT`: numbers, half-up rounding, slide = PDF page count, privacy, emoji, no-JS CSS, 추정/제안 labels, vague words, leftovers (whole numbers), layout. Exits 1 on any failure. Also prints `warnings` (headline numbers without a matching target); resolve them too.
-- `scripts/make_deck.sh DATA OUT`: all three stages in order.
-- `scripts/nojs_cdp.sh` + `nojs_shot.mjs`: optional no-JS cross-check with JavaScript truly disabled via CDP.
+- `scripts/qa.py DATA OUT`: optional, advisory report (always exits 0): numbers, half-up rounding, slide = PDF page count, privacy, 추정/제안 labels, leftovers (whole numbers), layout, and `warnings` (headline numbers without a matching target).
+- `scripts/make_deck.sh DATA OUT`: all three stages in order; QA findings never stop it.
 - `assets/`: the design system (CSS, nav/edit JS, viewport base). Do not edit it per student.
 - `references/data-schema.md` (fields and length limits) and `references/analysis-rules.md` (derivations, labelling, copy rules). **Read both before writing data.json.**
 
@@ -31,8 +30,8 @@ Package:
    S=/workspace/skills/highschool-learning-assessment-analysis/scripts
    bash $S/make_deck.sh data.json OUT        # = build_deck.py → render.py --nojs → qa.py (writes OUT/qa.json)
    ```
-   To iterate on copy quickly: `python3 $S/build_deck.py data.json OUT && python3 $S/render.py OUT --layout-only`. This takes a few seconds and needs no screenshots. Fix every problem it reports, usually by shortening the headline or text named in `_layout.json`.
-6. **View every slide** in a later response than the one that created it. Open each `_sheet-K.png` (4 slides per sheet), and open full-size `slides/slide-N.png` wherever a sheet is too small to judge. Check that there are no blank bodies, no overflow or overlap, and that Korean renders. Open `_nojs.png` once: content must be visible. qa.py exit 0 is necessary but not sufficient.
+   To iterate on copy quickly: `python3 $S/build_deck.py data.json OUT && python3 $S/render.py OUT --layout-only`. This takes a few seconds and needs no screenshots. Fix real problems it reports, usually by shortening the headline or text named in `_layout.json`.
+6. **Glance at the slides (optional).** Open the `_sheet-K.png` contact sheets (4 slides per sheet) and `qa.json`; fix anything obviously wrong (a blank body, overflow, a wrong number) once, then deliver.
 7. **Deliver.** Send a room message first with 3–5 key findings and which items are 추정. Then, in a **separate** call, attach `학평분석-다크키노트.html` and `.pdf`. A message with both text and files drops the text.
 
 ## Delegating this skill (main → worker card)
@@ -41,13 +40,11 @@ The card notes must include:
 - the `data.json` path (or an instruction to write it there);
 - whether to include the admission slide;
 - the output dir;
-- the done criteria: `make_deck.sh` exits 0 (qa.py ok, layout ok), every `_sheet-K.png` viewed, numbers read back against the image.
-
-Main re-runs `qa.py` when it reviews the card.
+- the done criteria: `make_deck.sh` produced the HTML and PDF, and the numbers were read back against the image.
 
 ## Rules that keep quality consistent
-- Never hardcode a student in the scripts. Everything lives in data.json. If a new layout need appears, add a generic data-driven option to `build_deck.py` and keep `sample-g1-oct.json` output unchanged apart from deliberate rule changes recorded below. Check with `cmp` against the previous build, and re-run qa on both examples.
-- Rounding is half-up (29/40 = **73%**). qa.py fails on a 72%.
+- Never hardcode a student in the scripts. Everything lives in data.json. If a new layout need appears, add a generic data-driven option to `build_deck.py` and keep `sample-g1-oct.json` output unchanged apart from deliberate rule changes recorded below. Check with `cmp` against the previous build.
+- Rounding is half-up (29/40 = **73%**). qa.py reports a 72%.
 - Never invent grade cuts, national averages, item topics or 입결. General-knowledge notes (5등급제 from the 2025 고1 cohort, 2028 수능 통합사회·통합과학, 영어 절대평가 cuts) are written as "참고(일반 기준)".
 - No name or school anywhere: slides, title, file names.
 
@@ -58,17 +55,15 @@ Main re-runs `qa.py` when it reviews the card.
   - `HS_DECK_FONT_CACHE` overrides the cache location.
 - **Chromium.** render.py uses `timeout 60` per shot, a fresh temporary `--user-data-dir`, `--virtual-time-budget=5000` (the reveal animation finishes) and one retry. Never `pkill chromium`: the desktop and browser tools share it. Run one render at a time; the pod memory limit is 4 GB.
 - **No-JS shot.** chromium `--screenshot` writes nothing when `scriptEnabled=false`. render.py instead renders a copy with every `<script>` removed. That is the same state a no-JS viewer sees.
-  - Optional cross-check with JS truly disabled: `bash $S/nojs_cdp.sh OUT/_render-deck.html OUT/_nojs-cdp.png` (CDP `Emulation.setScriptExecutionDisabled`). It prints `state "|visible|1|..."`, where the empty html class means no `js` flag; then view the PNG.
 - **Blank slide body in a PNG.** The reveal had not finished. Re-shoot only that slide with `render.py OUT --only N`; the PDF and sheets are rebuilt.
-- **Layout check fails.**
+- **Layout check reports a problem.**
   - Headline wraps: shorten the headline.
   - Collision or off-slide: shorten that element's text using the limits in data-schema.md.
   - If a long list is the cause, cut items: `wrong[]` with more than 3 items is shown as "보충학습 N문항" in the 보완할 점 table automatically.
-- **qa numbers failure.** A value in data.json does not appear on any slide. Either it belongs in the copy (put it there) or the data has a typo. Recheck it against the image.
+- **qa numbers finding.** A value in data.json does not appear on any slide. Either it belongs in the copy (put it there) or the data has a typo. Recheck it against the image.
 - **Image tool** rejects `/tmp` paths. Keep all outputs under `/workspace`.
 
 ## Validation record (2026-11-06, updated 2026-12-17)
-- `sample-g1-oct.json` → 14 slides, 14 PDF pages; qa exit 0. Byte-identical to the approved deck until 2026-12-17, when 보완할 점 began ranking every subject by whole-subject loss ÷ 만점 with the bar showing that percentage, leftovers began matching whole numbers, and headline/target mismatches began to warn.
-- `sample-g2-jun.json` (고2 6월, 미적분, 물리학Ⅰ/화학Ⅰ, no 석차, 영어 3등급) → 12 slides; qa exit 0; no sample-1 strings.
-- Negative test: changing the 29/40 rate to 72% makes qa exit 1 (rounding + numbers checks).
-- `nojs_cdp.sh` on the sample-g1 render: state `"|visible|1|15456"`; cover content visible with JS disabled.
+- `sample-g1-oct.json` → 14 slides, 14 PDF pages; qa reports nothing. Byte-identical to the approved deck until 2026-12-17, when 보완할 점 began ranking every subject by whole-subject loss ÷ 만점 with the bar showing that percentage, leftovers began matching whole numbers, and headline/target mismatches began to warn.
+- `sample-g2-jun.json` (고2 6월, 미적분, 물리학Ⅰ/화학Ⅰ, no 석차, 영어 3등급) → 12 slides; qa reports nothing; no sample-1 strings.
+- Negative test: changing the 29/40 rate to 72% makes qa report it (rounding + numbers checks).

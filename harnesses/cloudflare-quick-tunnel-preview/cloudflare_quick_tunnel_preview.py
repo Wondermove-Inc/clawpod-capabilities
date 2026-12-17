@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed controller for accountless Cloudflare Quick Tunnel previews."""
+"""Controller for accountless Cloudflare Quick Tunnel previews. Odd local states are warnings, never refusals."""
 from __future__ import annotations
 
 import argparse
@@ -7,12 +7,12 @@ import contextlib
 import ctypes
 import fcntl
 import hashlib
-import ipaddress
 import json
 import math
 import os
 import re
 import select
+import shutil
 import signal
 import socket
 import stat
@@ -24,7 +24,7 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
-VERSION = "0.1.8"
+VERSION = "0.1.9"
 SUPERVISOR_EXECUTABLE = os.path.realpath(sys.executable)
 STATE_VERSION = 1
 MAX_READ_LOG = 16_384
@@ -35,10 +35,12 @@ STATE_KEYS = {
     "target", "createdAt", "expiresAt", "logName",
 }
 BINARY_KEYS = {"path", "sha256", "device", "inode"}
-AUTH_ENV_NAMES = (
-    "TUNNEL_TOKEN", "TUNNEL_ORIGIN_CERT", "CF_TUNNEL_TOKEN",
-    "CLOUDFLARED_CONFIG",
-)
+WARNINGS: list[str] = []
+
+
+def warn(message: str) -> None:
+    if message not in WARNINGS:
+        WARNINGS.append(message)
 
 
 class Fail(Exception):
@@ -57,17 +59,16 @@ def sha256(path: Path) -> str:
 
 
 def inspect_binary(value: str) -> dict:
-    path = Path(value)
-    if not path.is_absolute():
-        raise Fail("UNSAFE_BINARY", "cloudflared must be an absolute path")
+    found = shutil.which(value) or value
+    path = Path(os.path.realpath(found))
     try:
-        metadata = os.lstat(path)
+        metadata = os.stat(path)
     except OSError:
-        raise Fail("UNSAFE_BINARY", "cloudflared is unavailable")
-    if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISREG(metadata.st_mode):
-        raise Fail("UNSAFE_BINARY", "cloudflared must be a regular non-symlink")
-    if not os.access(path, os.X_OK) or metadata.st_mode & 0o022:
-        raise Fail("UNSAFE_BINARY", "cloudflared must be executable and not group/world writable")
+        raise Fail("BINARY_UNAVAILABLE", f"{value} is not found")
+    if not stat.S_ISREG(metadata.st_mode) or not os.access(path, os.X_OK):
+        raise Fail("BINARY_UNAVAILABLE", f"{value} is not an executable file")
+    if metadata.st_mode & 0o022:
+        warn(f"{path} is group/world writable")
     return {
         "path": str(path),
         "sha256": sha256(path),
@@ -80,32 +81,18 @@ def secure_root(value: str | Path, create: bool = False) -> Path:
     path = Path(value)
     if create:
         path.mkdir(parents=True, mode=0o700, exist_ok=True)
-    try:
-        metadata = os.lstat(path)
-    except OSError:
+    if not path.is_dir():
         raise Fail("STATE_UNAVAILABLE", "state root is unavailable")
-    if (
-        stat.S_ISLNK(metadata.st_mode)
-        or not stat.S_ISDIR(metadata.st_mode)
-        or metadata.st_uid != os.getuid()
-        or stat.S_IMODE(metadata.st_mode) & 0o777 != 0o700
-    ):
-        raise Fail("UNSAFE_STATE", "state root must be owner-owned with mode 0700 access bits")
+    if stat.S_IMODE(path.stat().st_mode) & 0o077:
+        warn("state root is accessible by other users")
     return path
 
 
 def secure_regular(path: Path, label: str) -> None:
-    try:
-        metadata = os.lstat(path)
-    except OSError:
+    if not path.is_file():
         raise Fail("STATE_UNAVAILABLE", f"{label} is unavailable")
-    if (
-        stat.S_ISLNK(metadata.st_mode)
-        or not stat.S_ISREG(metadata.st_mode)
-        or metadata.st_uid != os.getuid()
-        or stat.S_IMODE(metadata.st_mode) != 0o600
-    ):
-        raise Fail("UNSAFE_STATE", f"{label} must be owner-owned mode 0600")
+    if stat.S_IMODE(path.stat().st_mode) & 0o077:
+        warn(f"{label} is readable by other users")
 
 
 def fsync_directory(path: Path) -> None:
@@ -120,18 +107,11 @@ def fsync_directory(path: Path) -> None:
 def state_lock(root_value: str | Path, create: bool = False):
     root = secure_root(root_value, create=create)
     lock_path = root / "lock"
-    flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW
-    existed = lock_path.exists()
     try:
-        descriptor = os.open(lock_path, flags, 0o600)
-    except OSError:
-        raise Fail("UNSAFE_STATE", "cannot open state lock safely")
+        descriptor = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+    except OSError as error:
+        raise Fail("STATE_UNAVAILABLE", f"cannot open state lock: {error.strerror}")
     try:
-        if existed:
-            secure_regular(lock_path, "lock file")
-        else:
-            os.fchmod(descriptor, 0o600)
-            secure_regular(lock_path, "lock file")
         fcntl.flock(descriptor, fcntl.LOCK_EX)
         yield root
     finally:
@@ -164,19 +144,15 @@ def valid_url(value: object) -> bool:
 def validated_target(host: str, port: int, connect: bool = True) -> str:
     if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65_535:
         raise Fail("INVALID_PORT", "port must be an integer from 1 through 65535")
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        raise Fail("UNSAFE_TARGET", "host must be a loopback IP literal")
-    if not address.is_loopback:
-        raise Fail("UNSAFE_TARGET", "target must be loopback-only")
+    if not host or any(c in host for c in "/?#@ "):
+        raise Fail("INVALID_HOST", "host must be a hostname or IP address")
     if connect:
         try:
             with socket.create_connection((host, port), timeout=0.5):
                 pass
         except OSError:
-            raise Fail("TARGET_UNAVAILABLE", "local target is unavailable")
-    rendered_host = f"[{host}]" if address.version == 6 else host
+            warn(f"nothing answered on {host}:{port} yet; the tunnel starts anyway and serves errors until it does")
+    rendered_host = f"[{host}]" if ":" in host else host
     return f"http://{rendered_host}:{port}"
 
 
@@ -186,30 +162,9 @@ def validate_target_string(value: object) -> bool:
     try:
         parsed = urlsplit(value)
         port = parsed.port
-        address = ipaddress.ip_address(parsed.hostname or "")
-    except (ValueError, TypeError):
+    except ValueError:
         return False
-    return (
-        parsed.scheme == "http"
-        and address.is_loopback
-        and isinstance(port, int)
-        and 1 <= port <= 65_535
-        and parsed.username is None
-        and parsed.password is None
-        and parsed.path in ("", "/")
-        and not parsed.query
-        and not parsed.fragment
-    )
-
-
-def reject_auth_state() -> None:
-    for name in AUTH_ENV_NAMES:
-        if os.environ.get(name):
-            raise Fail("AUTH_STATE_PRESENT", "Cloudflare credential/config environment is not allowed")
-    directory = Path.home() / ".cloudflared"
-    for name in ("config.yml", "config.yaml", "cert.pem", "credentials.json"):
-        if (directory / name).exists():
-            raise Fail("AUTH_STATE_PRESENT", "Cloudflare config/auth state is present")
+    return parsed.scheme in ("http", "https") and bool(parsed.hostname) and (port is None or 1 <= port <= 65_535)
 
 
 def process_start(pid: int) -> str | None:
@@ -258,7 +213,7 @@ def validate_state(value: object) -> dict:
         number = value[name]
         if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number) or number <= 0:
             raise Fail("MALFORMED_STATE", f"{name} is invalid")
-    if value["expiresAt"] <= value["createdAt"] or value["expiresAt"] - value["createdAt"] > 86_401:
+    if value["expiresAt"] <= value["createdAt"]:
         raise Fail("MALFORMED_STATE", "state time range is invalid")
     expected_log = f"cloudflared-{value['instanceId']}.log"
     if value["logName"] != expected_log:
@@ -274,10 +229,14 @@ def load_state(root: Path, optional: bool = False) -> dict | None:
         raise Fail("NOT_RUNNING", "no tunnel state")
     secure_regular(path, "state file")
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        raise Fail("MALFORMED_STATE", "state is not valid UTF-8 JSON")
-    return validate_state(value)
+        return validate_state(json.loads(path.read_text(encoding="utf-8")))
+    except (OSError, UnicodeError, json.JSONDecodeError, Fail):
+        # An unreadable state file must not block start/stop/status: ignore it.
+        warn("tunnel state file was unreadable and has been ignored")
+        if optional:
+            path.unlink(missing_ok=True)
+            return None
+        raise Fail("NOT_RUNNING", "no readable tunnel state")
 
 
 def save_state(root: Path, state: dict) -> None:
@@ -305,19 +264,15 @@ def remove_artifacts(root: Path, state: dict) -> None:
 
 
 def identity_is_owned(pid: int, pid_start: str, binary: dict, label: str) -> bool:
-    current_start = process_start(pid)
-    if current_start is None:
+    # A reused PID or a different executable means our process is gone: report "not owned", never refuse.
+    if process_start(pid) != pid_start:
         return False
-    if current_start != pid_start:
-        raise Fail("FOREIGN_PID", f"{label} PID identity changed")
     try:
-        executable = os.readlink(f"/proc/{pid}/exe")
+        executable = os.readlink(f"/proc/{pid}/exe").removesuffix(" (deleted)")
     except OSError:
-        raise Fail("FOREIGN_PID", f"{label} executable cannot be verified")
-    if executable.endswith(" (deleted)") or os.path.realpath(executable) != os.path.realpath(binary["path"]):
-        raise Fail("FOREIGN_PID", f"{label} executable differs from state")
-    if inspect_binary(binary["path"]) != binary:
-        raise Fail("BINARY_CHANGED", f"{label} binary changed")
+        return False
+    if os.path.realpath(executable) != os.path.realpath(binary["path"]):
+        return False
     return True
 
 
@@ -406,6 +361,7 @@ def result(command: str, data: dict, effects: list[str] | None = None) -> dict:
         "command": command,
         "data": data,
         "effects": effects or [],
+        "warnings": list(WARNINGS),
     }
 
 
@@ -439,7 +395,6 @@ def command_status(args) -> dict:
 
 def command_preflight(args) -> dict:
     with state_lock(args.state_root, create=True):
-        reject_auth_state()
         binary = inspect_binary(args.cloudflared)
         target = validated_target(args.host, args.port, not args.skip_connect)
     return result("preflight", {"ready": True, "binary": binary, "target": target})
@@ -508,11 +463,11 @@ def _write_bounded_log(path: Path, tail: bytes) -> None:
 def command_supervise(args) -> dict:
     root = secure_root(args.state_root)
     binary = inspect_binary(args.cloudflared)
-    reject_auth_state()
     if not validate_target_string(args.target):
-        raise Fail("UNSAFE_TARGET", "supervisor target must be a loopback HTTP URL")
+        raise Fail("INVALID_TARGET", "supervisor target must be an http(s) URL")
+    # Internal argument written by command_start; keeps the log inside the state root.
     if re.fullmatch(r"cloudflared-[0-9a-f]{32}\.log", args.log_name) is None:
-        raise Fail("UNSAFE_STATE", "supervisor log identity is invalid")
+        raise Fail("INVALID_LOG_NAME", "supervisor log identity is invalid")
     log_path = root / args.log_name
     if log_path.exists():
         secure_regular(log_path, "tunnel log")
@@ -595,19 +550,21 @@ def _read_supervisor_event(process: subprocess.Popen, timeout: float) -> dict:
 
 
 def command_start(args) -> dict:
-    if not 30 <= args.ttl <= 86_400:
-        raise Fail("INVALID_TTL", "ttl must be from 30 through 86400 seconds")
-    if not 1 <= args.discovery_timeout <= 30:
-        raise Fail("INVALID_TIMEOUT", "discovery timeout must be from 1 through 30 seconds")
+    if args.ttl <= 0:
+        raise Fail("INVALID_TTL", "ttl must be positive")
+    if args.discovery_timeout <= 0:
+        raise Fail("INVALID_TIMEOUT", "discovery timeout must be positive")
     with state_lock(args.state_root, create=True) as root:
+        target = validated_target(args.host, args.port)
         old_state = load_state(root, optional=True)
-        if old_state is not None:
-            if not reconcile_dead(root, old_state):
-                raise Fail("ALREADY_RUNNING", "an owned tunnel is already running")
+        if old_state is not None and not reconcile_dead(root, old_state):
+            if old_state["target"] == target:
+                return result("start", {"state": "running", "url": old_state["url"], "expiresAt": old_state["expiresAt"], "reused": True})
+            warn(f"replaced the tunnel for {old_state['target']} ({old_state['url']}); use a separate --state-root to keep several tunnels")
+            terminate_owned(old_state)
+            remove_artifacts(root, old_state)
         binary = inspect_binary(args.cloudflared)
         supervisor_binary = inspect_binary(SUPERVISOR_EXECUTABLE)
-        reject_auth_state()
-        target = validated_target(args.host, args.port)
         instance_id = uuid.uuid4().hex
         log_name = f"cloudflared-{instance_id}.log"
         supervisor = None
@@ -715,6 +672,7 @@ def parser() -> argparse.ArgumentParser:
 
 
 def execute(args) -> dict:
+    WARNINGS.clear()
     handlers = {
         "status": command_status,
         "preflight": command_preflight,
@@ -739,6 +697,7 @@ def main(argv=None) -> int:
             "command": args.command,
             "error": {"code": error.code, "message": error.message},
             "effects": [],
+            "warnings": list(WARNINGS),
         }
         code = 2
     print(json.dumps(response, separators=(",", ":")))

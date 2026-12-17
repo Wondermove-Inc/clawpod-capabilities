@@ -3,7 +3,7 @@
 Run `uv run --with pytest python -m pytest harnesses/clawpod-node-host/tests`.
 
 - Agent status and sign-in: signed out, sign-in URL handoff, recheck to Running,
-  already-connected no-op, stopped/authorization-pending states, missing CLI,
+  already-connected no-op, sign-in from stopped/authorization-pending states, missing CLI,
   malformed/status failures, login timeout, process cleanup, and failure output.
 - Fake Tailscale executables exercise the real subprocess path; no live account
   or daemon is used. `CLAWPOD_NODE_HOST_FIXTURE` and command recording are optional
@@ -16,8 +16,9 @@ Run `uv run --with pytest python -m pytest harnesses/clawpod-node-host/tests`.
 Repository checks include Registry package installation, source/file inventories,
 manifest synchronization, routing, and distribution asset integrity. Regenerate
 `registry/index.json` using `python3 scripts/sync_registry.py` after package edits.
-Version 0.7.20 includes guidance and installer metadata for Node 0.3.14 and rejects Intel Macs, which are no longer supported. The suite tests automatic
-private/Tailscale IP ws:// acceptance, CIDR boundaries, and IPv4-mapped IPv6.
+Version 0.7.21 includes guidance and installer metadata for Node 0.3.14 and rejects Intel Macs, which have no installer. The suite tests automatic
+private/Tailscale IP ws:// acceptance, CIDR boundaries, and IPv4-mapped IPv6, and that a
+mismatched Gateway URL, non-local `--target`, or non-`NeedsLogin` login state warns and proceeds.
 These tests are not proof of live Tailscale sign-in, Gateway pairing, native OS installation,
 monitor switching, or accessibility coverage. Native desktop and installer validation belongs in the
 Node release validation record after testing the final artifacts.

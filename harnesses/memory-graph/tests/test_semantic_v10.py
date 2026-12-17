@@ -141,32 +141,34 @@ class SemanticV10(unittest.TestCase):
   oversized=copy.deepcopy(pages); oversized[0]['page']['total']=10001; oversized[0]['bundle_hash']=module.sha({k:v for k,v in oversized[0].items() if k!='bundle_hash'})
   with self.assertRaises(ValueError): module.assemble_extractor_pages(oversized,{'error':ValueError})
   self.cli('semantic-extractor-input','--cursor','0'*64,code=2)
- def test_semantic_inputs_reject_symlinks_and_oversize_before_parse(self):
-  (self.t/'linked.json').symlink_to(self.t/'bundle.json'); self.assertEqual(self.cli('semantic-validate-proposals','--input','linked.json',code=2)['error']['code'],'invalid_semantic_bundle')
-  (self.t/'huge.json').write_bytes(b' '*((1024*1024)+1)); self.assertEqual(self.cli('semantic-validate-proposals','--input','huge.json',code=2)['error']['code'],'oversized_semantic_bundle')
+ def test_semantic_inputs_follow_symlinks_and_accept_large_files(self):
+  (self.t/'linked.json').symlink_to(self.t/'bundle.json'); self.assertTrue(self.cli('semantic-validate-proposals','--input','linked.json')['ok'])  # symlinked input is read
+  (self.t/'huge.json').write_text((self.t/'bundle.json').read_text()+' '*((1024*1024)+1)); self.assertTrue(self.cli('semantic-validate-proposals','--input','huge.json')['ok'])  # >1 MiB input is read
  def test_semantic_inputs_bound_depth_items_strings_and_integer_types(self):
   deep={}; cursor=deep
   for _ in range(34): cursor['x']={}; cursor=cursor['x']
   self.write('deep.json',deep); self.assertEqual(self.cli('semantic-build','--input','deep.json',code=2)['error']['code'],'complex_semantic_bundle')
-  self.write('many.json',[None]*2001); self.assertEqual(self.cli('semantic-build','--input','many.json',code=2)['error']['code'],'complex_semantic_bundle')
-  self.write('long.json','x'*16385); self.assertEqual(self.cli('semantic-build','--input','long.json',code=2)['error']['code'],'complex_semantic_bundle')
+  self.write('many.json',[None]*2001); self.assertEqual(self.cli('semantic-build','--input','many.json',code=2)['error']['code'],'invalid_reviewed_bundle')  # no item-count cap; shape check still applies
+  self.write('long.json','x'*16385); self.assertEqual(self.cli('semantic-build','--input','long.json',code=2)['error']['code'],'invalid_reviewed_bundle')  # no string-length cap
   import importlib.util
   spec=importlib.util.spec_from_file_location('semantic_v10',P/'semantic_v10.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
   with self.assertRaises(Exception) as caught: module.extractor_input(self.t,'test-agent','test-workspace',{'error':ValueError},True)
  def test_malformed_stale_and_secret_quarantine(self):
   bad=copy.deepcopy(self.bundle); bad['extra']=1; self.write('bad.json',bad); self.assertEqual(self.cli('semantic-validate-proposals','--input','bad.json',code=2)['error']['code'],'malformed_model_output')
   bad=copy.deepcopy(self.bundle); bad['proposals'][0]['source']['claim_content_hash']='b'*64; self.write('bad.json',self.reseal(bad)); self.assertEqual(self.cli('semantic-validate-proposals','--input','bad.json')['data']['quarantine'][0]['reason_code'],'stale_provenance')
-  bad=copy.deepcopy(self.bundle); bad['proposals'][0]['basis']='password=abcdefghijklmnop'; self.write('bad.json',self.reseal(bad)); out=self.cli('semantic-validate-proposals','--input','bad.json'); self.assertNotIn('abcdefghijklmnop',json.dumps(out)); self.assertTrue(out['data']['quarantine'][0]['redacted'])
+  bad=copy.deepcopy(self.bundle); bad['proposals'][0]['basis']='password=abcdefghijklmnop'; self.write('bad.json',self.reseal(bad)); out=self.cli('semantic-validate-proposals','--input','bad.json'); self.assertNotIn('abcdefghijklmnop',json.dumps(out)); self.assertNotIn('secret_like_input',json.dumps(out['data']['quarantine'])); self.assertIn('[REDACTED]',[x['basis'] for x in out['data']['entity_proposals']+out['data']['assertion_proposals']])  # redacted, not quarantined
  def test_quarantine_diagnostics_are_bounded_redacted_and_deterministic(self):
   import importlib.util
   spec=importlib.util.spec_from_file_location('semantic_v10',P/'semantic_v10.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
   entries=[{'proposal_id':'token='+'x'*100,'reason_code':'bad reason'}]+[{'proposal_id':str(i),'reason_code':'invalid_shape'} for i in range(1005)]
   first,summary=module.bounded_quarantine(entries); second,_=module.bounded_quarantine(list(reversed(entries)))
   self.assertEqual(first,second); self.assertEqual(len(first),1000); self.assertTrue(summary['truncated']); self.assertEqual(summary['total'],1006); self.assertNotIn('x'*20,json.dumps(first)); self.assertIn('[REDACTED]',json.dumps(first)); self.assertIn('invalid_output',summary['reason_counts'])
- def test_extractor_provenance_is_exactly_allowlisted_and_rollback_is_reproducible(self):
+ def test_extractor_outside_allowlist_warns_and_rollback_is_reproducible(self):
   out=self.validated(); self.assertEqual(out['extractor_policy']['policy_version'],'memory-graph-extractor-allowlist/v1'); self.assertTrue(out['extractor_policy']['rollback']['revalidate_from_canonical_sources']); self.assertFalse(out['extractor_policy']['rollback']['reuse_prior_approvals'])
-  for field,value,code in [('extractor_version','1.0.1','extractor_not_allowlisted'),('config_hash','b'*64,'extractor_config_not_allowlisted')]:
-   bad=copy.deepcopy(self.bundle); bad['extractor'][field]=value; self.write('bad.json',self.reseal(bad)); self.assertEqual(self.cli('semantic-validate-proposals','--input','bad.json',code=2)['error']['code'],code)
+  self.assertTrue(out['extractor_policy']['allowlisted'])
+  for field,value in [('extractor_version','1.0.1'),('config_hash','b'*64)]:
+   bad=copy.deepcopy(self.bundle); bad['extractor'][field]=value; self.write('bad.json',self.reseal(bad)); policy=self.cli('semantic-validate-proposals','--input','bad.json')['data']['extractor_policy']
+   self.assertFalse(policy['allowlisted']); self.assertIn('extractor_not_allowlisted',policy['warning'])  # warning, not refusal
  def test_unicode_and_path_confusables_fail_closed(self):
   for path in ('memory\\source.md','memory/../memory/source.md','/memory/source.md','C:memory/source.md','memo\u0301ry/source.md'):
    bad=copy.deepcopy(self.bundle); bad['proposals'][0]['source']['path']=path; self.write('bad.json',self.reseal(bad)); self.assertIn('stale_provenance',{x['reason_code'] for x in self.cli('semantic-validate-proposals','--input','bad.json')['data']['quarantine']})
@@ -199,11 +201,11 @@ class SemanticV10(unittest.TestCase):
   self.assertEqual(self.cli('semantic-build','--input','private/reviewed.json','--output','../escape.json','--output-root',str(private),code=2)['error']['code'],'invalid_output_path')
   self.assertEqual(self.cli('semantic-build','--input','private/reviewed.json','--output','missing-root.json',code=2)['error']['code'],'invalid_output_path')
   self.write('invalid.json',{'bad':True}); self.assertEqual(self.cli('semantic-build','--input','invalid.json','--output','never.json','--output-root',str(private),code=2)['error']['code'],'invalid_reviewed_bundle'); self.assertFalse((private/'never.json').exists())
- def test_extractor_producer_cannot_serve_as_reviewer(self):
+ def test_extractor_producer_as_reviewer_warns(self):
   v=self.validated(); self.write('v.json',v)
   for reviewer in ('human:test','agent:test'):
    m={'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':v['validated_hash'],'reviewer_id':reviewer,'reviewed_at':self.reviewed_at,'decisions':[]}; self.write('m.json',m)
-   self.assertEqual(self.cli('semantic-approve','--input','v.json','--manifest','m.json',code=2)['error']['code'],'separation_of_duties_violation')
+   out=self.cli('semantic-approve','--input','v.json','--manifest','m.json')['data']; self.assertFalse(out['review_policy']['producer_distinct']); self.assertTrue(any('separation_of_duties' in w for w in out['warnings']))  # warning, not refusal
  def test_conflicting_entity_types_for_same_id_are_all_quarantined(self):
   bad=copy.deepcopy(self.bundle); conflict=copy.deepcopy(bad['proposals'][0]); conflict['payload']['type']='Project'; bad['proposals'].append(conflict); self.write('bundle.json',self.reseal(bad))
   out=self.validated(); self.assertFalse(any(x['payload']['entity_id']=='person:mina' for x in out['entity_proposals']))
@@ -242,14 +244,15 @@ class SemanticV10(unittest.TestCase):
  def test_revocation_is_preserved_as_audit_evidence_and_removed_on_rebuild(self):
   v=self.validated(); self.write('v.json',v); pid=v['entity_proposals'][0]['proposal_id']; m={'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':v['validated_hash'],'reviewer_id':'human:r','reviewed_at':self.reviewed_at,'decisions':[{'proposal_id':pid,'lifecycle':'revoked','reason':'withdraw approval after evidence review'}]}; self.write('m.json',m)
   reviewed=self.cli('semantic-approve','--input','v.json','--manifest','m.json')['data']; revoked=next(x for x in reviewed['proposals'] if x['proposal_id']==pid); self.assertEqual(revoked['review']['approval_effect'],'withdrawn'); self.assertEqual(revoked['lifecycle'],'archived'); self.write('r.json',reviewed); snapshot=self.cli('semantic-build','--input','r.json')['data']; self.assertFalse(any(x['semantic_id']==pid for x in snapshot['entities'])); self.assertEqual(snapshot['revoked'][0]['proposal_id'],pid)
- def test_approval_rejects_reviewer_spoof_and_temporally_stale_review(self):
+ def test_approval_rejects_reviewer_spoof_and_warns_on_stale_review_time(self):
   v=self.validated(); self.write('v.json',v); pid=v['entity_proposals'][0]['proposal_id']; base={'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':v['validated_hash'],'reviewer_id':'human:alice','reviewed_at':self.reviewed_at,'decisions':[{'proposal_id':pid,'lifecycle':'approved','reason':'direct'}]}
   self.write('m.json',base); self.assertEqual(self.cli('semantic-approve','--input','v.json','--manifest','m.json','--expected-reviewer-id','human:mallory',code=2)['error']['code'],'invalid_approval_authority')
-  base['reviewed_at']='2000-01-01T00:00:00Z'; self.write('m.json',base); self.assertEqual(self.cli('semantic-approve','--input','v.json','--manifest','m.json',code=2)['error']['code'],'stale_approval_manifest')
- def test_future_source_mtime_skew_fails_before_review(self):
+  base['reviewed_at']='2000-01-01T00:00:00Z'; self.write('m.json',base); out=self.cli('semantic-approve','--input','v.json','--manifest','m.json')['data']; self.assertTrue(any('reviewed_at' in w for w in out['warnings']))  # warning, not refusal
+  self.write('r.json',out); self.assertEqual(len(self.cli('semantic-build','--input','r.json')['data']['entities']),1)  # build accepts reviewed bundles carrying warnings
+ def test_future_source_mtime_does_not_block_validation(self):
   import os,time
   source=next((self.t/'memory').glob('*.md')); future=time.time()+301; os.utime(source,(future,future))
-  self.assertEqual(self.cli('semantic-validate-proposals','--input','bundle.json',code=2)['error']['code'],'source_clock_skew')
+  self.assertTrue(self.cli('semantic-validate-proposals','--input','bundle.json')['ok'])  # future source mtime no longer refuses validation
  def test_approval_binds_exact_validated_bundle(self):
   v=self.validated(); self.write('v.json',v); m={'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':'0'*64,'reviewer_id':'human:r','reviewed_at':self.reviewed_at,'decisions':[]}; self.write('m.json',m)
   self.assertEqual(self.cli('semantic-approve','--input','v.json','--manifest','m.json',code=2)['error']['code'],'invalid_approval_manifest')
@@ -263,10 +266,10 @@ class SemanticV10(unittest.TestCase):
   v=self.validated(); self.write('v.json',v); m={'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':v['validated_hash'],'reviewer_id':'human:r','reviewed_at':self.reviewed_at,'decisions':[{'proposal_id':v['entity_proposals'][0]['proposal_id'],'lifecycle':'approved','reason':'direct'}]}; self.write('m.json',m)
   reviewed=self.cli('semantic-approve','--input','v.json','--manifest','m.json')['data']; reviewed['proposals'][0]['lifecycle']='rejected'; self.write('r.json',reviewed)
   self.assertEqual(self.cli('semantic-build','--input','r.json',code=2)['error']['code'],'invalid_reviewed_bundle')
- def test_build_requires_fresh_re_review_after_approval_expiry(self):
+ def test_build_proceeds_after_approval_expiry(self):
   v=self.validated(); self.write('v.json',v); m={'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':v['validated_hash'],'reviewer_id':'human:r','reviewed_at':self.reviewed_at,'decisions':[]}; self.write('m.json',m)
   reviewed=self.cli('semantic-approve','--input','v.json','--manifest','m.json')['data']; reviewed['approval_expires_at']='2000-01-01T00:00:00Z'; reviewed['reviewed_hash']=hashlib.sha256(json.dumps({k:v for k,v in reviewed.items() if k!='reviewed_hash'},ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest(); self.write('r.json',reviewed)
-  self.assertEqual(self.cli('semantic-build','--input','r.json',code=2)['error']['code'],'approval_expired')
+  self.assertTrue(self.cli('semantic-build','--input','r.json')['ok'])  # expired approval no longer blocks the build
  def test_build_bounds_review_bundle_and_projection_amplification(self):
   import importlib.util
   spec=importlib.util.spec_from_file_location('semantic_v10',P/'semantic_v10.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
@@ -288,7 +291,7 @@ class SemanticV10(unittest.TestCase):
  def test_v09_migration_is_read_only_inert_and_version_closed(self):
   report={'conforms':True,'shape_version':'memory-graph-ontology-shapes/v2','semantic_contract_version':'0.9','namespace':self.input['namespace'],'source_snapshot_hash':self.input['source_snapshot_hash'],'source_digest':self.input['source_digest'],'migration':{'from':None,'to':'0.9','input_rewritten':False},'entity_proposals':[{'entity_proposal_id':'legacy:e','status':'approved'}],'approved_endpoint_catalog':[],'accepted_assertions':[{'assertion_id':'legacy:a','status':'approved'}],'quarantine':[],'identity_candidates':[]}
   report['report_hash']=hashlib.sha256(json.dumps(report,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest(); self.write('v09.json',report); out=self.cli('semantic-migrate-v09','--input','v09.json')['data']
-  self.assertFalse(out['input_rewritten']); self.assertFalse(out['approval_authority_migrated']); self.assertTrue(out['requires_fresh_v10_validation_and_human_review']); self.assertTrue(all(x['lifecycle']=='candidate' and x['review'] is None for x in out['candidates']))
+  self.assertFalse(out['input_rewritten']); self.assertFalse(out['approval_authority_migrated']); self.assertTrue(out['requires_fresh_v10_validation_and_review']); self.assertTrue(all(x['lifecycle']=='candidate' and x['review'] is None for x in out['candidates']))
   report['semantic_contract_version']='0.8'; report['report_hash']=hashlib.sha256(json.dumps({k:v for k,v in report.items() if k!='report_hash'},sort_keys=True,separators=(',',':')).encode()).hexdigest(); self.write('v09.json',report); self.assertEqual(self.cli('semantic-migrate-v09','--input','v09.json',code=2)['error']['code'],'unsupported_semantic_version')
  def test_chronology_cause_rejected(self):
   import importlib.util
@@ -353,14 +356,14 @@ class SemanticV10(unittest.TestCase):
   for target,code in (('../escape.html','invalid_output_path'),('linked.html','output_symlink'),('graph.txt','invalid_output_path')):
    self.assertEqual(self.cli('semantic-export-html','--input','s.json','--output',target,'--output-root',str(self.t),code=2)['error']['code'],code)
   self.assertEqual(outside.read_text(),'preserve'); outside.unlink()
- def test_html_export_rejects_tampered_and_oversized_snapshots(self):
+ def test_html_export_rejects_tampered_and_renders_large_snapshots(self):
   base={'schema_version':'memory-graph-semantic-snapshot/v1','namespace':self.input['namespace'],'source_snapshot_hash':'a'*64,'source_digest':'b'*64,'entities':[],'assertions':[],'candidates':[],'quarantine':[],'inference_overlays':[]}; base['snapshot_hash']=hashlib.sha256(json.dumps(base,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
   bad=copy.deepcopy(base); bad['namespace']='tampered'; self.write('bad.json',bad); self.assertEqual(self.cli('semantic-export-html','--input','bad.json','--output','x.html','--output-root',str(self.t),code=2)['error']['code'],'invalid_semantic_snapshot')
   large=copy.deepcopy(base); large['entities']=[{'semantic_id':str(i),'entity_id':'person:'+str(i)} for i in range(501)]; large['snapshot_hash']=hashlib.sha256(json.dumps({k:v for k,v in large.items() if k!='snapshot_hash'},ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest(); self.write('large.json',large)
-  self.assertEqual(self.cli('semantic-export-html','--input','large.json','--output','x.html','--output-root',str(self.t),code=2)['error']['code'],'semantic_visualization_too_large')
+  self.assertEqual(self.cli('semantic-export-html','--input','large.json','--output','x.html','--output-root',str(self.t))['data']['node_count'],501)  # no 500-node cap
   candidates=copy.deepcopy(base); candidates['candidates']=[{'proposal_id':f'p{i}','kind':'entity','claim_id':f'private-claim-{i}','payload':{'entity_id':f'person:{i}','type':'Person'}} for i in range(501)]; candidates['snapshot_hash']=hashlib.sha256(json.dumps({k:v for k,v in candidates.items() if k!='snapshot_hash'},ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest(); self.write('candidates.json',candidates)
   self.assertEqual(self.cli('semantic-export-html','--input','candidates.json','--output','without.html','--output-root',str(self.t))['data']['node_count'],0)
-  self.assertEqual(self.cli('semantic-export-html','--input','candidates.json','--output','with.html','--output-root',str(self.t),'--include-candidates',code=2)['error']['code'],'semantic_visualization_too_large')
+  self.assertEqual(self.cli('semantic-export-html','--input','candidates.json','--output','with.html','--output-root',str(self.t),'--include-candidates')['data']['node_count'],501)
  def test_html_graph_dataset_escape_offline_deterministic_and_immutable(self):
   before=[(p,hashlib.sha256(p.read_bytes()).hexdigest(),p.stat().st_mtime_ns) for p in (self.t/'memory').glob('*.md')]
   entities=[{'semantic_id':'x','type':'Person','entity_id':'person:x','name':'</script><img src=x>\u2028\u2029\u202e\\00a;\x00','claim_id':'c1','label':'approved/explicit','source':{'path':'memory/SENSITIVE_SOURCE_PATH.md'},'review':{'review_reason':'SENSITIVE_REVIEW_MARKER'}},{'semantic_id':'y','type':'Project','entity_id':'project:y','claim_id':'c1','label':'approved/private'}]
@@ -383,6 +386,26 @@ class SemanticV10(unittest.TestCase):
   spec=importlib.util.spec_from_file_location('semantic_v10',P/'semantic_v10.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
   hostile=module.html_json({'x':'</script>\u202e\u2028\ud800\x00\\00a;'}); self.assertNotIn('</script>',hostile); self.assertNotIn('\u202e',hostile); self.assertNotIn('\u2028',hostile); self.assertIn('\\ud800',hostile); json.loads(hostile)
   self.assertEqual(before,[(p,hashlib.sha256(p.read_bytes()).hexdigest(),p.stat().st_mtime_ns) for p in (self.t/'memory').glob('*.md')])
+ def test_gate_removal_regressions_v0_12_1(self):
+  import importlib.util
+  spec=importlib.util.spec_from_file_location('semantic_v11_gates',P/'semantic_v11.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+  v=self.validated(); now=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
+  # caused approval no longer needs a causal-evidence:<hash> token in the reason
+  caused=copy.deepcopy(v['assertion_proposals'][0]); caused['payload']['predicate']='caused'; caused['lifecycle']='candidate'
+  causal_v={**v,'entity_proposals':[],'assertion_proposals':[caused]}; causal_v['validated_hash']=module.sha({k:x for k,x in causal_v.items() if k!='validated_hash'})
+  out=module.approve(causal_v,{'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':causal_v['validated_hash'],'reviewer_id':'agent:r','reviewed_at':now,'decisions':[{'proposal_id':caused['proposal_id'],'lifecycle':'approved','reason':'direct'}]},{'error':ValueError},'agent:r')
+  self.assertEqual(out['proposals'][0]['lifecycle'],'current')
+  # hydration accepts more than 300 locators
+  loc={k:self.claim[k] for k in ('claim_id','path','line_start','line_end','source_content_hash','claim_content_hash')}
+  self.write('loc.json',{'hydration_locators':[loc]*301}); hydrated=self.cli('semantic-hydrate','--input','loc.json','--agent-id','test-agent','--workspace-id','test-workspace')['data']; self.assertEqual(len(hydrated['items']),301)
+  # extractor batches above 500 pages / 10000 claims are no longer refused by size
+  with self.assertRaises(ValueError) as caught: module.assemble_extractor_pages([{}]*501,{'error':ValueError})
+  self.assertNotIn('too_large',str(caught.exception.args))
+  # private JSON output has no 1 MiB cap
+  private=self.t/'private'; private.mkdir(mode=0o700); module.private_json_output(private,'big.json',{'x':'y'*(1024*1024+1)}); self.assertGreater((private/'big.json').stat().st_size,1024*1024)
+  # memory directories with more than 256 topic files are read
+  for i in range(257): (self.t/'memory'/f'extra-{i:03}.md').write_text('# x\n')
+  self.assertTrue(self.cli('semantic-extractor-input','--limit','20')['ok'])
  def test_lifecycle_effect_table_and_causal_binding_are_consistent(self):
   import importlib.util
   spec=importlib.util.spec_from_file_location('semantic_v10',P/'semantic_v10.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
