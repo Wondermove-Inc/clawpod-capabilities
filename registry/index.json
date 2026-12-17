@@ -3594,11 +3594,11 @@
         },
         {
           "path": "CHANGES-v0.4.8.md",
-          "sha256": "2b2ef14ad7cb865084c35c9d013193a9aedbe9b2c592cbff7dc16626c3ad542c"
+          "sha256": "99263f411746ee9343f1d37de606a804de7a0d98b1c6a0fbccb0dea4aa7dc98b"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "ae13ac58a8a684bd4ba2ebd9477e7b1462f8f2aab18f69d75f474ceccb776617"
+          "sha256": "2ee35ece4b161268035ccc4744865f4aa9282d99eb77fef04b04af61d03f6660"
         },
         {
           "path": "google_workspace.py",
@@ -3650,7 +3650,7 @@
         },
         {
           "path": "google_workspace_core/scopes.py",
-          "sha256": "eb776ee1ab787fed3c09863dc5bf56e90c16b2b14da8c4edc703a891b8501035"
+          "sha256": "428e253c58a845283280eff7a2bf53fcf633b66607067c68fabe88d7e9aa42fb"
         },
         {
           "path": "google_workspace_core/security.py",

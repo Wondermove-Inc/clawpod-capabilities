@@ -30,7 +30,10 @@ def required_scopes(c,safety=()):
   if a=='send':return {GMAIL_COMPOSE}
   return {GMAIL_COMPOSE}
  if c.startswith('gmail.attachments.'):return {GMAIL_READ}
- if c.startswith('calendar.settings.') or c=='calendar.colors.get':return {CAL_SETTINGS}
+ if c.startswith('calendar.settings.'):return {CAL_SETTINGS}
+ # colors.get does not accept calendar.settings.readonly; calendarlist.readonly is its
+ # least-privilege listed scope (calendar, calendar.readonly and calendarlist also satisfy it).
+ if c=='calendar.colors.get':return {CAL_LIST_RO}
  if c.startswith('calendar.calendarList.'):return {CAL_LIST_RO if a in ('list','get') else CAL_LIST}
  if c.startswith('calendar.calendars.'):return {CAL_CAL_RO if a=='get' else (CAL if a in ('delete','clear','transferOwnership') else CAL_CAL)}
  if c.startswith('calendar.events.'):return {CAL_EVENTS_RO if a in ('list','get','instances') else CAL_EVENTS}
@@ -62,6 +65,9 @@ def enforce(command,granted,safety=()):
  if GMAIL_COMPOSE in g:g|={GMAIL_SEND,GMAIL_READ}
  if CAL in g:g|={CAL_SETTINGS,CAL_LIST_RO,CAL_LIST,CAL_CAL_RO,CAL_CAL,CAL_EVENTS_RO,CAL_EVENTS,CAL_FREE,CAL_ACL_RO,CAL_ACL}
  if CAL_RO in g:g|={CAL_EVENTS_RO,CAL_LIST_RO,CAL_CAL_RO,CAL_SETTINGS,CAL_FREE}
+ # Per-command: acl.get accepts calendar.readonly but acl.list does not, and both
+ # require calendar.acls.readonly, so grant it for acl.get only.
+ if command=='calendar.acl.get' and CAL_RO in g:g.add(CAL_ACL_RO)
  if CAL_EVENTS in g:g.add(CAL_EVENTS_RO)
  if CAL_LIST in g:g.add(CAL_LIST_RO)
  if CAL_CAL in g:g.add(CAL_CAL_RO)
