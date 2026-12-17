@@ -1,6 +1,6 @@
 ---
 name: "clawpod-cloud-webhooks"
-description: "Use to onboard, inspect, audit, preview, change, or verify ClawPod Cloud webhook sources, playbooks, rules, and events; it does not host arbitrary webhooks, while Quick Tunnel can separately expose a temporary local preview."
+description: "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. To expose a local preview server publicly use cloudflare-quick-tunnel-preview."
 ---
 
 # ClawPod Cloud Webhooks

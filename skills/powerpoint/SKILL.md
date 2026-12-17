@@ -1,6 +1,6 @@
 ---
 name: powerpoint
-description: "Use this skill any time a .pptx or .potx file is involved, as input, output, or both: creating slide decks or presentations; reading or extracting text from a .pptx or .potx (even for use elsewhere); editing existing presentations; combining or splitting slides; or working with templates, layouts, speaker notes, or comments. Use frontend-slides for animated HTML decks and claude-design for claude.ai canvas decks."
+description: "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides."
 ---
 
 # PPTX creation, editing, and analysis
@@ -75,7 +75,7 @@ python scripts/office/validate.py out.pptx --original deck.pptx
 - **Do all structural work — add, delete, reorder — before editing any slide's content.** `add_slide.py` copies a slide file verbatim, so duplicating after you edit clones the edited content; and `clean.py` deletes any slide missing from `<p:sldIdLst>`, including one you just wrote.
 - **Never copy a slide file by hand** — `add_slide.py` does every registration a new slide needs and reports what it made (`Created ppt/slides/slide17.xml from slide2.xml`). It also works directly on a file: `add_slide.py deck.pptx slide2.xml -o out.pptx` — **pass `-o`, or it rewrites the input deck in place.** A duplicated slide still *references* its source's chart/SmartArt/embedded-object parts rather than cloning them, so editing one slide's chart changes the other's.
 - **If you use `python-pptx`**, three things it won't do: duplicate a slide (its only entry point is `add_slide(layout)`), preserve formatting through `text_frame.text = "..."` (that collapses the paragraph to a single unstyled run — assign `run.text` instead), or read the SVG/EMF most template art uses (`add_picture` raises `UnidentifiedImageError`).
-- Legacy `.ppt` cannot be opened here; ask the user to save it as `.pptx`. `.potx` templates unpack and pack identically — keep the `.potx` extension on the output.
+- Convert legacy `.ppt` first: `soffice --headless --convert-to pptx file.ppt`; only if that fails, ask the user for a `.pptx`. `.potx` templates unpack and pack identically — keep the `.potx` extension on the output.
 - To reuse a template icon or image, duplicate a slide or layout that already contains it.
 
 When filling in a template:

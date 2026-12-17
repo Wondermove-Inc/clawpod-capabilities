@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "0.4.5",
-  "description": "Use for Claude Design create/edit/QA and link-first deck handoff: deliver the verified project link so the user exports PPTX/PDF themselves, and run native file export only when a file is explicitly requested. Use Image Studio for stills, and compose with the Compute tool only for native OS dialogs.",
+  "version": "0.4.6",
+  "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
   "descriptionI18n": {
-    "ko": "Claude Design의 생성·편집·품질 검증과 검증된 프로젝트 링크 중심의 슬라이드 전달에 사용합니다. 사용자가 PPTX·PDF를 직접 내보낼 수 있도록 링크를 제공하며, 파일을 명시적으로 요청할 때만 기본 파일 내보내기를 실행합니다. 정지 이미지는 Image Studio를 사용하고, 운영체제 기본 대화상자를 다룰 때만 Compute 도구와 조합합니다."
+    "ko": "Claude Design(claude.ai/design)에서 슬라이드, 와이어프레임, 디자인을 만들거나 고치거나 품질 검사하고 프로젝트 링크로 전달하거나 PPTX·PDF로 내보낼 때 사용합니다. Claude Design 밖의 HTML 덱은 frontend-slides를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.11"
@@ -14,7 +14,7 @@
   },
   "linkedHarness": {
     "id": "claude-design",
-    "version": "0.4.4"
+    "version": "0.4.5"
   },
   "descriptionSource": "skill-frontmatter"
 }

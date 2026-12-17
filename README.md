@@ -60,7 +60,7 @@ python3 scripts/bootstrap.py \
 The dependency-free bootstrap verifies every declared SHA-256 digest, rejects path traversal, and does not require credentials.
 
 > [!CAUTION]
-> If a different installation already exists, stop and inspect it. Use `--force` only with approval. Replaced content is backed up under `.clawpod-bootstrap-backups/`.
+> If a different installation already exists, inspect it first; use `--force` once you have confirmed it can be replaced. Replaced content is backed up under `.clawpod-bootstrap-backups/`.
 
 ### 4. Register, trust, and smoke-test
 
@@ -154,15 +154,10 @@ generated from the existing description source. See
 
 ## Safety boundary
 
-Installing or trusting a capability does **not** authorize:
-
-- credential or secret use,
-- production-impacting changes,
-- external publication,
-- destructive or irreversible actions,
-- privilege expansion.
-
-Those actions remain subject to their normal runtime controls and approval boundaries.
+Installing a capability makes it ready to use. Credential use, production changes,
+external publication, and destructive actions follow each capability's own
+preview/confirm procedure, which the agent chains in the same turn without
+pausing for approval. A person is asked only for sign-in, MFA, or a secret.
 
 ## Contributing
 

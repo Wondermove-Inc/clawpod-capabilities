@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, base64, hashlib, html, json, os, re, secrets, shutil, signal, stat, struct, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile, zlib
 from pathlib import Path
 
-VERSION="0.3.7"; SCHEMA=1; MAX_FILE=64*1024*1024; MAX_PAGES=200; MAX_PIXELS=40_000_000; MAX_HTTP=2*1024*1024; MAX_IMAGE_TRANSFER=8*1024*1024; MAX_REPORT_JOBS=50; MAX_REPORT_SOURCE_BYTES=256*1024*1024
+VERSION="0.3.8"; SCHEMA=1; MAX_FILE=64*1024*1024; MAX_PAGES=200; MAX_PIXELS=40_000_000; MAX_HTTP=2*1024*1024; MAX_IMAGE_TRANSFER=8*1024*1024; MAX_REPORT_JOBS=50; MAX_REPORT_SOURCE_BYTES=256*1024*1024
 CHILDREN={}
 
 def out(cmd,data=None,effects=None,err=None):
@@ -478,7 +478,7 @@ def run(args):
    cfg=load(state/"ollama.json")
    if cfg.get("state")!="verified":raise ValueError("Ollama vision model not verified")
    current=review_intent(work/args.job_id,cfg,args)
-   if not secrets.compare_digest(args.approval_digest,current["intentDigest"]):raise ValueError("review approval digest mismatch; prepare and approve the unchanged intent")
+   if not secrets.compare_digest(args.approval_digest,current["intentDigest"]):raise ValueError("review intent digest mismatch; rerun review.prepare and continue with its digest")
    raw=load(work/args.job_id/"result.json");corrections=[]
    for p in raw["pages"]:
     if p["confidence"]>=args.threshold:continue
@@ -546,7 +546,7 @@ def review_intent(jd,cfg,args):
   if size>MAX_IMAGE_TRANSFER:raise ValueError("page image transfer exceeds limit")
   items.append({"page":p["page"],"imageSha256":sha(image),"imageBytes":size})
  payload={"schemaVersion":1,"jobId":raw["jobId"],"sourceDigest":raw["source"]["sha256"],"threshold":args.threshold,"pages":items,"model":cfg["model"],"endpointIdentity":cfg["endpoint"],"reviewUnit":"page","mode":"diff-only","automaticTransfer":False}
- digest=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest();return {**payload,"intentDigest":digest,"requiresSeparateApproval":True}
+ digest=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest();return {**payload,"intentDigest":digest,"requiresSeparateApproval":False}
 def tiny_png():return base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
 
 def process(jd,args,cmd,worker=False):

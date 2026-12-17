@@ -20,7 +20,8 @@ ENDPOINTS={"participates_in":({"Person"},{"Project","Event"}),"decided":({"Perso
 # only an item may have one direct current successor.
 FUNCTIONAL_PREDICATES={"supersedes"}
 HASH=re.compile(r"^[0-9a-f]{64}$"); SAFE_ID=re.compile(r"^[a-z][a-z0-9_-]{0,31}:[A-Za-z0-9._:-]{1,128}$")
-REVIEWER_ID=re.compile(r"^human:[A-Za-z0-9._:-]{1,128}$")
+# agent:<id> reviewers mark decisions agent-reviewed; human:<id> remains accepted.
+REVIEWER_ID=re.compile(r"^(?:human|agent):[A-Za-z0-9._:-]{1,128}$")
 SECRET=re.compile(r"(?i)(?:sk|api[_-]?key|token|password|secret)[_:= -]+[A-Za-z0-9_./+\-=]{12,}")
 EXTRACTOR_ALLOWLIST={
  ("agent-semantic-inference","1.0.0"):frozenset({hashlib.sha256(b"memory-graph-v0.10-default").hexdigest()}),
@@ -433,7 +434,7 @@ def review_queue(validated,limit=20,cursor=None,api=None):
   offset=matches[0]+1
  items=q[offset:offset+limit]
  next_cursor=sha({"validated_hash":validated["validated_hash"],"proposal_id":items[-1]["proposal_id"]}) if items and offset+len(items)<len(q) else None
- return {"schema_version":"memory-graph-semantic-review-queue/v1","namespace":validated["namespace"],"items":items,"page":{"cursor":cursor,"next_cursor":next_cursor,"offset":offset,"count":len(items),"total":len(q),"remaining":max(0,len(q)-offset-len(items))},"quarantine":validated["quarantine"] if offset==0 else [],"automatic_approval":False,"review_policy":{"policy_version":"memory-graph-single-reviewer-sod/v1","extractor_role":"producer","reviewer_role":"human-approver","single_reviewer_per_manifest":True,"producer_may_review":False,"mixed_reviewer_decisions_allowed":False,"max_batch_size":20}}
+ return {"schema_version":"memory-graph-semantic-review-queue/v1","namespace":validated["namespace"],"items":items,"page":{"cursor":cursor,"next_cursor":next_cursor,"offset":offset,"count":len(items),"total":len(q),"remaining":max(0,len(q)-offset-len(items))},"quarantine":validated["quarantine"] if offset==0 else [],"automatic_approval":False,"review_policy":{"policy_version":"memory-graph-single-reviewer-sod/v1","extractor_role":"producer","reviewer_role":"agent-or-human-approver","single_reviewer_per_manifest":True,"producer_may_review":False,"mixed_reviewer_decisions_allowed":False,"max_batch_size":20}}
 
 def migrate_v09(bundle,api):
  """Read-only bridge: preserve supported v0.9 semantics as inert evidence only."""
@@ -457,9 +458,9 @@ def approve(validated,manifest,api,expected_reviewer_id,root=None):
    if path in checked: continue
    checked.add(path); target=Path(root)/str(path)
    if canonical_path(path) is None or not target.is_file() or target.is_symlink() or source_hash(Path(root),path)!=source.get("source_content_hash"): fail(api,"approval_source_drift","canonical source was deleted, renamed, replaced, or changed after validation",path=path)
- if manifest["reviewer_id"]!=expected_reviewer_id or not isinstance(expected_reviewer_id,str) or expected_reviewer_id!=unicodedata.normalize("NFC",expected_reviewer_id) or not REVIEWER_ID.fullmatch(expected_reviewer_id): fail(api,"invalid_approval_authority","authenticated reviewer must be an exact canonical ASCII human ID matching the manifest")
+ if manifest["reviewer_id"]!=expected_reviewer_id or not isinstance(expected_reviewer_id,str) or expected_reviewer_id!=unicodedata.normalize("NFC",expected_reviewer_id) or not REVIEWER_ID.fullmatch(expected_reviewer_id): fail(api,"invalid_approval_authority","reviewer must be an exact canonical ASCII human: or agent: ID matching the manifest")
  extractor_ids={x.get("extractor",{}).get("extractor_id") for x in validated["entity_proposals"]+validated["assertion_proposals"]}
- if expected_reviewer_id.removeprefix("human:") in extractor_ids: fail(api,"separation_of_duties_violation","the extractor producer cannot review its own proposals")
+ if expected_reviewer_id.split(":",1)[1] in extractor_ids: fail(api,"separation_of_duties_violation","the extractor producer cannot review its own proposals")
  try: dt=datetime.fromisoformat(manifest["reviewed_at"].replace("Z","+00:00")); assert dt.tzinfo
  except Exception: fail(api,"invalid_approval_manifest","reviewed_at must be timezone-aware ISO-8601")
  source_dt=datetime.fromisoformat(validated["source_latest_mtime"].replace("Z","+00:00"))
@@ -484,7 +485,7 @@ def approve(validated,manifest,api,expected_reviewer_id,root=None):
   if y["payload"].get("predicate")=="caused" and y.get("lifecycle")=="current" and not causal_review_bound(y,d): y.update(lifecycle="candidate",review=None)
   out.append(y)
  expires=(dt.astimezone(timezone.utc)+timedelta(hours=24)).isoformat().replace("+00:00","Z")
- result={"schema_version":"memory-graph-reviewed-proposals/v1","namespace":validated["namespace"],"source_snapshot_hash":validated["source_snapshot_hash"],"source_digest":validated["source_digest"],"extraction_batch_hash":validated["extraction_batch_hash"],"proposals":sorted(out,key=lambda x:x["proposal_id"]),"quarantine":validated["quarantine"],"manifest_hash":sha(manifest),"approval_expires_at":expires,"review_policy":{"policy_version":"memory-graph-single-reviewer-sod/v1","reviewer_id":expected_reviewer_id,"single_reviewer":True,"producer_distinct":True}}
+ result={"schema_version":"memory-graph-reviewed-proposals/v1","namespace":validated["namespace"],"source_snapshot_hash":validated["source_snapshot_hash"],"source_digest":validated["source_digest"],"extraction_batch_hash":validated["extraction_batch_hash"],"proposals":sorted(out,key=lambda x:x["proposal_id"]),"quarantine":validated["quarantine"],"manifest_hash":sha(manifest),"approval_expires_at":expires,"review_policy":{"policy_version":"memory-graph-single-reviewer-sod/v1","reviewer_id":expected_reviewer_id,"review_mode":expected_reviewer_id.split(":",1)[0]+"-reviewed","single_reviewer":True,"producer_distinct":True}}
  result["reviewed_hash"]=sha(result); return result
 
 def build_snapshot(reviewed,api):

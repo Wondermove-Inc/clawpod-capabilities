@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "open-design",
   "title": "Open Design",
-  "description": "Use when the user asks for a designed deliverable to build, share, and iterate on — a deck, UI prototype, one-pager, or dashboard — living on the team's OpenDesign server as a clickable live-preview link: author the HTML, upload it, hand over the link, revise on feedback, and export HTML/ZIP or import Claude Design zips. Onboards with the server's Base URL and token. Use claude-design for claude.ai canvas editing, artifact-design for in-room artifacts, and Image Studio for stills.",
-  "version": "0.2.4",
+  "description": "Use when the user wants a deck, prototype, one-pager, or dashboard hosted on the team's OpenDesign server as a live preview link, or an OpenDesign project revised or exported. To only build a deck use frontend-slides.",
+  "version": "0.2.5",
   "entrypoint": "./open_design.py",
   "packageRoot": ".",
   "execution": {
@@ -571,7 +571,7 @@
       ]
     },
     "projects.delete": {
-      "description": "Delete a project after exact displayed-name match and explicit approval; verifies absence.",
+      "description": "Delete a project after exact displayed-name match and the agent's --approve flag; verifies absence.",
       "baseArgv": [
         "projects.delete"
       ],

@@ -1,6 +1,6 @@
 ---
 name: "github"
-description: "Use for guarded GitHub repository, issue, pull-request, Actions-run, release, branch-push, or bounded API operations through gh; choose Atlassian for Jira and Project Development for durable coding-agent orchestration."
+description: "Use when the user wants GitHub work done: repositories, issues, pull requests, Actions runs, releases, branch pushes, or GitHub API reads. For Jira or Confluence use atlassian."
 ---
 
 # GitHub
@@ -9,7 +9,7 @@ Use the canonical `github` Harness. It wraps the real `gh` CLI. Do not construct
 
 ## Installation unit
 
-Treat this Skill and its exact linked Harness (`github` / `GitHub`, Harness version 0.3.6) as one transactional unit. Version 0.3 supports Linux and macOS only because bounded subprocess output uses POSIX resource limits; Windows is not declared supported. Registry installation, update, and validation of this Skill must use explicit Skill and Harness roots, verify both manifests and digests, and roll back both on partial failure. The capability is incomplete if either artifact is absent or invalid.
+Treat this Skill and its exact linked Harness (`github` / `GitHub`, Harness version 0.3.7) as one transactional unit. Version 0.3 supports Linux and macOS only because bounded subprocess output uses POSIX resource limits; Windows is not declared supported. Registry installation, update, and validation of this Skill must use explicit Skill and Harness roots, verify both manifests and digests, and roll back both on partial failure. The capability is incomplete if either artifact is absent or invalid.
 
 ## Onboarding prerequisite
 

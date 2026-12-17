@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "cloudflare-quick-tunnel-preview",
   "title": "Cloudflare Quick Tunnel Preview",
-  "description": "Use to preflight, start, inspect, or stop a TTL-bounded accountless Cloudflare Quick Tunnel for a loopback-only local preview; pair it with a local server, never production hosting, named tunnels, custom domains, or persistent exposure.",
-  "version": "0.1.7",
+  "description": "Use when the user wants a temporary public URL for a page, app, or demo running on localhost, without a Cloudflare account. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
+  "version": "0.1.8",
   "entrypoint": "./cloudflare_quick_tunnel_preview.py",
   "packageRoot": ".",
   "execution": {

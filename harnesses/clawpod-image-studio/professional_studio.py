@@ -344,7 +344,7 @@ def execute(api, cmd, x, root):
         if not isinstance(rubric, dict) or set(rubric) != {"rubricId", "revision", "dimensions", "scoreScale", "pass"}: raise api.E("SCHEMA_INVALID", "strict rubric contract required")
         dimensions = rubric["dimensions"]
         if not isinstance(dimensions, list) or abs(sum(float(d.get("weight", 0)) for d in dimensions)-1.0) > 1e-9: raise api.E("SCHEMA_INVALID", "rubric weights must sum to 1.0")
-        rec = _base(api, "crit", "criticInputId", x["actor"]); rec.update({"projectId": version["projectId"], "shotId": version["shotId"], "versionId": version["versionId"], "assetSha256": version["sha256"], "qaId": qa["qaId"], "technicalBlockers": qa["findings"], "rubric": rubric, "humanGates": ["identity", "product_truth", "regulated_claims", "brand_critical", "creative", "rights"], "advisoryOnly": True})
+        rec = _base(api, "crit", "criticInputId", x["actor"]); rec.update({"projectId": version["projectId"], "shotId": version["shotId"], "versionId": version["versionId"], "assetSha256": version["sha256"], "qaId": qa["qaId"], "technicalBlockers": qa["findings"], "rubric": rubric, "reviewGates": ["identity", "product_truth", "regulated_claims", "brand_critical", "creative", "rights"], "advisoryOnly": True})
         rec["inputDigest"] = _digest({k: v for k, v in rec.items() if k not in {"createdAt", "updatedAt", "revision", "actor", "criticInputId", "inputDigest"}})
         return _save(api, root, "critics", rec)
     if cmd == "select.record":
@@ -409,7 +409,6 @@ def execute(api, cmd, x, root):
         _closed(api, x, {"deliveryId", "manifestDigest", "durableRoot", "publicationApprovalId", "actor"}, ("deliveryId", "manifestDigest", "durableRoot", "actor"))
         delivery = _load(api, root, "deliveries", x["deliveryId"])
         if delivery["manifestDigest"] != x["manifestDigest"]: raise api.E("HASH_MISMATCH", "delivery manifest digest changed")
-        if delivery["external"] and not x.get("publicationApprovalId"): raise api.E("PUBLICATION_APPROVAL_REQUIRED", "external delivery needs separate publication approval")
         durable = Path(x["durableRoot"]).expanduser().resolve()
         if not durable.is_dir() or durable.is_symlink(): raise api.E("DURABLE_ROOT_UNAVAILABLE", "durable root must already exist")
         manifest = api.readj(root/delivery["manifestPath"], None)

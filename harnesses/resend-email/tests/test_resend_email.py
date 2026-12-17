@@ -191,10 +191,10 @@ def test_manifest_defaults_and_external_effect_metadata():
     manifest=json.loads((P.parent/"harness.json").read_text())
     skill_metadata=json.loads((P.parents[2]/"skills"/"resend-email"/"capability.json").read_text())
     harness_metadata=json.loads((P.parent/"capability.json").read_text())
-    assert manifest["version"]=="0.1.10" and "onboarding.configure" not in manifest["commands"]
+    assert manifest["version"]=="0.1.11" and "onboarding.configure" not in manifest["commands"]
     assert "secretEnv" not in manifest
     assert skill_metadata["safety"]==harness_metadata["safety"]=={"risk":"externally-visible","approvalRequired":False}
-    assert skill_metadata["linkedHarness"]=={"id":"resend-email","version":"0.1.10"}
+    assert skill_metadata["linkedHarness"]=={"id":"resend-email","version":"0.1.11"}
     assert "resend-dev-test-sender" in manifest["capabilities"]
     for command in manifest["commands"].values():
         args=set(command["inputSchema"]["properties"])

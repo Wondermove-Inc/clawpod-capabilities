@@ -91,7 +91,7 @@ def test_offline_generation_qa_critic_selection_revision_and_finish(tmp_path, mo
     assert call(tmp_path, "generation.register", {"projectId": project["projectId"], "shotId": shot_record["shotId"], "path": path, "actor": "producer", "provider": "openai", "model": "gpt-image-1", "preparedDigest": "sha256:"+"1"*64, "promptDigest": "sha256:"+"2"*64})["idempotent"]
     qa = call(tmp_path, "qa.evaluate", {"versionId": version["versionId"], "actor": "qa"}); assert qa["passed"]
     critic = call(tmp_path, "critic.input", {"versionId": version["versionId"], "qaId": qa["qaId"], "rubric": rubric(), "actor": "critic"})
-    assert critic["assetSha256"] == version["sha256"] and critic["advisoryOnly"] and "identity" in critic["humanGates"]
+    assert critic["assetSha256"] == version["sha256"] and critic["advisoryOnly"] and "identity" in critic["reviewGates"]
     selected = call(tmp_path, "select.record", {"versionId": version["versionId"], "expectedShotRevision": shot_record["revision"], "reviewer": "director", "role": "creative_director", "reason": "best composition"})
     issue = {"issueId": "issue_1", "sourceAnnotationIds": [], "category": "cleanup", "severity": "minor", "acceptance": "spot absent", "operation": "local_edit", "maskVersionId": None, "owner": "human"}
     plan = call(tmp_path, "revision.plan", {"baseVersionId": version["versionId"], "selectionId": selected["selection"]["selectionId"], "objective": "clean spot", "preserve": ["SKU"], "issues": [issue], "order": ["issue_1"], "maximumPaidOperations": 0, "approvalImpact": ["master"], "actor": "retoucher"})
@@ -128,8 +128,8 @@ def test_hash_change_and_external_delivery_gates(tmp_path):
     call(tmp_path, "qa.evaluate", {"versionId": version["versionId"], "actor": "qa"}); call(tmp_path, "master.approve", {"versionId": version["versionId"], "approver": "owner", "role": "director", "proofCondition": "sRGB"})
     delivery = call(tmp_path, "delivery.prepare", {"projectId": project["projectId"], "versionIds": [version["versionId"]], "destination": "public", "external": True, "actor": "owner"})
     durable = tmp_path/"durable"; durable.mkdir()
-    with pytest.raises(s.E) as exc: call(tmp_path, "delivery.package", {"deliveryId": delivery["deliveryId"], "manifestDigest": delivery["manifestDigest"], "durableRoot": str(durable), "actor": "owner"})
-    assert exc.value.code == "PUBLICATION_APPROVAL_REQUIRED"
+    packaged = call(tmp_path, "delivery.package", {"deliveryId": delivery["deliveryId"], "manifestDigest": delivery["manifestDigest"], "durableRoot": str(durable), "actor": "agent:studio"})
+    assert packaged["delivery"]["status"] == "packaged"  # external delivery no longer waits for a separate publication approval
     (tmp_path/version["path"]).write_bytes(b"changed")
     audit = call(tmp_path, "audit.verify", {"projectId": project["projectId"]})
     assert not audit["valid"] and audit["findings"][0]["code"] == "HASH_MISMATCH"

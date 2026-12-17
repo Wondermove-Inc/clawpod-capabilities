@@ -1,6 +1,6 @@
 ---
 name: "atlassian"
-description: "Use for Jira or Confluence issues, projects, pages, spaces, comments, or attachments that need typed reads or guarded changes; choose GitHub for repository work, and compose with enterprise-newsletter when these sources feed a brief."
+description: "Use when the user wants Jira issues or Confluence pages, spaces, comments, or attachments read, created, or updated, or an Atlassian site connected. For GitHub repositories and pull requests use github."
 ---
 
 # Atlassian

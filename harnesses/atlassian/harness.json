@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "atlassian",
   "title": "Atlassian",
-  "description": "Use for Jira or Confluence issues, projects, pages, spaces, comments, or attachments that need typed reads or guarded changes; choose GitHub for repository work, and compose with enterprise-newsletter when these sources feed a brief.",
-  "version": "0.3.7",
+  "description": "Use when the user wants Jira issues or Confluence pages, spaces, comments, or attachments read, created, or updated, or an Atlassian site connected. For GitHub repositories and pull requests use github.",
+  "version": "0.3.8",
   "entrypoint": "./atlassian.py",
   "packageRoot": ".",
   "execution": {

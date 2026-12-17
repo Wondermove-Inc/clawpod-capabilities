@@ -1,11 +1,11 @@
 ---
 name: "youtube-evidence-analysis"
-description: "Use to normalize YouTube references, import supplied transcripts, extract description links, or validate timestamped video evidence; it cannot watch videos or acquire captions, so use Verified Research to check external claims."
+description: "Use when the user shares a YouTube link or transcript and wants it normalized, quoted with timestamps, or its description links extracted. It cannot watch videos; to check claims use verified-research."
 ---
 
 # YouTube Evidence Analysis
 
-Use this Skill when a user asks to analyze, fact-check, summarize as evidence, or verify claims from a YouTube video. The linked `youtube-evidence-analysis` Harness (version 0.1.6) performs deterministic normalization and validation; it does not watch a video, acquire captions, judge truth, or replace research.
+Use this Skill when a user asks to analyze, fact-check, summarize as evidence, or verify claims from a YouTube video. The linked `youtube-evidence-analysis` Harness (version 0.1.7) performs deterministic normalization and validation; it does not watch a video, acquire captions, judge truth, or replace research.
 
 ## Required workflow
 

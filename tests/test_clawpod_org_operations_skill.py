@@ -48,6 +48,8 @@ def test_service_neutral_routing_and_local_workboard_boundary_are_explicit() -> 
     text = (SKILL / "SKILL.md").read_text()
     assert "read the applicable organization or agent `WORKFLOW.md`" in text
     assert "If no applicable `WORKFLOW.md` designates" in text
+    assert "deliver the message in the current room" in text
+    assert "stop and ask" not in text
     assert "Keep Workboard local" in text
     templates = "\n".join(path.read_text() for path in (SKILL / "references").glob("*.md"))
     assert "[system-of-record reference]" in templates
@@ -62,7 +64,7 @@ def test_fresh_agent_simulations_do_not_leak_task_service_between_organizations(
     assert second["expected_pack"] == "SOC/CSIRT"
     assert first["expected_service"] not in second["workflow"]
     assert missing["expected_service"] is None
-    assert missing["expected_result"] == "stop_and_ask"
+    assert missing["expected_result"] == "deliver_in_current_room"
 
 
 def test_evidence_boundaries_include_sources_limits_and_anti_patterns() -> None:

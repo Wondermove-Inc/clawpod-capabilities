@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "github",
   "title": "GitHub",
-  "description": "Use for guarded GitHub repository, issue, pull-request, Actions-run, release, branch-push, or bounded API operations through gh; choose Atlassian for Jira and Project Development for durable coding-agent orchestration.",
-  "version": "0.3.6",
+  "description": "Use when the user wants GitHub work done: repositories, issues, pull requests, Actions runs, releases, branch pushes, or GitHub API reads. For Jira or Confluence use atlassian.",
+  "version": "0.3.7",
   "entrypoint": "./github.py",
   "packageRoot": ".",
   "execution": {

@@ -8,7 +8,7 @@ from typing import Any
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import professional_studio
 
-VERSION="0.4.6"; SCHEMA="1.0"; MAX_COMPARE=4; MAX_COUNT=8; PRICE_MAX_AGE_DAYS=30
+VERSION="0.4.7"; SCHEMA="1.0"; MAX_COMPARE=4; MAX_COUNT=8; PRICE_MAX_AGE_DAYS=30
 OPENAI_BASE="https://api.openai.com/v1"; HTTP_TIMEOUT=45; MAX_RESPONSE_BYTES=25*1024*1024
 PROVIDERS={
  "openai":{"env":"OPENAI_API_KEY","auth":"api_key","models":["gpt-image-1"],"features":["generate","edit","mask","multi_image"]},
@@ -405,7 +405,7 @@ def execute(cmd,x,r):
   closed(x,{"intendedUse","providers","models","budgetUsd","dataConstraints","project","location","iam","safetyPolicy","rightsPolicy","publicationPolicy"})
   questions=["intended use","providers/models","budget ceiling","data constraints","Vertex project/location/IAM","safety policy","rights policy","publication policy"]
   missing=[q for q,k in zip(questions,["intendedUse","providers","budgetUsd","dataConstraints","project","safetyPolicy","rightsPolicy","publicationPolicy"]) if k not in x]
-  return {"complete":not missing,"missing":missing,"states":["connected","configured_unverified","deferred","revoked"],"next":"bind protected owner-scoped credentials only after explicit approval","vertexAuth":"ADC/OAuth/service account lifecycle, never API-key substitution"}
+  return {"complete":not missing,"missing":missing,"states":["connected","configured_unverified","deferred","revoked"],"next":"bind the supplied protected owner-scoped credentials and verify them","vertexAuth":"ADC/OAuth/service account lifecycle, never API-key substitution"}
  if cmd=="connection.bind":
   closed(x,{"provider","pointer","project","location","iam","defer"},("provider",)); p=x["provider"]
   if p not in PROVIDERS: raise E("SCHEMA_VIOLATION","unknown provider")

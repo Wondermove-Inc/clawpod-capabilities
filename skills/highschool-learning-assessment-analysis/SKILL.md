@@ -1,6 +1,6 @@
 ---
 name: highschool-learning-assessment-analysis
-description: "Use when asked to analyze a Korean high-school mock exam score report (national academic assessment, mock exam, or CSAT) and produce the standard 14-slide 'Midnight Keynote' dark HTML deck plus PDF. It extracts scores into a JSON file, auto-derives the analysis (points lost, weakest areas, national-vs-school position, priorities, targets), renders, QA-checks, and delivers. For other deck styles use frontend-slides."
+description: "Use when the user shares a Korean high-school mock exam or CSAT score report and wants it analyzed into the standard 14-slide dark HTML deck and PDF with weak areas and next targets. For other decks use frontend-slides."
 ---
 
 # 고등 학습 평가 분석 (highschool-learning-assessment-analysis)

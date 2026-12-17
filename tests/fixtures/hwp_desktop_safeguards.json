@@ -18,7 +18,7 @@
     "paste_not_visibly_korean": {"event": "paste_dispatched_without_korean_anchor", "outcome": "blocked", "state_must_not_be": "CONTENT_PASTED_VERIFIED", "forbidden": ["path_clipboard", "save"]},
     "cifs_missing_or_wrong_source": {"event": "mount_absent_wrong_source_stale_or_read_only", "outcome": "blocked_before_file_action", "automatic_remount": false},
     "source_hash_changed": {"event": "before_after_sha256_mismatch", "outcome": "hard_failure", "actions": ["quarantine_outputs", "report"], "delivery": false},
-    "raw_hwp_415_without_zip_permission_or_packaging_success": {"event": "zip_fallback_unavailable", "outcome": "delivery_blocked", "alter_or_convert_hwp": false}
+    "raw_hwp_415_zip_packaging_failed": {"event": "zip_fallback_unavailable", "outcome": "delivery_blocked", "alter_or_convert_hwp": false}
   },
   "concurrency": {
     "second_worker_same_instance": {"event": "owner_a_holds_lease_worker_b_requests_control", "error": "HOP_GUI_BUSY", "worker_b_gui_process_actions": 0},

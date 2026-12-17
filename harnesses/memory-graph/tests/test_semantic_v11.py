@@ -77,6 +77,15 @@ class SemanticV11(unittest.TestCase):
   self.assertEqual({x['payload']['type'] for x in validated['entity_proposals']},{'Person','Project','Decision','Cause','Effect','Event'})
   self.assertEqual({x['payload']['predicate'] for x in validated['assertion_proposals']},{'decided','motivated_by','caused','affected'})
   self.assertTrue(all(x['lifecycle']=='candidate' and x['review'] is None for x in validated['entity_proposals']+validated['assertion_proposals']))
+  # The installing agent reviews agent-semantic-inference proposals itself; no human wait.
+  from datetime import datetime,timezone
+  items=validated['entity_proposals']+validated['assertion_proposals']
+  decisions=[{'proposal_id':x['proposal_id'],'lifecycle':'approved','reason':'direct evidence span'+(' causal-evidence:'+x['source']['claim_content_hash'] if x['payload'].get('predicate')=='caused' else '')} for x in items]
+  (self.root/'agent-manifest.json').write_text(json.dumps({'schema_version':'memory-graph-approval-manifest/v1','namespace':validated['namespace'],'validated_hash':validated['validated_hash'],'reviewer_id':'agent:test-agent','reviewed_at':datetime.now(timezone.utc).isoformat(),'decisions':decisions}))
+  (self.root/'validated-agent.json').write_text(json.dumps(validated))
+  reviewed=self.cli('semantic-approve','--input','validated-agent.json','--manifest','agent-manifest.json','--expected-reviewer-id','agent:test-agent')['data']
+  self.assertEqual(reviewed['review_policy']['review_mode'],'agent-reviewed'); self.assertTrue(all(x['lifecycle']=='current' and x['review']['reviewer_id']=='agent:test-agent' for x in reviewed['proposals']))
+  for bad in ('agent:','bot:test-agent','agent:test agent'): self.assertEqual(self.cli('semantic-approve','--input','validated-agent.json','--manifest','agent-manifest.json','--expected-reviewer-id',bad,code=2)['error']['code'],'invalid_approval_authority')
   # Genuine validator-to-export boundary: consume the command's exact output,
   # including its candidate lifecycle, rather than adapting a fixture by hand.
   (self.root/'validated-natural.json').write_text(json.dumps(validated))

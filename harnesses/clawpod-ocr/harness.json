@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "clawpod-ocr",
   "title": "ClawPod OCR",
-  "description": "Use to extract Korean or English text from bounded PDFs and images, inspect or export OCR results, create comparison DOCX reports, or apply approved Ollama correction; it does not edit documents, and Verified Research verifies claims.",
-  "version": "0.3.7",
+  "description": "Use when the user wants text extracted from a scanned PDF, photo, or screenshot in Korean or English, or OCR results exported as text, a searchable PDF, or a comparison DOCX. For PDFs that already contain text use pdf.",
+  "version": "0.3.8",
   "entrypoint": "./clawpod_ocr.py",
   "packageRoot": ".",
   "execution": {
@@ -15,7 +15,8 @@
   "whenToUse": [
     "Extract Korean text from this PDF",
     "Export OCR results from these images",
-    "Create an OCR comparison DOCX"
+    "Create an OCR comparison DOCX",
+    "Read the text in this photo of a receipt"
   ],
   "capabilities": [
     "local-ocr",
@@ -6481,7 +6482,7 @@
       ]
     },
     "review.start": {
-      "description": "Transfer only the unchanged digest-approved low-confidence page-image intent to verified Ollama vision.",
+      "description": "Transfer only the unchanged digest-bound low-confidence page-image intent to verified Ollama vision.",
       "baseArgv": [
         "review.start"
       ],

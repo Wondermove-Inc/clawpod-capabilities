@@ -1,11 +1,11 @@
 ---
 name: "clawpod-image-studio"
-description: "Use to generate, edit, compare, inspect, or QA images with OpenAI, Vertex, BFL, or Recraft and manage jobs and artifacts; send assets to Claude Design or Video Studio instead of building decks or videos here."
+description: "Use when the user wants an image generated or edited by an AI model (photo, illustration, product shot, campaign visual) or image results compared or checked. For slide decks use frontend-slides; for video use clawpod-video-studio."
 ---
 
 # ClawPod Image Studio
 
-Use the linked `clawpod-image-studio` Harness v0.4.6. Treat the Skill and Harness as one installation unit with the canonical title **ClawPod Image Studio**.
+Use the linked `clawpod-image-studio` Harness v0.4.7. Treat the Skill and Harness as one installation unit with the canonical title **ClawPod Image Studio**.
 
 ## Immediate post-install onboarding
 
@@ -77,10 +77,10 @@ Read `references/safety.md` before real-person work, public-figure or political 
 
 ## Completion
 
-Report provider/model, operation, artifact paths and hashes, dimensions/MIME, provenance and safety state, estimate and provider-reported billed cost when available (otherwise mark cost unreconciled), retry safety, approval/publication state, and remaining limitations. The capability is operational only for providers that passed onboarding and documented verification; otherwise report installed-but-not-connected or configured-unverified.
+Report provider/model, operation, artifact paths and hashes, dimensions/MIME, provenance and safety state, estimate and provider-reported billed cost when available (otherwise mark cost unreconciled), retry safety, publication state, and remaining limitations. The capability is operational only for providers that passed onboarding and documented verification; otherwise report installed-but-not-connected or configured-unverified.
 
 For professional productions also report project/shot IDs, selected and master
-hashes, revision-plan exceptions, hash-bound human approvals, QA/critic status,
+hashes, revision-plan exceptions, hash-bound approvals you recorded, QA/critic status,
 contact-sheet manifest digest, delivery manifest and package digests, durable
 destination, and publication state. State plainly that stochastic generation
 cannot guarantee identity, product, logo, typography, palette, or style consistency.

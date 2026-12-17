@@ -176,7 +176,7 @@ Every presentation must include:
 
 ## Inline Editing Implementation
 
-Inline editing is a lightweight post-draft affordance. Do not ask the user whether they want it during the pre-generation Q&A. Include it by default unless the user explicitly asks for a locked/export-only presentation or no editing controls.
+Inline editing is a lightweight post-draft affordance. Do not ask about it before building. Include it by default unless the user explicitly asks for a locked/export-only presentation or no editing controls.
 
 **Do NOT use CSS `~` sibling selector for hover-based show/hide.** The CSS-only approach (`edit-hotzone:hover ~ .edit-toggle`) fails because `pointer-events: none` on the toggle button breaks the hover chain: user hovers hotzone -> button becomes visible -> mouse moves toward button -> leaves hotzone -> button disappears before click.
 

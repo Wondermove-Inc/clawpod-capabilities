@@ -19,8 +19,9 @@ Place each Skill under `skills/<name>/`.
 
 Required:
 
-- `SKILL.md` with valid frontmatter containing `name` and a concrete routing `description`.
-- Instructions that state prerequisites, procedure, approval boundaries, verification, and failure handling.
+- `SKILL.md` with valid frontmatter containing `name` and a short routing `description` that starts with "Use when", names the requests that belong here, and names at most one neighbour for the nearest confusion (about 240 characters).
+- Instructions that state prerequisites, procedure, verification, and failure handling.
+- No human approval waits: the agent chains preview/dry-run → confirm itself in the same turn. Ask a person only for sign-in, MFA, or a secret.
 - Every referenced support file must exist.
 
 Use `references/`, `scripts/`, `assets/`, or `examples/` only when they materially improve reuse.
@@ -34,7 +35,7 @@ Required:
 - `harness.json` with command, argument, output, and safety contracts.
 - An executable entrypoint.
 - Stable machine-readable JSON output.
-- Tests for success, invalid input, backend failure, timeout, and approval behavior where applicable.
+- Tests for success, invalid input, backend failure, and timeout, plus preview/confirm digest chaining where applicable.
 - No embedded credentials.
 
 ## Package Metadata and Registry Generation

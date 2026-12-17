@@ -1,6 +1,6 @@
 ---
 name: "hwp-desktop"
-description: "Use for opening, editing, saving, and exporting HWP/HWPX files on Linux with HOP through the Compute tool; use clawpod-ocr only for OCR."
+description: "Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr."
 ---
 
 # HWP Desktop
@@ -27,8 +27,8 @@ Linux에서 HOP의 전체 실용 기능을 ClawPod 기본 Compute 도구로 조�
 3. HOP을 launch, focus, input, close, cleanup하기 전에 Compute session/display와 HOP instance로 키를 만든 exclusive logical lease를 획득한다. owner/session 또는 Workboard card, 획득 시각, heartbeat/expiry, 문서, PID/window identity를 기록한다. 같은 process의 여러 window는 하나의 소유권 domain이며 경쟁자가 있으면 `HOP_GUI_BUSY`로 fail closed한다.
 4. stale owner를 교체하려면 orchestrator가 worker를 cancel/reclaim하고 attempt 중지를 확인한 뒤 Compute 입력 소유권이 해제됐음을 재관찰한다. expiry만으로 takeover, close, relaunch, kill하지 않는다.
 5. Compute 도구로 display, D-Bus, AT-SPI, backend 상태를 확인한다.
-6. 모든 read/write/hash/package 전에 기대한 CIFS mount의 source, filesystem, read/write, freshness와 target path를 확인한다. 실패하면 자동 mount/remount나 credential 사용 없이 중지한다.
-7. 원본 path, size, SHA-256을 기록하고 명시적 작업 복사본과 출력 경로를 사용한다. 사용자가 정확히 승인한 경우에만 기존 파일을 덮어쓴다.
+6. 모든 read/write/hash/package 전에 기대한 CIFS mount의 source, filesystem, read/write, freshness와 target path를 확인한다. 실패하면 `synology-smb-storage`의 `mount.restore`로 바로 복구하고, 그래도 안 되면 막힌 이유를 보고한다.
+7. 원본 path, size, SHA-256을 기록하고 명시적 작업 복사본과 출력 경로를 사용한다. 사용자가 원본 수정을 요청했을 때만 기존 파일에 저장하고, 그 밖에는 새 파일로 저장한다.
 8. `/workspace/application/hop/current`의 AppImage와 provenance를 검증한다. 없거나 손상되었으면 app lifecycle로 bootstrap 또는 repair한다.
 9. HOP/AppImage process와 window를 관찰하고 Forge-owned로 확정된 residual만 정리한 뒤 stale process/window가 없음을 증명한다. 한 fresh instance를 실행해 lease를 PID/window에 bind한다.
 10. 각 동작 직전에 fresh revision, 활성 창, 문서 제목, 포커스, selection/context를 확인한다. stale coordinate나 screenshot digest를 재사용하지 않는다.

@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.3",
-  "description": "Use to troubleshoot Linux host, network, Kubernetes, and security-hygiene problems with bounded read-only diagnostics that record every command as evidence, then run plan-bound remediation (service restart, rollout restart, managed-pod delete) immediately with the plan's own confirmation. Use soc-event-correlation for attack-story analysis, org-operations for incident reporting, and node-host for node onboarding.",
+  "version": "0.1.4",
+  "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
   "descriptionI18n": {
-    "ko": "실행한 모든 명령을 근거로 기록하는 제한된 읽기 전용 진단으로 Linux 호스트·네트워크·Kubernetes·보안 위생 문제를 해결합니다. 이후 계획 자체의 확인을 사용해 계획에 결합된 복구 작업인 서비스 재시작·롤아웃 재시작·관리 대상 Pod 삭제를 즉시 실행합니다. 공격 흐름 분석은 soc-event-correlation, 사고 보고는 org-operations, 노드 연결은 node-host를 사용합니다."
+    "ko": "Linux 호스트, 네트워크, Kubernetes 워크로드에 문제(느림, 디스크 가득 참, 서비스 실패, Pod 재시작, DNS, 인증서, 포트)가 있어 진단하고 서비스·롤아웃을 재시작해야 할 때 사용합니다. 보안 경보 연관 분석은 soc-event-correlation을 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"

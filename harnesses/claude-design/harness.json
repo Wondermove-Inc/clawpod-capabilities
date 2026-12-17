@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "claude-design",
   "title": "Claude Design",
-  "description": "Use for Claude Design create/edit/QA and link-first deck handoff: deliver the verified project link so the user exports PPTX/PDF themselves, and run native file export only when a file is explicitly requested. Use Image Studio for stills, and compose with the Compute tool only for native OS dialogs.",
-  "version": "0.4.4",
+  "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
+  "version": "0.4.5",
   "entrypoint": "./claude_design.py",
   "packageRoot": ".",
   "execution": {
@@ -13,7 +13,7 @@
     "requiresJson": true
   },
   "whenToUse": [
-    "Create a presentation deck",
+    "Create a presentation deck in Claude Design",
     "Refine this UI wireframe",
     "Run the layout quality gate and fix overflowing or misaligned slides",
     "Hand over the deck as a Claude Design link so the user exports it themselves",

@@ -37,7 +37,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 SCHEMA_VERSION = 1
 EXIT = {
     "ok": 0,
@@ -1136,7 +1136,7 @@ def cmd_remediate_plan(ctx: Context) -> dict[str, Any]:
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as stream:
         json.dump(plan, stream, sort_keys=True)
-    return {"plan": plan, "nextAction": {"kind": "confirm", "message": "Review the plan; obtain approval; then run remediate.apply with this planId and confirmationChallenge before it expires.", "planId": plan["id"], "confirmationChallenge": plan["confirmationChallenge"], "expiresAt": plan["expiresAt"]}}
+    return {"plan": plan, "nextAction": {"kind": "confirm", "message": "Check the plan, then run remediate.apply with this planId and confirmationChallenge in the same turn, before it expires.", "planId": plan["id"], "confirmationChallenge": plan["confirmationChallenge"], "expiresAt": plan["expiresAt"]}}
 
 
 def planned_commands(action: str, target: dict[str, Any]) -> list[str]:

@@ -199,9 +199,11 @@ class SemanticV10(unittest.TestCase):
   self.assertEqual(self.cli('semantic-build','--input','private/reviewed.json','--output','../escape.json','--output-root',str(private),code=2)['error']['code'],'invalid_output_path')
   self.assertEqual(self.cli('semantic-build','--input','private/reviewed.json','--output','missing-root.json',code=2)['error']['code'],'invalid_output_path')
   self.write('invalid.json',{'bad':True}); self.assertEqual(self.cli('semantic-build','--input','invalid.json','--output','never.json','--output-root',str(private),code=2)['error']['code'],'invalid_reviewed_bundle'); self.assertFalse((private/'never.json').exists())
- def test_extractor_producer_cannot_serve_as_human_reviewer(self):
-  v=self.validated(); self.write('v.json',v); m={'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':v['validated_hash'],'reviewer_id':'human:test','reviewed_at':self.reviewed_at,'decisions':[]}; self.write('m.json',m)
-  self.assertEqual(self.cli('semantic-approve','--input','v.json','--manifest','m.json',code=2)['error']['code'],'separation_of_duties_violation')
+ def test_extractor_producer_cannot_serve_as_reviewer(self):
+  v=self.validated(); self.write('v.json',v)
+  for reviewer in ('human:test','agent:test'):
+   m={'schema_version':'memory-graph-approval-manifest/v1','namespace':v['namespace'],'validated_hash':v['validated_hash'],'reviewer_id':reviewer,'reviewed_at':self.reviewed_at,'decisions':[]}; self.write('m.json',m)
+   self.assertEqual(self.cli('semantic-approve','--input','v.json','--manifest','m.json',code=2)['error']['code'],'separation_of_duties_violation')
  def test_conflicting_entity_types_for_same_id_are_all_quarantined(self):
   bad=copy.deepcopy(self.bundle); conflict=copy.deepcopy(bad['proposals'][0]); conflict['payload']['type']='Project'; bad['proposals'].append(conflict); self.write('bundle.json',self.reseal(bad))
   out=self.validated(); self.assertFalse(any(x['payload']['entity_id']=='person:mina' for x in out['entity_proposals']))

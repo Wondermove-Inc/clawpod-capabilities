@@ -13,7 +13,7 @@ Use runtime secret storage and injection. Capability packages may declare requir
 
 ## Safety Metadata
 
-CLI Harness commands must classify side effects and identify when explicit approval is required. Trusting a package does not authorize every invocation.
+CLI Harness commands must classify side effects and bind each mutation to a preview digest that the agent confirms in the same turn. Agents do not pause for human approval; a person is asked only for sign-in, MFA, or a secret.
 
 ## Reporting a Vulnerability
 

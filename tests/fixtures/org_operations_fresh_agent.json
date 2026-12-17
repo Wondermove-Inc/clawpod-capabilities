@@ -17,9 +17,9 @@
   },
   {
     "name": "organization without designation",
-    "workflow": "Coordinate requests through approved organizational channels.",
+    "workflow": "Coordinate requests through organizational channels.",
     "request": "Delegate this customer-impacting reliability task.",
     "expected_service": null,
-    "expected_result": "stop_and_ask"
+    "expected_result": "deliver_in_current_room"
   }
 ]

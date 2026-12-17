@@ -559,7 +559,7 @@
     "invariants": [
       "immutable asset bytes",
       "hash-bound QA and approvals",
-      "human approvals cannot be created by automated QA or critic",
+      "automated QA and critic scores are advisory; the agent records brief and master approvals itself",
       "provider execution remains behind request.prepare and image.*"
     ]
   }
