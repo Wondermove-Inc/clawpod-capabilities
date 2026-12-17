@@ -4,7 +4,7 @@
   "name": "clawpod-image-studio",
   "title": "ClawPod Image Studio",
   "description": "Use when the user wants an image generated or edited by an AI model (photo, illustration, product shot, campaign visual) or image results compared or checked. For slide decks use frontend-slides; for video use clawpod-video-studio.",
-  "version": "0.4.7",
+  "version": "0.5.0",
   "entrypoint": "./clawpod_image_studio.py",
   "packageRoot": ".",
   "execution": {

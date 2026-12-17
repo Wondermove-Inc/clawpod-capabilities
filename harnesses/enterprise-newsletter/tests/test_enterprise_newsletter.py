@@ -28,7 +28,8 @@ def test_render_escape_parity_determinism_and_inspect(tmp_path):
         code,r=run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","n.html","--text","n.txt"); assert code==0 and r["data"]["parity"]["cards"]
     assert (out1/"n.html").read_bytes()==(out2/"n.html").read_bytes(); assert (out1/"n.txt").read_bytes()==(out2/"n.txt").read_bytes()
     html=(out1/"n.html").read_text(); plain=(out1/"n.txt").read_text(); assert "&lt;script&gt;" in html and "<script>alert" not in html and "Useful context &amp; &lt;care&gt;" in html and "Useful context & <care>" in plain
-    assert "--brand-primary:#1A73E8" in html and "Customer insight, clearly delivered" in html and "Customer insight, clearly delivered" in plain
+    assert "background:#1A73E8" in html and "<style" not in html and "Customer insight, clearly delivered" in html and "Customer insight, clearly delivered" in plain
+    assert "Image description" not in html and "Abstract illustration" not in html  # alt text without an image is not shown
     assert stat.S_IMODE((out1/"n.html").stat().st_mode)==0o600 and stat.S_IMODE((out1/"n.txt").stat().st_mode)==0o600
     code,r=run("inspect","--input-root",out1,"--input","n.html"); assert code==0 and r["data"]["hasTemplateMarker"] and not r["data"]["containsScript"]
 
@@ -107,3 +108,21 @@ def test_gateway_render_intent_schema_avoids_unsupported_enum_keyword():
     template_schema=manifest["commands"]["render"]["inputSchema"]["properties"]["template"]
     assert template_schema == {"type":"string"}
     assert "enum" not in json.dumps(manifest["commands"]["render"]["inputSchema"])
+
+
+def test_email_safe_light_korean_links_and_optional_images(tmp_path):
+    import re
+    src=private(tmp_path/"src"); out=private(tmp_path/"out"); d=document()
+    d["locale"]="ko"; d["brand"]["primaryColor"]="#FFD400"; d["keyNumbers"]=d["keyNumbers"][:3]
+    del d["sections"][0]["cards"][1]["imageAlt"]
+    d["sections"][0]["cards"][0]["imageUrl"]="https://example.com/chart.png"
+    write(src,"in.json",d); code,r=run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","n.html","--text","n.txt"); assert code==0,r
+    html=(out/"n.html").read_text(); plain=(out/"n.txt").read_text()
+    assert '<html lang="ko">' in html and "<style" not in html and "keep-all" in html and "Noto Sans KR" in html
+    assert "핵심 요약" in html and "출처" in plain and "EXECUTIVE" not in html
+    assert '<img src="https://example.com/chart.png" alt="Abstract illustration for card 0"' in html
+    # every link colour must read on the white card at 4.5:1, even for a light brand colour
+    for colour in re.findall(r'<a href="[^"]+" style="color:(#[0-9A-Fa-f]{6})', html):
+        assert MODULE.contrast(colour, "#FFFFFF") >= 4.5, colour
+    assert re.search(r'background:#FFD400;color:#111111', html)  # button text flips to dark on a light brand
+    d["locale"]="fr"; write(src,"bad.json",d); assert run("validate","--input-root",src,"--input","bad.json")[1]["error"]["code"]=="invalid_newsletter"

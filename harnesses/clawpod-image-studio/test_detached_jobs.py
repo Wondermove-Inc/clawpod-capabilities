@@ -31,7 +31,7 @@ def approved(root: Path):
         "safetyPolicy": "approved test",
         "rightsPolicy": "owned test",
         "publicationPolicy": "not for publication",
-        "maxUsd": 0.04,
+        "maxUsd": 0.25,
         "expiresAt": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).isoformat().replace("+00:00", "Z"),
     }
     prepared = mod.prepare(request, r)

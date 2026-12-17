@@ -48,7 +48,7 @@ run.status  {"inputJson":"{\"jobId\":\"job-0123456789abcdef\"}"}
 ## Production workflow
 
 1. Run `system.preflight`, `provider.summary`, and `pipeline.list`.
-2. Clarify target, audience, duration, aspect ratio, source material, real-footage versus generated-media intent, narration, captions, delivery format, deadline, and budget.
+2. Clarify target, audience, duration, aspect ratio, source material, real-footage versus generated-media intent, narration, captions, delivery format, deadline, and budget. Decide the energy level (dynamic by default for promo and social, standard otherwise) and its shot lengths, still-hold limit (4 s at most), and move sizes from `references/pacing-and-motion.md`; put them in the plan.
 3. Distinguish reference-video inspiration from editing supplied footage.
 4. Select exactly one validated pipeline and state beta or test status. Permit `documentary-montage` only when `system.validate` confirms the pinned `openmontage-documentary-category` patch digest and the manifest validates.
 5. Call `pipeline.inspect`, then load the pinned upstream manifest and current stage director. Before a tool call, read that tool’s declared upstream knowledge.
@@ -59,7 +59,7 @@ run.status  {"inputJson":"{\"jobId\":\"job-0123456789abcdef\"}"}
 10. Use `tool.prepare` and `tool.run` for bounded individual tools. Local tools execute credential-free. API/hybrid tools require an exact digest, positive cost ceiling, configured provider, and protected runtime injection. Never put a secret in `inputJson`.
 11. When a job reaches `awaiting_review` at a `{"checkpoint":"<stage>"}` gate, inspect the artifact yourself against the brief, then in the same turn record `checkpoint.review` with `jobId`, `stage`, `relativePath`, its `artifactDigest`, `reviewer` (`agent:<id>`), and `notes`, and call `run.resume`; if it falls short, fix it or `checkpoint.request-revision` and re-prepare.
 12. Do not silently substitute provider, model, runtime, motion/still treatment, narration, music, or publishing path.
-13. Run `qa.run`, inspect QA and final artifacts, and verify actual ffprobe container, duration, video/frame, optional audio/subtitle, delivery, digest, provenance, and cost evidence before presenting completion.
+13. Run `qa.run` and verify actual ffprobe container, duration, video/frame, optional audio/subtitle, delivery, digest, provenance, and cost evidence. Then run `bash scripts/motion_qa.sh <render> <outdir>` and open its `frames.png`: cuts per minute, longest shot, and frozen stretches must meet the plan's energy band, and the frames must show visible change, readable text, and nothing cropped. Re-edit and re-render when they miss; only then present completion.
 
 Read `references/pipelines.md` for pipeline boundaries and `references/operations.md` for command selection.
 

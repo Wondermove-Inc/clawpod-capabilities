@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.9",
+  "version": "0.3.0",
   "description": "Route governed end-to-end video production through ClawPod Video Studio and its pinned OpenMontage backend.",
   "descriptionI18n": {
     "ko": "홍보 영상, 설명 영상, 소셜 클립, 내레이션·자막 영상처럼 영상을 기획·제작·편집·현지화하거나 품질 점검할 때 사용합니다. 정지 이미지 한 장은 clawpod-image-studio를 사용합니다."

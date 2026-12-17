@@ -6,8 +6,8 @@ import argparse, datetime, hashlib, html, json, os, re, stat, sys, tempfile
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.8"
-TEMPLATE = "enterprise-dark-v1"
+VERSION = "0.2.0"
+TEMPLATE = "enterprise-light-v1"
 MAX_INPUT = 256_000
 PROFILES = {"brief": (1, 4, 2, 8), "newsletter": (2, 6, 3, 12), "capability-catalog": (1, 6, 4, 24)}
 HEX = re.compile(r"^[0-9a-f]{64}$")
@@ -83,7 +83,8 @@ def arr(v: Any, field: str, lo: int, hi: int) -> list:
 
 def validate(doc: Any) -> dict:
     required = {"schemaVersion","profile","brand","edition","headline","preheader","executiveLead","atAGlance","keyNumbers","sections","synthesis","methodology","footer","sources"}
-    if not isinstance(doc, dict) or set(doc) != required: raise Error("invalid_newsletter", "newsletter fields do not match the contract")
+    if not isinstance(doc, dict) or not required <= set(doc) <= required | {"locale"}: raise Error("invalid_newsletter", "newsletter fields do not match the contract")
+    if doc.get("locale", "en") not in LABELS: raise Error("invalid_newsletter", "locale must be one of: " + ", ".join(sorted(LABELS)))
     if doc["schemaVersion"] != 1 or isinstance(doc["schemaVersion"], bool): raise Error("invalid_newsletter", "schemaVersion must be number 1")
     profile = doc["profile"]
     if profile not in PROFILES: raise Error("unsupported_profile", "profile is unsupported")
@@ -102,7 +103,7 @@ def validate(doc: Any) -> dict:
         text(x["title"], "glance.title", 1, 100); text(x["summary"], "glance.summary", 1, 300)
         if "signal" in x: text(x["signal"], "glance.signal", 1, 160)
     number_refs=[]
-    for x in arr(doc["keyNumbers"], "keyNumbers", 4, 4):
+    for x in arr(doc["keyNumbers"], "keyNumbers", 2, 4):
         if not isinstance(x, dict) or set(x) != {"value","label","sourceIds"}: raise Error("invalid_newsletter", "keyNumbers fields are invalid")
         text(x["value"], "keyNumbers.value", 1, 30); text(x["label"], "keyNumbers.label", 1, 100)
         number_refs.append(arr(x["sourceIds"], "keyNumbers.sourceIds", 1, 8))
@@ -121,8 +122,12 @@ def validate(doc: Any) -> dict:
         text(s["title"], "section.title", 1, 120)
         for c in arr(s["cards"], "section.cards", 1, 12):
             cards += 1
-            if not isinstance(c, dict) or set(c) != {"title","facts","whyItMatters","cta","imageAlt"}: raise Error("invalid_newsletter", "card fields are invalid")
-            text(c["title"], "card.title", 1, 180); text(c["whyItMatters"], "card.whyItMatters", 1, 1000); text(c["imageAlt"], "card.imageAlt", 1, 240)
+            if not isinstance(c, dict) or not {"title","facts","whyItMatters","cta"} <= set(c) <= {"title","facts","whyItMatters","cta","imageAlt","imageUrl"}: raise Error("invalid_newsletter", "card fields are invalid")
+            text(c["title"], "card.title", 1, 180); text(c["whyItMatters"], "card.whyItMatters", 1, 1000)
+            if "imageAlt" in c: text(c["imageAlt"], "card.imageAlt", 1, 240)
+            if "imageUrl" in c:
+                https(c["imageUrl"], "card.imageUrl")
+                if "imageAlt" not in c: raise Error("invalid_newsletter", "card.imageUrl needs card.imageAlt")
             if not isinstance(c["cta"], dict) or set(c["cta"]) != {"label","url"}: raise Error("invalid_newsletter", "cta fields are invalid")
             text(c["cta"]["label"], "cta.label", 1, 80); https(c["cta"]["url"], "cta.url")
             for fact in arr(c["facts"], "card.facts", 1, 8):
@@ -144,40 +149,86 @@ def load_newsletter(root_raw: str, name: str) -> dict:
     return validate(value)
 
 def esc(v: str) -> str: return html.escape(v, quote=True)
+
+LABELS = {
+    "en": {"lead":"Executive summary","glance":"At a glance","numbers":"Key numbers","section":"Section","facts":"Facts","why":"Why it matters","synthesis":"Synthesis","method":"Methodology","sources":"Sources","unsubscribe":"Unsubscribe","image":"Image"},
+    "ko": {"lead":"핵심 요약","glance":"한눈에 보기","numbers":"주요 수치","section":"섹션","facts":"주요 사실","why":"왜 중요한가","synthesis":"종합","method":"작성 기준","sources":"출처","unsubscribe":"수신 거부","image":"이미지"},
+}
+FONT = 'Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',\'Noto Sans KR\',\'Noto Sans CJK KR\',Arial,sans-serif'
+PAGE, CARD, INK, MUTED, LINE, TINT = "#F3F5F8", "#FFFFFF", "#1F2933", "#52606D", "#DDE3EA", "#F5F8FC"
+
+def _lum(c: str) -> float:
+    def ch(v: int) -> float: v = v / 255; return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(c[i:i+2], 16) for i in (1, 3, 5)); return 0.2126*ch(r) + 0.7152*ch(g) + 0.0722*ch(b)
+
+def contrast(a: str, b: str) -> float:
+    x, y = sorted((_lum(a), _lum(b)), reverse=True); return (x + 0.05) / (y + 0.05)
+
+def readable(color: str, background: str = CARD) -> str:
+    """Darken the brand colour until it reads as text on the background at 4.5:1 or more."""
+    c = color.upper(); r, g, b = (int(c[i:i+2], 16) for i in (1, 3, 5)); k = 1.0
+    while contrast(c, background) < 4.5:
+        k -= 0.05; c = "#%02X%02X%02X" % (int(r*k), int(g*k), int(b*k))
+    return c
+
 def render_html(d: dict) -> str:
-    glance = "".join(f'<tr><td class="n">{i}</td><td><b>{esc(x["title"])}</b><br>{esc(x["summary"])}</td><td>{esc(x.get("signal",""))}</td></tr>' for i,x in enumerate(d["atAGlance"],1))
-    tiles = "".join(f'<td><b>{esc(x["value"])}</b><span>{esc(x["label"])}</span></td>' for x in d["keyNumbers"])
-    tiles = f"<tr>{tiles[:tiles.find('</td>',tiles.find('</td>')+5)+5]}</tr><tr>{tiles[tiles.find('</td>',tiles.find('</td>')+5)+5:]}</tr>"
-    sections=[]
-    source_map={x["id"]:x for x in d["sources"]}
-    for si,s in enumerate(d["sections"],1):
-        cards=[]
-        for c in s["cards"]:
-            facts=[]
-            for f in c["facts"]:
-                cites=" ".join(f'<a href="{esc(source_map[x]["url"])}">[{esc(x)}]</a>' for x in f["sourceIds"])
-                facts.append(f'<li>{esc(f["text"])} {cites}</li>')
-            cards.append(f'<table role="presentation" width="100%" class="card"><tr><td><h3>{esc(c["title"])}</h3><div class="label">FACTS</div><ul>{"".join(facts)}</ul><div class="label">WHY IT MATTERS</div><p class="analysis">{esc(c["whyItMatters"])}</p><p class="alt">Image description: {esc(c["imageAlt"])}</p><p class="link"><a href="{esc(c["cta"]["url"])}">{esc(c["cta"]["label"])}</a></p></td></tr></table>')
-        sections.append(f'<table role="presentation" width="100%" class="section"><tr><td><small>SECTION {si:02d}</small><h2>{esc(s["title"])}</h2></td></tr></table>{"".join(cards)}')
-    synth="".join(f"<p>{esc(x)}</p>" for x in d["synthesis"])
-    unsub=f' · <a href="{esc(d["footer"]["unsubscribeUrl"])}">Unsubscribe</a>' if "unsubscribeUrl" in d["footer"] else ""
-    color=d["brand"]["primaryColor"]
-    brand_tag=f'<div class="brand-tagline">{esc(d["brand"]["tagline"])}</div>' if "tagline" in d["brand"] else ""
-    sources_html="".join(f'<li><a href="{esc(x["url"])}">{esc(x["title"])}</a></li>' for x in d["sources"])
-    css=f':root{{--brand-primary:{color}}}body{{margin:0;background:#06101f;color:#dbe7f7;font-family:Arial,sans-serif}}table{{border-collapse:collapse}}.wrap{{width:100%;background:#06101f}}.shell{{width:100%;max-width:720px;margin:auto}}.pad{{padding:28px 18px 48px}}.brand{{letter-spacing:.18em;color:var(--brand-primary);font-weight:800;font-size:13px}}.brand-tagline{{color:#cbd9ea;font-size:13px;margin-top:6px}}h1{{font-size:31px;line-height:1.25;margin:15px 0;color:#fff}}.date{{color:#8ca8c9;font-size:13px}}.rule{{height:2px;background:var(--brand-primary)}}.lead,.panel,.card,.synthesis,.method{{margin-top:18px;background:#0c1b30;border:1px solid #17385f}}.lead td,.panel>tbody>tr>td,.card td,.synthesis td,.method td{{padding:22px}}.eyebrow,.label{{font-size:11px;letter-spacing:.15em;color:var(--brand-primary);font-weight:800}}.copy,.analysis{{font-size:15px;line-height:1.72;color:#cbd9ea}}.analysis{{background:#102a49;border-left:3px solid var(--brand-primary);padding:12px}}.glance td{{padding:11px 7px;border-top:1px solid #1a385a;font-size:12px}}.glance .n{{color:var(--brand-primary);width:22px}}.tiles{{margin-top:10px}}.tiles td{{width:50%;border:5px solid #06101f;background:#102644;padding:17px}}.tiles b,.tiles span{{display:block}}.tiles b{{font-size:25px;color:#fff}}.tiles span{{font-size:11px;color:#9bb4cf}}.section{{margin-top:32px;border-bottom:2px solid var(--brand-primary)}}.section td{{padding:9px 2px}}h2{{color:#fff}}h3{{color:#fff}}.link a{{display:inline-block;background:var(--brand-primary);color:#fff;text-decoration:none;padding:10px 14px}}.alt{{font-size:12px;color:#8fa8c4}}.footer{{text-align:center;color:#7892ad;font-size:11px;padding:22px}}@media(max-width:520px){{h1{{font-size:26px}}.pad{{padding:18px 10px 36px}}.lead td,.panel>tbody>tr>td,.card td,.synthesis td,.method td{{padding:17px}}}}'
-    return f'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="enterprise-newsletter-template" content="{TEMPLATE}"><title>{esc(d["headline"])}</title><style>{css}</style></head><body><div style="display:none;max-height:0;overflow:hidden">{esc(d["preheader"])}</div><table role="presentation" width="100%" class="wrap"><tr><td><table role="presentation" class="shell" align="center"><tr><td class="pad"><div class="brand">{esc(d["brand"]["name"])}</div>{brand_tag}<div class="date">{esc(d["edition"]["date"])} · {esc(d["edition"]["label"])}</div><h1>{esc(d["headline"])}</h1><div class="rule"></div><table role="presentation" width="100%" class="lead"><tr><td><div class="eyebrow">EXECUTIVE LEAD</div><p class="copy">{esc(d["executiveLead"])}</p></td></tr></table><table role="presentation" width="100%" class="panel"><tr><td><div class="eyebrow">AT A GLANCE</div><table role="presentation" width="100%" class="glance">{glance}</table></td></tr></table><div class="eyebrow">KEY NUMBERS</div><table role="presentation" width="100%" class="tiles">{tiles}</table>{"".join(sections)}<table role="presentation" width="100%" class="synthesis"><tr><td><div class="eyebrow">SYNTHESIS</div>{synth}</td></tr></table><table role="presentation" width="100%" class="method"><tr><td><div class="eyebrow">METHODOLOGY</div><p class="copy">{esc(d["methodology"])}</p></td></tr></table><div class="eyebrow">SOURCES</div><ul>{sources_html}</ul><div class="footer">{esc(d["footer"]["tagline"])}<br>{esc(d["footer"]["text"])}{unsub}</div></td></tr></table></td></tr></table></body></html>\n'
+    L = LABELS[d.get("locale", "en")]; lang = d.get("locale", "en")
+    brand = d["brand"]["primaryColor"].upper(); accent = readable(brand)
+    on_brand = "#FFFFFF" if contrast("#FFFFFF", brand) >= 4.5 else "#111111"
+    base = f"font-family:{FONT};word-break:keep-all;overflow-wrap:anywhere;"
+    p = f"margin:0 0 12px;font-size:16px;line-height:1.6;color:{INK};{base}"
+    eyebrow = lambda t: f'<div style="margin:0 0 10px;font-size:13px;line-height:1.4;font-weight:700;color:{accent};{base}">{esc(t)}</div>'
+    link = f"color:{accent};text-decoration:underline;"
+    def box(inner: str, bg: str = CARD, border: str = LINE) -> str:
+        return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;border-collapse:separate;background:{bg};border:1px solid {border};border-radius:8px"><tr><td style="padding:22px 22px 12px;{base}">{inner}</td></tr></table>'
+    numbers = {x["id"]: i for i, x in enumerate(d["sources"], 1)}
+    glance = "".join(f'<tr><td valign="top" style="width:28px;padding:10px 0;border-top:1px solid {LINE};font-size:15px;font-weight:700;color:{accent};{base}">{i}</td><td valign="top" style="padding:10px 8px 10px 0;border-top:1px solid {LINE};font-size:15px;line-height:1.55;color:{INK};{base}"><strong>{esc(x["title"])}</strong><br>{esc(x["summary"])}</td><td valign="top" align="right" style="padding:10px 0;border-top:1px solid {LINE};font-size:13px;line-height:1.4;color:{MUTED};white-space:nowrap;{base}">{esc(x.get("signal",""))}</td></tr>' for i, x in enumerate(d["atAGlance"], 1))
+    cells = [f'<td valign="top" width="50%" style="width:50%;padding:16px;background:{TINT};border:4px solid {CARD};{base}"><div style="font-size:26px;line-height:1.2;font-weight:800;color:{INK};{base}">{esc(x["value"])}</div><div style="margin-top:6px;font-size:14px;line-height:1.45;color:{MUTED};{base}">{esc(x["label"])}</div></td>' for x in d["keyNumbers"]]
+    if len(cells) % 2: cells.append(f'<td width="50%" style="width:50%;border:4px solid {CARD}"></td>')
+    tiles = "".join(f"<tr>{cells[i]}{cells[i+1]}</tr>" for i in range(0, len(cells), 2))
+    sections = []
+    for si, sec in enumerate(d["sections"], 1):
+        cards = []
+        for c in sec["cards"]:
+            facts = "".join(f'<li style="margin:0 0 8px;font-size:16px;line-height:1.6;color:{INK};{base}">{esc(f["text"])}' + "".join(f' <a href="{esc(next(s["url"] for s in d["sources"] if s["id"] == x))}" style="{link}font-size:13px">[{numbers[x]}]</a>' for x in f["sourceIds"]) + "</li>" for f in c["facts"])
+            image = f'<img src="{esc(c["imageUrl"])}" alt="{esc(c["imageAlt"])}" width="554" style="display:block;width:100%;max-width:554px;height:auto;border:0;margin:0 0 16px;border-radius:6px">' if "imageUrl" in c else ""
+            cards.append(box(f'{image}<h3 style="margin:0 0 12px;font-size:19px;line-height:1.35;color:{INK};{base}">{esc(c["title"])}</h3>{eyebrow(L["facts"])}<ul style="margin:0 0 14px;padding:0 0 0 20px">{facts}</ul>{eyebrow(L["why"])}<p style="margin:0 0 16px;padding:12px 14px;background:{TINT};border-left:3px solid {brand};font-size:16px;line-height:1.6;color:{INK};{base}">{esc(c["whyItMatters"])}</p><p style="margin:0 0 12px"><a href="{esc(c["cta"]["url"])}" style="display:inline-block;padding:11px 18px;background:{brand};color:{on_brand};font-size:15px;font-weight:700;text-decoration:none;border-radius:6px;{base}">{esc(c["cta"]["label"])}</a></p>'))
+        sections.append(f'<div style="margin:30px 0 14px;padding:0 0 8px;border-bottom:2px solid {brand}"><div style="font-size:13px;font-weight:700;color:{accent};{base}">{esc(L["section"])} {si:02d}</div><h2 style="margin:4px 0 0;font-size:22px;line-height:1.3;color:{INK};{base}">{esc(sec["title"])}</h2></div>{"".join(cards)}')
+    synth = "".join(f'<p style="{p}">{esc(x)}</p>' for x in d["synthesis"])
+    sources = "".join(f'<li style="margin:0 0 6px;font-size:14px;line-height:1.5;color:{MUTED};{base}"><a href="{esc(x["url"])}" style="{link}">{esc(x["title"])}</a> · {esc(x["publisher"])} · {esc(x["publishedAt"])}</li>' for x in d["sources"])
+    unsub = f' · <a href="{esc(d["footer"]["unsubscribeUrl"])}" style="color:{MUTED};text-decoration:underline">{esc(L["unsubscribe"])}</a>' if "unsubscribeUrl" in d["footer"] else ""
+    tagline = f'<div style="margin-top:4px;font-size:14px;line-height:1.5;color:{MUTED};{base}">{esc(d["brand"]["tagline"])}</div>' if "tagline" in d["brand"] else ""
+    body = (f'<div style="height:4px;background:{brand};border-radius:2px"></div>'
+            f'<div style="padding:26px 0 8px"><div style="font-size:15px;font-weight:800;color:{accent};{base}">{esc(d["brand"]["name"])}</div>{tagline}'
+            f'<div style="margin-top:14px;font-size:14px;color:{MUTED};{base}">{esc(d["edition"]["label"])} · {esc(d["edition"]["date"])}</div>'
+            f'<h1 style="margin:8px 0 18px;font-size:28px;line-height:1.3;color:{INK};{base}">{esc(d["headline"])}</h1></div>'
+            + box(eyebrow(L["lead"]) + f'<p style="{p}">{esc(d["executiveLead"])}</p>')
+            + box(eyebrow(L["glance"]) + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px">{glance}</table>')
+            + box(eyebrow(L["numbers"]) + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px;border-collapse:collapse">{tiles}</table>')
+            + "".join(sections)
+            + box(eyebrow(L["synthesis"]) + synth, TINT)
+            + box(eyebrow(L["method"]) + f'<p style="{p}color:{MUTED};font-size:15px">{esc(d["methodology"])}</p>')
+            + box(eyebrow(L["sources"]) + f'<ol style="margin:0 0 12px;padding:0 0 0 20px">{sources}</ol>')
+            + f'<div style="padding:18px 0 8px;text-align:center;font-size:13px;line-height:1.6;color:{MUTED};{base}">{esc(d["footer"]["tagline"])}<br>{esc(d["footer"]["text"])}{unsub}</div>')
+    return (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta name="enterprise-newsletter-template" content="{TEMPLATE}"><title>{esc(d["headline"])}</title></head>'
+            f'<body style="margin:0;padding:0;background:{PAGE}">'
+            f'<div style="display:none;max-height:0;overflow:hidden;opacity:0">{esc(d["preheader"])}</div>'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{PAGE}" style="background:{PAGE}"><tr><td align="center" style="padding:24px 12px">'
+            f'<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td style="{base}">{body}</td></tr></table>'
+            f'</td></tr></table></body></html>\n')
 
 def render_text(d: dict) -> str:
-    lines=[d["brand"]["name"]]+([d["brand"]["tagline"]] if "tagline" in d["brand"] else [])+[f'{d["edition"]["date"]} · {d["edition"]["label"]}',d["headline"],"",d["executiveLead"],"","AT A GLANCE"]
+    L=LABELS[d.get("locale","en")]; numbers={x["id"]:i for i,x in enumerate(d["sources"],1)}
+    lines=[d["brand"]["name"]]+([d["brand"]["tagline"]] if "tagline" in d["brand"] else [])+[f'{d["edition"]["label"]} · {d["edition"]["date"]}',d["headline"],"",L["lead"].upper(),d["executiveLead"],"",L["glance"].upper()]
     for i,x in enumerate(d["atAGlance"],1): lines.append(f'{i}. {x["title"]}: {x["summary"]}' + (f' — {x["signal"]}' if x.get("signal") else ""))
-    lines += ["","KEY NUMBERS"] + [f'{x["value"]} — {x["label"]}' for x in d["keyNumbers"]]
-    sm={x["id"]:x for x in d["sources"]}
-    for s in d["sections"]:
-        lines += ["",s["title"].upper()]
+    lines += ["",L["numbers"].upper()] + [f'{x["value"]} — {x["label"]}' for x in d["keyNumbers"]]
+    for si,s in enumerate(d["sections"],1):
+        lines += ["",f'{L["section"]} {si:02d}. {s["title"]}']
         for c in s["cards"]:
-            lines += ["",c["title"],"Facts:"]+[f'- {f["text"]}' + (" " + " ".join(f'[{x}] {sm[x]["url"]}' for x in f["sourceIds"]) if f["sourceIds"] else "") for f in c["facts"]]+[f'Why it matters: {c["whyItMatters"]}',f'{c["cta"]["label"]}: {c["cta"]["url"]}',f'Image description: {c["imageAlt"]}']
-    lines += ["","SYNTHESIS"]+[f'- {x}' for x in d["synthesis"]]+["","METHODOLOGY",d["methodology"],"","SOURCES"]+[f'{x["title"]}: {x["url"]}' for x in d["sources"]]+["",d["footer"]["tagline"],d["footer"]["text"]]
-    if "unsubscribeUrl" in d["footer"]: lines.append("Unsubscribe: "+d["footer"]["unsubscribeUrl"])
+            lines += ["",c["title"]]+([f'[{L["image"]}: {c["imageAlt"]}]'] if "imageUrl" in c else [])+[f'{L["facts"]}:']+[f'- {f["text"]}' + ("".join(f' [{numbers[x]}]' for x in f["sourceIds"])) for f in c["facts"]]+[f'{L["why"]}: {c["whyItMatters"]}',f'{c["cta"]["label"]}: {c["cta"]["url"]}']
+    lines += ["",L["synthesis"].upper()]+[f'- {x}' for x in d["synthesis"]]+["",L["method"].upper(),d["methodology"],"",L["sources"].upper()]+[f'[{i}] {x["title"]} ({x["publisher"]}, {x["publishedAt"]}): {x["url"]}' for i,x in enumerate(d["sources"],1)]+["",d["footer"]["tagline"],d["footer"]["text"]]
+    if "unsubscribeUrl" in d["footer"]: lines.append(f'{L["unsubscribe"]}: '+d["footer"]["unsubscribeUrl"])
     return "\n".join(lines)+"\n"
 
 def recipients(raw: str) -> tuple[str,int]:
@@ -214,20 +265,20 @@ def schema() -> dict:
     sid=string(40,1,r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
     ids={"type":"array","minItems":0,"maxItems":8,"items":sid}
     fact=obj(["text","evidenceRequired","sourceIds"],{"text":string(600),"evidenceRequired":{"type":"boolean"},"sourceIds":ids})
-    card=obj(["title","facts","whyItMatters","cta","imageAlt"],{"title":string(180),"facts":{"type":"array","minItems":1,"maxItems":8,"items":fact},"whyItMatters":string(1000),"cta":obj(["label","url"],{"label":string(80),"url":string(2048,8,r"^https://[^\\s<>'\"]+$")}),"imageAlt":string(240)})
+    card=obj(["title","facts","whyItMatters","cta"],{"title":string(180),"facts":{"type":"array","minItems":1,"maxItems":8,"items":fact},"whyItMatters":string(1000),"cta":obj(["label","url"],{"label":string(80),"url":string(2048,8,r"^https://[^\\s<>'\"]+$")}),"imageAlt":string(240),"imageUrl":string(2048,8,r"^https://[^\\s<>'\"]+$")})
     props={
-      "schemaVersion":{"type":"number","const":1},"profile":{"type":"string","enum":sorted(PROFILES)},
+      "schemaVersion":{"type":"number","const":1},"profile":{"type":"string","enum":sorted(PROFILES)},"locale":{"type":"string","enum":sorted(LABELS),"default":"en"},
       "brand":obj(["name","primaryColor"],{"name":string(80),"primaryColor":{"type":"string","pattern":r"^#[0-9A-Fa-f]{6}$"},"tagline":string(160)}),
       "edition":obj(["label","date"],{"label":string(80),"date":{"type":"string","format":"date"}}),
       "headline":string(180),"preheader":string(220),"executiveLead":string(2000),
       "atAGlance":{"type":"array","minItems":2,"maxItems":6,"items":obj(["title","summary"],{"title":string(100),"summary":string(300),"signal":string(160)})},
-      "keyNumbers":{"type":"array","minItems":4,"maxItems":4,"items":obj(["value","label","sourceIds"],{"value":string(30),"label":string(100),"sourceIds":{"type":"array","minItems":1,"maxItems":8,"items":sid}})},
+      "keyNumbers":{"type":"array","minItems":2,"maxItems":4,"items":obj(["value","label","sourceIds"],{"value":string(30),"label":string(100),"sourceIds":{"type":"array","minItems":1,"maxItems":8,"items":sid}})},
       "sections":{"type":"array","minItems":1,"maxItems":6,"items":obj(["title","cards"],{"title":string(120),"cards":{"type":"array","minItems":1,"maxItems":12,"items":card}})},
       "synthesis":{"type":"array","minItems":1,"maxItems":6,"items":string(500)},"methodology":string(2000),
       "footer":obj(["text","tagline"],{"text":string(500),"tagline":string(160),"unsubscribeUrl":string(2048,8,r"^https://[^\\s<>'\"]+$")}),
       "sources":{"type":"array","minItems":1,"maxItems":40,"items":obj(["id","title","url","publisher","publishedAt"],{"id":sid,"title":string(200),"url":string(2048,8,r"^https://[^\\s<>'\"]+$"),"publisher":string(120),"publishedAt":{"type":"string","format":"date"}})}
     }
-    return {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:clawpod:enterprise-newsletter:1","title":"Enterprise Newsletter","type":"object","required":list(props),"properties":props,"additionalProperties":False,"x-template":TEMPLATE,"x-profileSectionBounds":{"brief":[1,4],"newsletter":[2,6],"capability-catalog":[1,6]},"x-profileCardBounds":{"brief":[2,8],"newsletter":[3,12],"capability-catalog":[4,24]}}
+    return {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:clawpod:enterprise-newsletter:1","title":"Enterprise Newsletter","type":"object","required":[k for k in props if k!="locale"],"properties":props,"additionalProperties":False,"x-template":TEMPLATE,"x-profileSectionBounds":{"brief":[1,4],"newsletter":[2,6],"capability-catalog":[1,6]},"x-profileCardBounds":{"brief":[2,8],"newsletter":[3,12],"capability-catalog":[4,24]}}
 
 def execute(a) -> dict:
     c=a.command

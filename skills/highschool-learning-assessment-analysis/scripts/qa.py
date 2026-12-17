@@ -17,7 +17,8 @@ Checks (JSON report on stdout):
   labels       inferred content carries 추정: admission slide banner, item-type blocks, every
                {추정} marker in data.json rendered as a pill; 제안 pills present for routine/targets
   vague        none of the banned vague words (고도화 효율화 최적화 혁신 체계적 극대화 다양한 적극 강화 개선 향상)
-  leftovers    data.qa.must_not_contain strings absent (use it for other students' numbers)
+  leftovers    data.qa.must_not_contain strings absent, numbers matched whole (use it for other students' numbers)
+  warnings     (not failures) next-steps headline numbers that match no target
   layout       render.py's _layout.json has no problems (single-line headlines, nothing off-slide/clipped)
 """
 import argparse, html as htmlmod, json, pathlib, re, subprocess, sys
@@ -210,11 +211,34 @@ def main():
     chk('vague', [w for w in VAGUE if w in text])
 
     # ---- leftovers ----
-    chk('leftovers', [s for s in data.get('qa', {}).get('must_not_contain', []) if s in text])
+    chk('leftovers', [s for s in data.get('qa', {}).get('must_not_contain', []) if leftover(s, text)])
+
+    warnings = target_warnings(data)
+    for w in warnings:
+        print('WARNING', w, file=sys.stderr)
 
     ok = all(v['ok'] for v in res.values())
-    print(json.dumps({'ok': ok, 'checks': res}, ensure_ascii=False, indent=1))
+    print(json.dumps({'ok': ok, 'checks': res, 'warnings': warnings}, ensure_ascii=False, indent=1))
     sys.exit(0 if ok else 1)
+
+
+def leftover(s, text):
+    """Whole-number match: '1/225' must not hit '11/225', '96.37' must not hit '196.375'."""
+    pre = r'(?<![\d.])' if s[:1].isdigit() else ''
+    post = r'(?![\d])' if s[-1:].isdigit() else ''
+    return re.search(pre + re.escape(s) + post, text) is not None
+
+
+def target_warnings(data):
+    """Numbers in the next-steps headline ('수학 3등급', '영어 80점', '문제해결 18/28') must match a target."""
+    nx = data.get('slides', {}).get('next', {})
+    targets = nx.get('targets', [])
+    out = []
+    for subj, num, unit in re.findall(r'([가-힣A-Za-z\u2160-\u2169]+)\s*(\d+(?:\.\d+)?)\s*(등급|점|%|/\d+)', nx.get('headline', '')):
+        if not any(subj in t.get('title', '') and str(t.get('to', '')).rstrip('+') == num and unit in str(t.get('unit', ''))
+                   for t in targets):
+            out.append(f'next.headline "{subj} {num}{unit}" matches no target in slides.next.targets; align the headline and the targets')
+    return out
 
 
 def _explained(w, data):

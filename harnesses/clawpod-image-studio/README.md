@@ -1,6 +1,6 @@
 # ClawPod Image Studio
 
-Portable, guarded CLI Harness for OpenAI Images, Vertex Imagen, BFL FLUX, and Recraft. Version 0.4.7 lets the agent record brief, master, and delivery approvals itself. Version 0.4.6 adds detached, bounded OpenAI generation jobs while preserving the legacy one-shot transport and the v0.3.0 offline professional production layer. Other providers remain offline/injectable only.
+Portable, guarded CLI Harness for OpenAI Images, Vertex Imagen, BFL FLUX, and Recraft. Version 0.5.0 routes to OpenAI unless a provider is named, accepts any OpenAI image model name (the estimate warns with `pricingStale`), prices OpenAI by size and quality, and draws contact sheets as a grid of the real images. Version 0.4.7 lets the agent record brief, master, and delivery approvals itself. Version 0.4.6 adds detached, bounded OpenAI generation jobs while preserving the legacy one-shot transport and the v0.3.0 offline professional production layer. Other providers remain offline/injectable only.
 
 ## Detached OpenAI generation
 
@@ -25,7 +25,7 @@ registration are offline: they inspect existing files beneath `<root>/artifacts`
 `<root>/studio/inputs` and never submit provider work. Unknown Shot Spec fields and
 unsupported controls fail closed.
 
-Contact sheets are deterministic SVG review proxies with exact JSON manifests.
+Contact sheets are deterministic SVG grids of the registered images (embedded, in the requested columns) with exact JSON manifests.
 Delivery preparation recomputes source hashes and requires the hash-bound master
 approval the agent recorded. Packaging writes a normalized, byte-reproducible ZIP to
 an existing durable root. QA and critic scores are advisory; the agent looks at the

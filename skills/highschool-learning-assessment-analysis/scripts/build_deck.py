@@ -278,12 +278,13 @@ class Deck:
                 a = next(x for x in s['areas'] if x['name'] == s['weakest'])
                 if a['lost'] == 0:
                     continue
-                out.append(dict(s=s, area=a['name'], g=f'{a["got"]}/{a["full"]}', p=pct(a['rate']), l=a['lost'], rate=a['rate']))
+                out.append(dict(s=s, area=a['name'], g=f'{a["got"]}/{a["full"]}', p=pct(a['rate']), l=a['lost'], rate=a['rate'], ratio=a['lost'] / s['full']))
             elif s['lost'] > 0:
                 w = s.get('wrong') or []
                 area = (f'{len(w)}문항 ({dot(w)}번)' if len(w) <= 3 else f'보충학습 {len(w)}문항') if w else '영역별 점수 없음'
-                out.append(dict(s=s, area=area, g=f'{s["raw"]}/{s["full"]}', p=None, l=s['lost'], rate=999))
-        out.sort(key=lambda r: (-r['l'], r['rate'], -(r['s'].get('grade') or 0)))
+                out.append(dict(s=s, area=area, g=f'{s["raw"]}/{s["full"]}', p=None, l=s['lost'], rate=999, ratio=s['lost'] / s['full']))
+        # rank by points lost relative to the subject's full score, so a 50-point subject is not undercounted
+        out.sort(key=lambda r: (-r['ratio'], -r['l'], r['rate'], -(r['s'].get('grade') or 0)))
         return out
 
     def weak(self):
@@ -291,21 +292,21 @@ class Deck:
         rows_d = self.weak_rows()
         if not rows_d:
             return
-        mx = max(r['l'] for r in rows_d)
-        unit = min(18, 300 / mx)
+        mx = max(r['ratio'] for r in rows_d)
         rows = []
         for i, r in enumerate(rows_d[:6]):
             pp = f'<small>{r["p"]}%</small>' if r['p'] is not None else ''
             note = r['s'].get('weak_note', '')
-            w = r['l'] * unit
-            w = int(w) if float(w).is_integer() else round(w, 1)
+            w = round(300 * r['ratio'] / mx, 1)
+            w = int(w) if float(w).is_integer() else w
             rows.append(f'<tr class="{"top" if i == 0 else ""}"><td class="s">{r["s"]["name"]}</td><td class="a">{r["area"]}</td><td class="g">{r["g"]}{pp}</td>'
                         f'<td class="l"><div class="lb"><em>−{r["l"]}</em><i style="width:{w}px"></i></div></td><td>{lab(note)}</td></tr>')
         top = rows_d[0]
-        headline = sd.get('headline') or (f'가장 큰 감점은 {top["s"]["name"]} {top["area"]} −{top["l"]}점입니다' if top['p'] is not None
-                                          else f'가장 큰 감점은 {top["s"]["name"]} −{top["l"]}점입니다')
+        rel = '만점 대비 ' if max(r['l'] for r in rows_d) > top['l'] else ''  # a bigger raw loss sits lower
+        headline = sd.get('headline') or (f'{rel}가장 큰 감점은 {top["s"]["name"]} {top["area"]} −{top["l"]}점입니다' if top['p'] is not None
+                                          else f'{rel}가장 큰 감점은 {top["s"]["name"]} −{top["l"]}점입니다')
         noarea = [r['s']['name'] for r in rows_d if r['p'] is None]
-        foot = '가장 약한 영역 = 과목 안에서 득점률이 가장 낮은 영역.'
+        foot = '순서 = 잃은 점수 ÷ 과목 만점. 가장 약한 영역 = 과목 안에서 득점률이 가장 낮은 영역.'
         if noarea:
             foot += f' {dot(noarea)}{"은" if self._batchim(noarea[-1]) else "는"} 영역별 점수가 없어 보충학습 문항으로 표시합니다.'
         foot = sd.get('foot', foot)

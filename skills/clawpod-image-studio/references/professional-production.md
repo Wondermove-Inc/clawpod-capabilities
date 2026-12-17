@@ -41,8 +41,10 @@ the existing `request.validate` → `request.estimate` → `request.prepare` →
 2. Run QA on the exact master, look at it, and record `master.approve` yourself
    (`approver` = `agent:<your agent id>`) with role, asset hash, record revision,
    and proof condition.
-3. Use `contact_sheet.create` for deterministic SVG review sheets and exact JSON
-   manifests. They are visibly color-limited review proxies, never masters.
+3. Use `contact_sheet.create` for a review sheet: an SVG grid of the real images
+   in the requested `columns`, with a JSON manifest. Render it to PNG with
+   `chromium --headless --screenshot=sheet.png --window-size=<svg width>,<svg height> file://<path>.svg`
+   and open it. It is a review proxy, never a master.
 4. Use `delivery.prepare` to bind every path, hash, version, approval, provenance,
    destination, and external-visibility condition. Recompute and inspect it.
 5. Use `delivery.package` with an already-existing durable root. ZIP metadata,
