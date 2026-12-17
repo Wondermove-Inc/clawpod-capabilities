@@ -210,7 +210,7 @@ def write_preview(msg: dict, directory: str) -> str:
     if body:
         m=re.search(r"<body\b[^>]*>",body,re.I)
         page=body[:m.end()]+head+body[m.end():] if m else head+body
-        page=re.sub(r"(?i)</body>",tail+"</body>",page,count=1) if re.search(r"(?i)</body>",page) else page+tail
+        page=re.sub(r"(?i)</body>",lambda _:tail+"</body>",page,count=1) if re.search(r"(?i)</body>",page) else page+tail
     else:
         page=f'<!doctype html><html lang="ko"><head><meta charset="utf-8"></head><body style="margin:0">{head}{tail}</body></html>'
     out=d/"preview.html"; out.write_text(page,encoding="utf-8"); return str(out)
@@ -261,7 +261,7 @@ def command(a) -> dict:
     if a.command=="onboarding.test":
         sender=email(a.from_address.rsplit("<",1)[-1].rstrip(">"),"from")
         recipient=email(a.to,"to")
-        msg={"from":a.from_address,"to":[recipient],"subject":"[Resend onboarding test] Provider submission check","text":"Resend onboarding test: provider submission check. Inbox delivery is not confirmed by this message submission."}
+        msg={"from":a.from_address,"to":[recipient],"subject":"[Resend 연결 확인] 테스트 메일","text":"ClawPod 에이전트가 Resend 연결을 확인하려고 보낸 테스트 메일입니다.\n이 메일이 도착했다면 발송 설정이 끝난 것입니다. 회신할 필요는 없습니다.\n"}
         readiness_attempts=verified_sender(client,msg)
         recipient_hash=hashlib.sha256(recipient.encode()).hexdigest()
         idem="resend-onboarding-v1-"+digest({"sender":sender,"test_recipient_sha256":recipient_hash})

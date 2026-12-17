@@ -272,7 +272,7 @@ def main():
   elif a.command in MUTATE:
    preview={"backend":"gh","operation":a.command,"target":a.repo,"destructive":a.command in DESTRUCTIVE,"clobbersExistingAsset":a.command=="release.upload","idempotency":"best-effort local receipt only; backend commit may be ambiguous"}
    # Echo what will be published so the dry run can be read as the final text.
-   preview["content"]={k:getattr(a,k) for k in ("number","title","body","head","base","review","merge_method","tag","run_id") if any("{"+k+"}" in x for x in MUTATE[a.command]) and getattr(a,k,None) is not None}
+   preview["content"]={k:redact(getattr(a,k)) for k in ("number","title","body","head","base","review","merge_method","tag","run_id","file") if any("{"+k+"}" in x for x in MUTATE[a.command]) and getattr(a,k,None) is not None}
    if a.dry_run:data={"preview":preview}
    elif a.confirm!=a.command:raise ValueError(f"mutation requires --confirm {a.command}; preview first with --dry-run")
    else:

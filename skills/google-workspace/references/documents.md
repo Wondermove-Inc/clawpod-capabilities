@@ -6,22 +6,25 @@ A finished Google document is built as an Office file, uploaded with conversion,
 
 | Target | Build with | Convert to |
 |---|---|---|
-| Google Docs | the `word` skill (DOCX); `pandoc report.md -o report.docx` for a quick text document (plain style: Latin body font, borderless tables) | `application/vnd.google-apps.document` |
+| Google Docs | the `word` skill (DOCX), or pandoc with this skill's `templates/reference-ko.docx` (below) | `application/vnd.google-apps.document` |
 | Google Slides | the `powerpoint` skill (PPTX) | `application/vnd.google-apps.presentation` |
 | Google Sheets | the `excel` skill (XLSX), or a CSV for plain tables | `application/vnd.google-apps.spreadsheet` |
 
 Write the content first: conclusion in the first paragraph or slide, real numbers with source and period, headings that say the finding ("응답 시간 목표 달성", not "결과"). Use real headings, lists, and tables in the file (Word heading styles, pandoc `#`/`-`/pipe tables) so they survive conversion as Docs headings, bullets, and tables. Markdown is fine as pandoc input; never paste Markdown syntax into a Google document as text.
 
 ```bash
-pandoc 운영점검_12월3주.md -o 운영점검_12월3주.docx   # headings, bullets, and pipe tables become Word styles
+pandoc /workspace/out/운영점검_12월3주.md --reference-doc=<this skill>/templates/reference-ko.docx -o /workspace/out/운영점검_12월3주.docx
+wordcraft-cli render /workspace/out/운영점검_12월3주.docx /workspace/out/draft-p1.png --strict   # look before uploading
 ```
+
+`reference-ko.docx` sets one font (Noto Sans KR, which Google Docs offers) for Latin and Korean, Korean language, A4 with 20 mm margins, 10.5 pt body, and bordered tables with a shaded header row. Without it pandoc uses a Latin serif font, borderless tables, and breaks Korean words mid-word.
 
 ## 2. Upload with conversion
 
-The harness sends the file's real media type (from the file name; `.docx`, `.pptx`, `.xlsx`, `.md`, `.csv`, `.pdf`, …). `body.mimeType` is the Google type to convert into. `parents` takes a folder ID.
+Give `inputPath` and `outputPath` as absolute paths inside `transferRoot`; the Gateway resolves relative paths against the harness folder, where the harness rejects them. The harness sends the file's real media type (from the file name; `.docx`, `.pptx`, `.xlsx`, `.md`, `.csv`, `.pdf`, …). `body.mimeType` is the Google type to convert into. `parents` takes a folder ID.
 
 ```text
-drive.files.upload  {"account":"a","transferRoot":"/workspace/out","inputPath":"운영점검_12월3주.docx","params":"{\"uploadType\":\"multipart\"}","body":"{\"name\":\"12월 3주차 운영 점검 결과\",\"mimeType\":\"application/vnd.google-apps.document\",\"parents\":[\"<folderId>\"]}","dryRun":true}
+drive.files.upload  {"account":"a","transferRoot":"/workspace/out","inputPath":"/workspace/out/운영점검_12월3주.docx","params":"{\"uploadType\":\"multipart\"}","body":"{\"name\":\"12월 3주차 운영 점검 결과\",\"mimeType\":\"application/vnd.google-apps.document\",\"parents\":[\"<folderId>\"]}","dryRun":true}
 ```
 
 Then the same input with `"confirm":"<effectDigest>"`. The result's `id` is the new Google file. Use `resumable` (the default) for files over 5 MB.
@@ -29,7 +32,7 @@ Then the same input with `"confirm":"<effectDigest>"`. The result's `id` is the 
 ## 3. Look at the result
 
 ```text
-drive.files.export  {"account":"a","params":"{\"fileId\":\"<id>\",\"mimeType\":\"application/pdf\"}","transferRoot":"/workspace/out","outputPath":"check.pdf","overwrite":true}
+drive.files.export  {"account":"a","params":"{\"fileId\":\"<id>\",\"mimeType\":\"application/pdf\"}","transferRoot":"/workspace/out","outputPath":"/workspace/out/check.pdf","overwrite":true}
 ```
 
 ```bash
@@ -41,7 +44,7 @@ Open every PNG and check: no empty boxes or question marks for Korean, headings 
 
 ## 4. Small structured edits with batchUpdate
 
-Docs indices are UTF-16 positions counted from 1; every request in one call uses the positions as they are before that call, so insert all text first, then style the ranges you computed. This call writes a heading, a summary line, and three bullets into a new empty document (`docs.documents.create` with `{"title":"12월 3주차 운영 점검 결과"}`):
+Docs indices are UTF-16 positions counted from 1. Requests in one call apply in order, and each request's indices refer to the document as the previous request left it, so insert the text first, then style ranges computed on the text after that insert. This call writes a heading, a summary line, and three bullets into a new empty document (`docs.documents.create` with `{"title":"12월 3주차 운영 점검 결과"}`):
 
 ```json
 {"requests":[
@@ -77,7 +80,7 @@ Send `html` and `text` together; if only `html` is given the harness derives the
 gmail.messages.send  {"account":"a","body":"{\"compose\":{\"to\":[\"kim@example.com\"],\"subject\":\"[운영] 12월 3주차 점검: 3개 서비스 정상\",\"html\":\"<!doctype html><html lang=\\\"ko\\\"><body style=\\\"margin:0;background:#f4f5f7\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" style=\\\"max-width:600px;margin:0 auto;background:#ffffff;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:15px;line-height:1.6;color:#1f2328;word-break:keep-all\\\"><tr><td style=\\\"padding:24px\\\"><h1 style=\\\"font-size:20px;margin:0 0 12px\\\">3개 서비스 모두 정상</h1><p style=\\\"margin:0\\\">API p95 180ms, 배치 실패 0건, 백업 복구 시험 통과(2026-12-17 09:00 KST 기준).</p></td></tr></table></body></html>\",\"text\":\"3개 서비스 모두 정상\\n\\nAPI p95 180ms, 배치 실패 0건, 백업 복구 시험 통과(2026-12-17 09:00 KST 기준).\\n\"}}","dryRun":true}
 ```
 
-Before sending, write the `html` to a file and render it at 600 px and 390 px wide (`chromium --headless --screenshot=m.png --window-size=600,1200 file://$PWD/mail.html`), then look.
+Before sending, write the `html` to a file and render it at 600 px and 390 px wide (`chromium --headless --screenshot=/workspace/out/m600.png --window-size=600,1200 file:///workspace/out/mail.html`, then `--window-size=390,2400` for the phone check), then look.
 
 ## 한국어 HTML·PDF·메일 기본값
 - `<html lang="ko">`와 `<meta charset="utf-8">`를 넣는다.

@@ -30,7 +30,7 @@
         },
         {
           "path": "references/formatting.md",
-          "sha256": "396a6de5cc0cf1539afebaa81c29d7ec7f77ee4aa359cb8fd3dd5a0bb96f44c4"
+          "sha256": "ce39f513f0c8a2c69d17e13e3b4f406b84f5e9a6fc478ff59614baf542255139"
         },
         {
           "path": "references/oauth-onboarding.md",
@@ -394,7 +394,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7e272c2598af4334fb852da6ef0385621031911558caecf3dfa1ccb9c09ff1ef"
+          "sha256": "696bbb56137c10022917b2d264c83587bf9434a11f4cabcc7375d2beebf38696"
         }
       ],
       "descriptionI18n": {
@@ -1810,11 +1810,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7beb64e65d012950d0bd07e8b2902296b35e5659eaa5ed400da4c63a6bb567bd"
+          "sha256": "01b4991e961670687fe173e2a06b8e3d2c9ad52194db4dffad83ac3f9543fe2d"
         },
         {
           "path": "references/documents.md",
-          "sha256": "b42a854a2f8198039f725181cd53bc4d5288f2436694bd12cb21f77737f47bad"
+          "sha256": "1d85dd455d715022bd92960c0c678f58fc025bfaaa424fb555de8af2c4122d82"
         },
         {
           "path": "references/onboarding.md",
@@ -1827,6 +1827,10 @@
         {
           "path": "references/scopes.md",
           "sha256": "2fbf13ab16a207e4908de967acbe1b95614d2415e0dde2bc3db80e9f390a9d32"
+        },
+        {
+          "path": "templates/reference-ko.docx",
+          "sha256": "7427574ef3e7c2631ecaf30d9ddd392e9b18c55dbc02060a7b986f7cab8d8c20"
         }
       ],
       "descriptionI18n": {
@@ -2434,11 +2438,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c8cb4ae76733d40b76f6edc24687b0190201d2b54798484ba06fbc24171afbfb"
+          "sha256": "f6ed5592d7f80cfa7c1950106ceaaac4d186b35be73f7ee8e0cdd6e1ef4b2993"
         },
         {
           "path": "references/compose.md",
-          "sha256": "1cf5cf68ba74e1314d7a89348ec3d6277760ddb2a4ebf1d513ebdd1db68844a4"
+          "sha256": "a5bd311cff49edf1f36c2fd231be446c2f7879eff4b66a15296cfc67889a6909"
         },
         {
           "path": "templates/transactional-ko.html",
@@ -3422,15 +3426,15 @@
         },
         {
           "path": "github.py",
-          "sha256": "29db9e2d76e4cf47a1fc65c9d88d92f18b7b549e399541c59de2c377c4408633"
+          "sha256": "25bdfdf4f68866e253c2dfd70d072afe3e1354d110e7fa522bd6d058190a58a1"
         },
         {
           "path": "harness.json",
-          "sha256": "90c16728dfba402fe2caacea45df58b279e3c777c00cf9c6ab12d396a1991f2d"
+          "sha256": "63a37f48c97c5a0642e8fd733804641a7a76e83c0f0114dbef9a2d8edb996331"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "a385ea862271f3c0d58469df06b363e9090a75aea7fd7d452029dc8a92f465c5"
+          "sha256": "85915ad29d3b519bd1bc6d1d94902357079674ca8945137dc6cb4a5e2ff078b3"
         }
       ],
       "descriptionI18n": {
@@ -3510,7 +3514,7 @@
         },
         {
           "path": "google_workspace_core/mime.py",
-          "sha256": "b274440add6eacbc73df40f89770e809b2d27678dd048460cca7bafac682f6ef"
+          "sha256": "d31c1f74a3ea22af54bae01266320861f4313f1888734c78145403df6c339228"
         },
         {
           "path": "google_workspace_core/oauth_desktop.py",
@@ -3762,7 +3766,7 @@
         },
         {
           "path": "resend_email.py",
-          "sha256": "34119b00ae7cf6083974c10f7a45b7ea7e1709f1115e783f218950555183ffcc"
+          "sha256": "d9fa343afa1de167fff3631810d64496ee506d7db7c50b0a20d83af079a193b2"
         },
         {
           "path": "scripts/generate_manifest.py",

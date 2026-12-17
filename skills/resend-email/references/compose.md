@@ -18,15 +18,20 @@ Write it yourself in plain sentences, same content and order as the HTML: blank 
 
 ## Check before sending
 
-```bash
-python3 resend_email.py preview --from "운영팀 <ops@example.com>" --to kim@example.com \
-  --subject "[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료" \
-  --html-file mail.html --text-file mail.txt --preview-dir /workspace/out
-chromium --headless --no-sandbox --hide-scrollbars --window-size=600,1400 --screenshot=/workspace/out/p600.png file:///workspace/out/preview.html
-chromium --headless --no-sandbox --hide-scrollbars --window-size=390,1400 --screenshot=/workspace/out/p390.png file:///workspace/out/preview.html
+Copy `mail.html` and `mail.txt` to `/workspace/out/`, then call the harness through `cli_harness` (`harness.run.prepare`, then `harness.run`); paths are absolute, because the Gateway resolves relative ones against the harness folder:
+
+```text
+preview  {"from":"운영팀 <ops@example.com>","to":"kim@example.com","subject":"[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료","htmlFile":"/workspace/out/mail.html","textFile":"/workspace/out/mail.txt","previewDir":"/workspace/out"}
 ```
 
-(Through `cli_harness`, the same flags are `htmlFile`, `textFile`, `previewDir`.) Open both PNGs. Check: subject and sender read right in the header strip, no Korean word split across lines, nothing cut off or scrolling sideways at 390 px, the table fits, the text part at the bottom has no Markdown, and the numbers match the source.
+Render the written `/workspace/out/preview.html` at both widths:
+
+```bash
+chromium --headless --no-sandbox --hide-scrollbars --window-size=600,1400 --screenshot=/workspace/out/p600.png file:///workspace/out/preview.html
+chromium --headless --no-sandbox --hide-scrollbars --window-size=390,2400 --screenshot=/workspace/out/p390.png file:///workspace/out/preview.html
+```
+
+Open both PNGs. Check: subject and sender read right in the header strip, no Korean word split across lines, nothing cut off or scrolling sideways at 390 px, the table fits, the text part at the bottom has no Markdown, and the numbers match the source.
 
 ## 한국어 HTML·PDF·메일 기본값
 - `<html lang="ko">`와 `<meta charset="utf-8">`를 넣는다.

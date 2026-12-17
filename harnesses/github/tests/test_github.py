@@ -235,3 +235,10 @@ def test_dry_run_preview_echoes_title_and_body(env):
  assert c=={'number':'7','body':'확인했습니다.'}
  assert data(run(['pr.merge','--repo','o/r','--number','7','--dry-run'],env))['data']['preview']['content']=={'number':'7','merge_method':'squash'}
  assert not Path(env['ARGV_LOG']).exists() or argv_log(env)==[]
+def test_dry_run_content_includes_upload_file_and_redacts_tokens(env,tmp_path):
+ f=tmp_path/'notes.pdf';f.write_bytes(b'x')
+ c=data(run(['release.upload','--repo','o/r','--tag','v1','--file',str(f),'--dry-run'],env))['data']['preview']['content']
+ assert c=={'tag':'v1','file':str(f)}
+ secret='gh'+'p_'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+ c=data(run(['issue.create','--repo','o/r','--title','토큰 노출','--body','값: '+secret,'--dry-run'],env))['data']['preview']['content']
+ assert secret not in json.dumps(c) and '[REDACTED]' in c['body']

@@ -48,7 +48,7 @@ gmail.messages.trash  {"account":"a","params":"{\"messageId\":\"<id>\"}","dryRun
 ```
 
 - `gmail.read` returns per message `id`, `threadId`, `labelIds`, `sender`, `recipients` (To), `cc`, `subject`, `date`, `snippet`; `includeBody:true` adds `body.text` and `body.html`, decoded from each part's charset. A message deleted between the list and the fetch comes back with only its `id`. `q` takes Gmail search syntax (`is:unread`, `from:`, `subject:`, `has:attachment`, `newer_than:7d`, `label:`). Threads mode reports the newest message in each thread.
-- Formatted mail: send `html` and `text` together (only `html` derives the text part); the subject states the result. Layout, Korean font stack, and the 600/390 px render check are in `references/documents.md`. Replies: put `threadId` in the body next to `compose`, set `compose.subject` to `Re: <original subject>`, and add the original `Message-ID` as `In-Reply-To` and `References` in `compose.headers` so mail clients thread it. Attachments are `compose.attachments: [{"path":"report.pdf"}]` relative to `transferRoot`. Download one with `gmail.attachments.get` (`messageId`, `attachmentId`, `transferRoot`, `outputPath`).
+- Formatted mail: send `html` and `text` together (only `html` derives the text part); the subject states the result. Layout, Korean font stack, and the 600/390 px render check are in `references/documents.md`. Replies: put `threadId` in the body next to `compose`, set `compose.subject` to `Re: <original subject>`, and add the original `Message-ID` as `In-Reply-To` and `References` in `compose.headers` so mail clients thread it. Attachments are `compose.attachments: [{"path":"report.pdf"}]` relative to `transferRoot`. Download one with `gmail.attachments.get` (`messageId`, `attachmentId`, `transferRoot`, and an absolute `outputPath` inside it; the Gateway resolves relative paths against the harness folder).
 
 **Calendar**
 
@@ -67,7 +67,7 @@ calendar.events.patch  {"account":"a","params":"{\"calendarId\":\"primary\",\"ev
 drive.read  {"account":"a"}
 drive.read  {"account":"a","params":"{\"mode\":\"search\",\"q\":\"name contains '견적' and trashed = false\"}"}
 drive.read  {"account":"a","params":"{\"mode\":\"get\",\"fileId\":\"<id>\"}"}
-drive.files.export  {"account":"a","params":"{\"fileId\":\"<id>\",\"mimeType\":\"application/pdf\"}","transferRoot":"/workspace/out","outputPath":"report.pdf"}
+drive.files.export  {"account":"a","params":"{\"fileId\":\"<id>\",\"mimeType\":\"application/pdf\"}","transferRoot":"/workspace/out","outputPath":"/workspace/out/report.pdf"}
 drive.permissions.create  {"account":"a","params":"{\"fileId\":\"<id>\",\"sendNotificationEmail\":true}","body":"{\"type\":\"user\",\"role\":\"reader\",\"emailAddress\":\"kim@example.com\"}","dryRun":true}
 ```
 

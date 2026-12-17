@@ -18,9 +18,15 @@ def _set_deterministic_boundaries(msg:EmailMessage, seed:bytes)->None:
                 part.set_boundary(boundary);break
             counter+=1
 
+def _anchor(m:re.Match)->str:
+    url=htmllib.unescape(m.group(1).strip()); label=re.sub(r"<[^>]+>","",m.group(2)).strip()
+    if url.lower().startswith("mailto:"): url=url[7:]
+    return label if not label or htmllib.unescape(label)==url else f"{label} ({url})"
+
 def html_to_text(html:str)->str:
     """Plain-text alternative for clients that do not render HTML: block breaks kept, tags dropped."""
     s=re.sub(r"(?is)<(script|style|head)\b.*?</\1>","",html)
+    s=re.sub(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>(.*?)</a>""",_anchor,s)
     s=re.sub(r"(?i)<br\s*/?>","\n",s)
     s=re.sub(r"(?i)<li\b[^>]*>","\n- ",s)
     s=re.sub(r"(?i)</(p|div|h[1-6]|tr|table|ul|ol|blockquote)>","\n",s)

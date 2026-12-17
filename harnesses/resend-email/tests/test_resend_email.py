@@ -91,13 +91,13 @@ def test_onboarding_test_success_state_privacy_and_precise_acceptance(tmp_path,m
     out=r.command(argv("onboarding.test",to=recipient,state=str(path)))
     posts=[x for x in SuccessClient.calls if x[0]=="POST"]
     assert out["ok"] and out["effects"]["status"]=="email_submitted" and len(posts)==1
-    assert posts[0][2]["subject"].startswith("[Resend onboarding test]") and posts[0][3].startswith("resend-onboarding-v1-")
+    assert posts[0][2]["subject"].startswith("[Resend 연결 확인]") and posts[0][3].startswith("resend-onboarding-v1-")
     assert out["data"]["provider_accepted"] and not out["data"]["delivery_confirmed"]
     assert "accepted" in out["data"]["meaning"].lower() and "not confirmed" in out["data"]["meaning"].lower()
     stored=json.loads(path.read_text()); raw=path.read_text()
     assert set(stored)==r.ONBOARDING_STATE_FIELDS and path.stat().st_mode & 0o777==0o600
     assert stored["test_recipient_sha256"]==r.hashlib.sha256(recipient.lower().encode()).hexdigest()
-    for forbidden in (recipient.lower(),"fixture_secret","Bearer","Provider submission check","Inbox delivery"):
+    for forbidden in (recipient.lower(),"fixture_secret","Bearer","연결 확인","테스트 메일"):
         assert forbidden not in raw
 
 def test_onboarding_test_is_stably_idempotent(tmp_path,monkeypatch):
@@ -284,3 +284,14 @@ def test_body_file_errors_are_invalid_input(tmp_path):
     manifest=json.loads((P.parent/"harness.json").read_text())
     flags={x["arg"]:x for x in manifest["commands"]["preview"]["argMap"]}
     assert flags["htmlFile"]["flag"]=="--html-file" and flags["textFile"]["pathRole"]=="input" and flags["previewDir"]["pathRole"]=="output"
+
+def test_preview_keeps_backslashes_and_escapes_literally(tmp_path):
+    text="경로: C:\\Users\\kim\\report.pdf, 그룹 \\1, 줄바꿈 표기 \\n 그대로\n"
+    html='<html><body><p>C:\\Users\\kim \\1 \\n</p></body></html>'
+    out=r.command(argv("preview",text=text,html=html,preview_dir=str(tmp_path)))
+    assert out["ok"]
+    page=(tmp_path/"preview.html").read_text(encoding="utf-8")
+    assert "C:\\Users\\kim\\report.pdf" in page and "그룹 \\1" in page and "표기 \\n 그대로" in page and page.count("</body>")==1
+    for only_text in (True,False):
+        out=r.command(argv("preview",text=text,html=None if only_text else html,preview_dir=str(tmp_path)))
+        assert out["ok"]
