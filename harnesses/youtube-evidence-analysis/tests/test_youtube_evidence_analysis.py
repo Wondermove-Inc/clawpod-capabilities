@@ -71,7 +71,9 @@ def bundle(status="supported", timestamp=True):
 
 def test_bundle_validation_success_partial_and_security(tmp_path):
     good = bundle(); (tmp_path / "good.json").write_text(json.dumps(good))
-    assert yea.validate_bundle(tmp_path, "good.json")["status"] == "complete"
+    (tmp_path / "t.json").write_text(json.dumps({"videoId": VID, "segments": [{"start": 65, "end": 70, "text": "a claim here"}]}))
+    assert yea.validate_bundle(tmp_path, "good.json", "t.json")["status"] == "complete"
+    assert yea.validate_bundle(tmp_path, "good.json")["status"] == "partial"  # quotes unchecked without a transcript
     partial = bundle("ambiguous"); (tmp_path / "partial.json").write_text(json.dumps(partial))
     assert yea.validate_bundle(tmp_path, "partial.json")["status"] == "partial"
     bad = bundle(timestamp=False); (tmp_path / "bad.json").write_text(json.dumps(bad))
@@ -127,7 +129,50 @@ def test_contract_path_roles_and_parser_compatibility():
     assert harness["title"] == "YouTube Evidence Analysis"
     for name, command in harness["commands"].items():
         roots = sorted(x["arg"] for x in command["argMap"] if x["valueType"] == "path")
-        children = sorted(x["arg"] for x in command["argMap"] if x["arg"] in ("input", "output"))
+        children = sorted(x["arg"] for x in command["argMap"] if x["arg"] in ("input", "output", "transcript"))
         assert roots == contracts[name]["rootPathArgs"] and children == contracts[name]["relativeChildArgs"]
         for arg in command["argMap"]:
             assert (arg["arg"] in ("inputRoot", "outputRoot")) == (arg["valueType"] == "path")
+
+
+def test_bundle_validate_checks_quotes_and_timestamps_against_transcript(tmp_path):
+    # Reviewer case: an invented quote ("50만 km, 99%") and a timestamp past the end used to validate as complete.
+    capture = {"segments": [{"start": "0:00", "end": "0:06", "text": "안녕하세요."}, {"start": "0:06", "end": "0:14", "text": "전기차 배터리는 20만 킬로미터를 달려도 용량의 90%를 유지합니다."}, {"start": "0:14", "end": "0:20", "text": "이 영상은 OO배터리의 협찬을 받아 제작되었습니다."}]}
+    (tmp_path / "t.json").write_text(json.dumps(capture), encoding="utf-8")
+    imported = yea.transcript_import(tmp_path, "t.json", VID, "ko", "browser-transcript-panel")
+    (tmp_path / "imported.json").write_text(json.dumps(imported), encoding="utf-8")
+    url = f"https://www.youtube.com/watch?v={VID}"
+    def ev(start, end, quote): return {"url": url, "start": start, "end": end, "quote": quote, "timestampUrl": f"{url}&t={int(yea.parse_seconds(start))}s"}
+    good = [{"id": "c1", "kind": "fact", "text": "x", "status": "supported", "evidence": [ev("0:06", "0:14", "20만 킬로미터를 달려도 용량의 90%를 유지합니다")]},
+            {"id": "c2", "kind": "sponsorship", "text": "y", "status": "supported", "evidence": [ev("0:14", "0:20", "OO배터리의 협찬을 … 제작되었습니다")]}]
+    bad = [{"id": "c1", "kind": "fact", "text": "x", "status": "supported", "evidence": [ev("0:06", "0:14", "50만 킬로미터를 달려도 용량의 99%를 유지합니다")]},
+           {"id": "c2", "kind": "sponsorship", "text": "y", "status": "supported", "evidence": [ev("9:14", "9:20", "협찬")]}]
+    for transcript in ("t.json", "imported.json"):
+        (tmp_path / "good.json").write_text(json.dumps({"claims": good}), encoding="utf-8")
+        (tmp_path / "bad.json").write_text(json.dumps({"claims": bad}), encoding="utf-8")
+        assert yea.validate_bundle(tmp_path, "good.json", transcript)["valid"]
+        result = yea.validate_bundle(tmp_path, "bad.json", transcript)
+        assert not result["valid"] and {"QUOTE_NOT_IN_TRANSCRIPT", "TIMESTAMP_OUTSIDE_TRANSCRIPT"} <= {x["code"] for x in result["issues"]}
+    assert yea.validate_bundle(tmp_path, "bad.json")["warnings"][-1]["code"] == "QUOTES_NOT_CHECKED"
+
+
+def test_fragmentary_quotes_and_other_video_with_raw_capture_fail(tmp_path):
+    # Reviewer cases: quote "…" validated (empty fragments match anything); a raw capture has no videoId, so evidence from another video passed.
+    capture = {"segments": [{"start": "0:00", "end": "0:07", "text": "안녕하세요, 오늘은 물 마시기에 대해 이야기합니다."}, {"start": "0:07", "end": "0:16", "text": "흔히 성인은 하루에 물을 2리터 마셔야 한다고 알려져 있죠."}]}
+    (tmp_path / "capture.json").write_text(json.dumps(capture), encoding="utf-8")
+    other = "M7lc1UVf-VE"
+    def ev(quote, vid=VID):
+        url = f"https://www.youtube.com/watch?v={vid}"
+        return {"url": url, "start": "0:07", "end": "0:16", "quote": quote, "timestampUrl": f"{url}&t=7s"}
+    def codes(*evidence):
+        (tmp_path / "b.json").write_text(json.dumps({"claims": [{"id": f"c{i}", "kind": "fact", "text": "x", "status": "supported", "evidence": [e]} for i, e in enumerate(evidence)]}), encoding="utf-8")
+        result = yea.validate_bundle(tmp_path, "b.json", "capture.json")
+        return {x["code"] for x in result["issues"]}, {x["code"] for x in result["warnings"]}
+    for quote in ("…", "...", "물 … 2 … 요"):
+        assert "QUOTE_TOO_FRAGMENTARY" in codes(ev(quote))[0]
+    capture["segments"][1]["text"] = "음... 흔히 성인은 하루에 물을 2리터 마셔야 한다고 알려져 있죠."
+    (tmp_path / "capture.json").write_text(json.dumps(capture), encoding="utf-8")
+    assert not codes(ev("음... 흔히 성인은 하루에 물을"))[0]  # the speaker's own filler, quoted verbatim
+    issues, warnings = codes(ev("하루에 물을 2리터"))
+    assert not issues and "TRANSCRIPT_VIDEO_UNKNOWN" in warnings
+    assert "TRANSCRIPT_VIDEO_MISMATCH" in codes(ev("하루에 물을 2리터"), ev("하루에 물을 2리터", other))[0]

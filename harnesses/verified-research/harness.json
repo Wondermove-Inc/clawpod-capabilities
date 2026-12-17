@@ -4,7 +4,7 @@
   "name": "verified-research",
   "title": "Verified Research",
   "description": "Use when factual claims need sources, citations, cross-checking, or contradiction handling, or a research answer must be evidence-backed. For YouTube videos use youtube-evidence-analysis.",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "entrypoint": "./verified_research.py",
   "packageRoot": ".",
   "execution": {

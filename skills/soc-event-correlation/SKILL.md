@@ -64,4 +64,4 @@ Base actions on the scope you found: containment (block C2, isolate hosts, disab
 
 ## Result
 
-Give the conclusion and confidence, the linked steps with ATT&CK/Kill Chain tags and event ids, the scope (affected hosts and accounts), gaps and alternatives, and the actions. Full pass: [worked-example.md](references/worked-example.md).
+Give the conclusion and confidence, the linked steps with ATT&CK/Kill Chain tags and event ids, the scope (affected hosts and accounts), gaps and alternatives, and the actions. Full pass: [worked-example.md](references/worked-example.md). Write the deliverable with [incident-report-template.md](references/incident-report-template.md): severity, UTC+KST timeline, IOC and asset tables, actions with owner and due time, next update — absolute times only.

@@ -1,6 +1,6 @@
 # Ops Troubleshooting Harness
 
-Canonical `ops-troubleshooting` / **Ops Troubleshooting** Harness. Version 0.1.4.
+Canonical `ops-troubleshooting` / **Ops Troubleshooting** Harness. Version 0.1.5.
 
 Bounded, read-only diagnostics for Linux hosts, networks, Kubernetes clusters, and security hygiene, plus plan-bound remediation for three allowlisted actions. Python 3 standard library only; no shell, no network beyond the tools it wraps.
 
@@ -19,7 +19,7 @@ Exit codes: `0` ok · `2` invalid input · `3` tool unavailable · `4` confirmat
 | `security.*` | `logins`, `auth-events`, `users`, `updates` | `last`, `journalctl`, `/etc/passwd`+groups, `apt`/`dnf` |
 | `change.*` | `recent` | `find` (allowlisted roots), apt history / `rpm -qa --last` |
 | `k8s.*` | `context`, `nodes`, `pods`, `describe`, `logs`, `events`, `rollout` | `kubectl` (JSON output, `--request-timeout`) |
-| `triage.*` | `host`, `k8s` | one bounded pass over the groups above; sections fail independently |
+| `triage.*` | `host`, `k8s` | one bounded pass over the groups above; sections fail independently, and any section that could not run (no systemd, no journal, missing tool) is listed in `summary.unchecked` with `status: "degraded"`, `healthy: null` unless findings already make it `unhealthy` |
 
 Bounds: per-tool timeout (default 15 s, max 60 s), text output ≤ 256 KiB, JSON ≤ 8 MiB, journal ≤ 500 lines, logs ≤ 1000 lines, events ≤ 200, pods ≤ 500, windows ≤ 30 days. Names, namespaces, units, selectors, and patterns are validated before they reach a tool. `k8s.describe` refuses Secrets and ConfigMaps; no command reads credential files or shadow contents. Text output is redacted for bearer tokens, `token=`/`password=` pairs, JWTs, and private keys; JSON is parsed unredacted and only summarized fields are emitted.
 

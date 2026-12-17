@@ -222,6 +222,34 @@ class SemanticV11(unittest.TestCase):
   dotted=next(x for x in assertions if x['claim_id']=='t12'); self.assertIn('WORKFLOW.md',dotted['evidence']['mentions'][2]['text'])
   long_policy=next(x for x in assertions if x['claim_id']=='t13'); self.assertGreater(len(long_policy['evidence']['mentions'][2]['text']),180)
   sentence=next(x for x in assertions if x['claim_id']=='t15'); self.assertEqual(sentence['evidence']['mentions'][2]['text'],'WORKFLOW.md'); self.assertNotIn('later policy',sentence['evidence']['mentions'][2]['text'])
+ def test_korean_verb_final_decision_and_mixed_script_ids(self):
+  m=load_module(); claim='김민수는 결제 서비스 DB로 PostgreSQL을 선택했다.'; h=m.sha(claim)
+  self.assertNotEqual(m.grounded_entity_id('Effect','결제 API 지연'),m.grounded_entity_id('Effect','결제 API 장애'))
+  self.assertTrue(m.SAFE_ID.fullmatch(m.grounded_entity_id('Decision','결제 서비스 DB로 PostgreSQL')))
+  self.assertEqual(m.grounded_entity_id('Project','Payments Revamp'),'project:payments-revamp')
+  def span(role,text): start=claim.index(text); return {'role':role,'start':start,'end':start+len(text),'text':text}
+  mentions=[span('subject','김민수'),span('predicate','선택했다'),span('object','결제 서비스 DB로 PostgreSQL')]
+  raw={'kind':'assertion','source':{'claim_content_hash':h},'payload':{'subject':{'entity_id':m.grounded_entity_id('Person','김민수'),'type':'Person'},'predicate':'decided','object':{'entity_id':m.grounded_entity_id('Decision','결제 서비스 DB로 PostgreSQL'),'type':'Decision'}},'evidence':{'mentions':mentions,'evidence_hash':m.sha({'claim_content_hash':h,'mentions':mentions})}}
+  self.assertIsNotNone(m.validated_evidence(raw,claim))
+  # Negative: correctly sealed and grounded, but a non-Hangul predicate after its object is not verb-final Korean.
+  bad=[span('subject','김민수'),{'role':'predicate','start':claim.index('PostgreSQL'),'end':claim.index('PostgreSQL')+10,'text':'PostgreSQL'},span('object','결제 서비스 DB로')]
+  english={**raw,'payload':{**raw['payload'],'object':{'entity_id':m.grounded_entity_id('Decision','결제 서비스 DB로'),'type':'Decision'}},'evidence':{'mentions':bad,'evidence_hash':m.sha({'claim_content_hash':h,'mentions':bad})}}
+  self.assertIsNone(m.validated_evidence(english,claim))
+  swapped=[bad[0],span('predicate','선택했다'),bad[2]]
+  self.assertIsNotNone(m.validated_evidence({**english,'evidence':{'mentions':swapped,'evidence_hash':m.sha({'claim_content_hash':h,'mentions':swapped})}},claim))
+ def test_korean_decision_stems(self):
+  m=load_module()
+  for cue in ('2주 연기했다','보류했다','도입했다','변경했다','확정했다','선택했다','결정했다','채택했다'):self.assertTrue(m.DECISION.search(cue),cue)
+  for cue in ('참여한다','발생했다'):self.assertIsNone(m.DECISION.search(cue),cue)
+ def test_build_proposals_ids_match_harness_rule(self):
+  script=P.parents[1]/'skills/memory-graph/scripts/build_proposals.py'
+  if not script.exists():self.skipTest('skill package not installed next to the harness')
+  spec=importlib.util.spec_from_file_location('build_proposals_parity',script);b=importlib.util.module_from_spec(spec);spec.loader.exec_module(b);m=load_module()
+  for typ,text in [('Person','김민수'),('Person','Daniel'),('Effect','결제 API 지연'),('Effect','결제 API 장애'),('Project','Checkout  Redesign'),('Decision','푸시 알림 공급자로 FCM'),('Cause','Ｆｕｌｌ　ｗｉｄｔｈ 장애'),('Event','2026-11-20 주간 회의'),('Decision','x'*300)]:
+   expected=m.grounded_entity_id(typ,text)
+   if expected is None:
+    with self.assertRaises(SystemExit):b.entity_id(typ,text)
+   else:self.assertEqual(b.entity_id(typ,text),expected,(typ,text))
  def test_snapshot_rejects_approved_assertion_when_endpoint_entity_is_not_approved(self):
   m=load_module(); now=__import__('datetime').datetime.now(__import__('datetime').timezone.utc); source={}
   entity=lambda pid,eid,typ,state:{'proposal_id':pid,'kind':'entity','claim_id':'c','source':source,'payload':{'entity_id':eid,'type':typ,'temporal':None},'basis':'grounded','evidence':{},'lifecycle':state,'review':{}}

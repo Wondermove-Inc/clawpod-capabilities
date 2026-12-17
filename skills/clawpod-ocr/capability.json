@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.3.8",
+  "version": "0.4.0",
   "description": "Extract Korean and English text locally and create enterprise comparison DOCX reports with guarded optional review.",
   "descriptionI18n": {
     "ko": "스캔한 PDF, 사진, 스크린샷에서 한국어·영어 텍스트를 추출하거나 OCR 결과를 텍스트, 검색 가능한 PDF, 비교 DOCX로 내보낼 때 사용합니다. 이미 텍스트가 들어 있는 PDF는 pdf를 사용합니다."
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "clawpod-ocr",
-    "version": "0.3.8"
+    "version": "0.4.0"
   },
   "descriptionSource": "skill-frontmatter"
 }

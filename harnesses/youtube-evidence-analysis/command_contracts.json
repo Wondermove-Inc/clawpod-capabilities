@@ -456,7 +456,8 @@
         "inputRoot"
       ],
       "relativeChildArgs": [
-        "input"
+        "input",
+        "transcript"
       ],
       "inputSchema": {
         "type": "object",
@@ -469,6 +470,9 @@
             "type": "string"
           },
           "input": {
+            "type": "string"
+          },
+          "transcript": {
             "type": "string"
           }
         },

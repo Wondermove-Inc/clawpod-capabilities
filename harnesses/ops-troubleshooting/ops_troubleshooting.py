@@ -37,7 +37,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.4"
+VERSION = "0.1.5"
 SCHEMA_VERSION = 1
 EXIT = {
     "ok": 0,
@@ -415,6 +415,8 @@ def cmd_host_services(ctx: Context) -> dict[str, Any]:
             pass
         return {"unit": detail, "findings": findings}
     out = ctx.run([systemctl, "list-units", "--type=service", "--state=failed", "--no-pager", "--plain", "--no-legend"], ok_codes=(0, 1))
+    if "not been booted with systemd" in out["stderr"] or "Failed to connect to bus" in out["stderr"]:
+        raise Fail("SYSTEMD_UNAVAILABLE", "systemd is not running here (container or non-systemd init); service state was not checked", "unavailable")
     failed = []
     for line in out["stdout"].splitlines():
         parts = line.split(None, 4)
@@ -424,8 +426,12 @@ def cmd_host_services(ctx: Context) -> dict[str, Any]:
     return {"failedUnits": failed, "findings": findings}
 
 
+AUTH_NOISE = {"sshd", "sudo", "su"}
+
+
 def journal_lines(ctx: Context, since_seconds: int, tail: int, unit: str | None = None, priority: str | None = None, identifiers: tuple[str, ...] = (), grep: str | None = None) -> list[str]:
-    argv = [ctx.tool("journalctl"), "--no-pager", "-o", "short-iso", "-q", "--since", f"-{since_seconds}s", "-n", str(tail)]
+    # No -q: it would hide "No journal files were found." and make an absent journal look clean.
+    argv = [ctx.tool("journalctl"), "--no-pager", "-o", "short-iso", "--since", f"-{since_seconds}s", "-n", str(tail)]
     if unit:
         argv += ["-u", unit]
     if priority is not None:
@@ -435,7 +441,13 @@ def journal_lines(ctx: Context, since_seconds: int, tail: int, unit: str | None 
     if grep:
         argv += ["-g", grep]
     out = ctx.run(argv, ok_codes=(0, 1))
-    return out["stdout"].splitlines()
+    if "No journal files were found" in out["stderr"]:
+        raise Fail("JOURNAL_UNAVAILABLE", "no systemd journal is readable here (container or non-systemd init); journal lines were not checked", "unavailable")
+    if "No journal files were opened" in out["stderr"]:
+        raise Fail("JOURNAL_UNAVAILABLE", "the journal exists but this user cannot read it; run as root or a member of adm/systemd-journal", "unavailable")
+    if "not seeing messages from other users" in out["stderr"]:
+        ctx.notes.append("journal: partial view; run as root or a member of adm/systemd-journal to see system messages")
+    return [line for line in out["stdout"].splitlines() if not line.startswith("-- ")]
 
 
 def cmd_host_journal(ctx: Context) -> dict[str, Any]:
@@ -456,7 +468,13 @@ def cmd_host_journal(ctx: Context) -> dict[str, Any]:
             ident = parts[2].split("[")[0].rstrip(":")
             counts[ident] = counts.get(ident, 0) + 1
     top = sorted(counts.items(), key=lambda item: -item[1])[:10]
-    return {"sinceSeconds": since, "tail": tail, "unit": unit, "priority": priority, "lineCount": len(lines), "lines": lines, "topIdentifiers": [{"identifier": k, "count": v} for k, v in top]}
+    findings = []
+    # sshd/sudo/su log routine auth failures at err level ("no more sessions", "a password is required"); they are noise for host health.
+    counted = {k: v for k, v in counts.items() if k not in AUTH_NOISE}
+    if counted and priority in {"emerg", "alert", "crit", "err", "0", "1", "2", "3"}:
+        ranked = sorted(counted.items(), key=lambda item: -item[1])
+        findings.append({"severity": "warning", "code": "JOURNAL_ERRORS", "message": f"{sum(counted.values())} error-level journal lines in the window (sshd/sudo/su excluded); top: {', '.join(f'{k} ({v})' for k, v in ranked[:3])}"})
+    return {"sinceSeconds": since, "tail": tail, "unit": unit, "priority": priority, "lineCount": len(lines), "lines": lines, "topIdentifiers": [{"identifier": k, "count": v} for k, v in top], "findings": findings}
 
 
 # ---------------------------------------------------------------------------
@@ -1024,7 +1042,7 @@ def cmd_triage_host(ctx: Context) -> dict[str, Any]:
         "ports": collect(ctx, "ports", cmd_net_ports),
     }
     findings = [f for section in sections.values() if section.get("ok") for f in section["data"].get("findings", [])]
-    return {"sections": sections, "findings": findings, "summary": summarize_findings(findings)}
+    return {"sections": sections, "findings": findings, "summary": summarize_findings(findings, sections)}
 
 
 def cmd_triage_k8s(ctx: Context) -> dict[str, Any]:
@@ -1039,14 +1057,17 @@ def cmd_triage_k8s(ctx: Context) -> dict[str, Any]:
         "warningEvents": collect(ctx, "events", cmd_k8s_events),
     }
     findings = [f for section in sections.values() if section.get("ok") for f in section["data"].get("findings", [])]
-    return {"sections": sections, "findings": findings, "summary": summarize_findings(findings)}
+    return {"sections": sections, "findings": findings, "summary": summarize_findings(findings, sections)}
 
 
-def summarize_findings(findings: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize_findings(findings: list[dict[str, Any]], sections: dict[str, Any]) -> dict[str, Any]:
     counts = {"critical": 0, "warning": 0}
     for finding in findings:
         counts[finding.get("severity", "warning")] = counts.get(finding.get("severity", "warning"), 0) + 1
-    return {"critical": counts["critical"], "warning": counts["warning"], "healthy": not findings}
+    # A section that could not run is unknown, never healthy: no findings + unchecked sections = degraded, healthy null.
+    unchecked = [name for name, section in sections.items() if not section.get("ok")]
+    status = "unhealthy" if findings else "degraded" if unchecked else "healthy"
+    return {"critical": counts["critical"], "warning": counts["warning"], "healthy": False if findings else None if unchecked else True, "status": status, "unchecked": unchecked}
 
 
 # ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Apply source hierarchy, cross-checking, contradiction handling, confidence, and no-fabrication rules to evidence-backed research.",
   "descriptionI18n": {
     "ko": "사실 주장에 출처, 인용, 교차 검증, 상충 정보 처리가 필요하거나 조사 답변을 근거로 뒷받침해야 할 때 사용합니다. YouTube 영상은 youtube-evidence-analysis를 사용합니다."
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "verified-research",
-    "version": "0.1.10"
+    "version": "0.1.11"
   },
   "descriptionSource": "skill-frontmatter"
 }
