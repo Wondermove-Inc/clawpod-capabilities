@@ -113,10 +113,8 @@ def capture(deck: Path, chrome: str) -> dict:
     with tempfile.NamedTemporaryFile("w", suffix=".html", dir=deck.parent, delete=False, encoding="utf-8") as f:
         f.write(src)   # same folder so relative assets and fonts resolve
     try:
-        argv = [chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080",
+        argv = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080",
                 "--virtual-time-budget=10000", "--run-all-compositor-stages-before-draw", "--dump-dom", Path(f.name).as_uri()]
-        if os.geteuid() == 0:
-            argv.insert(1, "--no-sandbox")
         dom = subprocess.run(argv, capture_output=True, text=True, timeout=120, errors="replace").stdout
     finally:
         os.unlink(f.name)

@@ -77,8 +77,7 @@ if [[ "$RASTER" == false ]]; then
         err "Chromium not found. Install it, or run with --raster (downloads a Playwright Chromium)."
         exit 1
     fi
-    SANDBOX=()
-    [[ $(id -u) -eq 0 ]] && SANDBOX=(--no-sandbox)   # Chromium refuses to run as root without it
+    SANDBOX=(--no-sandbox)   # root refuses to start without it; hosts that block user namespaces (e.g. Ubuntu 24.04 CI) print nothing
     rm -f "$OUTPUT_PDF"
     "$CHROME" --headless=new "${SANDBOX[@]}" --disable-gpu --hide-scrollbars --no-pdf-header-footer \
         --run-all-compositor-stages-before-draw --virtual-time-budget=10000 \
