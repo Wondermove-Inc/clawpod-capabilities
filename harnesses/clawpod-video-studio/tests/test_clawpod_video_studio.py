@@ -7,8 +7,8 @@ spec=importlib.util.spec_from_file_location('om',CLI); om=importlib.util.module_
 
 def resolved_runtime():
  return om.runtime({},required=False)
-NEEDS_RUNTIME=unittest.skipUnless(resolved_runtime(),'pinned OpenMontage runtime is not installed on this host')
-NEEDS_RUNTIME_VENV=unittest.skipUnless(resolved_runtime() and (resolved_runtime()/'.clawpod-venv'/'bin'/'python').exists(),'pinned OpenMontage runtime venv is not installed on this host')
+NEEDS_RUNTIME=unittest.skipUnless(resolved_runtime(),'OpenMontage runtime is not installed on this host')
+NEEDS_RUNTIME_VENV=unittest.skipUnless(resolved_runtime() and (resolved_runtime()/'.clawpod-venv'/'bin'/'python').exists(),'OpenMontage runtime venv is not installed on this host')
 
 class HarnessTests(unittest.TestCase):
  def setUp(self):
@@ -21,7 +21,7 @@ class HarnessTests(unittest.TestCase):
   p=subprocess.run(argv,text=True,capture_output=True); self.assertTrue(p.stdout,p.stderr); return p,json.loads(p.stdout)
  def create(self,pid='demo',pipeline='animated-explainer'):
   p,o=self.invoke('project.create',{'projectId':pid,'pipelineId':pipeline,'idempotencyKey':'k'})
-  if (o.get('error') or {}).get('code')=='RUNTIME_NOT_FOUND':self.skipTest('pinned OpenMontage runtime is not installed on this host')
+  if (o.get('error') or {}).get('code')=='RUNTIME_NOT_FOUND':self.skipTest('OpenMontage runtime is not installed on this host')
   self.assertEqual(p.returncode,0); return o
  def wait_job(self,jid,states=('succeeded','failed','cancelled'),timeout=8):
   deadline=time.time()+timeout; last=None
@@ -36,14 +36,14 @@ class HarnessTests(unittest.TestCase):
   p,o=self.invoke('system.version'); self.assertEqual(p.returncode,0); self.assertEqual(o['schemaVersion'],'1.0'); self.assertTrue(o['ok']); self.assertIsNone(o['error'])
  @NEEDS_RUNTIME
  def test_all_pipelines_and_documentary_patch(self):
-  p,o=self.invoke('pipeline.list'); self.assertEqual(len(o['data']['items']),13)
+  p,o=self.invoke('pipeline.list'); self.assertGreaterEqual(len(o['data']['items']),13)
   for item in o['data']['items']:
    self.assertGreater(item['stageCount'],0); self.assertTrue(item['manifestDigest'].startswith('sha256:'))
    for stage in item['stages']:
     self.assertIsInstance(stage['tools'],list); self.assertIsInstance(stage['checkpointRequired'],bool); self.assertIsInstance(stage['produces'],list)
   documentary=next(item for item in o['data']['items'] if item['id']=='documentary-montage'); self.assertTrue(documentary['contractValid'])
   p,o=self.invoke('pipeline.inspect',{'pipelineId':'documentary-montage'}); self.assertEqual(p.returncode,0); self.assertTrue(o['data']['contractValid'])
-  p,o=self.invoke('system.validate'); self.assertEqual(p.returncode,0); self.assertTrue(o['data']['valid']); self.assertIn('openmontage-documentary-category',o['data']['localPatches'])
+  p,o=self.invoke('system.validate'); self.assertEqual(p.returncode,0); self.assertTrue(o['data']['valid']); patch=next(z for z in o['data']['installed']['patches'] if z['id']=='openmontage-documentary-category'); self.assertIn(patch['status'],('applied','already-upstream'))
  def test_pointer_only_onboarding_and_no_env(self):
   bad={'provider':'openai','bindings':{'OPENAI_API_KEY':'sk-real-looking-secret-123456789'}}
   p,o=self.invoke('connection.configure',bad); self.assertNotEqual(p.returncode,0); self.assertEqual(o['error']['code'],'INVALID_ARGUMENT'); self.assertNotIn('sk-real',p.stdout); self.assertFalse((self.root/'.env').exists())
@@ -177,44 +177,66 @@ if __name__=='__main__': unittest.main()
 
 
 class ProvisionTests(unittest.TestCase):
- """Offline coverage of install.provision with a local fixture upstream; the real fetch is exercised on agent images."""
+ """Offline coverage of install.provision against a local fixture upstream; the real fetch is exercised on agent images."""
  def setUp(self):
   self.t=tempfile.TemporaryDirectory(); base=Path(self.t.name); self.state=base/'state'; self.state.mkdir()
   up=base/'upstream'; (up/'pipeline_defs').mkdir(parents=True); (up/'tools').mkdir(); (up/'remotion-composer').mkdir()
-  (up/'pipeline_defs'/'demo.yaml').write_text('name: demo\nstages: []\n'); (up/'tools'/'README').write_text('tools\n')
+  (up/'pipeline_defs'/'demo.yaml').write_text('name: demo\nstages: []\n'); (up/'tools'/'README').write_text('tools\n'); (up/'LICENSE').write_text('GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3\n')
   (up/'remotion-composer'/'package-lock.json').write_text('{"lockfileVersion":3}\n'); (up/'target.txt').write_text('before\n')
-  git=lambda *a:subprocess.run(['git','-C',str(up),*a],check=True,capture_output=True,text=True).stdout.strip()
-  git('init','-q'); git('config','user.email','t@example.invalid'); git('config','user.name','t'); git('add','-A'); git('commit','-qm','fixture')
-  self.commit=git('rev-parse','HEAD'); self.tree=git('rev-parse','HEAD^{tree}'); self.upstream=up
-  self.patch=base/'fix.patch'; self.patch.write_text('--- a/target.txt\n+++ b/target.txt\n@@ -1 +1 @@\n-before\n+after\n')
-  after='sha256:'+hashlib.sha256(b'after\n').hexdigest()
-  self.saved={k:getattr(om,k) for k in ('UPSTREAM_COMMIT','UPSTREAM_LOCK','DEPENDENCY_LOCK','PACKAGE_ROOT','provision_python','provision_node','locked_python_pins','installed_python_distributions')}
-  pkg=base/'pkg'; (pkg/'patches').mkdir(parents=True); shutil.copy(self.patch,pkg/'patches'/'fix.patch'); shutil.copy(ROOT/'requirements.lock',pkg/'requirements.lock')
-  om.PACKAGE_ROOT=pkg; om.UPSTREAM_COMMIT=self.commit
-  om.UPSTREAM_LOCK={**om.UPSTREAM_LOCK,'commit':self.commit,'treeDigest':'git:'+self.tree,'patches':[{'id':'fix','path':'patches/fix.patch','sha256':'sha256:'+hashlib.sha256(self.patch.read_bytes()).hexdigest()}],'patchedFiles':[{'path':'target.txt','sha256':after}]}
-  om.DEPENDENCY_LOCK={**om.DEPENDENCY_LOCK,'npmLockDigest':'sha256:'+hashlib.sha256((up/'remotion-composer'/'package-lock.json').read_bytes()).hexdigest()}
-  def fake_python(stage):
-   b=stage/'.clawpod-venv'/'bin'; b.mkdir(parents=True); (b/'python').symlink_to(Path(sys.executable).resolve())
+  self.git=lambda *a:subprocess.run(['git','-C',str(up),*a],check=True,capture_output=True,text=True).stdout.strip()
+  self.git('init','-q'); self.git('config','user.email','t@example.invalid'); self.git('config','user.name','t'); self.git('add','-A'); self.git('commit','-qm','old'); self.git('tag','v1')
+  self.old=self.git('rev-parse','HEAD'); (up/'tools'/'new_tool.py').write_text('# newer upstream\n'); self.git('add','-A'); self.git('commit','-qm','new')
+  self.head=self.git('rev-parse','HEAD'); self.upstream=up
+  self.saved={k:getattr(om,k) for k in ('FALLBACK_COMMIT','PATCHES','PACKAGE_ROOT','provision_python','provision_node','installed_python_distributions')}
+  pkg=base/'pkg'; (pkg/'patches').mkdir(parents=True); (pkg/'patches'/'fix.patch').write_text('--- a/target.txt\n+++ b/target.txt\n@@ -1 +1 @@\n-before\n+after\n'); shutil.copy(ROOT/'requirements.lock',pkg/'requirements.lock')
+  om.PACKAGE_ROOT=pkg; om.FALLBACK_COMMIT=self.old; om.PATCHES=[{'id':'fix','path':'patches/fix.patch'}]; self.requirements=[]
+  def fake_python(stage,requirements):
+   self.requirements.append(Path(requirements)); b=stage/'.clawpod-venv'/'bin'; b.mkdir(parents=True); (b/'python').symlink_to(Path(sys.executable).resolve())
   om.provision_python=fake_python; om.provision_node=lambda stage:(stage/'remotion-composer'/'node_modules').mkdir()
-  om.locked_python_pins=lambda:{'demo':'1.0'}; om.installed_python_distributions=lambda py:{'demo':'1.0'}
+  om.installed_python_distributions=lambda py:{'demo':'1.0'}
  def tearDown(self):
   for k,v in self.saved.items(): setattr(om,k,v)
   self.t.cleanup()
- def test_provision_fetches_patches_validates_and_activates_with_backup(self):
-  status=self.state/'provision.json'
-  active=om.provision_runtime(self.state,str(self.upstream),status)
-  self.assertTrue(active['valid'],active); runtime=self.state/'runtime'
-  self.assertEqual((runtime/'target.txt').read_text(),'after\n'); self.assertTrue((runtime/'remotion-composer'/'node_modules').is_dir())
-  self.assertEqual(json.loads(status.read_text())['step'],'activate')
-  om.provision_runtime(self.state,str(self.upstream),status)
-  self.assertTrue((self.state/'runtime.backup').is_dir()); self.assertFalse(list(self.state.glob('runtime.provision-*')))
- def test_provision_rejects_wrong_tree_and_activates_nothing(self):
-  om.UPSTREAM_LOCK={**om.UPSTREAM_LOCK,'treeDigest':'git:'+'0'*40}
-  with self.assertRaises(om.E) as caught: om.provision_runtime(self.state,str(self.upstream),self.state/'provision.json')
-  self.assertEqual(caught.exception.code,'DIGEST_MISMATCH'); self.assertFalse((self.state/'runtime').exists()); self.assertFalse(list(self.state.glob('runtime.provision-*')))
+ def provision(self,ref=None): return om.provision_runtime(self.state,str(self.upstream),self.state/'provision.json',ref)
+ def marker(self): return json.loads((self.state/'runtime'/om.MARKER).read_text())
+ def test_default_installs_current_upstream_head_applies_patch_and_keeps_backup(self):
+  active=self.provision(); self.assertTrue(active['valid'],active); runtime=self.state/'runtime'
+  self.assertEqual(active['installed']['commit'],self.head); self.assertEqual(active['installed']['ref'],'HEAD'); self.assertIsNone(active['installed']['fallback'])
+  self.assertEqual(active['installed']['patches'][0]['status'],'applied'); self.assertEqual((runtime/'target.txt').read_text(),'after\n')
+  self.assertTrue(active['installed']['license']['agpl3']); self.assertTrue(active['installed']['license']['sha256'].startswith('sha256:'))
+  self.assertEqual([z.name for z in self.requirements],['requirements.txt'])
+  self.assertEqual(json.loads((self.state/'provision.json').read_text())['step'],'activate')
+  self.provision(); self.assertTrue((self.state/'runtime.backup').is_dir()); self.assertFalse(list(self.state.glob('runtime.provision-*')))
+ def test_optional_ref_is_honoured(self):
+  active=self.provision('v1'); self.assertTrue(active['valid'],active); self.assertEqual(active['installed']['commit'],self.old); self.assertEqual(active['installed']['ref'],'v1')
+ def test_patch_is_skipped_when_upstream_already_has_it_or_changed_the_file(self):
+  (self.upstream/'target.txt').write_text('after\n'); self.git('commit','-qam','upstreamed')
+  active=self.provision(); self.assertTrue(active['valid'],active); self.assertEqual(active['installed']['patches'][0]['status'],'already-upstream')
+  (self.upstream/'target.txt').write_text('rewritten\n'); self.git('commit','-qam','rewritten')
+  active=self.provision(); self.assertTrue(active['valid'],active); self.assertEqual(active['installed']['patches'][0]['status'],'not-applicable'); self.assertEqual((self.state/'runtime'/'target.txt').read_text(),'rewritten\n')
+ def test_dependency_failure_on_current_upstream_falls_back_to_last_known_good(self):
+  real=om.provision_python
+  def fail_current(stage,requirements):
+   if Path(requirements).name=='requirements.txt': raise om.E('PROVISION_FAILED','python dependencies failed',details={'step':'python dependencies','stderr':'no matching distribution'})
+   real(stage,requirements)
+  om.provision_python=fail_current
+  active=self.provision(); self.assertTrue(active['valid'],active); installed=active['installed']
+  self.assertEqual(installed['commit'],self.old); self.assertEqual(installed['ref'],self.old)
+  self.assertEqual(installed['fallback']['failedCommit'],self.head); self.assertEqual(installed['fallback']['failedStep'],'python'); self.assertEqual(installed['fallback']['error']['stderr'],'no matching distribution')
+  self.assertEqual(self.requirements,[om.PACKAGE_ROOT/'requirements.lock'])
+ def test_explicit_ref_or_fetch_failure_does_not_fall_back_and_activates_nothing(self):
+  with self.assertRaises(om.E) as caught: self.provision('no-such-branch')
+  self.assertEqual(caught.exception.code,'PROVISION_FAILED'); self.assertEqual(caught.exception.details['step'],'git fetch')
+  self.assertFalse((self.state/'runtime').exists()); self.assertFalse(list(self.state.glob('runtime.provision-*'))); self.assertEqual(self.requirements,[])
+ def test_validate_compares_with_install_record_and_flags_tampering(self):
+  self.provision(); rt={'runtimePath':str(self.state/'runtime')}
+  v=om.validate_runtime(rt); self.assertTrue(v['valid'],v); self.assertEqual(v['checks']['commit']['expected'],self.head)
+  (self.state/'runtime'/'target.txt').write_text('tampered\n')
+  v=om.validate_runtime(rt); self.assertFalse(v['valid']); self.assertFalse(v['checks']['sourceDigest']['ok'])
+  (self.state/'runtime'/'target.txt').write_text('after\n'); (self.state/'runtime'/'tools'/'README').write_text('changed\n')
+  v=om.validate_runtime(rt); self.assertFalse(v['valid']); self.assertFalse(v['checks']['workingTree']['ok'])
  def test_python_environment_check_names_missing_and_unexpected(self):
-  status=self.state/'provision.json'; om.provision_runtime(self.state,str(self.upstream),status)
-  om.installed_python_distributions=lambda py:{'demo':'2.0','extra':'1'}
+  self.provision(); om.installed_python_distributions=lambda py:{'demo':'2.0','extra':'1'}
   v=om.validate_runtime({'runtimePath':str(self.state/'runtime')}); check=v['checks']['pythonEnvironment']
   self.assertFalse(v['valid']); self.assertEqual(check['missing'],['demo==1.0']); self.assertEqual(check['unexpected'],['demo==2.0','extra==1'])
 
@@ -270,7 +292,17 @@ class ProvisionStatusOwnershipTests(unittest.TestCase):
    class Popen:
     def __init__(self,*a,**k): spawned.append(a); self.pid=os.getpid()
    with mock.patch.object(om.subprocess,'Popen',Popen): st,_=om.handler('install.provision',self.args(r),{})
-   self.assertEqual(len(spawned),1); self.assertEqual(st['state'],'running')
+   self.assertEqual(len(spawned),1); self.assertEqual(st['state'],'running'); self.assertEqual(st['ref'],'HEAD')
+ def test_optional_ref_reaches_the_worker_and_must_be_a_ref_name(self):
+  with tempfile.TemporaryDirectory() as d:
+   r=Path(d)/'state'; r.mkdir(); spawned=[]
+   class Popen:
+    def __init__(self,argv,**k): spawned.append(argv); self.pid=os.getpid()
+   with mock.patch.object(om.subprocess,'Popen',side_effect=AssertionError('must not spawn')):
+    with self.assertRaises(om.E) as e: om.handler('install.provision',self.args(r),{'ref':'--upload-pack=x'})
+   self.assertEqual(e.exception.code,'INVALID_ARGUMENT')
+   with mock.patch.object(om.subprocess,'Popen',Popen): st,_=om.handler('install.provision',self.args(r),{'ref':'v1.2'})
+   self.assertEqual(st['ref'],'v1.2'); self.assertEqual(json.loads(spawned[0][spawned[0].index('--input-json')+1])['ref'],'v1.2')
  def test_a_just_started_record_without_pid_blocks_a_second_start(self):
   with tempfile.TemporaryDirectory() as d:
    r=Path(d)/'state'; r.mkdir(); (r/'provision.json').write_text(json.dumps({"state":"running","pid":None,"startedAt":om.now()}))
@@ -292,15 +324,16 @@ class ProvisionWorkerIdentityTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    r=Path(d)/'state'; r.mkdir(); (r/'provision.json').write_text(json.dumps({"state":"running","pid":None}))
    seen={}
-   def fake_provision(root,source,statusp):
+   def fake_provision(root,source,statusp,ref=None):
     seen.update(json.loads(statusp.read_text())); raise om.E("PREREQUISITE_MISSING","git is required")
    with mock.patch.object(om,'provision_runtime',fake_provision):
     self.assertEqual(om.provision_worker(r,'https://example.invalid/repo'),1)
    self.assertEqual(seen['pid'],os.getpid()); self.assertEqual(seen['state'],'running')
    final=json.loads((r/'provision.json').read_text()); self.assertEqual(final['state'],'failed'); self.assertEqual(final['error']['code'],'PREREQUISITE_MISSING')
 
-class LockParsingTests(unittest.TestCase):
- def test_locked_pins_exclude_installer_tooling_and_digest_is_deterministic(self):
-  pins=om.locked_python_pins(); self.assertGreater(len(pins),10); self.assertFalse(om.INSTALLER_DISTRIBUTIONS & set(pins))
-  self.assertEqual(om.environment_digest(pins),om.environment_digest(dict(reversed(list(pins.items())))))
+class EnvironmentRecordTests(unittest.TestCase):
+ def test_environment_digest_is_deterministic_and_excludes_installer_tooling(self):
+  pins={'a':'1','b':'2'}; self.assertEqual(om.environment_digest(pins),om.environment_digest(dict(reversed(list(pins.items())))))
   self.assertNotIn('pip',om.installed_python_distributions(Path(sys.executable)) or {})
+ def test_fallback_lock_is_packaged_with_hashes(self):
+  self.assertIn('--hash=sha256:',(ROOT/om.FALLBACK_REQUIREMENTS).read_text())

@@ -357,7 +357,7 @@
     {
       "id": "clawpod-video-studio",
       "type": "skill",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Use when the user wants a video planned, produced, edited, localized, or quality-checked, such as promos, explainers, social clips, or narrated and captioned videos. For a single still image use clawpod-image-studio.",
       "path": "skills/clawpod-video-studio",
       "compatibility": {
@@ -370,7 +370,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "13e8922fcba97a7e6fef6822cff57ddbdae242875ce41941d1fe1cf0c0b5281e"
+          "sha256": "0dad8cdcce11a82d29fe23e61424851e9734c24e19827b6717cd039cf9bf1485"
         },
         {
           "path": "references/errors-and-recovery.md",
@@ -378,7 +378,7 @@
         },
         {
           "path": "references/license-and-updates.md",
-          "sha256": "49c45126f96232794b9f3ed0ed0dbdcd7713edce8b5138196cfd040955b2d873"
+          "sha256": "1373799c85effbd25b7aaa4158174fd2e1146cbf430e9b196680160d07c42fa9"
         },
         {
           "path": "references/onboarding.md",
@@ -386,7 +386,7 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "df65c513fb3e989432fcd447b3150232e4e4ff4e56a3f5b7bc97bfd3b3be666c"
+          "sha256": "1e3ec81850f41ba22bc73d5f93d20857e8338ed1aecc91c2f059033e4112541c"
         },
         {
           "path": "references/pacing-and-motion.md",
@@ -394,7 +394,7 @@
         },
         {
           "path": "references/pipelines.md",
-          "sha256": "fc5698812f845fd4578669067969f1b0359fc9f488a911c60316eb5642e07347"
+          "sha256": "c89b43f365509bf625ae5434ca99aba1a2d796e6421f1a33029c95a45123b873"
         },
         {
           "path": "references/safety-and-cost.md",
@@ -411,7 +411,7 @@
       },
       "linkedHarness": {
         "id": "clawpod-video-studio",
-        "version": "0.2.8"
+        "version": "0.3.0"
       }
     },
     {
@@ -3453,7 +3453,7 @@
     {
       "id": "clawpod-video-studio",
       "type": "harness",
-      "version": "0.2.8",
+      "version": "0.3.0",
       "description": "Execute guarded OpenMontage tools, pipelines, detached jobs, provider verification, media QA, and transactional runtime lifecycle operations.",
       "path": "harnesses/clawpod-video-studio",
       "compatibility": {
@@ -3470,23 +3470,19 @@
         },
         {
           "path": "LICENSES/THIRD_PARTY-NOTICES.md",
-          "sha256": "e11de5d9a83d2ff86b89999346c5538a8d556ecbe775f28350b42d1d176e9cfa"
+          "sha256": "3ad76d7dc3e4e0e2535e37efd8f14547442b98d8afdc59b598168dcb96afd62d"
         },
         {
           "path": "clawpod_video_studio.py",
-          "sha256": "58f333f4ffbc9f5d4578e0cdbbb2a8faf41fe26f579ebcbc5f8454b29e42a472"
+          "sha256": "ca4781672cf1549c0dced07d3f227cf2c7189e8221c1f9faf9aa4d4f3f31be74"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "17efe02625352f1f769ea347824ebbc465ae85f1ecec5f8d8bcddda0a93c30ac"
-        },
-        {
-          "path": "dependencies.lock.json",
-          "sha256": "110974af463a46e5f630d8153d027be08f4ce27702b97c00c2a859514111ddc7"
+          "sha256": "014e14a6d267bc9903f9590b16f3f7867ce0bf5c670c000939c695f130be9e9b"
         },
         {
           "path": "harness.json",
-          "sha256": "c8190a95c5b686062e7e4f9d41ad1c6368c3f3c12986896dc376653d1e00917c"
+          "sha256": "bfd043a988ba75c86cec271282cab2708484f630fb5ad1850a82903daa5350d1"
         },
         {
           "path": "patches/openmontage-documentary-category.patch",
@@ -3498,7 +3494,7 @@
         },
         {
           "path": "upstream.lock.json",
-          "sha256": "4298a5eb08c3efcedb440f8c3141a65b6fe98d1a46095b7884bd143c3589a9f2"
+          "sha256": "ee37ea32f88c4df37fe9c6ae6fe6cd385a718671c6e22a0986d68610822a7aaf"
         }
       ],
       "descriptionI18n": {

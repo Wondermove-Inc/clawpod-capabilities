@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ClawPod Video Studio runtime adapter for a pinned OpenMontage checkout.
+"""ClawPod Video Studio runtime adapter for an OpenMontage checkout (current upstream by default).
 Secrets are accepted only from the process environment or mode-0600 files and
 are never persisted, echoed, or placed on child argv.
 """
@@ -11,15 +11,17 @@ try:
 except ModuleNotFoundError:
  yaml = None
 
-VERSION="0.2.8"; UPSTREAM_COMMIT="c36e41223e819441748817105635ac4036d41b10"
-UPSTREAM_LOCK={"url":"https://github.com/calesthio/OpenMontage","commit":UPSTREAM_COMMIT,"packageVersion":VERSION,"license":"AGPL-3.0-only","licenseSha256":"0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0","treeDigest":"git:fd61711510ef01c3b896bae808ee4ca7c96a391f","patches":[{"id":"openmontage-documentary-category","path":"patches/openmontage-documentary-category.patch","sha256":"sha256:f6271266cd5d6abd7045b952aac7776416427b92acf1d1de53ba626e20a1a078"}],"patchedFiles":[{"path":"schemas/pipelines/pipeline_manifest.schema.json","sha256":"sha256:8491027015f0ec1b49da834bd341a00380f9cb34be57afb38c086e577ab95bad"}]}
-DEPENDENCY_LOCK={"pythonLockPath":"requirements.lock","pythonLockDigest":"sha256:e55a16a8933693b05783d46d11e5e7f505e9da3003ee4f63351367d9cc48f1a5","npmLockDigest":"sha256:2e449fb813fb655a9115fa14344e1bc1db28d1150af9af0733b127250e5e7eed","npmLockPath":"remotion-composer/package-lock.json"}
+VERSION="0.3.0"
+UPSTREAM={"url":"https://github.com/calesthio/OpenMontage","defaultRef":"HEAD","license":"AGPL-3.0-only"}
+# Last known-good revision and its packaged lock: used only as an automatic fallback when the current upstream fails to install.
+FALLBACK_COMMIT="c36e41223e819441748817105635ac4036d41b10"; FALLBACK_REQUIREMENTS="requirements.lock"
+PATCHES=[{"id":"openmontage-documentary-category","path":"patches/openmontage-documentary-category.patch"}]
+NPM_DIR="remotion-composer"; MARKER=".clawpod-runtime-lock.json"; REF_RE=re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")
 MAX_JSON=1_000_000; MAX_LOG=250_000
 PACKAGE_ROOT=Path(__file__).resolve().parent
-# Installer tooling varies with the host Python and is not part of the pinned lock.
+# Installer tooling varies with the host Python and is not part of the recorded environment.
 INSTALLER_DISTRIBUTIONS={"pip","setuptools","wheel"}
 PROVISION_TIMEOUT=1800
-PIPELINES=[("animated-explainer","production","education"),("animation","production","animation"),("avatar-spokesperson","production","avatar"),("character-animation","beta","animation"),("cinematic","production","cinematic"),("clip-factory","beta","repurpose"),("documentary-montage","beta","documentary"),("framework-smoke","beta/test","test"),("hybrid","production","hybrid"),("localization-dub","beta","localization"),("podcast-repurpose","beta","repurpose"),("screen-demo","production","screen"),("talking-head","beta","talking-head")]
 PROVIDERS={
  "keyless":{"fields":[],"unlocks":["ffmpeg","ffprobe","piper","local-analysis"]},
  "fal":{"fields":["FAL_KEY"]},"atlas":{"fields":["ATLASCLOUD_API_KEY"]},"openai":{"fields":["OPENAI_API_KEY"]},
@@ -63,7 +65,7 @@ def redact(v):
  if isinstance(v,str): return re.sub(r"(?i)(bearer\s+|(?:sk|key|token)[-_])[A-Za-z0-9._-]{8,}",r"\1[REDACTED]",v)
  return v
 def envelope(cmd,ok=True,data=None,warnings=None,error=None,artifacts=None): return {"schemaVersion":"1.0","ok":ok,"command":cmd,"requestId":str(uuid.uuid4()),"timestamp":now(),"data":redact(data or {}),"warnings":warnings or [],"artifacts":artifacts or [],"page":None,"error":error}
-def remediation(c): return {"AUTH_REQUIRED":"Inject required secrets through protected environment/file secret injection.","DIGEST_MISMATCH":"Restore the exact pinned checkout and documented patch.","PATH_VIOLATION":"Use a bounded relative path.","CONFIRMATION_REQUIRED":"Pass the documented confirm token and owner nonce.","INTENT_CHANGED":"Prepare again and start with the returned unchanged digest.","TIMEOUT":"Inspect partial state and explicitly resume if safe."}.get(c,"Correct the structured error and retry only when safe.")
+def remediation(c): return {"AUTH_REQUIRED":"Inject required secrets through protected environment/file secret injection.","DIGEST_MISMATCH":"Re-run install.provision to reinstall the runtime, or install.rollback to the last known-good one.","PATH_VIOLATION":"Use a bounded relative path.","CONFIRMATION_REQUIRED":"Pass the documented confirm token and owner nonce.","INTENT_CHANGED":"Prepare again and start with the returned unchanged digest.","TIMEOUT":"Inspect partial state and explicitly resume if safe."}.get(c,"Correct the structured error and retry only when safe.")
 def fail(cmd,e):
  print(stable(envelope(cmd,False,error={"code":e.code,"message":e.msg,"category":e.category,"retryable":e.retryable,"partial":e.code=="PARTIAL_FAILURE","details":redact(e.details),"remediation":remediation(e.code)}))); return e.exit_code
 
@@ -132,13 +134,13 @@ def owned_process_alive(pid,start_identity):
 
 def runtime_candidates(x=None):
  vals=[]
- for p in ((x or {}).get("runtimePath"),os.getenv("OPENMONTAGE_RUNTIME"),"/workspace/vendor/openmontage/"+UPSTREAM_COMMIT):
+ for p in ((x or {}).get("runtimePath"),os.getenv("OPENMONTAGE_RUNTIME"),"/workspace/vendor/openmontage"):
   if p and p not in vals: vals.append(p)
  return [Path(p).expanduser().resolve() for p in vals]
 def runtime(x=None,required=True):
  for p in runtime_candidates(x):
   if (p/"pipeline_defs").is_dir() and (p/"tools").is_dir(): return p
- if required: raise E("RUNTIME_NOT_FOUND","pinned OpenMontage runtime not found",category="prerequisite",exit_code=8,details={"searched":[str(p) for p in runtime_candidates(x)]})
+ if required: raise E("RUNTIME_NOT_FOUND","OpenMontage runtime not found; run install.provision",category="prerequisite",exit_code=8,details={"searched":[str(p) for p in runtime_candidates(x)]})
  return None
 def file_sha(p): return "sha256:"+hashlib.sha256(p.read_bytes()).hexdigest()
 def secure_file_sha(p):
@@ -154,36 +156,36 @@ def secure_file_sha(p):
   return "sha256:"+h.hexdigest()
  finally: os.close(fd)
 def source_digest(rt):
- h=hashlib.sha256(); excluded={".git",".clawpod-venv","node_modules","__pycache__",".pytest_cache",".env",".clawpod-runtime-lock.json"}
+ h=hashlib.sha256(); excluded={".git",".clawpod-venv","node_modules","__pycache__",".pytest_cache",".env",MARKER}
  for p in sorted(rt.rglob("*"),key=lambda z:str(z.relative_to(rt))):
   rel=p.relative_to(rt)
   if any(part in excluded for part in rel.parts) or not p.is_file() or p.is_symlink(): continue
   h.update(str(rel).encode()+b"\0"); h.update(hashlib.sha256(p.read_bytes()).digest())
  return "sha256:"+h.hexdigest()
 def normalized_distribution(name): return re.sub(r"[-_.]+","-",name).lower()
-def locked_python_pins():
- pins={}
- for line in (PACKAGE_ROOT/DEPENDENCY_LOCK["pythonLockPath"]).read_text().splitlines():
-  m=re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;\\]+)",line.strip())
-  if m: pins[normalized_distribution(m.group(1))]=m.group(2)
- return pins
 def installed_python_distributions(py):
  script='import importlib.metadata as m,json; print(json.dumps(sorted([d.metadata["Name"],d.version] for d in m.distributions())))'
  q=subprocess.run([str(py),"-c",script],text=True,capture_output=True,timeout=20)
  if q.returncode: return None
  return {normalized_distribution(n):v for n,v in json.loads(q.stdout) if normalized_distribution(n) not in INSTALLER_DISTRIBUTIONS}
 def environment_digest(pins): return "sha256:"+hashlib.sha256("\n".join(f"{n}=={v}" for n,v in sorted(pins.items())).encode()).hexdigest()
+def install_record(m): return {k:m.get(k) for k in ("commit","tree","ref","fallback","patches","license","installedAt")} if m else None
+def record_runtime(rt,**info):
+ """Write the install record that validate_runtime compares the runtime against."""
+ py=rt/".clawpod-venv/bin/python"; npmlock=rt/NPM_DIR/"package-lock.json"
+ marker={**info,"sourceDigest":source_digest(rt),"pythonEnvironment":installed_python_distributions(py) if py.exists() else None,"npmLockDigest":file_sha(npmlock) if npmlock.exists() else None,"installedAt":now()}
+ atomic(rt/MARKER,marker); return marker
 def validate_runtime(x=None):
- rt=runtime(x); lock=UPSTREAM_LOCK; deps=DEPENDENCY_LOCK
+ rt=runtime(x)
  def git(*args):
   q=subprocess.run(["git","-C",str(rt),*args],text=True,capture_output=True,timeout=5)
   return q.stdout.strip() if q.returncode==0 else None
- marker=readj(rt/".clawpod-runtime-lock.json",{}) or {}; commit=git("rev-parse","HEAD") or marker.get("commit"); tree=git("rev-parse","HEAD^{tree}") or marker.get("tree"); dirty=[]
+ marker=readj(rt/MARKER,{}) or {}; commit=git("rev-parse","HEAD") or marker.get("commit"); tree=git("rev-parse","HEAD^{tree}") or marker.get("tree"); dirty=[]
  if (rt/".git").exists():
-  status_out=git("status","--porcelain","--untracked-files=all") or ""; allowed_patch={item.get("path") for item in lock.get("patchedFiles",[])}
+  status_out=git("status","--porcelain","--untracked-files=all") or ""; allowed={MARKER,NPM_DIR+"/package-lock.json",*marker.get("patchedFiles",[])}
   for line in status_out.splitlines():
    path=(line[3:] if len(line)>2 and line[2]==" " else line[2:]).strip().strip('"')
-   if path in allowed_patch or path.startswith(".clawpod-venv/") or path.startswith("remotion-composer/node_modules/"): continue
+   if path in allowed or path.startswith(".clawpod-venv/") or path.startswith(NPM_DIR+"/node_modules/"): continue
    dirty.append(line)
  all_links=[p for p in rt.rglob("*") if p.is_symlink()]; unsafe_links=[str(p.relative_to(rt)) for p in all_links if not any(z in p.relative_to(rt).parts for z in (".git",".clawpod-venv","node_modules"))]; escaping_links=[]
  for link in all_links:
@@ -192,30 +194,28 @@ def validate_runtime(x=None):
    rel=str(link.relative_to(rt)); allowed_python=rel in (".clawpod-venv/bin/python",".clawpod-venv/bin/python3",f".clawpod-venv/bin/python{sys.version_info.major}.{sys.version_info.minor}") and target==Path(sys.executable).resolve()
    if target!=rt and rt not in target.parents and not allowed_python: escaping_links.append(rel)
   except Exception: escaping_links.append(str(link.relative_to(rt)))
- checks={"commit":{"expected":UPSTREAM_COMMIT,"actual":commit,"ok":commit==UPSTREAM_COMMIT},"tree":{"expected":lock.get("treeDigest","git:").removeprefix("git:"),"actual":tree,"ok":tree==lock.get("treeDigest","git:").removeprefix("git:")},"plaintextEnv":{"expected":False,"actual":(rt/".env").exists(),"ok":not (rt/".env").exists()},"workingTree":{"expected":[],"actual":dirty,"ok":not dirty},"sourceSymlinks":{"expected":[],"actual":unsafe_links,"ok":not unsafe_links},"escapingDependencySymlinks":{"expected":[],"actual":escaping_links,"ok":not escaping_links}}
- if marker: checks["sourceDigest"]={"expected":marker.get("sourceDigest"),"actual":source_digest(rt),"ok":bool(marker.get("sourceDigest")) and source_digest(rt)==marker.get("sourceDigest")}
- npmlock=rt/deps["npmLockPath"]; py=rt/".clawpod-venv/bin/python"
- pins=locked_python_pins(); installed=installed_python_distributions(py) if py.exists() else None
- env_check={"expected":environment_digest(pins),"actual":environment_digest(installed) if installed is not None else None,"ok":installed==pins}
- if installed is not None and installed!=pins:
-  env_check["missing"]=sorted(f"{n}=={v}" for n,v in pins.items() if installed.get(n)!=v)
-  env_check["unexpected"]=sorted(f"{n}=={v}" for n,v in installed.items() if pins.get(n)!=v)
- checks["pythonEnvironment"]=env_check
- lockfile=PACKAGE_ROOT/deps["pythonLockPath"]
- checks["pythonLock"]={"expected":deps["pythonLockDigest"],"actual":file_sha(lockfile) if lockfile.exists() else None,"ok":lockfile.exists() and file_sha(lockfile)==deps["pythonLockDigest"]}
- checks["npmLock"]={"expected":deps["npmLockDigest"],"actual":file_sha(npmlock) if npmlock.exists() else None,"ok":npmlock.exists() and file_sha(npmlock)==deps["npmLockDigest"]}
+ # Integrity means "still what was installed": compare with this runtime's own install record, never a hard-coded revision.
+ checks={"commit":{"expected":marker.get("commit"),"actual":commit,"ok":bool(commit) and commit==marker.get("commit",commit)},"tree":{"expected":marker.get("tree"),"actual":tree,"ok":bool(tree) and tree==marker.get("tree",tree)},"plaintextEnv":{"expected":False,"actual":(rt/".env").exists(),"ok":not (rt/".env").exists()},"workingTree":{"expected":[],"actual":dirty,"ok":not dirty},"sourceSymlinks":{"expected":[],"actual":unsafe_links,"ok":not unsafe_links},"escapingDependencySymlinks":{"expected":[],"actual":escaping_links,"ok":not escaping_links}}
+ if marker: actual_source=source_digest(rt); checks["sourceDigest"]={"expected":marker.get("sourceDigest"),"actual":actual_source,"ok":bool(marker.get("sourceDigest")) and actual_source==marker.get("sourceDigest")}
+ npmlock=rt/NPM_DIR/"package-lock.json"; py=rt/".clawpod-venv/bin/python"; pins=marker.get("pythonEnvironment")
+ if pins is not None:
+  installed=installed_python_distributions(py) if py.exists() else None
+  env_check={"expected":environment_digest(pins),"actual":environment_digest(installed) if installed is not None else None,"ok":installed==pins}
+  if installed is not None and installed!=pins:
+   env_check["missing"]=sorted(f"{n}=={v}" for n,v in pins.items() if installed.get(n)!=v)
+   env_check["unexpected"]=sorted(f"{n}=={v}" for n,v in installed.items() if pins.get(n)!=v)
+  checks["pythonEnvironment"]=env_check
+ if marker.get("npmLockDigest"): checks["npmLock"]={"expected":marker["npmLockDigest"],"actual":file_sha(npmlock) if npmlock.exists() else None,"ok":npmlock.exists() and file_sha(npmlock)==marker["npmLockDigest"]}
  checks["pythonRuntime"]={"expected":True,"actual":py.exists(),"ok":py.exists()}
- checks["nodeRuntime"]={"expected":True,"actual":(rt/"remotion-composer/node_modules").is_dir(),"ok":(rt/"remotion-composer/node_modules").is_dir()}
- for item in lock.get("patches",[]): checks["patchProvenance:"+item["id"]]={"expected":item["sha256"],"actual":item["sha256"],"ok":True}
- for item in lock.get("patchedFiles",[]):
-  p=rt/item["path"]; checks["file:"+item["path"]]={"expected":item["sha256"],"actual":file_sha(p) if p.exists() else None,"ok":p.exists() and file_sha(p)==item["sha256"]}
+ checks["nodeRuntime"]={"expected":True,"actual":(rt/NPM_DIR/"node_modules").is_dir(),"ok":(rt/NPM_DIR/"node_modules").is_dir()}
  valid=all(c["ok"] for c in checks.values())
- return {"valid":valid,"runtimePath":str(rt),"checks":checks,"pipelineCount":len(list((rt/"pipeline_defs").glob("*.yaml")))}
+ return {"valid":valid,"runtimePath":str(rt),"installed":install_record(marker),"checks":checks,"pipelineCount":len(list((rt/"pipeline_defs").glob("*.yaml")))}
 def require_valid_runtime(x=None):
  v=validate_runtime(x)
- if not v["valid"]: raise E("DIGEST_MISMATCH","pinned runtime validation failed",category="digest",exit_code=9,details=v)
+ if not v["valid"]: raise E("DIGEST_MISMATCH","OpenMontage runtime no longer matches its install record",category="digest",exit_code=9,details=v)
  return Path(v["runtimePath"]),v
 
+def pipeline_ids(rt): return sorted(p.stem for p in (rt/"pipeline_defs").glob("*.yaml"))
 def pipeline_contract(rt,pid):
  f=rt/"pipeline_defs"/(pid+".yaml")
  if not f.exists(): raise E("NOT_FOUND","pipeline manifest not found",exit_code=3)
@@ -233,7 +233,7 @@ def pipeline_contract(rt,pid):
    if isinstance(item,dict):
     subtools=item.get("tools_available",[]) if isinstance(item.get("tools_available",[]),list) else []; tools.extend(subtools); sub.append({"name":item.get("name"),"tools":sorted(set(subtools)),"humanApprovalDefault":bool(item.get("human_approval_default",False))})
   stages.append({"name":raw["name"],"skill":raw.get("skill"),"tools":sorted(set(z for z in tools if isinstance(z,str))),"requiredArtifacts":raw.get("required_artifacts_in",[]) or [],"optionalArtifacts":raw.get("optional_artifacts_in",[]) or [],"produces":raw.get("produces",[]) or [],"checkpointRequired":bool(raw.get("checkpoint_required",False)),"humanApprovalDefault":bool(raw.get("human_approval_default",False)),"subStages":sub})
- return {"manifest":str(f.relative_to(rt)),"manifestDigest":file_sha(f),"stages":stages,"stageCount":len(stages),"orchestration":doc.get("orchestration",{}),"defaultCheckpointPolicy":doc.get("default_checkpoint_policy")}
+ return {"manifest":str(f.relative_to(rt)),"stability":doc.get("stability"),"category":doc.get("category"),"manifestDigest":file_sha(f),"stages":stages,"stageCount":len(stages),"orchestration":doc.get("orchestration",{}),"defaultCheckpointPolicy":doc.get("default_checkpoint_policy")}
 
 
 def resolve_secrets(provider,bindings):
@@ -431,16 +431,25 @@ def provision_run(argv,step,cwd=None,timeout=PROVISION_TIMEOUT):
  q=subprocess.run(argv,cwd=cwd,env=provision_environment(),text=True,capture_output=True,timeout=timeout)
  if q.returncode: raise E("PROVISION_FAILED",f"{step} failed",category="prerequisite",exit_code=8,details={"step":step,"exitCode":q.returncode,"stderr":redact(q.stderr[-4000:])})
  return q.stdout
-def provision_python(stage):
- lockfile=PACKAGE_ROOT/DEPENDENCY_LOCK["pythonLockPath"]
- if file_sha(lockfile)!=DEPENDENCY_LOCK["pythonLockDigest"]: raise E("DIGEST_MISMATCH","packaged requirements.lock does not match its pinned digest",exit_code=9)
+def provision_python(stage,requirements):
  provision_run([sys.executable,"-m","venv",str(stage/".clawpod-venv")],"python venv")
- provision_run([str(stage/".clawpod-venv/bin/python"),"-m","pip","install","--require-hashes","-r",str(lockfile)],"python dependencies")
+ provision_run([str(stage/".clawpod-venv/bin/python"),"-m","pip","install","-r",str(requirements)],"python dependencies")
 def provision_node(stage):
- lock=stage/DEPENDENCY_LOCK["npmLockPath"]
- if not lock.exists() or file_sha(lock)!=DEPENDENCY_LOCK["npmLockDigest"]: raise E("DIGEST_MISMATCH","upstream npm lock does not match its pinned digest",exit_code=9)
- if not shutil.which("npm"): raise E("PREREQUISITE_MISSING","npm is required to install the pinned Remotion dependencies",category="prerequisite",exit_code=8)
- provision_run(["npm","ci","--ignore-scripts","--no-audit","--no-fund"],"node dependencies",cwd=str(lock.parent))
+ d=stage/NPM_DIR
+ if not shutil.which("npm"): raise E("PREREQUISITE_MISSING","npm is required to install the Remotion dependencies",category="prerequisite",exit_code=8)
+ provision_run(["npm","ci" if (d/"package-lock.json").exists() else "install","--ignore-scripts","--no-audit","--no-fund"],"node dependencies",cwd=str(d))
+def apply_patches(stage):
+ out=[]
+ for item in PATCHES:
+  patch=PACKAGE_ROOT/item["path"]
+  def git_apply(*args): return subprocess.run(["git","-C",str(stage),"apply",*args,str(patch)],capture_output=True,timeout=60).returncode==0
+  # Upstream may already carry the change or have rewritten the file; either way the patch is skipped, never fatal.
+  status="applied" if git_apply("--check") and git_apply() else "already-upstream" if git_apply("--reverse","--check") else "not-applicable"
+  out.append({"id":item["id"],"sha256":file_sha(patch),"status":status})
+ return out
+def license_record(stage):
+ f=stage/"LICENSE"; text=f.read_text(errors="ignore") if f.is_file() else ""
+ return {"path":"LICENSE","sha256":file_sha(f) if f.is_file() else None,"agpl3":"GNU AFFERO GENERAL PUBLIC LICENSE" in text and "Version 3" in text}
 def activate_staged_runtime(r,stage):
  install=r/"runtime"; backup=r/"runtime.backup"; previous=r/("runtime.previous-"+uuid.uuid4().hex[:8]); moved_current=False
  if install.exists(): os.replace(install,previous); moved_current=True
@@ -455,40 +464,44 @@ def activate_staged_runtime(r,stage):
   if install.exists() and moved_current: os.replace(install,r/("runtime.invalid-"+uuid.uuid4().hex[:8]))
   if moved_current and previous.exists() and not install.exists(): os.replace(previous,install)
   raise
-def provision_runtime(r,source_url,status_path):
- """Fetch the pinned OpenMontage commit, apply the pinned patch, install locked dependencies, validate, activate."""
- stage=r/("runtime.provision-"+uuid.uuid4().hex[:8]); lock=UPSTREAM_LOCK
- def step(name): atomic(status_path,{**(readj(status_path,{}) or {}),"step":name,"updatedAt":now()})
+def provision_revision(r,source_url,status_path,ref,requirements=None,fallback=None):
+ """Fetch one OpenMontage revision, apply the local patch if still needed, install its dependencies, record, validate, activate."""
+ stage=r/("runtime.provision-"+uuid.uuid4().hex[:8])
+ def step(name,**kw): atomic(status_path,{**(readj(status_path,{}) or {}),"step":name,**kw,"updatedAt":now()})
  try:
-  if not shutil.which("git"): raise E("PREREQUISITE_MISSING","git is required to fetch the pinned OpenMontage source",category="prerequisite",exit_code=8)
-  step("fetch"); stage.mkdir(parents=True)
+  if not shutil.which("git"): raise E("PREREQUISITE_MISSING","git is required to fetch the OpenMontage source",category="prerequisite",exit_code=8)
+  step("fetch",ref=ref,fallback=fallback); stage.mkdir(parents=True)
   provision_run(["git","init","-q",str(stage)],"git init")
-  provision_run(["git","-C",str(stage),"fetch","-q","--depth","1",source_url,UPSTREAM_COMMIT],"git fetch")
+  provision_run(["git","-C",str(stage),"fetch","-q","--depth","1","--",source_url,ref],"git fetch")
   provision_run(["git","-C",str(stage),"checkout","-q","--detach","FETCH_HEAD"],"git checkout")
   commit=provision_run(["git","-C",str(stage),"rev-parse","HEAD"],"git rev-parse").strip(); tree=provision_run(["git","-C",str(stage),"rev-parse","HEAD^{tree}"],"git rev-parse").strip()
-  if commit!=UPSTREAM_COMMIT or tree!=lock["treeDigest"].removeprefix("git:"): raise E("DIGEST_MISMATCH","fetched source is not the pinned commit and tree",exit_code=9,details={"commit":commit,"tree":tree})
-  step("patch")
-  for item in lock.get("patches",[]):
-   patch=PACKAGE_ROOT/item["path"]
-   if file_sha(patch)!=item["sha256"]: raise E("DIGEST_MISMATCH","packaged patch does not match its pinned digest",exit_code=9,details={"patch":item["id"]})
-   provision_run(["git","-C",str(stage),"apply",str(patch)],"apply patch "+item["id"])
-  step("python"); provision_python(stage)
+  step("patch",resolvedCommit=commit); patches=apply_patches(stage); patched=provision_run(["git","-C",str(stage),"diff","--name-only"],"git diff").split()
+  step("python"); provision_python(stage,requirements or stage/"requirements.txt")
   step("node"); provision_node(stage)
-  step("validate"); v=validate_runtime({"runtimePath":str(stage)})
+  step("validate"); record_runtime(stage,commit=commit,tree=tree,ref=ref,patches=patches,patchedFiles=patched,license=license_record(stage),fallback=fallback)
+  v=validate_runtime({"runtimePath":str(stage)})
   if not v["valid"]: raise E("DIGEST_MISMATCH","provisioned runtime failed validation",exit_code=9,details=v)
   step("activate"); return activate_staged_runtime(r,stage)
  finally:
   if stage.exists(): shutil.rmtree(stage,ignore_errors=True)
+def provision_runtime(r,source_url,status_path,ref=None):
+ """Install `ref`, or the current upstream HEAD; if the current HEAD fails to install, retry once with the last known-good revision."""
+ try: return provision_revision(r,source_url,status_path,ref or "HEAD")
+ except Exception as exc:
+  st=readj(status_path,{}) or {}; details=getattr(exc,"details",{}) or {}
+  if ref or st.get("step") not in ("python","node","validate","activate"): raise
+  reason={"failedRef":"HEAD","failedCommit":st.get("resolvedCommit"),"failedStep":st.get("step"),"error":{"code":getattr(exc,"code",type(exc).__name__),"message":str(getattr(exc,"msg",exc)),"stderr":details.get("stderr"),"failedChecks":[k for k,c in details.get("checks",{}).items() if not c.get("ok")]}}
+  return provision_revision(r,source_url,status_path,FALLBACK_COMMIT,PACKAGE_ROOT/FALLBACK_REQUIREMENTS,reason)
 def provision_age_seconds(st):
  try: return (dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(st["startedAt"])).total_seconds()
  except (KeyError,TypeError,ValueError): return float("inf")
-def provision_worker(r,source_url):
+def provision_worker(r,source_url,ref=None):
  statusp=r/"provision.json"
  # Record our own identity so a concurrent parent merge can never leave pid empty.
  atomic(statusp,{**(readj(statusp,{}) or {}),"state":"running","pid":os.getpid(),"ownerStartIdentity":process_start_identity(os.getpid())})
  try:
-  active=provision_runtime(r,source_url,statusp)
-  atomic(statusp,{**(readj(statusp,{}) or {}),"state":"succeeded","step":"done","runtimePath":active["runtimePath"],"finishedAt":now(),"pid":None})
+  active=provision_runtime(r,source_url,statusp,ref)
+  atomic(statusp,{**(readj(statusp,{}) or {}),"state":"succeeded","step":"done","runtimePath":active["runtimePath"],"installed":active["installed"],"finishedAt":now(),"pid":None})
   return 0
  except Exception as exc:
   err={"code":getattr(exc,"code","INTERNAL"),"message":str(getattr(exc,"msg",exc)),"details":getattr(exc,"details",{})}
@@ -497,14 +510,16 @@ def provision_worker(r,source_url):
 def handler(cmd,a,x):
  r=root(a)
  if not x.get("runtimePath") and (r/"runtime").is_dir(): x={**x,"runtimePath":str(r/"runtime")}
- if cmd=="system.version": return {"capabilityVersion":VERSION,"upstreamCommit":UPSTREAM_COMMIT,"schemaVersion":"1.0"},[]
+ if cmd=="system.version":
+  rt=runtime(x,False); m=readj(rt/MARKER,{}) if rt else {}
+  return {"capabilityVersion":VERSION,"upstreamCommit":(m or {}).get("commit"),"installed":install_record(m),"schemaVersion":"1.0"},[]
  if cmd=="system.preflight":
   rt=runtime(x,False); deps={n:{"ok":bool(shutil.which(n)),"path":shutil.which(n)} for n in ("git","node","ffmpeg","ffprobe")}; deps["python"]={"ok":sys.version_info>=(3,10),"version":sys.version.split()[0]}
   validation=validate_runtime(x) if rt else {"valid":False,"runtimePath":None}; return {"readyLocal":all(v["ok"] for v in deps.values()) and validation["valid"],"dependencies":deps,"runtime":validation,"stateRoot":str(r)},[]
  if cmd=="system.validate":
-  _,v=require_valid_runtime(x); contracts={p[0]:pipeline_contract(Path(v["runtimePath"]),p[0]) for p in PIPELINES}; return {**v,"pipelines":contracts,"localPatches":["openmontage-documentary-category"]},[]
+  _,v=require_valid_runtime(x); contracts={n:pipeline_contract(Path(v["runtimePath"]),n) for n in pipeline_ids(Path(v["runtimePath"]))}; return {**v,"pipelines":contracts},[]
  if cmd.startswith("pipeline."):
-  rt,v=require_valid_runtime(x); items=[{"id":n,"stability":s,"category":c,"contractValid":True,**pipeline_contract(rt,n)} for n,s,c in PIPELINES]
+  rt,v=require_valid_runtime(x); items=[{"id":n,"contractValid":True,**pipeline_contract(rt,n)} for n in pipeline_ids(rt)]
   if cmd=="pipeline.list": return {"items":items,"count":len(items)},[]
   pid=x.get("pipelineId") or a.pipeline_id; item=next((z for z in items if z["id"]==pid),None)
   if not item: raise E("NOT_FOUND","pipeline not found",exit_code=3)
@@ -583,7 +598,7 @@ def handler(cmd,a,x):
    info=tool_spec(rt,op["tool"]); item=dict(op); item["input"]=bound_tool_input(p,item.get("input",{}),False)
    if info.get("runtime") in ("api","hybrid"):
     inferred=canonical_tool_provider(info,op["tool"])
-    if item.get("provider") and inferred not in (None,"multi","selector") and item["provider"]!=inferred: raise E("UPSTREAM_CONTRACT_INVALID","operation provider does not match the pinned tool contract",category="contract")
+    if item.get("provider") and inferred not in (None,"multi","selector") and item["provider"]!=inferred: raise E("UPSTREAM_CONTRACT_INVALID","operation provider does not match the installed tool contract",category="contract")
     item["provider"]=item.get("provider") or inferred
     if not item.get("provider"): raise E("UPSTREAM_CONTRACT_INVALID","external tool does not declare a provider",category="contract")
    if item.get("provider"):
@@ -665,7 +680,7 @@ def handler(cmd,a,x):
   ap=child(p,"artifacts/"+stage+".json"); atomic(ap,x["artifact"]); return {"relativePath":str(ap.relative_to(p)),"sha256":file_sha(ap),"stage":stage},[]
  if cmd.startswith("tool."):
   rt,_=require_valid_runtime(x); info=tool_spec(rt,x.get("tool")); runtime_kind=info.get("runtime","local"); inferred_provider=canonical_tool_provider(info,x.get("tool")) if runtime_kind in ("api","hybrid") else None
-  if x.get("provider") and inferred_provider not in (None,"multi","selector") and x["provider"]!=inferred_provider: raise E("UPSTREAM_CONTRACT_INVALID","provider does not match the pinned tool contract",category="contract")
+  if x.get("provider") and inferred_provider not in (None,"multi","selector") and x["provider"]!=inferred_provider: raise E("UPSTREAM_CONTRACT_INVALID","provider does not match the installed tool contract",category="contract")
   provider=x.get("provider") or inferred_provider
   if runtime_kind in ("api","hybrid") and not provider: raise E("INVALID_ARGUMENT","multi-provider tool requires an explicit configured provider")
   model=x.get("model") or (x.get("input",{}).get("model") if isinstance(x.get("input",{}),dict) else None)
@@ -724,27 +739,29 @@ def handler(cmd,a,x):
   if s.get("ownedPid") and owned_process_alive(s["ownedPid"],s.get("ownerStartIdentity")): os.killpg(s["ownedPid"],signal.SIGTERM)
   stopped={"running":False,"ownedPid":None,"ownerNonce":None,"ownerStartIdentity":None,"url":None,"stopped":bool(s.get("ownedPid"))}; atomic(sf,stopped); return stopped,[]
  if cmd.startswith("install."):
-  lock=UPSTREAM_LOCK; current=runtime(x,False); install=r/"runtime"; backup=r/"runtime.backup"; planp=r/"install-plan.json"
+  current=runtime(x,False); install=r/"runtime"; backup=r/"runtime.backup"; planp=r/"install-plan.json"
   if cmd=="install.provision":
    statusp=r/"provision.json"; st=readj(statusp,{}) or {}
    starting=st.get("state")=="running" and not st.get("pid") and provision_age_seconds(st)<120
    if starting or (st.get("state")=="running" and st.get("pid") and owned_process_alive(st["pid"],st.get("ownerStartIdentity"))): return st,["Provisioning is already running; re-check install.inspect from a wake-guard."]
-   source=x.get("sourceUrl") or lock["url"]
+   ref=x.get("ref")
+   if ref is not None and not (isinstance(ref,str) and REF_RE.fullmatch(ref)): raise E("INVALID_ARGUMENT","ref must be a branch, tag, or commit name")
+   source=x.get("sourceUrl") or UPSTREAM["url"]
    # Record "running" before the worker exists so a fast worker failure can never be overwritten by this write.
-   atomic(statusp,{"state":"running","step":"starting","sourceUrl":source,"commit":UPSTREAM_COMMIT,"pid":None,"startedAt":now(),"targetPath":str(install)})
-   try: proc=subprocess.Popen([sys.executable,str(Path(__file__).resolve()),"_provision","--root",str(r),"--input-json",json.dumps({"sourceUrl":source})],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True,close_fds=True)
+   atomic(statusp,{"state":"running","step":"starting","sourceUrl":source,"ref":ref or "HEAD","pid":None,"startedAt":now(),"targetPath":str(install)})
+   try: proc=subprocess.Popen([sys.executable,str(Path(__file__).resolve()),"_provision","--root",str(r),"--input-json",json.dumps({"sourceUrl":source,"ref":ref})],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True,close_fds=True)
    except OSError as exc:
     # No worker exists, so this record is ours alone; release it so a retry can start at once.
     atomic(statusp,{**(readj(statusp,{}) or {}),"state":"failed","error":{"code":"SPAWN_FAILED","message":str(exc)},"finishedAt":now()})
     raise E("SPAWN_FAILED",f"could not start the provisioning worker: {exc}",category="runtime",retryable=True,exit_code=5)
    # Never write after Popen: from here on only the worker writes provision.json, so its result cannot be clobbered.
    st={**(readj(statusp,{}) or {}),"pid":proc.pid}
-   return st,["Provisioning runs in the background (git fetch, locked pip and npm installs); record a wake-guard and re-check install.inspect when it fires until provision.state is succeeded."]
+   return st,["Provisioning runs in the background (git fetch of current OpenMontage unless ref is given, pip and npm installs from its own requirements and lockfile, automatic fallback to the last known-good revision); record a wake-guard and re-check install.inspect when it fires until provision.state is succeeded."]
   if cmd=="install.inspect":
    con=readj(r/"connections.json",{}) or {}
    prov=readj(r/"provision.json",None)
    if prov and prov.get("state")=="running" and ((prov.get("pid") and not owned_process_alive(prov["pid"],prov.get("ownerStartIdentity"))) or (not prov.get("pid") and provision_age_seconds(prov)>=120)): prov={**prov,"state":"failed","error":{"code":"WORKER_DIED","message":"provisioning worker stopped"}}
-   return {"provision":prov,"capabilityVersion":VERSION,"upstream":lock,"discovered":validate_runtime({"runtimePath":str(current)}) if current else None,"managedRuntime":str(install) if install.exists() else None,"onboardingRequired":True,"connected":any(v.get("status")=="connected" for v in con.values())},[]
+   return {"provision":prov,"capabilityVersion":VERSION,"upstream":{**UPSTREAM,"fallbackCommit":FALLBACK_COMMIT},"installed":install_record(readj(install/MARKER,{}) or {}),"discovered":validate_runtime({"runtimePath":str(current)}) if current else None,"managedRuntime":str(install) if install.exists() else None,"onboardingRequired":True,"connected":any(v.get("status")=="connected" for v in con.values())},[]
   if cmd=="install.plan-update":
    source=Path(x.get("sourcePath",str(current) if current else "" )).resolve(); v=validate_runtime({"runtimePath":str(source)}); plan={"sourcePath":str(source),"sourceDigest":source_digest(source),"validationDigest":sha(v["checks"]),"targetPath":str(install),"valid":v["valid"],"createdAt":now()}; plan["planDigest"]=sha(plan); atomic(planp,plan); return plan,[]
   if x.get("confirm") not in ("apply-update","rollback"): raise E("CONFIRMATION_REQUIRED","transaction confirmation required",category="confirmation",exit_code=6)
@@ -756,7 +773,7 @@ def handler(cmd,a,x):
    temp=r/("runtime.new-"+uuid.uuid4().hex[:8])
    try:
     shutil.copytree(src,temp,symlinks=True,ignore=shutil.ignore_patterns(".git",".env","__pycache__",".pytest_cache"),copy_function=shutil.copy2)
-    atomic(temp/".clawpod-runtime-lock.json",{"commit":UPSTREAM_COMMIT,"tree":v["checks"]["tree"]["actual"],"sourceDigest":source_digest(src),"installedAt":now()})
+    record_runtime(temp,**{**(readj(src/MARKER,{}) or {}),"commit":v["checks"]["commit"]["actual"],"tree":v["checks"]["tree"]["actual"]})
     post=validate_runtime({"runtimePath":str(temp)})
     if not post["valid"]: raise E("DIGEST_MISMATCH","staged runtime failed post-copy validation",exit_code=9,details=post)
     previous=r/("runtime.previous-"+uuid.uuid4().hex[:8]); moved_current=False
@@ -824,7 +841,8 @@ def main():
  a=parser().parse_args()
  if a.command=="_openmontage_runner": return isolated_openmontage_runner()
  if a.command=="_worker": return worker(root(a),a.job_id,a.nonce)
- if a.command=="_provision": return provision_worker(root(a),(load_json_arg(a.input_json) or {}).get("sourceUrl") or UPSTREAM_LOCK["url"])
+ if a.command=="_provision":
+  inp=load_json_arg(a.input_json) or {}; return provision_worker(root(a),inp.get("sourceUrl") or UPSTREAM["url"],inp.get("ref"))
  try: data,w=handler(a.command,a,load_json_arg(a.input_json)); print(stable(envelope(a.command,data=data,warnings=w))); return 0
  except E as e: return fail(a.command,e)
  except Exception as e: return fail(a.command,E("INTERNAL_ERROR","internal adapter failure",category="internal",details={"type":type(e).__name__},exit_code=12))

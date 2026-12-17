@@ -53,5 +53,5 @@
     "install.rollback"
   ],
   "responseEnvelope": "clawpod-video-studio.response.v1",
-  "upstreamCommit": "c36e41223e819441748817105635ac4036d41b10"
+  "upstreamRef": "HEAD"
 }
