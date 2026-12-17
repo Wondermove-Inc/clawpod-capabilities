@@ -1,11 +1,11 @@
 ---
 name: enterprise-newsletter
-description: "Use to validate, render, inspect, or release-bind enterprise newsletters and capability catalogs without sending; compose evidence with Verified Research and hand approved delivery to Resend Email, not personal news digests."
+description: "Use when the user wants an enterprise newsletter, internal briefing email, or capability catalog validated and rendered to HTML, and bound to its recipients before sending. To actually send the email use resend-email."
 ---
 
 # Enterprise Newsletter
 
-Use the paired `enterprise-newsletter` Harness v0.1.7 for validation, rendering, inspection, and release binding. Treat audience, purpose, brand, tone, source material, recipients, and customer identity as explicit inputs. Never reuse one customer's facts, voice, assets, recipients, approvals, or outputs for another.
+Use the paired `enterprise-newsletter` Harness v0.1.8 for validation, rendering, inspection, and release binding. Treat audience, purpose, brand, tone, source material, recipients, and customer identity as explicit inputs. Never reuse one customer's facts, voice, assets, recipients, approvals, or outputs for another.
 
 ## Editorial workflow
 

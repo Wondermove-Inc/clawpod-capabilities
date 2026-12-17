@@ -1,6 +1,6 @@
 ---
 name: "clawpod-node-host"
-description: "Use when a user wants to connect a Linux, macOS, or Windows computer to ClawPod. Guide agent and computer Tailscale sign-in, select the standalone ClawPod Node installer, provide Gateway connection values, verify device pairing, guide desktop permissions, and explain app recovery or removal. Use node-connect when available for an already configured node that fails to connect or pair."
+description: "Use when the user wants a Linux, macOS, or Windows computer connected to ClawPod: Tailscale sign-in, ClawPod Node install, Gateway values, device pairing, desktop permissions, recovery, or removal. Use node-connect when available for an already configured node that fails to connect or pair."
 ---
 
 # ClawPod Node Host

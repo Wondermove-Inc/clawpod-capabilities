@@ -1,11 +1,11 @@
 ---
 name: open-design
-description: "Use when the user asks for a designed deliverable to build, share, and iterate on — a deck, UI prototype, one-pager, or dashboard — living on the team's OpenDesign server as a clickable live-preview link: author the HTML, upload it, hand over the link, revise on feedback, and export HTML/ZIP or import Claude Design zips. Onboards with the server's Base URL and token. Use claude-design for claude.ai canvas editing, artifact-design for in-room artifacts, and Image Studio for stills."
+description: "Use when the user wants a deck, prototype, one-pager, or dashboard hosted on the team's OpenDesign server as a live preview link, or an OpenDesign project revised or exported. To only build a deck use frontend-slides."
 ---
 
 # Open Design
 
-Use a self-hosted OpenDesign daemon as the shared design workbench: the agent authors the HTML itself, the server stores it, renders a sandboxed preview, and exports it. The paired Harness (v0.2.4) is the only network surface — typed commands, a JSON envelope with a per-request evidence trail, and no response truncation. The API token travels only through the Gateway-injected `OPEN_DESIGN_API_TOKEN` environment; it never appears in arguments, state, chat, or logs.
+Use a self-hosted OpenDesign daemon as the shared design workbench: the agent authors the HTML itself, the server stores it, renders a sandboxed preview, and exports it. The paired Harness (v0.2.5) is the only network surface — typed commands, a JSON envelope with a per-request evidence trail, and no response truncation. The API token travels only through the Gateway-injected `OPEN_DESIGN_API_TOKEN` environment; it never appears in arguments, state, chat, or logs.
 
 ## Onboarding (mandatory, in this order)
 

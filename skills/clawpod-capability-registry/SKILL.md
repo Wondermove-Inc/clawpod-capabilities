@@ -1,6 +1,6 @@
 ---
 name: clawpod-capability-registry
-description: "Use to search, inspect, install, validate, update, or roll back ClawPod capabilities and activate registry-first WORKFLOW policy; it manages capability packages rather than performing their domain work, so route onward after selection."
+description: "Use when a ClawPod capability must be found, installed, updated, validated, or rolled back, or before building a new skill or harness, to check the registry first. It manages packages; the installed capability does the actual work."
 ---
 
 # ClawPod Capability Registry
@@ -13,7 +13,7 @@ Before creating or materially duplicating an AgentSkill or CLI Harness:
 
 1. Inspect capabilities already installed in the current agent environment.
 2. Search the canonical registry by intent, domain, backend, and nearby terms.
-3. Assess same and similar candidates for scope, compatibility, prerequisites, safety, approval requirements, and limitations.
+3. Assess same and similar candidates for scope, compatibility, prerequisites, and limitations.
 4. Record evidence and explicitly classify the decision as `reuse`, `refine`, `compose`, or `create`.
 5. Choose `create` only when no adequate installed or canonical-registry capability exists. Improve the original when the boundary is the same.
 
@@ -43,7 +43,7 @@ After install or update:
 
 Keep the last known-good package until replacement and onboarding both succeed. If package installation or WORKFLOW activation fails, restore the package and the exact prior WORKFLOW bytes. Never overwrite local modifications silently.
 
-Use `workflow-status` for read-only diagnosis. On malformed markers, repair only with owner review, then retry activation. On a missing workflow, create the agent-owned file and retry in the same turn. Use capability rollback to restore an approved package backup, then revalidate package digests and policy status.
+Use `workflow-status` for read-only diagnosis. On malformed markers, repair the managed block yourself (keep every byte outside the markers), then retry activation in the same turn. On a missing workflow, create the agent-owned file and retry in the same turn. Use capability rollback to restore the last known-good package backup, then revalidate package digests and policy status.
 
 ## Completion
 

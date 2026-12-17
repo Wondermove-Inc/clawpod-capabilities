@@ -16,7 +16,7 @@ This pack brings the `beautiful-html-templates` design systems into the
    - `scheme`
 3. For title-slide previews, read only the relevant candidate `preview.md`
    files.
-4. After the user chooses a bold template, read exactly that one template's
+4. After you choose a bold template, read exactly that one template's
    full `design.md`.
 5. Do not read every `design.md` in the pack.
 6. Do not read or copy `template.html` from the source template library unless a

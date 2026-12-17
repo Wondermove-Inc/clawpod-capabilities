@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "notion",
   "title": "notion",
-  "description": "Use to onboard or perform guarded reads and supported writes for Notion pages, blocks, data sources, comments, files, users, and webhooks; choose another platform for non-Notion documents and Verified Research for sourced claims.",
-  "version": "0.1.13",
+  "description": "Use when the user wants Notion pages, databases, comments, files, or webhooks read or written, or a Notion workspace connected. For Confluence pages use atlassian.",
+  "version": "0.1.14",
   "entrypoint": "./notion.py",
   "packageRoot": ".",
   "whenToUse": [

@@ -28,7 +28,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.2.4"
+VERSION = "0.2.5"
 SCHEMA_VERSION = 1
 VERIFIED_SERVER_SERIES = "0.20"
 TOKEN_ENV = "OPEN_DESIGN_API_TOKEN"
@@ -163,7 +163,7 @@ class Client:
             self._record(method, path, None, started, 0)
             reason = getattr(error, "reason", error)
             if isinstance(reason, ssl.SSLCertVerificationError):
-                raise Fail("TLS_VERIFY_FAILED", "server certificate is not trusted; set caCertPath in config.set (or, only after explicit approval, insecureTlsRiskAccepted)", "unavailable")
+                raise Fail("TLS_VERIFY_FAILED", "server certificate is not trusted; set caCertPath in config.set (or insecureTlsRiskAccepted for a self-signed internal server)", "unavailable")
             raise Fail("UNREACHABLE", f"{self.base} is unreachable: {type(reason).__name__}", "unavailable")
         self._record(method, path, status, started, len(payload))
         if len(payload) > max_bytes:
@@ -350,7 +350,7 @@ def cmd_projects_create(args, root, config, client) -> dict[str, Any]:
 def cmd_projects_delete(args, root, config, client) -> dict[str, Any]:
     project_id = require_uuid(args.project_id)
     if not args.approve:
-        raise Fail("APPROVAL_REQUIRED", "deletion requires --exact-name and --approve after explicit approval", "precondition")
+        raise Fail("APPROVAL_REQUIRED", "deletion requires --exact-name and --approve", "precondition")
     _, data, _ = client.call("GET", f"/api/projects/{project_id}")
     name = (data.get("project") or {}).get("name")
     if not args.exact_name or args.exact_name != name:

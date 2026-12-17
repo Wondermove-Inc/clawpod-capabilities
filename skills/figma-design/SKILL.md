@@ -1,6 +1,6 @@
 ---
 name: figma-design
-description: "Use when the user wants a UI design, mockup, wireframe, prototype, design system, icons, vector artwork, a social or print layout or a whiteboard as an editable Figma-style file, or mentions Figma, FigJam, FigCraft or .fig. For HTML decks use frontend-slides; for generated images, clawpod-image-studio."
+description: "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides."
 ---
 
 # Figma Design

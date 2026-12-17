@@ -1,6 +1,6 @@
 ---
 name: soc-event-correlation
-description: "Correlate security alerts and logs across devices into one incident: build the attack story (MITRE ATT&CK, Kill Chain) and recommend containment, eradication, and recovery. Use for alert triage, deciding whether an alert is part of a larger attack, and multi-alert or multi-device correlation — not raw SIEM search or detection-rule authoring."
+description: "Use when security alerts or logs from several devices need triage and correlation into one incident with an attack story (MITRE ATT&CK) and response steps. For host or service outages use ops-troubleshooting."
 ---
 
 # SOC Event Correlation

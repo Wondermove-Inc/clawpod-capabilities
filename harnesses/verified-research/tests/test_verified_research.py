@@ -282,8 +282,8 @@ def test_manifest_matches_current_gateway_schema_and_preserves_boundaries():
  root=P.parents[2]; manifest=json.loads((P.parent/'harness.json').read_text()); generator=(P.parent/'scripts/generate_schemas.py').read_text(); skill=(root/'skills/verified-research/SKILL.md').read_text()
  assert 'whenNotToUse' not in manifest and 'whenNotToUse' not in generator
  assert manifest['whenToUse']==['Cross-check these factual claims','Capture citations with confidence','Resolve contradictions in the evidence bundle']
- assert 'skip unsupported browsing, brainstorming, and pure editing' in manifest['description']
- assert 'skip unsupported browsing, brainstorming, and pure editing' in skill.split('---',2)[1]
+ assert manifest['description'].startswith('Use when factual claims need') and 'youtube-evidence-analysis' in manifest['description']
+ assert manifest['description'] in skill.split('---',2)[1]
  gateway_modules=[p for p in Path('/usr/lib/node_modules/openclaw/dist').glob('system-prompt-*.js') if 'parseCliHarnessManifest as f' in p.read_text(errors='ignore')]
  if not gateway_modules:
   pytest.skip('current OpenClaw Gateway runtime is not installed')

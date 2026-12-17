@@ -1,6 +1,6 @@
 # Provider onboarding
 
-Run live `provider.requirements`; do not infer availability from installation. Baseline profiles include keyless/local, stock media, image/video gateways, direct video providers, speech/audio, music, and optional local GPU services. Ask which profiles or named providers to connect and permit independent defer/revoke states.
+Run live `provider.requirements`; do not infer availability from installation. Baseline profiles include keyless/local, stock media, image/video gateways, direct video providers, speech/audio, music, and optional local GPU services. Use the providers the user named or already connected; otherwise proceed keyless/local and say how to add others. Permit independent defer/revoke states.
 
 Accept credentials directly and route every value to protected secret storage — supplying the secret is the human step; there is no separate approval pause. Call `connection.configure` with pointer IDs plus the intended environment variable or mode-0600 secret-file variable. Never pass or persist values in `inputJson`, argv, `.env`, ordinary files, logs, artifacts, reports, tests, or child-agent prompts. The agent must use scoped secret resolution/injection only for the verification or execution process at hand.
 

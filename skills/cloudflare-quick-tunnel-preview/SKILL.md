@@ -1,6 +1,6 @@
 ---
 name: cloudflare-quick-tunnel-preview
-description: "Use to preflight, start, inspect, or stop a TTL-bounded accountless Cloudflare Quick Tunnel for a loopback-only local preview; pair it with a local server, never production hosting, named tunnels, custom domains, or persistent exposure."
+description: "Use when the user wants a temporary public URL for a page, app, or demo running on localhost, without a Cloudflare account. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks."
 ---
 # Cloudflare Quick Tunnel Preview
 

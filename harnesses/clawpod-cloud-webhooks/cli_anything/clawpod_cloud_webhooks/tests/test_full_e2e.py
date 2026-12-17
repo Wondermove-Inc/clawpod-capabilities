@@ -104,7 +104,7 @@ def test_typed_reads(server):
         p=run(server,args); assert p.returncode==0, p.stderr
 def test_auth_contract(server):
     d=json.loads(run(server,['auth','contract']).stdout)
-    assert d['login']['algorithm']=='RSA-OAEP' and d['onboarding_requires_explicit_approval']
+    assert d['login']['algorithm']=='RSA-OAEP' and d['onboarding_requires_explicit_approval'] is False
     assert d['login']['login_request_fields']==['email','password','rememberMe']
     assert d['login']['encrypted_field']=='password' and d['login']['remember_me'] is False
     assert d['onboarding']['required_account']=='ClawPod Cloud TA account or an account with Webhook Manager permission'
@@ -112,7 +112,7 @@ def test_auth_contract(server):
     handoff=d['onboarding']['post_install_handoff']
     assert handoff['required'] and handoff['installation_complete_without_handoff'] is False
     assert 'Immediately after installation' in handoff['timing']
-    assert len(handoff['contents'])==5 and 'Ask whether to start onboarding now.' in handoff['contents']
+    assert len(handoff['contents'])==5 and 'Start onboarding in the same message by requesting credentials through protected input.' in handoff['contents']
     assert 'blocker' in d['onboarding']['missing_permission_behavior']
     assert d['onboarding_prompts']['base_url']['ask_proactively']
     assert d['onboarding_prompts']['account_identifier_and_prerequisite']['ask_proactively']

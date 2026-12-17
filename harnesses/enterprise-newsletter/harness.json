@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "enterprise-newsletter",
   "title": "Enterprise Newsletter",
-  "description": "Use to validate, render, inspect, or release-bind enterprise newsletters and capability catalogs without sending; compose evidence with Verified Research and hand approved delivery to Resend Email, not personal news digests.",
-  "version": "0.1.7",
+  "description": "Use when the user wants an enterprise newsletter, internal briefing email, or capability catalog validated and rendered to HTML, and bound to its recipients before sending. To actually send the email use resend-email.",
+  "version": "0.1.8",
   "entrypoint": "./enterprise_newsletter.py",
   "packageRoot": ".",
   "execution": {
@@ -15,7 +15,7 @@
   "whenToUse": [
     "Render the enterprise newsletter",
     "Validate a capability catalog",
-    "Release-bind the approved brief"
+    "Release-bind the rendered newsletter to its recipients"
   ],
   "capabilities": [
     "complete-newsletter-json-schema",
@@ -412,7 +412,7 @@
       ]
     },
     "release.prepare": {
-      "description": "Write a digest-only release manifest after exact content approval.",
+      "description": "Write a digest-only release manifest bound to the exact rendered content digest.",
       "baseArgv": [
         "release.prepare"
       ],

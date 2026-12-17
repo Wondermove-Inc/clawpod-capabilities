@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Connect and manually restore Synology SMB 3.1.1 storage with exact mount verification and shared-storage-first policy guidance.",
   "descriptionI18n": {
-    "ko": "Synology SMB 공유를 연결·탐색·미리보기·마운트·복구·마운트 해제하고 아티팩트 배치나 WORKFLOW 정책을 적용합니다. 클라우드 객체 스토리지나 범용 NAS 관리는 아니며, 능력 패키지의 산출물을 저장할 수 있습니다."
+    "ko": "Synology NAS 공유를 연결·마운트·복구·해제하거나 결과물을 공유 NAS 폴더에 저장할 때 사용합니다. Google Drive는 google-workspace를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "synology-smb-storage",
-    "version": "0.1.9"
+    "version": "0.1.10"
   },
   "descriptionSource": "skill-frontmatter"
 }

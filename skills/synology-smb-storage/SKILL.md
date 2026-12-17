@@ -1,6 +1,6 @@
 ---
 name: synology-smb-storage
-description: "Use to onboard, discover, preview, mount, restore, or unmount Synology SMB shares and enforce artifact layout or WORKFLOW policy; it is not cloud object storage or general NAS administration, but can store capability outputs."
+description: "Use when the user wants a Synology NAS share connected, mounted, restored, or unmounted, or outputs saved to the shared NAS folder. For Google Drive use google-workspace."
 ---
 
 # Synology SMB Storage
@@ -19,11 +19,11 @@ Explain that the password goes directly to protected secret storage, enters the 
 
 ## Procedure
 
-1. For a repeated outage, run `mount.restore` first with the approved server, account, and share. It is the one-command manual recovery path: an exact existing mount succeeds without a password; otherwise it performs bounded local checks, consumes `SYNOLOGY_SMB_PASSWORD`, mounts, and verifies the exact source at `/workspace/shared`.
+1. For a repeated outage, run `mount.restore` first with the configured server, account, and share. It is the one-command manual recovery path: an exact existing mount succeeds without a password; otherwise it performs bounded local checks, consumes `SYNOLOGY_SMB_PASSWORD`, mounts, and verifies the exact source at `/workspace/shared`.
 2. After restore succeeds, perform deeper `layout.inspect` and policy verification. Do not delay storage recovery for layout diagnosis.
 3. For initial onboarding, run `system.preflight` and `auth.contract`.
-4. Route the password to approved protected storage. Never place it in prompts, argv, files, logs, artifacts, examples, or output.
-5. Invoke credential-bearing commands only through the approved secret-injection lane with the protected pointer injected as `SYNOLOGY_SMB_PASSWORD`; never resolve or paste plaintext into a prompt or command.
+4. Route the password to protected secret storage. Never place it in prompts, argv, files, logs, artifacts, examples, or output.
+5. Invoke credential-bearing commands only through the protected secret-injection lane with the protected pointer injected as `SYNOLOGY_SMB_PASSWORD`; never resolve or paste plaintext into a prompt or command.
 6. Verify `mount.status`, `layout.inspect`, and the policy result. Do not report operational readiness before all succeed.
 7. Verify once per session (and again only after any mount-related error) that `/workspace/shared` is the exact expected CIFS mount: the mount target must equal `/workspace/shared`, the filesystem type must be `cifs`, and the source must equal the approved `//<server>/<share>` — `mount.status` reports `target`, `fstype`, and `source` for exactly this check. After that, ordinary copies, moves, reads, writes, and listings proceed directly with no per-operation re-verification. Fail closed on a missing, different, or ambiguous mount.
 8. Only after that exact verification, use OS filesystem commands for ordinary file work, constrained to paths beneath `/workspace/shared`. The Harness has no file copy, move, read, write, or list commands.

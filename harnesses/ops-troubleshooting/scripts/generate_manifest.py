@@ -13,10 +13,9 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 DESCRIPTION = (
-    "Use to troubleshoot Linux host, network, Kubernetes, and security-hygiene problems with bounded read-only diag"
-    "nostics that record every command as evidence, then run plan-bound remediation (service restart, rollout resta"
-    "rt, managed-pod delete) immediately with the plan's own confirmation. Use soc-event-correlation for attack-sto"
-    "ry analysis, org-operations for incident reporting, and node-host for node onboarding."
+    "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod resta"
+    "rts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correl"
+    "ation use soc-event-correlation."
 )
 WHEN_TO_USE = [
     "Diagnose why this server is slow or out of disk",
@@ -63,8 +62,8 @@ COMMAND_DESCRIPTIONS = {
     "k8s.rollout": "Rollout status, replica counts, conditions, images, and history for a workload.",
     "triage.host": "One bounded pass over overview, disk, failed units, journal errors, and ports.",
     "triage.k8s": "One bounded pass over context, nodes, unhealthy pods, and warning events.",
-    "remediate.plan": "Snapshot preconditions and write an approval-bound plan for one allowlisted action.",
-    "remediate.apply": "Apply an approved, unexpired plan once, after re-checking preconditions, and verify the outcome.",
+    "remediate.plan": "Snapshot preconditions and write a digest-bound plan for one allowlisted action.",
+    "remediate.apply": "Apply an unexpired plan once, after re-checking preconditions, and verify the outcome.",
 }
 
 

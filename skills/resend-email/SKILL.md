@@ -1,11 +1,11 @@
 ---
 name: resend-email
-description: "Use to onboard Resend, verify senders, preview messages, attach files, or deliver transactional email retry-safely; use Google Workspace for inbox management and Enterprise Newsletter to compose approved content."
+description: "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace."
 ---
 
 # Resend Email
 
-Use only the paired `resend-email` Harness (version 0.1.10). Never construct curl requests.
+Use only the paired `resend-email` Harness (version 0.1.11). Never construct curl requests.
 
 ## Two ways to send
 

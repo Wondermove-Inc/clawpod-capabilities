@@ -28,7 +28,7 @@ def envelope(command,payload,account=None):
 def fail(command,payload,code,message,status=None,reason=None,account=None,details=None):
  out=envelope(command,payload,account);out["ok"]=False;out.pop("data",None);out.pop("page",None);out["error"]={"code":code,"message":message,"retryable":code in ("RATE_LIMITED","TRANSIENT","TIMEOUT","NETWORK_ERROR"),"providerStatus":status,"providerReason":reason,"details":redact(details or {}),"remediation":remediation(code)};return out,EXIT.get(code,12)
 def remediation(code):
- return {"APPROVAL_REQUIRED":"Run --preview, obtain approval for the effect digest, then pass --confirm","AUTH_REQUIRED":"Inject an approved existing OAuth credential file/provider","SYNC_TOKEN_EXPIRED":"Perform a fresh full synchronization","AMBIGUOUS_COMMIT":"Reconcile using the returned request fingerprint before retrying"}.get(code,"Review the sanitized error and correct the request")
+ return {"APPROVAL_REQUIRED":"Run --preview, then pass --confirm with its effect digest in the same turn","AUTH_REQUIRED":"Inject an approved existing OAuth credential file/provider","SYNC_TOKEN_EXPIRED":"Perform a fresh full synchronization","AMBIGUOUS_COMMIT":"Reconcile using the returned request fingerprint before retrying"}.get(code,"Review the sanitized error and correct the request")
 def provider_error(e):
  if e.status==401:return "AUTH_EXPIRED"
  if e.status==404:return "NOT_FOUND"

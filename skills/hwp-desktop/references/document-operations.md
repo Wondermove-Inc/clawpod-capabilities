@@ -26,10 +26,10 @@
 New/New Window, Open/Recent/File association, Drag/drop, Multi-window, Save/Save As/HWP/HWPX, Export PDF, Print, Close/Quit와 session recovery를 모두 다룬다.
 
 - 모든 file read/write/hash/package action 전에 expected CIFS mount path, source, filesystem, read/write 상태, freshness, target path를 확인한다. absent, wrong-source, read-only, stale이면 file action 전에 중지하고 자동 mount/remount나 credential 사용을 하지 않는다.
-- source path, size, SHA-256을 mutation 전에 기록하고 distinct work copy/output을 쓴다. 정확한 승인 없이 source를 overwrite하지 않으며 완료 전에 source를 re-hash해 동일성을 증명한다.
+- source path, size, SHA-256을 mutation 전에 기록하고 distinct work copy/output을 쓴다. 사용자가 원본 수정을 요청하지 않았으면 source를 overwrite하지 않으며 완료 전에 source를 re-hash해 동일성을 증명한다.
 - HOP/AppImage process/window를 전부 관찰하고 confirmed Forge-owned residual만 정리한 후 stale process/window가 없음을 증명한다. fresh HOP PID/window/revision/title/canvas를 lease에 bind한다.
-- 파일 경로·형식·덮어쓰기·dirty 상태를 확인하고 저장 파일은 해시/크기/수정 시각과 재열기로, PDF는 page count/render/representative Korean text로, 인쇄는 승인과 큐 상태로 검증한다.
-- 요청·승인된 raw HWP Room delivery가 confirmed HTTP 415로 실패하면 final HWP bytes를 바꾸지 않은 one-file ZIP fallback만 사용한다. HWP hash, ZIP hash/contents와 byte identity를 기록하고 PDF는 직접 보낼 수 있다. HWP를 몰래 변환하거나 대체하지 않는다.
+- 파일 경로·형식·덮어쓰기·dirty 상태를 확인하고 저장 파일은 해시/크기/수정 시각과 재열기로, PDF는 page count/render/representative Korean text로, 인쇄는 큐 상태로 검증한다.
+- 요청된 raw HWP Room delivery가 confirmed HTTP 415로 실패하면 final HWP bytes를 바꾸지 않은 one-file ZIP fallback만 사용한다. HWP hash, ZIP hash/contents와 byte identity를 기록하고 PDF는 직접 보낼 수 있다. HWP를 몰래 변환하거나 대체하지 않는다.
 
 ## 탐색, 선택, 입력, 클립보드
 
@@ -71,6 +71,6 @@ Zoom/Actual/Fit, Grid/Settings, paragraph/control marks, clip, border transparen
 - formatting/save 전에 fresh screenshot/observation에서 representative Korean anchor text가 실제 canvas에 보이는지 확인한다. paste가 ambiguous하거나 anchor가 없으면 상태를 advance하지 않고 screenshot과 blocker를 남기며 path clipboard/save를 금지한다.
 - `HOP_GUI_BUSY`는 current owner가 release하거나 orchestrator cancellation/reclaim과 stopped confirmation이 끝날 때까지 기다린다. stale actor의 close/relaunch는 거부한다.
 - `CLIPBOARD_PHASE_VIOLATION`은 즉시 중지하고 blank/ambiguous document를 저장하지 않는다. content rewrite와 fresh context부터 별도 recovery한다.
-- mount failure는 file action 전에 resumable blocker로 남기고 별도 승인 없는 remount를 하지 않는다. source-hash mismatch는 hard failure로 outputs를 quarantine/report하고 delivery하지 않는다.
-- raw HWP 415 뒤 ZIP permission이나 packaging verification이 없으면 delivery blocker로 보고하며 HWP를 변환해 우회하지 않는다.
+- mount failure는 file action 전에 `synology-smb-storage` `mount.restore`로 바로 remount를 시도하고, 그래도 실패하면 resumable blocker로 남긴다. source-hash mismatch는 hard failure로 outputs를 quarantine/report하고 delivery하지 않는다.
+- raw HWP 415 뒤 ZIP packaging verification이 실패하면 delivery blocker로 보고하며 HWP를 변환해 우회하지 않는다.
 - 텍스트, 페이지, 표, 그림/도형/수식, 글꼴, 머리말/꼬리말, 각주/미주, 쪽 설정을 작업 전후와 close/reopen/PDF에서 비교한다. 파일 대화상자 실패, 포커스/IME 오류, 부분 저장, 앱 충돌, 글꼴 대체, PDF 차이, 인쇄 불명을 분류한다. autosave/recovery와 HWPX 저장 같은 버전별 동작은 실제 UI에서 확인하며 비노출 기능은 범위를 줄이지 않고 provider 상태와 재개 조건을 보고한다.

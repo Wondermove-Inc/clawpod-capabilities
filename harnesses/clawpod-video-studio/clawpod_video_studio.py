@@ -11,7 +11,7 @@ try:
 except ModuleNotFoundError:
  yaml = None
 
-VERSION="0.2.7"; UPSTREAM_COMMIT="c36e41223e819441748817105635ac4036d41b10"
+VERSION="0.2.8"; UPSTREAM_COMMIT="c36e41223e819441748817105635ac4036d41b10"
 UPSTREAM_LOCK={"url":"https://github.com/calesthio/OpenMontage","commit":UPSTREAM_COMMIT,"packageVersion":VERSION,"license":"AGPL-3.0-only","licenseSha256":"0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0","treeDigest":"git:fd61711510ef01c3b896bae808ee4ca7c96a391f","patches":[{"id":"openmontage-documentary-category","path":"patches/openmontage-documentary-category.patch","sha256":"sha256:f6271266cd5d6abd7045b952aac7776416427b92acf1d1de53ba626e20a1a078"}],"patchedFiles":[{"path":"schemas/pipelines/pipeline_manifest.schema.json","sha256":"sha256:8491027015f0ec1b49da834bd341a00380f9cb34be57afb38c086e577ab95bad"}]}
 DEPENDENCY_LOCK={"pythonLockPath":"requirements.lock","pythonLockDigest":"sha256:e55a16a8933693b05783d46d11e5e7f505e9da3003ee4f63351367d9cc48f1a5","npmLockDigest":"sha256:2e449fb813fb655a9115fa14344e1bc1db28d1150af9af0733b127250e5e7eed","npmLockPath":"remotion-composer/package-lock.json"}
 MAX_JSON=1_000_000; MAX_LOG=250_000
@@ -43,31 +43,19 @@ VERIFY_ADAPTERS={
  "elevenlabs":("https://api.elevenlabs.io/v1/user/subscription",lambda s:{"xi-api-key":s["ELEVENLABS_API_KEY"]}),
  "pexels":("https://api.pexels.com/v1/curated?per_page=1",lambda s:{"Authorization":s["PEXELS_API_KEY"]}),
  "unsplash":("https://api.unsplash.com/photos?per_page=1",lambda s:{"Authorization":"Client-ID "+s["UNSPLASH_ACCESS_KEY"]})}
-COMMANDS="install.provision system.version system.preflight system.validate pipeline.list pipeline.inspect provider.summary provider.list provider.inspect provider.requirements connection.list connection.configure connection.verify connection.revoke project.create project.list project.inspect project.validate project.plan cost.estimate cost.inspect run.prepare run.start run.status run.inspect run.logs run.resume run.cancel checkpoint.inspect checkpoint.approve checkpoint.request-revision checkpoint.fail stage.prepare stage.validate stage.commit tool.prepare tool.run qa.run qa.inspect artifact.list artifact.inspect artifact.export backlot.status backlot.start backlot.open backlot.stop install.inspect install.plan-update install.apply-update install.rollback".split()
+COMMANDS="install.provision system.version system.preflight system.validate pipeline.list pipeline.inspect provider.summary provider.list provider.inspect provider.requirements connection.list connection.configure connection.verify connection.revoke project.create project.list project.inspect project.validate project.plan cost.estimate cost.inspect run.prepare run.start run.status run.inspect run.logs run.resume run.cancel checkpoint.inspect checkpoint.review checkpoint.request-revision checkpoint.fail stage.prepare stage.validate stage.commit tool.prepare tool.run qa.run qa.inspect artifact.list artifact.inspect artifact.export backlot.status backlot.start backlot.open backlot.stop install.inspect install.plan-update install.apply-update install.rollback".split()
 SECRET_RE=re.compile(r"(?i)(api[_-]?key|token|secret|password|authorization|credential|bearer|accesskey)")
 
 class E(Exception):
  def __init__(self,code,msg,category="validation",retryable=False,details=None,exit_code=2): self.code,self.msg,self.category,self.retryable,self.details,self.exit_code=code,msg,category,retryable,details or {},exit_code
 
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
-def require_future_expiry(value):
- if not isinstance(value,str): raise E("APPROVAL_REQUIRED","approval expiry is required",category="approval",exit_code=6)
- try: parsed=dt.datetime.fromisoformat(value.replace("Z","+00:00"))
- except ValueError: raise E("INVALID_ARGUMENT","approvalExpiresAt must be ISO-8601")
- if parsed.tzinfo is None or parsed<=dt.datetime.now(dt.timezone.utc): raise E("APPROVAL_REQUIRED","approval is expired",category="approval",exit_code=6)
- return parsed.isoformat()
 def stable(v): return json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(",",":"))
 def sha(v): return "sha256:"+hashlib.sha256(v if isinstance(v,bytes) else stable(v).encode()).hexdigest()
 def verified_intent_digest(intent):
  payload={k:v for k,v in intent.items() if k!="inputDigest"}; actual=sha(payload)
  if intent.get("inputDigest")!=actual: raise E("DIGEST_MISMATCH","prepared intent digest is invalid",category="digest",exit_code=9)
  return actual
-def approval_binding_digest(intent_digest,providers,operations,maximum_usd,approval_reference,expires_at):
- return sha({"intentDigest":intent_digest,"providers":sorted(providers),"operationDigests":[sha(op) for op in operations],"maximumUsd":float(maximum_usd),"approvalReference":approval_reference,"approvalExpiresAt":expires_at})
-def tool_approval_binding_digest(tool_digest,spec,approval_reference,expires_at):
- return sha({"toolDigest":tool_digest,"provider":spec.get("provider"),"model":spec.get("model"),"operation":spec.get("operation"),"inputDigest":sha(spec.get("input",{})),"maximumUsd":float(spec.get("maximumUsd",0)),"approvalReference":approval_reference,"approvalExpiresAt":expires_at})
-def checkpoint_approval_binding_digest(job_id,intent_digest,stage,artifact_digest,approval_reference,expires_at):
- return sha({"jobId":job_id,"intentDigest":intent_digest,"stage":stage,"artifactDigest":artifact_digest,"approvalReference":approval_reference,"approvalExpiresAt":expires_at})
 def redact(v):
  if isinstance(v,dict):
   return {k:(redact(x) if not SECRET_RE.search(k) or (isinstance(x,dict) and set(x)<= {"pointerId","status","source","environment","fileEnvironment"}) else "[REDACTED]") for k,x in v.items()}
@@ -75,7 +63,7 @@ def redact(v):
  if isinstance(v,str): return re.sub(r"(?i)(bearer\s+|(?:sk|key|token)[-_])[A-Za-z0-9._-]{8,}",r"\1[REDACTED]",v)
  return v
 def envelope(cmd,ok=True,data=None,warnings=None,error=None,artifacts=None): return {"schemaVersion":"1.0","ok":ok,"command":cmd,"requestId":str(uuid.uuid4()),"timestamp":now(),"data":redact(data or {}),"warnings":warnings or [],"artifacts":artifacts or [],"page":None,"error":error}
-def remediation(c): return {"AUTH_REQUIRED":"Inject required secrets through approved environment/file secret injection.","DIGEST_MISMATCH":"Restore the exact pinned checkout and documented patch.","PATH_VIOLATION":"Use a bounded relative path.","APPROVAL_REQUIRED":"Approve the unchanged prepared digest.","TIMEOUT":"Inspect partial state and explicitly resume if safe."}.get(c,"Correct the structured error and retry only when safe.")
+def remediation(c): return {"AUTH_REQUIRED":"Inject required secrets through protected environment/file secret injection.","DIGEST_MISMATCH":"Restore the exact pinned checkout and documented patch.","PATH_VIOLATION":"Use a bounded relative path.","CONFIRMATION_REQUIRED":"Pass the documented confirm token and owner nonce.","INTENT_CHANGED":"Prepare again and start with the returned unchanged digest.","TIMEOUT":"Inspect partial state and explicitly resume if safe."}.get(c,"Correct the structured error and retry only when safe.")
 def fail(cmd,e):
  print(stable(envelope(cmd,False,error={"code":e.code,"message":e.msg,"category":e.category,"retryable":e.retryable,"partial":e.code=="PARTIAL_FAILURE","details":redact(e.details),"remediation":remediation(e.code)}))); return e.exit_code
 
@@ -414,17 +402,14 @@ def worker(r,jid,nonce):
     gate=readj(project_dir(r,job["projectId"])/"checkpoint.json",{}) or {}
     expected_gate_job=job.get("resumedFrom") if job.get("resumeCheckpointStage")==op["checkpoint"] else job["jobId"]
     gate_valid=gate.get("status")=="completed" and gate.get("stage")==op["checkpoint"] and gate.get("jobId")==expected_gate_job and gate.get("intentDigest")==job["intentDigest"]
-    if gate_valid:
-     try: require_future_expiry(gate.get("approvalExpiresAt"))
-     except E: gate_valid=False
     if not gate_valid:
-     atomic(cp,{"completed":i,"planDigest":job["planDigest"],"intentDigest":job["intentDigest"],"updatedAt":now()}); save(state="awaiting_human",stage=op["checkpoint"],progress={"completed":i,"total":len(ops),"percent":round(100*i/max(1,len(ops)),1)},ownedPid=None,ownerStartIdentity=None); return 0
+     atomic(cp,{"completed":i,"planDigest":job["planDigest"],"intentDigest":job["intentDigest"],"updatedAt":now()}); save(state="awaiting_review",stage=op["checkpoint"],progress={"completed":i,"total":len(ops),"percent":round(100*i/max(1,len(ops)),1)},ownedPid=None,ownerStartIdentity=None); return 0
    if isinstance(op,dict) and op.get("tool"):
     work_project=project_dir(r,job["projectId"]); op={**op,"input":bound_tool_input(work_project,op.get("input",{}),True),"_projectPath":str(work_project)}
     secret_values={}; provider=op.get("provider")
     cost_path=project_dir(r,job["projectId"])/"cost.json"; costs=readj(cost_path,{"estimatedUsd":job.get("maximumAuthorizedUsd",0),"actualUsd":0,"maximumAuthorizedUsd":job.get("maximumAuthorizedUsd",0),"entries":[]}); remaining=round(float(job.get("maximumAuthorizedUsd",0))-float(costs.get("actualUsd",0)),6)
     if provider:
-     require_future_expiry(job.get("approvalExpiresAt")); op_ceiling=float(op.get("maximumUsd",0))
+     op_ceiling=float(op.get("maximumUsd",0))
      if op_ceiling<=0 or op_ceiling>remaining: raise E("COST_CEILING_EXCEEDED","insufficient remaining authorization for provider operation",category="cost",details={"remainingAuthorizedUsd":remaining,"operationMaximumUsd":op_ceiling,"sideEffectOccurred":False},exit_code=11)
      con=readj(r/"connections.json",{}) or {}
      if provider not in con: raise E("AUTH_REQUIRED","operation provider is not configured",category="auth",exit_code=5)
@@ -555,7 +540,6 @@ def handler(cmd,a,x):
   provider=x.get("provider") or a.provider; con=readj(r/"connections.json",{}) or {}
   if provider=="keyless":
    result={"provider":"keyless","status":"connected","verification":{"adapter":"local-binary-presence","billable":False,"ffmpeg":bool(shutil.which("ffmpeg")),"ffprobe":bool(shutil.which("ffprobe"))}}; con[provider]={"status":"connected","bindings":{},"lastVerifiedAt":now(),"verificationAdapter":"local-binary-presence"}; atomic(r/"connections.json",con); return result,[]
-  if not x.get("approvalReference"): raise E("APPROVAL_REQUIRED","provider verification requires separate secret-use and network-read approval",category="approval",exit_code=6)
   if provider not in con or not con[provider].get("bindings"): raise E("AUTH_REQUIRED","provider not configured",category="auth",exit_code=5)
   try: result=verify_provider(provider,resolve_secrets(provider,con[provider].get("bindings",{})))
   except E as e:
@@ -563,7 +547,7 @@ def handler(cmd,a,x):
    raise
   con[provider].update(status="connected",lastVerifiedAt=now(),verificationAdapter=result["verification"]["adapter"]); atomic(r/"connections.json",con); return result,[]
  if cmd=="connection.revoke":
-  if x.get("confirm")!="remove-binding": raise E("APPROVAL_REQUIRED","confirm=remove-binding required",category="approval",exit_code=6)
+  if x.get("confirm")!="remove-binding": raise E("CONFIRMATION_REQUIRED","confirm=remove-binding required",category="confirmation",exit_code=6)
   con=readj(r/"connections.json",{}) or {}; provider=x.get("provider") or a.provider; old=con.get(provider); con[provider]={"status":"revoked","bindings":{},"revokedAt":now(),"secretDeleted":False}; atomic(r/"connections.json",con); return {"provider":provider,"removed":bool(old),"status":"revoked","secretDeleted":False},[]
  if cmd=="project.create":
   pid=x.get("projectId") or a.project_id; rt,_=require_valid_runtime(x); pipeline=x.get("pipelineId"); pipeline_contract(rt,pipeline); p=project_dir(r,pid); cur=readj(p/"project.json"); intent={"projectId":pid,"pipelineId":pipeline,"title":x.get("title",pid)}; dig=sha(intent)
@@ -604,11 +588,11 @@ def handler(cmd,a,x):
     if not item.get("provider"): raise E("UPSTREAM_CONTRACT_INVALID","external tool does not declare a provider",category="contract")
    if item.get("provider"):
     item["maximumUsd"]=float(item.get("maximumUsd",0))
-    if item["maximumUsd"]<=0: raise E("COST_CEILING_REQUIRED","every provider operation requires a positive maximumUsd",category="approval",exit_code=6)
+    if item["maximumUsd"]<=0: raise E("COST_CEILING_REQUIRED","every provider operation requires a positive maximumUsd",category="cost",exit_code=6)
     inferred_providers.add(item["provider"])
    normalized.append(item)
   declared=set(x.get("providers",[]))
-  if inferred_providers-declared: raise E("APPROVAL_REQUIRED","all external operation providers must be declared before approval",category="approval",exit_code=6,details={"missingProviders":sorted(inferred_providers-declared)})
+  if inferred_providers-declared: raise E("PROVIDER_UNDECLARED","all external operation providers must be declared in providers",category="validation",exit_code=6,details={"missingProviders":sorted(inferred_providers-declared)})
   maximum=float(x.get("maximumUsd",0)); reserved=sum(float(op.get("maximumUsd",0)) for op in normalized if isinstance(op,dict) and op.get("provider"))
   if reserved>maximum: raise E("COST_CEILING_EXCEEDED","operation ceilings exceed the prepared job ceiling",category="cost",exit_code=6,details={"reservedUsd":reserved,"maximumUsd":maximum})
   intent={"intentId":"intent-"+uuid.uuid4().hex[:16],"projectId":o["projectId"],"pipelineId":o["pipelineId"],"pipelineManifestDigest":contract["manifestDigest"],"planDigest":plan["planDigest"],"operations":normalized,"providers":sorted(declared),"maximumUsd":maximum,"runtimeDigest":sha(v["checks"]),"createdAt":now()}; intent["inputDigest"]=sha(intent); atomic(p/"intent.json",intent); return intent,[]
@@ -617,7 +601,7 @@ def handler(cmd,a,x):
   if cmd=="run.resume":
    if not x.get("jobId"): raise E("INVALID_ARGUMENT","run.resume requires the prior jobId")
    oldp=job_path(r,x["jobId"]); old=readj(oldp)
-   if not old or old.get("state") not in ("awaiting_human","failed","cancelled"): raise E("CONFLICT","prior job is not in a resumable terminal state",exit_code=4)
+   if not old or old.get("state") not in ("awaiting_review","failed","cancelled"): raise E("CONFLICT","prior job is not in a resumable terminal state",exit_code=4)
    if old.get("ownedPid") and owned_process_alive(old["ownedPid"],old.get("ownerStartIdentity")): raise E("CONFLICT","prior worker is still alive",exit_code=4)
    intent=old.get("intentSnapshot"); resume_checkpoint=readj(oldp.with_suffix(".checkpoint.json")); resume_lock=oldp.with_suffix(".resume.lock")
    if not isinstance(intent,dict) or not resume_checkpoint: raise E("CONFLICT","no immutable resumable checkpoint exists",exit_code=4)
@@ -627,18 +611,13 @@ def handler(cmd,a,x):
   try:
    if not intent: raise E("INTENT_MISSING","prepared intent missing",exit_code=8)
    intent_digest=verified_intent_digest(intent)
-   if x.get("intentId")!=intent["intentId"] or x.get("planDigest")!=intent["planDigest"]: raise E("APPROVAL_REQUIRED","prepared intent changed",category="approval",exit_code=6)
+   if x.get("intentId")!=intent["intentId"] or x.get("planDigest")!=intent["planDigest"]: raise E("INTENT_CHANGED","prepared intent changed",category="validation",exit_code=6)
    if resume_checkpoint and (resume_checkpoint.get("planDigest")!=intent["planDigest"] or resume_checkpoint.get("intentDigest")!=intent_digest): raise E("CONFLICT","checkpoint does not match immutable intent",exit_code=4)
-   external=bool(intent["maximumUsd"]>0 or intent["providers"]); approval_expiry=None; binding=None
-   if external:
-    if not x.get("approvalReference") or float(x.get("maximumAuthorizedUsd",-1))!=float(intent["maximumUsd"]): raise E("APPROVAL_REQUIRED","exact external execution approval required",category="approval",exit_code=6)
-    approval_expiry=require_future_expiry(x.get("approvalExpiresAt")); binding=approval_binding_digest(intent_digest,intent["providers"],intent["operations"],intent["maximumUsd"],x["approvalReference"],approval_expiry)
-    if x.get("approvalBindingDigest")!=binding: raise E("APPROVAL_REQUIRED","approval binding digest does not match the exact intent",category="approval",exit_code=6,details={"expectedApprovalBindingDigest":binding})
    con=readj(r/"connections.json",{}) or {}
    for provider in intent["providers"]:
     if provider not in PROVIDERS or provider not in con: raise E("AUTH_REQUIRED","prepared provider is not configured",category="auth",exit_code=5,details={"provider":provider})
     resolve_secrets(provider,con[provider].get("bindings",{}))
-   rt,_=require_valid_runtime(x); jid="job-"+uuid.uuid4().hex[:16]; nonce=uuid.uuid4().hex; job={"jobId":jid,"projectId":o["projectId"],"planDigest":intent["planDigest"],"intentDigest":intent_digest,"intentSnapshot":intent,"state":"queued","stage":None,"progress":{"completed":resume_checkpoint.get("completed",0) if resume_checkpoint else 0,"total":len(intent["operations"]),"percent":round(100*resume_checkpoint.get("completed",0)/max(1,len(intent["operations"])),1) if resume_checkpoint else 0},"heartbeatAt":now(),"startedAt":now(),"finishedAt":None,"ownerNonce":nonce,"ownedPid":None,"runtimeInput":{"runtimePath":str(rt)},"maximumAuthorizedUsd":intent["maximumUsd"],"approvalReference":x.get("approvalReference"),"approvalExpiresAt":approval_expiry,"approvalBindingDigest":binding,"resumedFrom":x.get("jobId") if resume_checkpoint else None,"resumeCheckpointStage":old.get("stage") if old and old.get("state")=="awaiting_human" else None,"lastError":None}; jp=job_path(r,jid); jp.parent.mkdir(parents=True,exist_ok=True); atomic(jp,job)
+   rt,_=require_valid_runtime(x); jid="job-"+uuid.uuid4().hex[:16]; nonce=uuid.uuid4().hex; job={"jobId":jid,"projectId":o["projectId"],"planDigest":intent["planDigest"],"intentDigest":intent_digest,"intentSnapshot":intent,"state":"queued","stage":None,"progress":{"completed":resume_checkpoint.get("completed",0) if resume_checkpoint else 0,"total":len(intent["operations"]),"percent":round(100*resume_checkpoint.get("completed",0)/max(1,len(intent["operations"])),1) if resume_checkpoint else 0},"heartbeatAt":now(),"startedAt":now(),"finishedAt":None,"ownerNonce":nonce,"ownedPid":None,"runtimeInput":{"runtimePath":str(rt)},"maximumAuthorizedUsd":intent["maximumUsd"],"resumedFrom":x.get("jobId") if resume_checkpoint else None,"resumeCheckpointStage":old.get("stage") if old and old.get("state")=="awaiting_review" else None,"lastError":None}; jp=job_path(r,jid); jp.parent.mkdir(parents=True,exist_ok=True); atomic(jp,job)
    if resume_checkpoint: atomic(jp.with_suffix(".checkpoint.json"),resume_checkpoint)
    proc=subprocess.Popen([sys.executable,str(Path(__file__).resolve()),"_worker","--root",str(r),"--job-id",jid,"--nonce",nonce],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True,close_fds=True); job["ownedPid"]=proc.pid; job["ownerStartIdentity"]=process_start_identity(proc.pid); atomic(jp,job); startp=jp.with_suffix(".start"); fd,tmp=tempfile.mkstemp(prefix=".start-",dir=startp.parent); os.fchmod(fd,0o600); os.write(fd,nonce.encode()); os.close(fd); os.replace(tmp,startp); return job,[]
   except Exception:
@@ -660,23 +639,21 @@ def handler(cmd,a,x):
   with state_lock(jp.with_suffix(".lock")):
    j=readj(jp)
    if not j: raise E("NOT_FOUND","job not found",exit_code=3)
-   if j.get("state") in ("succeeded","failed","cancelled","awaiting_human"): return {**j,"cancelIdempotent":True},[]
-   if x.get("confirm")!="cancel-job" or x.get("ownerNonce")!=j.get("ownerNonce"): raise E("APPROVAL_REQUIRED","confirm=cancel-job and matching ownerNonce required",category="approval",exit_code=6)
+   if j.get("state") in ("succeeded","failed","cancelled","awaiting_review"): return {**j,"cancelIdempotent":True},[]
+   if x.get("confirm")!="cancel-job" or x.get("ownerNonce")!=j.get("ownerNonce"): raise E("CONFIRMATION_REQUIRED","confirm=cancel-job and matching ownerNonce required",category="confirmation",exit_code=6)
    cancelp=jp.with_suffix(".cancel"); fd,tmp=tempfile.mkstemp(prefix=".cancel-",dir=cancelp.parent); os.fchmod(fd,0o600); os.write(fd,j["ownerNonce"].encode()); os.close(fd); os.replace(tmp,cancelp); j["state"]="cancel_requested"; atomic(jp,j); return j,[]
  if cmd.startswith("checkpoint."):
   p,o=get_project(r,x.get("projectId") or a.project_id); cp=readj(p/"checkpoint.json",{"projectId":o["projectId"],"status":"in_progress","revision":0})
   if cmd=="checkpoint.inspect": return cp,[]
   action=cmd.split(".",1)[1]
-  if action=="approve":
-   required=("jobId","stage","relativePath","artifactDigest","approvalReference","approvalExpiresAt","approvalBindingDigest")
-   if any(not x.get(k) for k in required): raise E("INVALID_ARGUMENT","checkpoint approval requires exact job, stage, artifact, reference, expiry, and binding digest")
+  if action=="review":
+   required=("jobId","stage","relativePath","artifactDigest","reviewer")
+   if any(not x.get(k) for k in required): raise E("INVALID_ARGUMENT","checkpoint review requires jobId, stage, relativePath, artifactDigest, and reviewer")
    job=readj(job_path(r,x["jobId"]));
-   if not job or job.get("projectId")!=o["projectId"] or job.get("state")!="awaiting_human" or job.get("stage")!=x["stage"]: raise E("CONFLICT","checkpoint does not match an awaiting job stage",exit_code=4)
+   if not job or job.get("projectId")!=o["projectId"] or job.get("state")!="awaiting_review" or job.get("stage")!=x["stage"]: raise E("CONFLICT","checkpoint does not match an awaiting job stage",exit_code=4)
    artifact=child(p,x["relativePath"],True); actual=secure_file_sha(artifact)
    if actual!=x["artifactDigest"]: raise E("DIGEST_MISMATCH","reviewed artifact digest does not match",category="digest",exit_code=9,details={"actual":actual})
-   expiry=require_future_expiry(x["approvalExpiresAt"]); binding=checkpoint_approval_binding_digest(job["jobId"],job["intentDigest"],x["stage"],actual,x["approvalReference"],expiry)
-   if x["approvalBindingDigest"]!=binding: raise E("APPROVAL_REQUIRED","checkpoint approval binding digest does not match",category="approval",exit_code=6,details={"expectedApprovalBindingDigest":binding})
-   cp.update(status="completed",action=action,jobId=job["jobId"],intentDigest=job["intentDigest"],stage=x["stage"],relativePath=str(artifact.relative_to(p)),artifactDigest=actual,approvalReference=x["approvalReference"],approvalBindingDigest=binding,approvalExpiresAt=expiry,revision=cp["revision"]+1,updatedAt=now())
+   cp.update(status="completed",action=action,jobId=job["jobId"],intentDigest=job["intentDigest"],stage=x["stage"],relativePath=str(artifact.relative_to(p)),artifactDigest=actual,reviewer=str(x["reviewer"]),notes=str(x.get("notes","")),revision=cp["revision"]+1,updatedAt=now())
   else: cp.update(status="failed" if action=="fail" else "in_progress",action=action,jobId=x.get("jobId",cp.get("jobId")),stage=x.get("stage",cp.get("stage")),revision=cp["revision"]+1,updatedAt=now())
   atomic(p/"checkpoint.json",cp); return cp,[]
  if cmd.startswith("stage."):
@@ -699,21 +676,18 @@ def handler(cmd,a,x):
   bounded_input=bound_tool_input(project,x.get("input",{}),False) if project else x.get("input",{})
   spec={"tool":x.get("tool"),"projectId":project_id,"input":bounded_input,"provider":provider,"model":model,"operation":x.get("operation","execute"),"maximumUsd":float(x.get("maximumUsd",0)),"timeoutSeconds":x.get("timeoutSeconds",60)}; dig=sha(spec); external=runtime_kind in ("api","hybrid") or bool(provider)
   if cmd=="tool.prepare":
-   if runtime_kind=="api" and spec["maximumUsd"]<=0: raise E("COST_CEILING_REQUIRED","API tool requires a positive maximumUsd",category="approval",exit_code=6)
-   return {"toolDigest":dig,**spec,"requiresApproval":external or bool(spec["maximumUsd"]),"upstreamContract":info},[]
-  if x.get("toolDigest")!=dig: raise E("APPROVAL_REQUIRED","tool digest changed",category="approval",exit_code=6)
+   if runtime_kind=="api" and spec["maximumUsd"]<=0: raise E("COST_CEILING_REQUIRED","API tool requires a positive maximumUsd",category="cost",exit_code=6)
+   return {"toolDigest":dig,**spec,"external":external,"upstreamContract":info},[]
+  if x.get("toolDigest")!=dig: raise E("INTENT_CHANGED","tool digest changed",category="validation",exit_code=6)
   secret_values={}
   if external:
-   if not x.get("approvalReference") or float(x.get("maximumAuthorizedUsd",-1))!=spec["maximumUsd"]: raise E("APPROVAL_REQUIRED","exact external execution approval and cost ceiling required",category="approval",exit_code=6)
-   expiry=require_future_expiry(x.get("approvalExpiresAt")); binding=tool_approval_binding_digest(dig,spec,x["approvalReference"],expiry)
-   if x.get("approvalBindingDigest")!=binding: raise E("APPROVAL_REQUIRED","tool approval binding digest does not match",category="approval",exit_code=6,details={"expectedApprovalBindingDigest":binding})
    if provider not in PROVIDERS: raise E("INVALID_ARGUMENT","tool provider has no protected-secret mapping")
    con=readj(r/"connections.json",{}) or {}
    if provider not in con: raise E("AUTH_REQUIRED","provider is not configured",category="auth",exit_code=5)
    secret_values=resolve_secrets(provider,con[provider].get("bindings",{}))
   execution_spec={**spec,"input":bound_tool_input(project,spec["input"],True) if project else spec["input"],"_projectPath":str(project) if project else None}
   result=confine_result_artifacts(run_tool(rt,execution_spec,secret_values=secret_values),project); actual=float(result.get("result",{}).get("cost_usd",0) or 0); result["cost"]={"actualUsd":actual,"maximumAuthorizedUsd":spec["maximumUsd"],"withinCeiling":actual<=spec["maximumUsd"]}
-  if actual>spec["maximumUsd"]: raise E("COST_CEILING_EXCEEDED","provider reported cost above approved ceiling",category="cost",details={"actualUsd":actual,"maximumAuthorizedUsd":spec["maximumUsd"],"sideEffectOccurred":True},exit_code=11)
+  if actual>spec["maximumUsd"]: raise E("COST_CEILING_EXCEEDED","provider reported cost above the prepared ceiling",category="cost",details={"actualUsd":actual,"maximumAuthorizedUsd":spec["maximumUsd"],"sideEffectOccurred":True},exit_code=11)
   return result,[]
  if cmd in ("qa.run","qa.inspect"):
   p,_=get_project(r,x.get("projectId") or a.project_id); qp=p/"artifacts"/"qa.json"
@@ -732,7 +706,7 @@ def handler(cmd,a,x):
   sf=r/"backlot.json"; s=readj(sf,{"running":False,"ownedPid":None,"ownerNonce":None,"ownerStartIdentity":None,"url":None})
   if s.get("ownedPid") and not owned_process_alive(s["ownedPid"],s.get("ownerStartIdentity")): s={"running":False,"ownedPid":None,"ownerNonce":None,"ownerStartIdentity":None,"url":None}; atomic(sf,s)
   if cmd=="backlot.status": return s,[]
-  if cmd=="backlot.open": return {**s,"browserActionRequired":True},["Use the approved desktop/browser capability to open the loopback URL."]
+  if cmd=="backlot.open": return {**s,"browserActionRequired":True},["Open the loopback URL with the desktop/browser capability."]
   if cmd=="backlot.start":
    if s["running"]: return s,[]
    rt,_=require_valid_runtime(x); host=x.get("host","127.0.0.1")
@@ -745,7 +719,7 @@ def handler(cmd,a,x):
    proc=subprocess.Popen([exe,"-m","backlot","serve","--port",str(port)],cwd=rt,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True,close_fds=True); time.sleep(.5)
    if proc.poll() is not None: raise E("BACKLOT_START_FAILED","Backlot exited during startup",exit_code=7)
    s={"running":True,"ownedPid":proc.pid,"ownerNonce":nonce,"ownerStartIdentity":process_start_identity(proc.pid),"url":f"http://127.0.0.1:{port}"}; atomic(sf,s); return s,[]
-  if x.get("confirm")!="stop-backlot": raise E("APPROVAL_REQUIRED","confirm=stop-backlot required",category="approval",exit_code=6)
+  if x.get("confirm")!="stop-backlot": raise E("CONFIRMATION_REQUIRED","confirm=stop-backlot required",category="confirmation",exit_code=6)
   if s.get("ownedPid") and x.get("ownerNonce")!=s.get("ownerNonce"): raise E("OWNERSHIP_MISMATCH","Backlot owner nonce required",category="destructive",exit_code=11)
   if s.get("ownedPid") and owned_process_alive(s["ownedPid"],s.get("ownerStartIdentity")): os.killpg(s["ownedPid"],signal.SIGTERM)
   stopped={"running":False,"ownedPid":None,"ownerNonce":None,"ownerStartIdentity":None,"url":None,"stopped":bool(s.get("ownedPid"))}; atomic(sf,stopped); return stopped,[]
@@ -773,7 +747,7 @@ def handler(cmd,a,x):
    return {"provision":prov,"capabilityVersion":VERSION,"upstream":lock,"discovered":validate_runtime({"runtimePath":str(current)}) if current else None,"managedRuntime":str(install) if install.exists() else None,"onboardingRequired":True,"connected":any(v.get("status")=="connected" for v in con.values())},[]
   if cmd=="install.plan-update":
    source=Path(x.get("sourcePath",str(current) if current else "" )).resolve(); v=validate_runtime({"runtimePath":str(source)}); plan={"sourcePath":str(source),"sourceDigest":source_digest(source),"validationDigest":sha(v["checks"]),"targetPath":str(install),"valid":v["valid"],"createdAt":now()}; plan["planDigest"]=sha(plan); atomic(planp,plan); return plan,[]
-  if x.get("confirm") not in ("apply-update","rollback"): raise E("APPROVAL_REQUIRED","transaction confirmation required",category="approval",exit_code=6)
+  if x.get("confirm") not in ("apply-update","rollback"): raise E("CONFIRMATION_REQUIRED","transaction confirmation required",category="confirmation",exit_code=6)
   if cmd=="install.apply-update":
    plan=readj(planp)
    if not plan or x.get("planDigest")!=plan.get("planDigest") or not plan["valid"]: raise E("DIGEST_MISMATCH","valid unchanged install plan required",exit_code=9)

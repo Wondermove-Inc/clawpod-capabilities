@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "hwp-desktop" / "SKILL.md"
-DESCRIPTION = "Use for opening, editing, saving, and exporting HWP/HWPX files on Linux with HOP through the Compute tool; use clawpod-ocr only for OCR."
+DESCRIPTION = 'Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr.'
 
 
 def test_description_and_skill_only_surface_are_exact() -> None:
@@ -105,7 +105,7 @@ def test_hwp_safeguard_fixture_covers_positive_failure_and_concurrency_traces() 
     }
     assert set(fixture["failure"]) == {
         "path_overwrites_unpasted_content", "paste_not_visibly_korean", "cifs_missing_or_wrong_source",
-        "source_hash_changed", "raw_hwp_415_without_zip_permission_or_packaging_success",
+        "source_hash_changed", "raw_hwp_415_zip_packaging_failed",
     }
     assert set(fixture["concurrency"]) == {
         "second_worker_same_instance", "expired_lease_but_worker_running",

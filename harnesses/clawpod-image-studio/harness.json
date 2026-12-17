@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "clawpod-image-studio",
   "title": "ClawPod Image Studio",
-  "description": "Use to generate, edit, compare, inspect, or QA images with OpenAI, Vertex, BFL, or Recraft and manage jobs and artifacts; send assets to Claude Design or Video Studio instead of building decks or videos here.",
-  "version": "0.4.6",
+  "description": "Use when the user wants an image generated or edited by an AI model (photo, illustration, product shot, campaign visual) or image results compared or checked. For slide decks use frontend-slides; for video use clawpod-video-studio.",
+  "version": "0.4.7",
   "entrypoint": "./clawpod_image_studio.py",
   "packageRoot": ".",
   "execution": {
@@ -3081,7 +3081,7 @@
       ]
     },
     "job.start": {
-      "description": "Start one detached, bounded OpenAI generation job after exact paid approval checks.",
+      "description": "Start one detached, bounded OpenAI generation job after exact prepared-intent and cost checks.",
       "baseArgv": [
         "job.start"
       ],

@@ -1,6 +1,6 @@
 ---
 name: excel
-description: "Use this skill any time a spreadsheet file is the primary input or output: open, read, edit, or fix an .xlsx, .xlsm, .xltx, .csv, or .tsv file (formulas, formatting, charts, cleaning messy data); create a new spreadsheet; or convert between tabular formats. The deliverable must be a spreadsheet file. Do NOT use when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration."
+description: "Use when a spreadsheet file is the input or output: create, read, edit, clean, or convert .xlsx, .xlsm, .csv, or .tsv files, including formulas, formatting, and charts. For Google Sheets use google-workspace."
 ---
 
 # XLSX creation, editing, and analysis

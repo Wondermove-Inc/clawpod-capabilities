@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "Route per-run Gateway memory-secret-backed Resend onboarding and verified-sender transactional delivery.",
   "descriptionI18n": {
-    "ko": "Resend 연결, 발신자 검증, 메시지 미리보기, 파일 첨부, 안전한 재시도를 지원하는 트랜잭션 이메일 발송에 사용합니다. 받은편지함 관리는 Google Workspace를, 승인할 콘텐츠 작성은 Enterprise Newsletter를 사용합니다."
+    "ko": "알림, 보고서, 뉴스레터, 첨부파일, 수신자별 대량 발송처럼 Resend로 메일을 보내거나 Resend 발신자를 연결할 때 사용합니다. Gmail 받은편지함 조회는 google-workspace를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "resend-email",
-    "version": "0.1.10"
+    "version": "0.1.11"
   },
   "descriptionSource": "skill-frontmatter"
 }

@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "synology-smb-storage",
   "title": "Synology SMB Storage",
-  "description": "Use to onboard, discover, preview, mount, restore, or unmount Synology SMB shares and enforce artifact layout or WORKFLOW policy; it is not cloud object storage or general NAS administration, but can store capability outputs.",
-  "version": "0.1.9",
+  "description": "Use when the user wants a Synology NAS share connected, mounted, restored, or unmounted, or outputs saved to the shared NAS folder. For Google Drive use google-workspace.",
+  "version": "0.1.10",
   "entrypoint": "./synology_smb_storage.py",
   "packageRoot": ".",
   "execution": {
@@ -14,7 +14,7 @@
   },
   "whenToUse": [
     "Discover Synology SMB shares",
-    "Mount the approved NAS share",
+    "Mount the team NAS share",
     "Restore the artifact storage mount"
   ],
   "capabilities": [

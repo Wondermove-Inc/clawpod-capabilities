@@ -29,7 +29,7 @@
     "run.resume",
     "run.cancel",
     "checkpoint.inspect",
-    "checkpoint.approve",
+    "checkpoint.review",
     "checkpoint.request-revision",
     "checkpoint.fail",
     "stage.prepare",

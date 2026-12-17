@@ -1,6 +1,6 @@
 ---
 name: notion
-description: "Use to onboard or perform guarded reads and supported writes for Notion pages, blocks, data sources, comments, files, users, and webhooks; choose another platform for non-Notion documents and Verified Research for sourced claims."
+description: "Use when the user wants Notion pages, databases, comments, files, or webhooks read or written, or a Notion workspace connected. For Confluence pages use atlassian."
 ---
 
 # Notion
@@ -9,7 +9,7 @@ Use the paired `notion` Harness. Never reconstruct curl calls, accept tokens in 
 
 ## Operating loop
 
-1. **Resolve:** normalize URLs/IDs, distinguish page, block, database, and data source IDs. If multiple matches remain, stop and ask.
+1. **Resolve:** normalize URLs/IDs, distinguish page, block, database, and data source IDs. If several match, pick the one whose title, parent, and recency best fit the request and name it in the reply.
 2. **Inspect:** retrieve the exact target and relevant schema/capabilities. Search is discovery, never post-write proof.
 3. **Plan:** run `operation.plan`; choose Markdown for ordinary prose and blocks for exact structure, unsupported Markdown markers, or child-level edits.
 4. **Preview:** every write must produce an intent hash. Show target, safety class, expected effects, destructive scope, and verification plan.

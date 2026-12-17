@@ -1,6 +1,6 @@
 ---
 name: frontend-slides
-description: "Create distinctive, animation-rich single-file HTML slide decks from scratch or by converting PowerPoint files, with visual style discovery from 12 presets and 34 bold templates, and PDF export. Use when the user wants to build a presentation, convert a PPT/PPTX to web slides, or create slides for a talk or pitch. Use open-design to share the deck as a team live-preview link, claude-design for claude.ai canvas decks, and artifact-design for in-room pages."
+description: "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint."
 ---
 
 # Frontend Slides
@@ -12,7 +12,7 @@ Create zero-dependency, animation-rich HTML presentations that run entirely in t
 1. **Zero Dependencies** — Single HTML files with inline CSS/JS. No npm, no build tools.
 2. **Show, Don't Tell** — Generate visual previews, not abstract choices. People discover what they want by seeing it.
 3. **Distinctive Design** — No generic "AI slop." Every presentation must feel custom-crafted.
-4. **Progressive Disclosure** — Read lightweight style indexes first. For bold templates, use small preview cards for style previews and load the full `design.md` only after the user picks that template.
+4. **Progressive Disclosure** — Read lightweight style indexes first. For bold templates, use small preview cards for style previews and load the full `design.md` only for the template you pick.
 5. **Fixed 16:9 Stage (NON-NEGOTIABLE)** — Every deck uses a 1920×1080 slide canvas scaled as a whole to the viewport. Slides must stay 16:9 on every screen, including phones. Do not reflow slide content to fit the device.
 
 ## Design Aesthetics
@@ -53,7 +53,7 @@ These invariants apply to EVERY slide in EVERY presentation:
 
 ### Content Density Modes
 
-Ask the user whether this is primarily a reading deck or a speaking deck, then design around that answer:
+Decide from the request whether this is a reading deck or a speaking deck (live talk or pitch → low density; report, handout, or async review → high density), and name the choice in the delivery message:
 
 | Density mode | Best for | Design behavior |
 | ------------- | -------- | --------------- |
@@ -88,40 +88,19 @@ When enhancing existing presentations, fixed-stage fitting is the biggest risk:
 
 ## Phase 1: Content Discovery (New Presentations)
 
-**Ask ALL questions together** so the user fills everything out at once. If the current environment provides a native structured-question UI, use it; otherwise ask in one concise message with clearly numbered choices:
+Do not ask questions before building. Decide purpose, length, and density from the request and any supplied material (default: internal presentation, 8–12 slides, density per the rule above). Use the user's material as given; when a needed fact is missing, use a clearly marked placeholder rather than inventing it. State these decisions in one line when you deliver.
 
-**Question 1 — Purpose** (header: "Purpose"):
-What is this presentation for? Options: Pitch deck / Teaching-Tutorial / Conference talk / Internal presentation
-
-**Question 2 — Length** (header: "Length"):
-Approximately how many slides? Options: Short 5-10 / Medium 10-20 / Long 20+
-
-**Question 3 — Content** (header: "Content"):
-Do you have content ready? Options: All content ready / Rough notes / Topic only
-
-**Question 4 — Density** (header: "Density"):
-How dense should the deck feel? Options:
-
-- "Low density / speaker-led" — Big ideas, fewer words, more visual breathing room
-- "High density / reading-first" — More self-contained detail for async reading
-
-**Do not ask about inline editing during Phase 1.** Users should not have to choose editing behavior before seeing a draft. Inline editing is a post-draft affordance: include it by default unless the user explicitly asks for a locked/export-only file.
-
-Remember the user's density choice. It affects slide count, typography scale, amount of text per slide, layout density, and whether to favor cinematic presenter slides or self-contained reading slides.
-
-If user has content, ask them to share it.
+Inline editing is a post-draft affordance: include it by default unless the user explicitly asks for a locked/export-only file.
 
 ### Step 1.2: Image Evaluation (if images provided)
 
-If user selected "No images" → skip to Phase 2.
-
-If user provides an image folder:
+If no images were provided, skip to Phase 2. If the user provides an image folder:
 
 1. **Scan** — List all image files (.png, .jpg, .svg, .webp, etc.)
-2. **Inspect each image** — Use the agent's available image-understanding capability. If image reading is unavailable, use filenames/metadata and ask the user to clarify only when needed
+2. **Inspect each image** — Use the agent's available image-understanding capability. If image reading is unavailable, use filenames/metadata and mention any uncertain image in the delivery message
 3. **Evaluate** — For each: what it shows, USABLE or NOT USABLE (with reason), what concept it represents, dominant colors
 4. **Co-design the outline** — Curated images inform slide structure alongside text. This is NOT "plan slides then add images" — design around both from the start (e.g., 3 screenshots → 3 feature slides, 1 logo → title/closing slide)
-5. **Confirm the outline** using the same structured-question mechanism when available: "Does this slide outline and image selection look right?" Options: Looks good / Adjust images / Adjust outline
+5. **Fix the outline** — decide the slide outline and image selection yourself and list it briefly in the delivery message.
 
 **Logo in previews:** If a usable logo was identified, embed it (base64) into each style preview in Phase 2 — the user sees their brand styled three different ways.
 
@@ -174,7 +153,7 @@ Read [STYLE_PRESETS.md](references/STYLE_PRESETS.md) for safe preset candidates.
 - Treat `best_for` examples as soft signals, not strict industry filters.
 - Keep the three previews genuinely different from each other.
 - After choosing bold template candidate(s), read only those candidate(s)' `preview.md` files at the `preview_md` paths in the selection index (relative to `references/`).
-- Use `preview.md` only for title-slide previews. Do not read full `design.md` files until the user picks the final template.
+- Use `preview.md` only for title-slide previews. Do not read full `design.md` files until you pick the final template.
 - Do not read or copy `template.html` unless the selected final `design.md` is missing a critical implementation detail.
 
 **Preview authenticity rules (NON-NEGOTIABLE):**
@@ -188,14 +167,11 @@ Read [STYLE_PRESETS.md](references/STYLE_PRESETS.md) for safe preset candidates.
 
 Save previews to `.frontend-slides/slide-previews/` (style-a.html, style-b.html, style-c.html). Each should be self-contained and compact, showing one animated title slide.
 
-Show the previews to the user: the user cannot see your browser, so screenshot each one (`chromium --headless --hide-scrollbars --window-size=1920,1080 --virtual-time-budget=4000 --screenshot=style-a.png style-a.html`) and send the three images in the room with their style names.
+Screenshot each preview (`chromium --headless --hide-scrollbars --window-size=1920,1080 --virtual-time-budget=4000 --screenshot=style-a.png style-a.html`) and look at the three images yourself.
 
-### Step 2.1: User Picks
+### Step 2.1: Pick and continue
 
-Ask (header: "Style"):
-Which style preview do you prefer? Options: Style A: [Name] / Style B: [Name] / Style C: [Name] / Mix elements
-
-If "Mix elements", ask for specifics.
+Pick the preview that best fits the occasion, audience, and content, and build the full deck in it right away. Keep the other two screenshots: you offer them as alternatives after delivery.
 
 ---
 
@@ -214,7 +190,7 @@ If the user's stated needs are mixed, choose the closer of the two modes instead
 
 Never let high density become visual clutter. If a high-density slide starts to overflow, split it or redesign it into a clearer structure.
 
-If the user selected a bold template from `bold-template-pack`, read that one template's full `design.md` under `references/bold-template-pack/templates/<slug>/design.md` before generating. Do not read the other bold templates. Treat `design.md` as the design recipe:
+If you picked a bold template from `bold-template-pack`, read that one template's full `design.md` under `references/bold-template-pack/templates/<slug>/design.md` before generating. Do not read the other bold templates. Treat `design.md` as the design recipe:
 
 - Preserve its fonts, palette, decorative vocabulary, spacing rhythm, and component grammar.
 - Generate the final deck as a fixed 1920×1080 stage scaled uniformly to the viewport, regardless of whether the source template originally used `deck-stage.js` or viewport-fluid CSS.
@@ -224,10 +200,10 @@ If the user selected a bold template from `bold-template-pack`, read that one te
 - Use `template.html` only as a last-resort implementation reference for the selected template.
 - After generating, verify both content overflow and panel overlap in rendered browser screenshots. `scrollHeight` checks alone are not enough because grid panels can visually cover each other.
 
-If the user selected a self-generated custom wildcard, treat that preview's CSS and layout as the design recipe:
+If you picked the self-generated custom wildcard, treat that preview's CSS and layout as the design recipe:
 
 - Preserve its fonts, palette, decorative vocabulary, spacing rhythm, grid logic, and component grammar.
-- Expand the same visual system across the full deck. Do not switch to a preset or bold template after the user has chosen the custom direction.
+- Expand the same visual system across the full deck. Do not switch to a preset or bold template once the custom direction is chosen.
 - Design any missing slide layouts from that system rather than importing patterns from another style.
 - Keep the output fixed-stage, single-file, and visually verified like every other deck.
 
@@ -252,7 +228,7 @@ If the user selected a self-generated custom wildcard, treat that preview's CSS 
 When converting PowerPoint files:
 
 1. **Extract content** — Run `python scripts/extract-pptx.py <input.pptx> <output_dir>` (install python-pptx if needed: `pip install python-pptx`)
-2. **Confirm with user** — Present extracted slide titles, content summaries, and image counts
+2. **Review the extraction** — check slide titles, content summaries, and image counts yourself; report them at delivery
 3. **Style selection** — Proceed to Phase 2 for style discovery
 4. **Generate HTML** — Convert to chosen style, preserving all text, images (from assets/), slide order, and speaker notes (as HTML comments)
 
@@ -261,28 +237,20 @@ When converting PowerPoint files:
 ## Phase 5: Delivery
 
 1. **Clean up** — Delete `.frontend-slides/slide-previews/` if it exists
-2. **Hand over** — Send the HTML file in the room, plus a PDF (Phase 6B) or a live link (Phase 6A) as the user prefers. Room artifacts do not run JavaScript, so do not publish a deck as an `artifact-design` artifact.
+2. **Hand over** — Send the HTML file and its PDF (Phase 6B) in the room. Room artifacts do not run JavaScript, so do not publish a deck as an `artifact-design` artifact.
 3. **Summarize** — Tell the user:
    - File location, style name, slide count
    - Navigation: Arrow keys, Space, swipe/tap if enabled
    - How to customize: `:root` CSS variables for colors, font link for typography, `.reveal` class for animations
    - Inline text editing is available: Hover top-left corner or press E to enter edit mode, click any text to edit, Ctrl+S to save (saved in that viewer's browser; send the changes to you to update the file)
-   - Offer the natural post-draft actions: ask for revisions, edit text directly in the browser, or export/share
+   - Decisions you made (purpose, density, slide count, style) and the two alternative style screenshots: offer to rebuild in either
+   - Offer the natural post-draft actions: revisions, a live link (Phase 6A), or edits directly in the browser
 
 ---
 
-## Phase 6: Share & Export (Optional)
+## Phase 6: Share & Export
 
-After delivery, **ask the user:** _"Would you like to share this presentation? I can put it on a live link (works on any device including phones) or export it as a PDF."_
-
-Options:
-
-- **Live link** — Shareable link that works on any device
-- **Export to PDF** — Universal file for email, Slack, print
-- **Both**
-- **No thanks**
-
-If the user declines, stop here. If they choose one or both, proceed below.
+Always export the PDF (6B) and deliver it with the HTML. Offer a live link (6A) in one line of the delivery message; build it when the user asks, without holding back the files.
 
 ### 6A: Live link
 
@@ -316,7 +284,7 @@ Paths are relative to this skill's folder; run the scripts from there or with th
 | [STYLE_PRESETS.md](references/STYLE_PRESETS.md)               | 12 curated visual presets with colors, fonts, and signature elements | Phase 2 (style selection) |
 | `references/bold-template-pack/selection-index.json` | Compact bold template metadata for candidate selection | Phase 2 (style selection) |
 | `references/bold-template-pack/templates/*/preview.md` | Lightweight style cards for shortlisted bold title previews | Phase 2 after shortlisting |
-| `references/bold-template-pack/templates/*/design.md` | Detailed design-system docs for the selected bold template only | Phase 3 after user selection |
+| `references/bold-template-pack/templates/*/design.md` | Detailed design-system docs for the selected bold template only | Phase 3 after you pick |
 | [viewport-base.css](assets/viewport-base.css)             | Mandatory fixed-stage CSS — copy into every presentation             | Phase 3 (generation)      |
 | [html-template.md](references/html-template.md)               | HTML structure, JS features, code quality standards                  | Phase 3 (generation)      |
 | [animation-patterns.md](references/animation-patterns.md)     | CSS/JS animation snippets and effect-to-feeling guide                | Phase 3 (generation)      |

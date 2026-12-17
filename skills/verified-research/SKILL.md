@@ -1,13 +1,13 @@
 ---
 name: "verified-research"
-description: "Use when factual claims need citations, cross-checking, contradiction handling, confidence, or evidence bundles; skip unsupported browsing, brainstorming, and pure editing, and compose with YouTube Evidence Analysis for videos."
+description: "Use when factual claims need sources, citations, cross-checking, or contradiction handling, or a research answer must be evidence-backed. For YouTube videos use youtube-evidence-analysis."
 ---
 
 # Verified Research
 
 Use this Skill for factual research, source verification, evidence-backed briefs, fact checking, or claims that need citations. Do not use it for casual brainstorming, pure editing, fiction, or tasks where the user explicitly wants no research.
 
-Use Tavily MCP as the recommended discovery and extraction backend. When Tavily is unavailable, explicitly use degraded mode: `web_fetch` remains the fallback for known public URLs and `browser` for JavaScript-only pages, without bypassing access controls. The linked `verified-research` Harness (version 0.1.9) captures and validates evidence; it does **not** decide whether claims are true.
+Use Tavily MCP as the recommended discovery and extraction backend. When Tavily is unavailable, explicitly use degraded mode: `web_fetch` remains the fallback for known public URLs and `browser` for JavaScript-only pages, without bypassing access controls. The linked `verified-research` Harness (version 0.1.10) captures and validates evidence; it does **not** decide whether claims are true.
 
 ## Method
 

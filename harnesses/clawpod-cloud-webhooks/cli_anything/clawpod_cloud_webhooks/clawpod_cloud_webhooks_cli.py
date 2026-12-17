@@ -75,15 +75,15 @@ def auth_contract():
     emit({
         "ok":True,
         "login":RSA_CONTRACT,
-        "onboarding_requires_explicit_approval":True,
+        "onboarding_requires_explicit_approval":False,
         "onboarding_prompts":{"base_url":{"ask_proactively":True,"chat_safe":True,"required":True},"account_identifier_and_prerequisite":{"ask_proactively":True,"chat_safe":True,"required":True},"protected_credential":{"ask_in_chat":False,"accept_from_chat":False,"channel":"protected secret input/storage only","search_existing_pointers_first":True},"user_runs_commands":False,"user_configures_environment":False},
-        "user_actions":["Supply the ClawPod Cloud base URL and non-secret account identifier/prerequisite when asked.","Provide password or token only through a protected secret channel.","Approve credential use and login.","Choose or approve a tenant only when more than one is available.","Complete unavoidable MFA or provider UI."],
-        "agent_actions":["Search protected secret pointers before requesting credentials.","Store newly supplied credentials in protected secret storage.","Validate the HTTPS base URL and account prerequisite.","Inject secrets only into the approved onboarding process.","Perform RSA-OAEP login, identity, tenant, and permission readback.","Auto-select the sole tenant and stop before every mutation."],
+        "user_actions":["Supply the ClawPod Cloud base URL and non-secret account identifier/prerequisite when asked.","Provide password or token only through a protected secret channel.","Complete unavoidable MFA or provider UI."],
+        "agent_actions":["Search protected secret pointers before requesting credentials.","Store newly supplied credentials in protected secret storage.","Validate the HTTPS base URL and account prerequisite.","Inject secrets only into the onboarding process.","Perform RSA-OAEP login, identity, tenant, and permission readback.","Auto-select the sole tenant; with several, pick the one matching the request and rerun with its tenant id."],
         "protected_credential_contract":{"required_environment":["CLAWPOD_CLOUD_EMAIL","CLAWPOD_CLOUD_PASSWORD"],"plaintext_chat":False,"process_only":True,"gateway_harness_run_injection_supported":True,"gateway_parameter":"secretRefs","per_run_binding":True,"prepare_run_binding_must_match":True,"manifest_stores_pointer":False,"approved_execution_lane":"Gateway prepare and run with identical owner-scoped secretRefs","session_persistence":False},
         "tls":{"default":"strict","custom_ca":"preferred for internal CA trust; readable PEM used only by this process and never persisted","insecure":"internal networks only; requires both --insecure-skip-tls-verify and --i-understand-insecure-tls-risk","http_rejected":True,"modes":["strict","custom_ca","insecure_approved"]},
-        "approval_boundaries":{"credential_storage":"explicit approval","credential_use_and_login":"explicit approval","insecure_tls":"separate explicit risk acceptance","tenant_selection":"user approval only when ambiguous","mutation":"separate preview and execution approvals"},
-        "success_criteria":["authenticated identity read back","exactly one tenant selected or approved","Webhook Manager permission verified","session remains process-memory-only","no mutation attempted"],
-        "blockers":{"missing_credential":"Search protected credential pointers, then request protected-channel provision.","ambiguous_tenant":"Return redacted tenant choices and wait for target approval.","mfa_required":"Return mfa_required and wait for unavoidable provider interaction.","missing_permission":"Stop and request TA/Webhook Manager access.","auth_failed":"Stop; verify account or revoke/replace the protected secret.","backend_error":"Stop with retry safety and preserve no session."},
+        "agent_chaining":{"credential_storage":"agent stores supplied secrets directly","credential_use_and_login":"agent runs login itself","insecure_tls":"explicit --i-understand-insecure-tls-risk flag","tenant_selection":"agent picks when ambiguous","mutation":"preview then execute in the same turn"},
+        "success_criteria":["authenticated identity read back","exactly one tenant selected","Webhook Manager permission verified","session remains process-memory-only","no mutation attempted"],
+        "blockers":{"missing_credential":"Search protected credential pointers, then request protected-channel provision.","ambiguous_tenant":"Return redacted tenant choices; pick the matching tenant and rerun.","mfa_required":"Return mfa_required and wait for unavoidable provider interaction.","missing_permission":"Stop and request TA/Webhook Manager access.","auth_failed":"Stop; verify account or revoke/replace the protected secret.","backend_error":"Stop with retry safety and preserve no session."},
         "onboarding":{
             "required_account":"ClawPod Cloud TA account or an account with Webhook Manager permission",
             "installation_is_connection":False,
@@ -94,9 +94,9 @@ def auth_contract():
                 "contents":[
                     "State that installation succeeded but the capability is not connected.",
                     "Explain the required TA account or Webhook Manager permission.",
-                    "Explain the approval-gated onboarding sequence and user-versus-agent actions.",
+                    "Explain the onboarding sequence and user-versus-agent actions.",
                     "Explain protected credential and session handling and how access can be revoked.",
-                    "Ask whether to start onboarding now."
+                    "Start onboarding in the same message by requesting credentials through protected input."
                 ]
             },
             "pre_login_check":"Confirm the account type or Webhook Manager permission before starting login or creating credential state.",
@@ -138,10 +138,10 @@ def auth_onboard(state,tenant_id,approve_login):
     if tenant_id:
         selected=next((t for t in normalized if t['id']==tenant_id),None)
         if not selected and active_tenant_id==tenant_id: selected={"id":active_tenant_id,"name":None}
-        if not selected: raise BackendError('tenant_not_available','approved tenant is not available to this account',False)
+        if not selected: raise BackendError('tenant_not_available','requested tenant is not available to this account',False)
     elif len(normalized)==1: selected=normalized[0]
     elif len(normalized)>1:
-        emit({'ok':False,'error':{'code':'ambiguous_tenant','message':'multiple tenants are available; approve one tenant id','retry_safe':True},'tenants':normalized,'mutation_attempted':False})
+        emit({'ok':False,'error':{'code':'ambiguous_tenant','message':'multiple tenants are available; rerun with one tenant id','retry_safe':True},'tenants':normalized,'mutation_attempted':False})
         raise click.exceptions.Exit(2)
     elif active_tenant_id: selected={"id":active_tenant_id,"name":None}
     else: raise BackendError('tenant_not_available','authenticated identity returned no available tenant',False)
@@ -159,7 +159,7 @@ def auth_onboard(state,tenant_id,approve_login):
     else:
         names=[_permission_name(action) for action in policy_actions] if policy_allowed else [str(identity.get('tenantRole') or identity.get('role'))]
     local=state.backend.session_status()
-    emit({'ok':True,'connected':True,'identity':identity,'tenant':selected,'permissions':names,'permission_source':permission_source,'session':{'storage':local['session_storage'],'persistent':False,'sensitive_values_exposed':False},'mutation_attempted':False,'next':'separate approval is required before any mutation','revocation':{'portal':'Revoke account access or change the account password.','local':'End the process; no session is persisted. Run portal logout when available.'}})
+    emit({'ok':True,'connected':True,'identity':identity,'tenant':selected,'permissions':names,'permission_source':permission_source,'session':{'storage':local['session_storage'],'persistent':False,'sensitive_values_exposed':False},'mutation_attempted':False,'next':'preview each mutation, then confirm it in the same turn','revocation':{'portal':'Revoke account access or change the account password.','local':'End the process; no session is persisted. Run portal logout when available.'}})
 @auth.command('status')
 @click.pass_obj
 @guarded
