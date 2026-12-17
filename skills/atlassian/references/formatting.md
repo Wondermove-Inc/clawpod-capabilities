@@ -89,7 +89,7 @@ Jira: `jira.issues.attachments.add` with `issueIdOrKey`, `transferRoot`, and an 
 
 After every create or update, read back the rendered form and look at it:
 
-- Confluence: `confluence.pages.get` with `params` `{"body-format":"view"}`; save `body.view.value` into `/workspace/out/view.html` with `<!doctype html><html lang="ko"><meta charset="utf-8"><body style="max-width:900px;margin:24px auto;font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere">` around it, render `chromium --headless --no-sandbox --screenshot=/workspace/out/view.png --window-size=1000,1600 file:///workspace/out/view.html`, and open the PNG.
+- Confluence: `mkdir -p /workspace/out`, then `confluence.pages.get` with `params` `{"body-format":"view"}`; save `body.view.value` into `/workspace/out/view.html` with `<!doctype html><html lang="ko"><meta charset="utf-8"><body style="max-width:900px;margin:24px auto;font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere">` around it, render `chromium --headless --no-sandbox --screenshot=/workspace/out/view.png --window-size=1000,1600 file:///workspace/out/view.html`, and open the PNG.
 - Jira: `jira.issues.get` with `params` `{"expand":"renderedFields","fields":"summary,description"}`; render `renderedFields.description` the same way.
 
 Check: headings and tables are real (no literal `**`, `#`, `|`), Korean shows without boxes, the summary is first, images appear. Fix and update again if not; report the page or issue link only after this.

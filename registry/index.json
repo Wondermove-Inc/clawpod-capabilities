@@ -30,7 +30,7 @@
         },
         {
           "path": "references/formatting.md",
-          "sha256": "ce39f513f0c8a2c69d17e13e3b4f406b84f5e9a6fc478ff59614baf542255139"
+          "sha256": "6641fb49bc5e24e786f172585ff9dc5d2441055ad2196dd1a9143e8e7507a029"
         },
         {
           "path": "references/oauth-onboarding.md",
@@ -3518,7 +3518,7 @@
         },
         {
           "path": "google_workspace_core/mime.py",
-          "sha256": "0adbcd84f6eaefe1c8c999f67265b69e03000397492420c75517103e9d9ff137"
+          "sha256": "180f7ccb144fb27b729155e61ce23cf773c3410fbd03fd239d457f708c71bcd4"
         },
         {
           "path": "google_workspace_core/oauth_desktop.py",

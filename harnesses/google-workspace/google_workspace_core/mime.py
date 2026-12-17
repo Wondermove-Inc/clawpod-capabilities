@@ -27,7 +27,8 @@ def _anchor(m:re.Match)->str:
 
 def html_to_text(html:str)->str:
     """Plain-text alternative for clients that do not render HTML: block breaks kept, tags dropped."""
-    s=re.sub(r"(?is)<(script|style|head)\b.*?</\1>","",html)
+    s=re.sub(r"(?s)<!--.*?-->","",html)  # comments (incl. <!--[if mso]> blocks) may contain ">" and text
+    s=re.sub(r"(?is)<(script|style|head)\b.*?</\1>","",s)
     s=re.sub(r"""(?is)<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>(.*?)</a>""",_anchor,s)
     s=re.sub(r"(?i)<br\s*/?>","\n",s)
     s=re.sub(r"(?i)<li\b[^>]*>","\n- ",s)
