@@ -1857,7 +1857,7 @@
     {
       "id": "google-workspace",
       "type": "skill",
-      "version": "0.4.9",
+      "version": "0.4.10",
       "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
       "path": "skills/google-workspace",
       "compatibility": {
@@ -1903,7 +1903,7 @@
       },
       "linkedHarness": {
         "id": "google-workspace",
-        "version": "0.4.7"
+        "version": "0.4.8"
       }
     },
     {
@@ -3565,7 +3565,7 @@
     {
       "id": "google-workspace",
       "type": "harness",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "description": "Execute typed Gmail, Calendar, Drive, and agent-desktop OAuth operations with stable JSON and safety controls.",
       "path": "harnesses/google-workspace",
       "compatibility": {
@@ -3591,6 +3591,10 @@
         {
           "path": "CHANGES-v0.4.1.md",
           "sha256": "27a5ba2b133654912c0a4d51dc487f9204fbe8e94c23de53b583749c3261a5fb"
+        },
+        {
+          "path": "CHANGES-v0.4.8.md",
+          "sha256": "2b2ef14ad7cb865084c35c9d013193a9aedbe9b2c592cbff7dc16626c3ad542c"
         },
         {
           "path": "command_contracts.json",
@@ -3646,7 +3650,7 @@
         },
         {
           "path": "google_workspace_core/scopes.py",
-          "sha256": "f81547649dd42a9e8349950ca301262c94c4d5bdd5ee511e4dcdc3865f5b0d90"
+          "sha256": "eb776ee1ab787fed3c09863dc5bf56e90c16b2b14da8c4edc703a891b8501035"
         },
         {
           "path": "google_workspace_core/security.py",
@@ -3666,7 +3670,7 @@
         },
         {
           "path": "harness.json",
-          "sha256": "b87672a129a55323a2c84ba72babb88acd30487cae8d271cc5846735363a04a6"
+          "sha256": "15e7397a2e824c15557fdd394b10665df36e97a1e438d72330e02b1b195813ca"
         },
         {
           "path": "scripts/generate_schemas.py",

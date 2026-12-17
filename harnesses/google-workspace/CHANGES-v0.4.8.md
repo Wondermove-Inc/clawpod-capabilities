@@ -1,0 +1,14 @@
+# 0.4.8 — accept `calendar.readonly` for Calendar reads
+
+- The local scope gate rejected the scope the tool itself requests: the `calendar-read` profile asks for `calendar.readonly`, but `enforce()` only expanded the full `calendar` scope. A `calendar.readonly`-only credential got a false `INSUFFICIENT_SCOPE` for `calendar.read`, `calendar.events.list/get/instances`, `calendar.calendarList.list/get`, and the other reads. Present since the first version (ebd9b5c, #12); not a regression.
+- `enforce()` now expands `calendar.readonly` into `calendar.events.readonly`, `calendar.calendarlist.readonly`, `calendar.calendars.readonly`, `calendar.settings.readonly`, and `calendar.freebusy` (one new constant `CAL_RO` and one expansion line). `required_scopes()`, the catalog, and `harness.json` contracts are unchanged.
+- Only families whose official Calendar API v3 reference lists `calendar.readonly` under Authorization were opened (checked 2026-12-17):
+  - events list/get/instances: https://developers.google.com/workspace/calendar/api/v3/reference/events/list, https://developers.google.com/workspace/calendar/api/v3/reference/events/get, https://developers.google.com/workspace/calendar/api/v3/reference/events/instances
+  - calendarList list/get: https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list, https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/get
+  - calendars get: https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get
+  - settings list/get, colors get: https://developers.google.com/workspace/calendar/api/v3/reference/settings/list, https://developers.google.com/workspace/calendar/api/v3/reference/settings/get, https://developers.google.com/workspace/calendar/api/v3/reference/colors/get
+  - freebusy query: https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query
+- ACL stays denied for `calendar.readonly`, as a deliberate conservative omission. `acl.list` does not accept `calendar.readonly` (https://developers.google.com/workspace/calendar/api/v3/reference/acl/list); `acl.get` does (https://developers.google.com/workspace/calendar/api/v3/reference/acl/get). Both commands map to `calendar.acls.readonly`, so opening `acl.get` alone would need per-command scope logic, which is out of scope for this minimal fix.
+- All writes (events, calendarList, calendars, acl, channels) remain denied for `calendar.readonly` (e.g. https://developers.google.com/workspace/calendar/api/v3/reference/events/insert). Behavior for `calendar` and `calendar.events` is unchanged.
+
+Tests: `tests/test_calendar_readonly_scope.py` (doc-confirmed reads pass with `calendar.readonly` alone; writes, `acl.list`, and `acl.get` are denied; `calendar` and `calendar.events` are unchanged; the `calendar-read` profile still requests `calendar.readonly`).
