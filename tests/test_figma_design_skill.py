@@ -1,14 +1,22 @@
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "figma-design"
 EXAMPLES = SKILL / "examples"
+FIXTURES = ROOT / "tests" / "fixtures" / "figma-design"
 
 
 def steps(path: Path) -> list[dict]:
@@ -23,6 +31,13 @@ def refs(value) -> list[str]:
     if isinstance(value, list):
         return [name for item in value for name in refs(item)]
     return []
+
+
+def load_check_layout():
+    spec = importlib.util.spec_from_file_location("check_layout", EXAMPLES / "check_layout.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class FigmaDesignSkillTests(unittest.TestCase):
@@ -71,9 +86,7 @@ class FigmaDesignSkillTests(unittest.TestCase):
             self.assertIn(f"examples/enterprise/{name}", notices)
 
     def test_layout_check_finds_each_kind_of_defect(self) -> None:
-        spec = importlib.util.spec_from_file_location("check_layout", EXAMPLES / "check_layout.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_check_layout()
 
         def box(kind, name, parent, x, y, width, height, **more):
             return {"type": kind, "name": name, "parent": parent, "transform": [1, 0, 0, 1, x, y], "width": width, "height": height, **more}
@@ -112,6 +125,60 @@ class FigmaDesignSkillTests(unittest.TestCase):
         self.assertNotIn("Held", found)
         self.assertNotIn("Hidden", found)
         self.assertNotIn("Auto line height", found)
+
+    def test_layout_check_sees_a_defect_inside_an_instance(self) -> None:
+        # Captured from FigCraft: instance layers are mirror nodes without their own size; the app measured them.
+        module = load_check_layout()
+        doc = json.loads((FIXTURES / "instance-defect.json").read_text(encoding="utf-8"))
+        nodes = {int(k): v for k, v in doc["nodes"].items()}
+        measured = {int(k): v for k, v in doc["measured"].items()}
+        self.assertTrue(any(n.get("mirror") and "height" not in n for n in nodes.values()))
+        found = "\n".join(module.scan(module.resolve(nodes, measured)))
+        self.assertIn("text runs outside 'Screen': Value < Chip < Screen", found)
+
+    def test_not_checked_fails_the_run(self) -> None:
+        module = load_check_layout()
+        with mock.patch.object(module, "check", side_effect=ValueError("layers without width")), mock.patch.object(sys, "argv", ["check_layout.py", "x.figcraft"]), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(module.main(), 2)
+        self.assertIn("NOT CHECKED", out.getvalue())
+
+    @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")
+    def test_layout_check_on_the_installed_app(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "seed.figcraft"
+            subprocess.run(["figcraft-cli", "run", str(FIXTURES / "instance-defect.jsonl"), "--out", str(out)], check=True, capture_output=True)
+            run = subprocess.run([sys.executable, str(EXAMPLES / "check_layout.py"), str(out)], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1, run.stdout)
+        self.assertIn("text runs outside 'Screen': Value", run.stdout)
+
+    @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")
+    def test_fig_export_check_finds_lost_text_and_repairs_the_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            design, fig = Path(tmp) / "orders.figcraft", Path(tmp) / "orders.fig"
+            subprocess.run(["figcraft-cli", "run", str(FIXTURES / "nested-swap.jsonl"), "--out", str(design)], check=True, capture_output=True)
+            run = subprocess.run([sys.executable, str(EXAMPLES / "check_fig_export.py"), str(design), str(fig)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout)
+            self.assertIn("lost text in the .fig: Page 1 / Orders", run.stdout)
+            self.assertIn("1 outer instance(s) detached", run.stdout)
+            self.assertTrue((Path(tmp) / "orders.fig-pages" / "01.png").is_file())
+
+    @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")
+    def test_fig_export_check_reports_lost_keep_all(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            design, fig = Path(tmp) / "notice.figcraft", Path(tmp) / "notice.fig"
+            subprocess.run(["figcraft-cli", "run", str(FIXTURES / "keep-all.jsonl"), "--out", str(design)], check=True, capture_output=True)
+            run = subprocess.run([sys.executable, str(EXAMPLES / "check_fig_export.py"), str(design), str(fig)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 1, run.stdout)
+            self.assertIn("WORD BREAK Page 1 / Notice / Body:", run.stdout)   # names the layer that wraps
+
+    @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")
+    def test_fig_export_check_passes_when_manual_breaks_stop_wrapping(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            design, fig = Path(tmp) / "notice.figcraft", Path(tmp) / "notice.fig"
+            subprocess.run(["figcraft-cli", "run", str(FIXTURES / "keep-all-breaks.jsonl"), "--out", str(design)], check=True, capture_output=True)
+            run = subprocess.run([sys.executable, str(EXAMPLES / "check_fig_export.py"), str(design), str(fig)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout)
+            self.assertIn("note: 1 Korean layer(s) lose keepAll", run.stdout)
 
     def test_skill_does_not_pin_an_app_version(self) -> None:
         for doc in [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]:

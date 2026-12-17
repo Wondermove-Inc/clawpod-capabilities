@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 # export-pdf.sh — Export an HTML presentation to PDF
+#   default:  Chromium print (vector PDF, selectable text, embedded fonts) using the
+#             @page / @media print rules in viewport-base.css
+#   --raster: one screenshot per slide combined into a PDF (for decks whose look
+#             depends on canvas/WebGL or effects that do not print)
 set -euo pipefail
 
 RED='\033[0;31m'
@@ -17,10 +21,14 @@ err()   { echo -e "${RED}✗${NC} $*" >&2; }
 VIEWPORT_W=1920
 VIEWPORT_H=1080
 COMPACT=false
+RASTER=false
 
 POSITIONAL=()
 for arg in "$@"; do
     case $arg in
+        --raster)
+            RASTER=true
+            ;;
         --compact)
             COMPACT=true
             VIEWPORT_W=1280
@@ -34,7 +42,7 @@ done
 set -- "${POSITIONAL[@]}"
 
 if [[ $# -lt 1 ]]; then
-    err "Usage: bash scripts/export-pdf.sh <path-to-html> [output.pdf] [--compact]"
+    err "Usage: bash scripts/export-pdf.sh <path-to-html> [output.pdf] [--raster [--compact]]"
     exit 1
 fi
 
@@ -54,7 +62,34 @@ fi
 
 OUTPUT_DIR=$(dirname "$OUTPUT_PDF")
 mkdir -p "$OUTPUT_DIR"
-OUTPUT_PDF="$OUTPUT_DIR/$(basename "$OUTPUT_PDF")"
+OUTPUT_PDF="$(cd "$OUTPUT_DIR" && pwd)/$(basename "$OUTPUT_PDF")"   # absolute: the raster path runs from a temp dir
+
+report_pdf() {
+    # Page count and embedded fonts, so the caller can compare them with the slide count and the declared font.
+    if command -v pdfinfo &>/dev/null; then pdfinfo "$1" | grep -E '^Pages:'; fi
+    # One line per font family (web fonts arrive as many subsets; variable fonts are named after their default instance, e.g. -Thin).
+    if command -v pdffonts &>/dev/null; then echo "Fonts (count, name, type, encoding, emb sub uni):"; pdffonts "$1" | tail -n +3 | awk '{n=$1; sub(/^[A-Z]{6}\+/, "", n); $1=""; $NF=""; $(NF-1)=""; print "  " n $0}' | sort | uniq -c; else warn "pdffonts not installed (apt-get install -y poppler-utils); fonts not listed"; fi
+}
+
+if [[ "$RASTER" == false ]]; then
+    CHROME=$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)
+    if [[ -z "$CHROME" ]]; then
+        err "Chromium not found. Install it, or run with --raster (downloads a Playwright Chromium)."
+        exit 1
+    fi
+    SANDBOX=(--no-sandbox)   # root refuses to start without it; hosts that block user namespaces (e.g. Ubuntu 24.04 CI) print nothing
+    rm -f "$OUTPUT_PDF"
+    "$CHROME" --headless=new "${SANDBOX[@]}" --disable-gpu --hide-scrollbars --no-pdf-header-footer \
+        --run-all-compositor-stages-before-draw --virtual-time-budget=10000 \
+        --print-to-pdf="$OUTPUT_PDF" "file://$INPUT_HTML" 2>/dev/null || true
+    if [[ ! -s "$OUTPUT_PDF" ]]; then
+        err "Chromium did not write $OUTPUT_PDF"
+        exit 1
+    fi
+    report_pdf "$OUTPUT_PDF"
+    ok "Vector PDF exported: $OUTPUT_PDF ($(du -h "$OUTPUT_PDF" | cut -f1))"
+    exit 0
+fi
 
 if ! command -v npx &>/dev/null; then
     err "Node.js is required but not installed."
@@ -137,43 +172,20 @@ if (slideCount === 0) {
 mkdirSync(SCREENSHOT_DIR, { recursive: true });
 const screenshotPaths = [];
 
+// Same final state as print: no transitions or animations mid-flight, reveal classes shown, controls hidden.
+await page.addStyleTag({ content: `
+  .slide *, .slide *::before, .slide *::after { animation: none !important; transition: none !important; }
+  .reveal, .slide [class*="reveal"] { opacity: 1 !important; transform: none !important; filter: none !important; visibility: visible !important; }
+  .deck-controls, .edit-toggle, .edit-hotzone, .progress-bar, .nav-dots, [data-print="hide"] { display: none !important; }` });
+
 for (let i = 0; i < slideCount; i++) {
   await page.evaluate((index) => {
-    const slides = document.querySelectorAll('.slide');
-    slides.forEach((slide, idx) => {
-      if (idx === index) {
-        slide.style.display = '';
-        slide.style.opacity = '1';
-        slide.style.visibility = 'visible';
-        slide.style.position = 'relative';
-        slide.style.transform = 'none';
-        slide.classList.add('active');
-      } else {
-        slide.style.display = 'none';
-        slide.classList.remove('active');
-      }
+    document.querySelectorAll('.slide').forEach((slide, k) => {
+      slide.classList.toggle('active', k === index);
+      slide.classList.toggle('visible', k === index);
     });
-    if (window.presentation && typeof window.presentation.goToSlide === 'function') {
-      window.presentation.goToSlide(index);
-    }
-    slides[index]?.scrollIntoView({ behavior: 'instant' });
   }, i);
-
-  await page.waitForTimeout(500);
-
-  await page.evaluate((index) => {
-    const slides = document.querySelectorAll('.slide');
-    const currentSlide = slides[index];
-    if (currentSlide) {
-      currentSlide.querySelectorAll('.reveal').forEach(el => {
-        el.style.opacity = '1';
-        el.style.transform = 'none';
-        el.style.visibility = 'visible';
-      });
-    }
-  }, i);
-
-  await page.waitForTimeout(100);
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const screenshotPath = join(SCREENSHOT_DIR, `slide-${String(i + 1).padStart(3, '0')}.png`);
   await page.screenshot({ path: screenshotPath, fullPage: false });
   screenshotPaths.push(screenshotPath);
@@ -241,4 +253,4 @@ fi
 SCREENSHOT_DIR="$TEMP_DIR/screenshots"
 node "$TEMP_SCRIPT" "$SERVE_DIR" "$HTML_FILENAME" "$OUTPUT_PDF" "$SCREENSHOT_DIR" "$VIEWPORT_W" "$VIEWPORT_H"
 rm -rf "$TEMP_DIR"
-ok "PDF exported successfully: $OUTPUT_PDF"
+ok "Raster PDF exported: $OUTPUT_PDF (text is not selectable)"

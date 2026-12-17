@@ -8,7 +8,7 @@ SKILL = ROOT / "skills" / "claude-design" / "SKILL.md"
 NATIVE_EXPORT = ROOT / "skills" / "claude-design" / "references" / "native-export.md"
 QUALITY_GATES = ROOT / "skills" / "claude-design" / "references" / "quality-gates.md"
 LINK_HANDOFF = ROOT / "skills" / "claude-design" / "references" / "link-handoff.md"
-DESCRIPTION = "Use for Claude Design create/edit/QA and link-first deck handoff: deliver the verified project link so the user exports PPTX/PDF themselves, and run native file export only when a file is explicitly requested. Use Image Studio for stills, and compose with the Compute tool only for native OS dialogs."
+DESCRIPTION = "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides."
 DESKTOP_COMPOSITION_POSITIVE = (
     "Use the native GTK Save File dialog to save this Claude Design PDF to an exact path",
     "Complete Claude Design export after Chrome print preview opens an OS save dialog",
@@ -64,7 +64,7 @@ def test_desktop_handoff_returns_to_typed_verification() -> None:
 
 
 def test_stale_version_and_export_recovery_procedure_is_bounded() -> None:
-    text = SKILL.read_text() + NATIVE_EXPORT.read_text()
+    text = SKILL.read_text() + NATIVE_EXPORT.read_text() + (SKILL.parent / "references" / "operations.md").read_text()
     required = (
         "pin the source of truth",
         "prohibited stale markers",
@@ -95,13 +95,13 @@ def test_link_first_delivery_is_the_default_and_file_export_is_opt_in() -> None:
     assert "Share → Export → PowerPoint" in link and "projects.share.preview" in link
     harness = json.loads((ROOT / "harnesses" / "claude-design" / "harness.json").read_text())
     assert harness["commands"]["projects.link.verify"]["safetyClasses"] == ["readOnly"]
-    assert harness["version"] == "0.4.4"
-    assert json.loads((ROOT / "skills" / "claude-design" / "capability.json").read_text())["linkedHarness"]["version"] == "0.4.4"
+    assert harness["version"] == "0.4.6"
+    assert json.loads((ROOT / "skills" / "claude-design" / "capability.json").read_text())["linkedHarness"]["version"] == "0.4.6"
 
 
 def test_quality_gates_are_deterministic_and_feed_a_bounded_revise_loop() -> None:
     text = SKILL.read_text()
-    assert "## Quality gate and revise loop" in text
+    assert "**Gate.**" in text and "**Revise.**" in text
     assert "projects.qa.layout" in text and "revision_prompt" in text and "projects.iterate" in text
     assert "at most three revise rounds" in text
     gates = QUALITY_GATES.read_text()

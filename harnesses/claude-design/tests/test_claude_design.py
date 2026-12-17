@@ -6,7 +6,7 @@ def run(*args,env=None):
  p=subprocess.run([str(CLI),*args],text=True,capture_output=True,env=env); return p,json.loads(p.stdout)
 
 def test_version():
- p,o=run('system.version'); assert p.returncode==0 and o['data']['version']=='0.4.5'
+ p,o=run('system.version'); assert p.returncode==0 and o['data']['version']=='0.4.6'
 def test_stable_envelope():
  _,o=run('system.version'); assert {'ok','command','request_id','data','warnings','evidence','retry_safe'}<=o.keys()
 def test_onboarding_plan_is_browser_first_and_minimal_human_input():
@@ -165,7 +165,7 @@ def test_unknown_unsupported():
 def test_unsafe_identifier_rejected():
  _,o=run('projects.update','--project-id','../../etc/passwd'); assert o['error']['code']=='INVALID_INPUT'
 def test_manifest_contract():
- m=json.loads((ROOT/'harness.json').read_text()); assert m['name']=='claude-design' and m['title']=='Claude Design' and m['version']=='0.4.5'
+ m=json.loads((ROOT/'harness.json').read_text()); assert m['name']=='claude-design' and m['title']=='Claude Design' and m['version']=='0.4.6'
  assert all(x not in (ROOT/'harness.json').read_text() for x in ['minimum','maximum','minLength','enum'])
 def test_contracts_match_manifest():
  m=json.loads((ROOT/'harness.json').read_text());c=json.loads((ROOT/'command_contracts.json').read_text());assert len(c['commands'])==66 and c['commands']==list(m['commands'])
@@ -245,3 +245,24 @@ def test_qa_layout_strict_and_invalid_inputs(tmp_path):
  p,o=run_kw('projects.qa.layout',layout_json=str(Path(tmp_path)/'missing.json'));assert o['error']['code']=='NOT_FOUND'
  p,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,{"slides":[]}));assert o['error']['code']=='INVALID_INPUT'
  p,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(CLEAN)),overlap_ratio='7');assert o['error']['code']=='INVALID_INPUT'
+
+def test_qa_layout_inline_glyph_overshoot_is_not_an_escape(tmp_path):
+ # captured from a real Korean deck: an accent <em> in a tight-leading 150px heading pokes 13px above the h1 box
+ s=[{"index":1,"elements":[{"id":"e6","kind":"text","tag":"h1","display":"block","overflow":"visible","text":"봇이 상담의 61%를 혼자 끝냈습니다","fontPx":150,"bbox":[132,449,1379,325],"clientWidth":1500,"scrollWidth":1500,"clientHeight":354,"scrollHeight":368},
+  {"id":"e7","kind":"text","tag":"em","display":"inline","text":"61%","fontPx":150,"parent":"e6","bbox":[821,436,250,188]}]}]
+ _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(s)));assert o['ok'] and o['data']['summary']['critical']==0,o['data']['slides']
+ s[0]['elements'][1]['bbox']=[821,330,250,188]   # really outside: 119px above its heading
+ _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,_layout(s)));f=o['data']['slides'][0]['findings']
+ assert [x['code'] for x in f]==['TEXT_OUTSIDE_SHAPE'] and '<em> "61%"' in o['data']['revision_prompt'] and '<h1> "봇이 상담의' in o['data']['revision_prompt']
+
+def test_qa_layout_normalises_scaled_canvas(tmp_path):
+ # canvas shown at 50%: 3 screen px apart is 6 design px, an almost-aligned edge the 4px tolerance must catch
+ s=[{"index":1,"scale":0.5,"elements":[{"id":"a","kind":"text","tag":"p","text":"one","bbox":[60,100,300,20],"fontPx":24},{"id":"b","kind":"text","tag":"p","text":"two","bbox":[63,200,300,20],"fontPx":24},{"id":"r","kind":"shape","shape":"rect","bbox":[800,400,150,130]}]}]
+ _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,{"viewport":{"width":960,"height":540},"slides":s}))
+ codes=[x['code'] for x in o['data']['slides'][0]['findings']];assert codes==['MISALIGNED_EDGE'],codes   # and the shape inside the scaled canvas is not off-canvas
+
+def test_qa_layout_scaled_canvas_reports_design_size(tmp_path):
+ # captured at 1125 px wide: 1125 / 0.5861 rounds to 1919; the recorded authored size is exact
+ s=[{"index":1,"scale":0.5861,"authored":[1920,1080],"elements":[{"id":"t","kind":"text","tag":"p","text":"off","bbox":[1000,60,150,25],"fontPx":24}]}]
+ _,o=run_kw('projects.qa.layout',layout_json=_write(tmp_path,{"viewport":{"width":1125,"height":633},"slides":s}))
+ assert 'the 1920x1080 canvas' in o['data']['revision_prompt'],o['data']['revision_prompt']

@@ -5,7 +5,7 @@ import argparse, hashlib, json, mimetypes, os, re, shutil, subprocess, sys, uuid
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-VERSION="0.4.5"
+VERSION="0.4.6"
 DESIGN_URL="https://claude.ai/design"
 LONG_CONTENTEDITABLE_CHARS=600
 MCP_NAME="claude-design"
@@ -257,6 +257,24 @@ def peers(a,c):
    if fa and fc and abs(fa-fc)/max(fa,fc)>0.2:return False
   except (TypeError,ValueError):return False
  return True
+def desc(e):
+ """Name an element the way a designer can find it on the slide: id, tag and the start of its text."""
+ txt=" ".join(str(e.get("text") or "").split())
+ return f"{e.get('id')} <{e.get('tag') or e.get('kind') or 'element'}>"+(f' "{txt[:40]}{"…" if len(txt)>40 else ""}"' if txt else "")
+def normalise(layout):
+ """Live canvases and fitted viewers scale the 1920x1080 stage; capture records `scale`. Divide boxes by it so
+ tolerances, gaps and the canvas size are in the same design px as fontPx and scroll metrics."""
+ vw,vh=float(layout["viewport"]["width"]),float(layout["viewport"]["height"])
+ for slide in layout["slides"]:
+  try:k=float(slide.get("scale") or 1)
+  except (TypeError,ValueError):k=1
+  if k<=0 or abs(k-1)<1e-3:continue
+  for e in slide.get("elements",[]):
+   if isinstance(e,dict) and bbox(e):e["bbox"]=[round(v/k,1) for v in bbox(e)]
+  if slide is layout["slides"][0]:
+   size=slide.get("authored")   # the slide's own CSS size: exact, where vw/scale is off by rounding (1919x1080)
+   vw,vh=(float(size[0]),float(size[1])) if isinstance(size,list) and len(size)==2 and all(isinstance(v,(int,float)) and v>0 for v in size) else (round(vw/k),round(vh/k))
+ return vw,vh
 def clips(e):return (e.get("overflow") or "clip")=="clip"
 
 def bbox(e):
@@ -281,8 +299,9 @@ def qa_layout(layout,expected_pages,min_font,tol,max_words,overlap_ratio,strict,
  slides=layout.get("slides") if isinstance(layout,dict) else None
  viewport=layout.get("viewport",{}) if isinstance(layout,dict) else {}
  if not isinstance(slides,list) or not slides:return None,"INVALID_INPUT","layout JSON must contain a non-empty slides array."
- try:vw=float(viewport.get("width"));vh=float(viewport.get("height"))
+ try:float(viewport.get("width"));float(viewport.get("height"))
  except (TypeError,ValueError):return None,"INVALID_INPUT","layout JSON must declare viewport.width and viewport.height."
+ vw,vh=normalise(layout)
  report=[];deck=[];titles=[];fonts=set();order=[]
  for slide in slides:
   index=slide.get("index");elements=[e for e in slide.get("elements",[]) if isinstance(e,dict)]
@@ -298,26 +317,29 @@ def qa_layout(layout,expected_pages,min_font,tol,max_words,overlap_ratio,strict,
     wide=e.get("scrollWidth") is not None and float(e["scrollWidth"])>float(e.get("clientWidth",0))+1
     tall=e.get("scrollHeight") is not None and float(e["scrollHeight"])>float(e.get("clientHeight",0))+1
     if (wide or tall) and clips(e):   # overflow only cuts text when the element clips; visible overflow is judged by the container check below
-     add("TEXT_OVERFLOW","critical",f"text {e.get('id')} is {'wider' if wide else 'taller'} than its clipping box ({e['scrollWidth'] if wide else e['scrollHeight']}px > {e.get('clientWidth') if wide else e.get('clientHeight')}px)",[e.get("id")])
+     add("TEXT_OVERFLOW","critical",f"text {desc(e)} is {'wider' if wide else 'taller'} than its clipping box ({e['scrollWidth'] if wide else e['scrollHeight']}px > {e.get('clientWidth') if wide else e.get('clientHeight')}px)",[e.get("id")])
    except (TypeError,ValueError):add("INVALID_ELEMENT","warning",f"element {e.get('id')} has non-numeric overflow metrics",[e.get("id")])
    container=by_id.get(e.get("box") or e.get("parent"));pb=bbox(container) if container else None
-   if pb and (b[0]<pb[0]-tol or b[1]<pb[1]-tol or b[0]+b[2]>pb[0]+pb[2]+tol or b[1]+b[3]>pb[1]+pb[3]+tol):add("TEXT_OUTSIDE_SHAPE","critical",f"text {e.get('id')} escapes its container {container.get('id')}",[e.get("id"),container.get("id")])
-   if b[0]<-tol or b[1]<-tol or b[0]+b[2]>vw+tol or b[1]+b[3]>vh+tol:add("OFF_CANVAS","critical",f"element {e.get('id')} extends beyond the {int(vw)}x{int(vh)} canvas",[e.get("id")])
+   # an inline run's box is the font's content area, taller than a tight line-height: glyph overshoot is not escape
+   try:vt=max(tol,0.3*float(e.get("fontPx") or 0)) if is_inline(e) else tol
+   except (TypeError,ValueError):vt=tol
+   if pb and (b[0]<pb[0]-tol or b[1]<pb[1]-vt or b[0]+b[2]>pb[0]+pb[2]+tol or b[1]+b[3]>pb[1]+pb[3]+vt):add("TEXT_OUTSIDE_SHAPE","critical",f"text {desc(e)} escapes its container {desc(container)}",[e.get("id"),container.get("id")])
+   if b[0]<-tol or b[1]<-tol or b[0]+b[2]>vw+tol or b[1]+b[3]>vh+tol:add("OFF_CANVAS","critical",f"element {desc(e)} extends beyond the {int(vw)}x{int(vh)} canvas",[e.get("id")])
    fp=e.get("fontPx")
    if fp is not None:
     try:
      fp=float(fp);fonts.add(round(fp))
-     if fp<min_font:add("FONT_TOO_SMALL","warning",f"text {e.get('id')} uses {fp:g}px (< {min_font}px)",[e.get("id")])
+     if fp<min_font:add("FONT_TOO_SMALL","warning",f"text {desc(e)} uses {fp:g}px (< {min_font}px)",[e.get("id")])
     except (TypeError,ValueError):pass
   for e in elements:
    b=bbox(e)
-   if e.get("kind")!="text" and b and (b[0]<-tol or b[1]<-tol or b[0]+b[2]>vw+tol or b[1]+b[3]>vh+tol):add("OFF_CANVAS","critical",f"element {e.get('id')} extends beyond the canvas",[e.get("id")])
+   if e.get("kind")!="text" and b and (b[0]<-tol or b[1]<-tol or b[0]+b[2]>vw+tol or b[1]+b[3]>vh+tol):add("OFF_CANVAS","critical",f"element {desc(e)} extends beyond the canvas",[e.get("id")])
   blocks=[e for e in texts if not is_inline(e)]
   for i,a in enumerate(blocks):
    for c in blocks[i+1:]:
     if ancestor(by_id,a,c) or ancestor(by_id,c,a):continue
     ba,bc=bbox(a),bbox(c);small=min(ba[2]*ba[3],bc[2]*bc[3])
-    if small>0 and intersect(ba,bc)/small>overlap_ratio:add("OVERLAP","critical",f"text {a.get('id')} overlaps text {c.get('id')}",[a.get("id"),c.get("id")])
+    if small>0 and intersect(ba,bc)/small>overlap_ratio:add("OVERLAP","critical",f"text {desc(a)} overlaps text {desc(c)}",[a.get("id"),c.get("id")])
   groups={}
   for e in elements:
    if bbox(e):groups.setdefault(e.get("parent"),[]).append(e)
@@ -332,8 +354,8 @@ def qa_layout(layout,expected_pages,min_font,tol,max_words,overlap_ratio,strict,
      if abs((ba[1]+ba[3]/2)-(bc[1]+bc[3]/2))<=tol:dy=0   # centered vertically counts as aligned
      # "Almost aligned" is the smell: edges that differ by more than the tolerance but less than 4x it.
      # Siblings in the same column (near-equal left) or the same row (near-equal top) are flagged regardless of distance.
-     if tol<dx<=4*tol:add("MISALIGNED_EDGE","warning",f"{a.get('id')} and {c.get('id')} are almost left-aligned (off by {dx:g}px)",[a.get("id"),c.get("id")])
-     if tol<dy<=4*tol:add("MISALIGNED_EDGE","warning",f"{a.get('id')} and {c.get('id')} are almost top-aligned (off by {dy:g}px)",[a.get("id"),c.get("id")])
+     if tol<dx<=4*tol:add("MISALIGNED_EDGE","warning",f"{desc(a)} and {desc(c)} are almost left-aligned (off by {dx:g}px)",[a.get("id"),c.get("id")])
+     if tol<dy<=4*tol:add("MISALIGNED_EDGE","warning",f"{desc(a)} and {desc(c)} are almost top-aligned (off by {dy:g}px)",[a.get("id"),c.get("id")])
    def peer_groups(items):
     out=[]
     for e in items:

@@ -13,13 +13,15 @@ It does not measure text: a fixed box that holds more lines than fit, or a line 
 neighbour in another frame, shows only in the render.
 
 usage: python3 check_layout.py design.figcraft [more files...]
-exit:  0 nothing found (or a file could not be checked: the line says NOT CHECKED),
-       1 something to look at, 2 a file is missing or unreadable, or figcraft-cli is missing
+exit:  0 nothing found, 1 something to look at,
+       2 a file is missing, unreadable or NOT CHECKED, or figcraft-cli is missing
 
-It reads the document through `figcraft-cli convert file out.json`. That JSON is FigCraft's
-own format and may change between versions: when the fields this script needs are not
-there it says NOT CHECKED instead of "ok", and the check is done by eye. A clean result
-does not replace looking at the render; it only catches what is easy to miss there.
+It reads the document through `figcraft-cli convert file out.json`. Layers inside instances are
+stored as "mirror" nodes that keep only overrides; their size and page position come from the
+app itself (`node.get`, one headless run per file). That JSON is FigCraft's own format and may
+change between versions: when the fields this script needs are not there it says NOT CHECKED
+and exits 2, and the check is done by eye. A clean result does not replace looking at the
+render; it only catches what is easy to miss there.
 """
 import json
 import subprocess
@@ -43,6 +45,9 @@ def load(path: str) -> dict:
         if run.returncode != 0:
             raise Unreadable(run.stderr.strip()[:200] or "figcraft-cli convert failed")
         nodes = {int(k): v for k, v in json.loads(out.read_text(encoding="utf-8"))["nodes"].items()}
+        mirrors = [i for i, n in nodes.items() if n.get("mirror")]
+        if mirrors:
+            nodes = resolve(nodes, measure(path, mirrors, Path(tmp)))
     # The fields every check below depends on. If a version renames them, say so instead of reporting "ok".
     if not any(n.get("type") == "page" for n in nodes.values()):
         raise ValueError("no node of type 'page'")
@@ -54,6 +59,36 @@ def load(path: str) -> dict:
     return nodes
 
 
+def measure(path: str, ids: list[int], tmp: Path) -> dict:
+    """Size and page position of each layer as the app lays it out."""
+    script = tmp / "measure.jsonl"
+    script.write_text("".join(json.dumps({"command": "node.get", "params": {"id": i, "depth": 0, "fields": ["width", "height", "absoluteBounds"]}}) + "\n" for i in ids), encoding="utf-8")
+    run = subprocess.run(["figcraft-cli", "run", str(script), "--in", path, "--out", str(tmp / "measure.figcraft")], capture_output=True, text=True)
+    steps = [json.loads(line) for line in run.stdout.splitlines() if line.startswith("{")]
+    found = {s["result"]["id"]: s["result"] for s in steps if s.get("ok") and isinstance(s.get("result"), dict) and "id" in s["result"]}
+    if run.returncode != 0 or set(found) != set(ids):
+        raise ValueError(f"node.get measured {len(found)} of {len(ids)} instance layers")
+    return found
+
+
+def resolve(nodes: dict, measured: dict) -> dict:
+    """Give each mirror node its main component's properties, the app's size and its page position."""
+    def merged(node_id: int, seen: tuple = ()) -> dict:
+        node = nodes[node_id]
+        source = node.get("source")
+        base = merged(source, seen + (node_id,)) if node.get("mirror") and source in nodes and source not in seen else {}
+        out = {**{k: v for k, v in base.items() if k not in ("id", "parent", "children", "page_xy")}, **node}
+        if isinstance(out.get("kind"), dict) and out["kind"].get("type"):
+            out["type"] = out["kind"]["type"]
+        return out
+
+    resolved = {i: merged(i) for i in nodes}
+    for i, got in measured.items():
+        bounds = got.get("absoluteBounds") or {}
+        resolved[i].update(width=got["width"], height=got["height"], page_xy=(bounds["x"], bounds["y"]))
+    return resolved
+
+
 def check(path: str) -> list[str]:
     return scan(load(path))
 
@@ -62,6 +97,8 @@ def scan(nodes: dict) -> list[str]:
     def origin(node_id: int) -> tuple[float, float]:
         x = y = 0.0
         while node_id in nodes and nodes[node_id].get("type") != "page":
+            if "page_xy" in nodes[node_id]:  # measured by the app (instance layers)
+                return x + nodes[node_id]["page_xy"][0], y + nodes[node_id]["page_xy"][1]
             transform = nodes[node_id].get("transform") or [1, 0, 0, 1, 0, 0]
             x, y = x + transform[4], y + transform[5]
             node_id = nodes[node_id].get("parent")
@@ -173,6 +210,7 @@ def main() -> int:
             continue
         except Exception as error:  # the document JSON is not a stable interface
             print(f"{path}: NOT CHECKED, this FigCraft version's JSON is not what the script reads ({type(error).__name__}: {error}); check the render by eye")
+            status = 2
             continue
         print(f"{path}: {'ok' if not found else str(len(found)) + ' to look at'}")
         for line in found:

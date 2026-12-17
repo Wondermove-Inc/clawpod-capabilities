@@ -1,0 +1,9 @@
+// Seeded defect inside an instance: overriding the first label pushes the second one past the screen's right edge.
+// Only the app's resolved layout shows it: the instance's copy of "Value" keeps no position of its own in the file.
+{"command": "node.create", "as": "chip", "params": {"type": "component", "name": "Chip", "x": 0, "y": 0, "props": {"layout": "horizontal", "gap": 8, "padding": 8, "sizingH": "hug", "sizingV": "hug", "fill": "#E6F0FF"}}}
+{"command": "node.create", "params": {"type": "text", "parent": {"$ref": "chip"}, "name": "Key", "text": "OK", "props": {"fontSize": 16}}}
+{"command": "node.create", "params": {"type": "text", "parent": {"$ref": "chip"}, "name": "Value", "text": "12", "props": {"fontSize": 16}}}
+{"command": "node.create", "as": "screen", "params": {"type": "frame", "name": "Screen", "x": 0, "y": 200, "width": 360, "height": 200, "props": {"fill": "#FFFFFF"}}}
+{"command": "instance.create", "as": "inst", "params": {"component": {"$ref": "chip"}, "parent": {"$ref": "screen"}, "x": 120, "y": 80}}
+{"command": "node.find", "as": "key", "params": {"root": {"$ref": "inst"}, "name": "Key", "type": "TEXT"}}
+{"command": "node.set", "params": {"ids": [{"$ref": "key", "field": "ids/0"}], "props": {"characters": "확인했습니다, 다음 단계로 이동합니다"}}}

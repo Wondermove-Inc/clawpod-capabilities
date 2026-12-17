@@ -4,7 +4,7 @@
   "name": "claude-design",
   "title": "Claude Design",
   "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "entrypoint": "./claude_design.py",
   "packageRoot": ".",
   "execution": {

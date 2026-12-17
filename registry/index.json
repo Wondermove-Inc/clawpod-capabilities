@@ -49,7 +49,7 @@
     {
       "id": "claude-design",
       "type": "skill",
-      "version": "0.4.6",
+      "version": "0.4.7",
       "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
       "path": "skills/claude-design",
       "compatibility": {
@@ -62,7 +62,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f7f55c74a189518b12c0e9e863bba25b81fb4af783212e5f8fed41bef42c68c6"
+          "sha256": "2b2672545953433fd5dc40a74ecb3c14485bf341fadca36f9075063a88fcb590"
         },
         {
           "path": "references/link-handoff.md",
@@ -74,11 +74,11 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "e7531ddc1aa4b011d6b22981406bf1a1204e19755a648b4526e9d6fce66dd639"
+          "sha256": "bc94cd0bcbaf513cea24657b0f79b3487827d7f929b34baa307e446f961f2726"
         },
         {
           "path": "references/quality-gates.md",
-          "sha256": "fe56525b263fe6691a5e0278f5ac1e28830aadb10c460d3cbce5a147af01a504"
+          "sha256": "7d02ea6a3b3e5e1674d433a50f68a85003da987ac91bc8b0d655b8751dfbf12d"
         }
       ],
       "descriptionI18n": {
@@ -87,7 +87,7 @@
       },
       "linkedHarness": {
         "id": "claude-design",
-        "version": "0.4.5"
+        "version": "0.4.6"
       }
     },
     {
@@ -717,7 +717,7 @@
     {
       "id": "figma-design",
       "type": "skill",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides.",
       "path": "skills/figma-design",
       "compatibility": {
@@ -730,7 +730,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "2d6dc5d7ecddf73f9779c2b5a66bbb635b10104c2741bef22818c6408d4f1f02"
+          "sha256": "a3d56a7125532dd16bec19060af04a2a76312e447c1e102b1618c2c2ca71d8d4"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -778,7 +778,7 @@
         },
         {
           "path": "examples/03-screens/11-mobile-commerce-korean.jsonl",
-          "sha256": "3d56905ad51ee34dd82c6e4a0761fa542dca29c9d9bdeb6f7ba4ea53b2f39979"
+          "sha256": "1762fc485daeeca1edf8fe5c59c75a895d00db0078289f8360b6b9a62871d700"
         },
         {
           "path": "examples/03-screens/12-web-dashboard-with-charts-and-table.jsonl",
@@ -962,15 +962,19 @@
         },
         {
           "path": "examples/README.md",
-          "sha256": "614f4492520966e4fbac95159dfd78dcc2d01f2a29b4c3339cf9179191e20f94"
+          "sha256": "79a5418586fa9595a4c63edcad6f84b2fa5f3bb729cc1ee9d1b6c83d18d8cfa8"
         },
         {
           "path": "examples/assets/sample-scene.jpg",
           "sha256": "503ddc5a9091a2ed61cf86de5d8d8b613b54866a8aea63ca8f35e200359d2710"
         },
         {
+          "path": "examples/check_fig_export.py",
+          "sha256": "fe3fd94ea9bc26672e1b572efcafb18f91b74b86d76c0cc4f758fa5c087ce637"
+        },
+        {
           "path": "examples/check_layout.py",
-          "sha256": "3ca281cab472de5d07975036a1f7d81903b64d48ec86f7eee291c9c395e02735"
+          "sha256": "33f396845aceb2a1b020e78a21928395ced0a8df7e9d4a59033d41b9816d98eb"
         },
         {
           "path": "examples/enterprise/LICENSE-CARBON.txt",
@@ -1434,11 +1438,11 @@
         },
         {
           "path": "examples/verify.sh",
-          "sha256": "65e648c55cf766006b3832fccd1d2219a9234f1bf0a4484fb21a3f54873dd948"
+          "sha256": "3560e011a29c4e6c4a0c00929094aefe3e11fb937c92be27cccf55725d6ef84b"
         },
         {
           "path": "references/design-craft.md",
-          "sha256": "efe9f28cb641b53012f8617423a4e939f6de2627d6cbe7836ffbc91a367a43c3"
+          "sha256": "dd39f6a6801ccc46b4654dc261799bfa30c290fd5352a3e23ebaacf5b3df53d6"
         },
         {
           "path": "references/figma-map.md",
@@ -1446,7 +1450,7 @@
         },
         {
           "path": "references/scripting.md",
-          "sha256": "87de6a5730a313d15db5e37db2e133ed0a3f8f644758e1a4393c59b785ce4fa6"
+          "sha256": "33e0025a6014aedfcbd6e7c45306590e6f261a14b137578932f91b0a4adba831"
         }
       ],
       "descriptionI18n": {
@@ -1457,7 +1461,7 @@
     {
       "id": "frontend-slides",
       "type": "skill",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint.",
       "path": "skills/frontend-slides",
       "compatibility": {
@@ -1474,11 +1478,11 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "e941df30d5b34f9b15a3ad88a7619b08b61acbcad563ef7445b8b095564c858f"
+          "sha256": "804bd5d0bdd2fe7d7de2018cf727bdeaf3108e8778a4e2d42f12d4b2d6caeefa"
         },
         {
           "path": "assets/viewport-base.css",
-          "sha256": "7424eb3fca809d85eedb3019a7b5bff571dc553c7b73b02120d068e12b2a6a03"
+          "sha256": "838392606e490c158c83d801272b50c8bf249c439f75cfe18b4cb16d24fb42b1"
         },
         {
           "path": "references/STYLE_PRESETS.md",
@@ -1774,15 +1778,23 @@
         },
         {
           "path": "references/html-template.md",
-          "sha256": "d6d1214f8c6a5119c4e922d107d54b402cfbf1e57e04db22c8a2f3ccb728fd94"
+          "sha256": "400b9a7e3d66aa786e88501a95a90be4222388018b6ad23a301c4d7d116f4e3f"
+        },
+        {
+          "path": "scripts/check-deck.py",
+          "sha256": "3796c872b78b76a61df923ee96f8dd1633fa8e6b4b1e60caaa7881e12b8138b8"
         },
         {
           "path": "scripts/deploy.sh",
           "sha256": "53e1761382596d594a89dcd5fcf8910382f626c861f77a42de6f17d00608db38"
         },
         {
+          "path": "scripts/embed-fonts.py",
+          "sha256": "4778fea1c7024c745fb8880cb67a7f729d7900d9548900f39a433f5200cc6b8c"
+        },
+        {
           "path": "scripts/export-pdf.sh",
-          "sha256": "d670d9800baf1037560356de5424c027f9bc2e160be5ab4df4918038cef29d51"
+          "sha256": "a09b700facc83524461f8a2fbed382234a5388586b02cc92e746803fc5894355"
         },
         {
           "path": "scripts/extract-pptx.py",
@@ -2093,7 +2105,7 @@
     {
       "id": "open-design",
       "type": "skill",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "description": "Use when the user wants a deck, prototype, one-pager, or dashboard hosted on the team's OpenDesign server as a live preview link, or an OpenDesign project revised or exported. To only build a deck use frontend-slides.",
       "path": "skills/open-design",
       "compatibility": {
@@ -2106,7 +2118,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "31fd5461722bfa22feae19ce83a4336f732b35d2fedbcd069067bc940737a251"
+          "sha256": "6b18cc8097a7faee57553e8e6cbb69004241cac07978256e4dfc3fb7d25e6faf"
         },
         {
           "path": "references/onboarding.md",
@@ -2114,7 +2126,11 @@
         },
         {
           "path": "references/workflow.md",
-          "sha256": "c9c7f6907a181918a4d38de8cfea64ef07c7d0df4c5dd4a42e0c8744a07d0404"
+          "sha256": "dd8f917208dac3db1c80200a63e9e00e48282a2ba01e229ffee5f931d61dee60"
+        },
+        {
+          "path": "scripts/split-inline.py",
+          "sha256": "499fe9151adfce51d4334c541bbd8b70aa61ea9ef4bfe2d6fcec7955d4ab1000"
         }
       ],
       "descriptionI18n": {
@@ -3077,7 +3093,7 @@
     {
       "id": "claude-design",
       "type": "harness",
-      "version": "0.4.5",
+      "version": "0.4.6",
       "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
       "path": "harnesses/claude-design",
       "compatibility": {
@@ -3090,7 +3106,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "f9387ec8c75a70abad113d35c987d20b1149014061dbb1fffb2f7a697b9b56ec"
+          "sha256": "18aa8cf555b274cc764ed09e9bcc0d45e63e92d65ca76bc9051b2a2b0dd5559a"
         },
         {
           "path": "TEST.md",
@@ -3098,7 +3114,7 @@
         },
         {
           "path": "claude_design.py",
-          "sha256": "cd77f8719ecb17e52603d76852d4aa773a9b86ad1cdb8f45b4f990c5f432cf26"
+          "sha256": "088af63477b673371391f48346a49a326031921493dde1ddfb206915ddff78f3"
         },
         {
           "path": "command_contracts.json",
@@ -3106,11 +3122,11 @@
         },
         {
           "path": "harness.json",
-          "sha256": "8a6e78bca79e36503bf5822bef46e7471053072a4206d5c83ed9072633cbdaff"
+          "sha256": "0b5f3c73d7bac2c6c72488c24e9cce9635cf0069939ccfd2d72affcd3f3c1c66"
         },
         {
           "path": "scripts/capture_layout.py",
-          "sha256": "301f77e19f5066f640de486f367da992ba0e9af77e7f799a4349e01e405a8e56"
+          "sha256": "5416ea0103472141ab35cb3cb20e937b212bd252e840d6124188dada66ba560e"
         }
       ],
       "descriptionI18n": {

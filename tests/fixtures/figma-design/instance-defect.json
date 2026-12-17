@@ -1,0 +1,268 @@
+{
+ "measured": {
+  "6": {
+   "absoluteBounds": {
+    "height": 35.0,
+    "width": 295.0,
+    "x": 120.0,
+    "y": 280.0
+   },
+   "childCount": 2,
+   "height": 35.0,
+   "id": 6,
+   "width": 295.0
+  },
+  "7": {
+   "absoluteBounds": {
+    "height": 19.0,
+    "width": 254.0,
+    "x": 128.0,
+    "y": 288.0
+   },
+   "height": 19.0,
+   "id": 7,
+   "width": 254.0
+  },
+  "8": {
+   "absoluteBounds": {
+    "height": 19.0,
+    "width": 17.0,
+    "x": 390.0,
+    "y": 288.0
+   },
+   "height": 19.0,
+   "id": 8,
+   "width": 17.0
+  }
+ },
+ "nodes": {
+  "1": {
+   "children": [
+    2,
+    5
+   ],
+   "height": 0.0,
+   "name": "Page 1",
+   "type": "page",
+   "width": 0.0
+  },
+  "2": {
+   "child_layout": {
+    "absolute": false,
+    "grid_column": null,
+    "grid_column_span": 0,
+    "grid_row": null,
+    "grid_row_span": 0,
+    "max_h": null,
+    "max_w": null,
+    "min_h": null,
+    "min_w": null,
+    "sizing_h": "hug",
+    "sizing_v": "hug"
+   },
+   "children": [
+    3,
+    4
+   ],
+   "clip": true,
+   "height": 35.0,
+   "layout": {
+    "column_tracks": [],
+    "content_align": "auto",
+    "cross_align": "min",
+    "cross_gap": 10.0,
+    "gap": 8.0,
+    "grid_columns": 2,
+    "grid_rows": 2,
+    "main_align": "min",
+    "mode": "horizontal",
+    "padding": [
+     8.0,
+     8.0,
+     8.0,
+     8.0
+    ],
+    "reverse_z": false,
+    "row_tracks": [],
+    "strokes_included": true,
+    "wrap": false
+   },
+   "name": "Chip",
+   "parent": 1,
+   "type": "component",
+   "width": 64.0
+  },
+  "3": {
+   "child_layout": {
+    "absolute": false,
+    "grid_column": null,
+    "grid_column_span": 0,
+    "grid_row": null,
+    "grid_row_span": 0,
+    "max_h": null,
+    "max_w": null,
+    "min_h": null,
+    "min_w": null,
+    "sizing_h": "hug",
+    "sizing_v": "hug"
+   },
+   "height": 19.0,
+   "name": "Key",
+   "parent": 2,
+   "style": {
+    "case": "original",
+    "decoration": "none",
+    "fills": null,
+    "font_family": "Inter",
+    "font_size": 16.0,
+    "font_style": "Regular",
+    "letter_spacing": {
+     "unit": "percent",
+     "value": 0.0
+    },
+    "line_height": {
+     "unit": "auto"
+    },
+    "link": null
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    8.0,
+    8.0
+   ],
+   "type": "text",
+   "width": 23.0
+  },
+  "4": {
+   "child_layout": {
+    "absolute": false,
+    "grid_column": null,
+    "grid_column_span": 0,
+    "grid_row": null,
+    "grid_row_span": 0,
+    "max_h": null,
+    "max_w": null,
+    "min_h": null,
+    "min_w": null,
+    "sizing_h": "hug",
+    "sizing_v": "hug"
+   },
+   "height": 19.0,
+   "name": "Value",
+   "parent": 2,
+   "style": {
+    "case": "original",
+    "decoration": "none",
+    "fills": null,
+    "font_family": "Inter",
+    "font_size": 16.0,
+    "font_style": "Regular",
+    "letter_spacing": {
+     "unit": "percent",
+     "value": 0.0
+    },
+    "line_height": {
+     "unit": "auto"
+    },
+    "link": null
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    39.0,
+    8.0
+   ],
+   "type": "text",
+   "width": 17.0
+  },
+  "5": {
+   "children": [
+    6
+   ],
+   "clip": true,
+   "height": 200.0,
+   "name": "Screen",
+   "parent": 1,
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    200.0
+   ],
+   "type": "frame",
+   "width": 360.0
+  },
+  "6": {
+   "children": [
+    7,
+    8
+   ],
+   "kind": {
+    "component": 2,
+    "props": {},
+    "type": "instance"
+   },
+   "mirror": true,
+   "parent": 5,
+   "source": 2,
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    120.0,
+    80.0
+   ],
+   "width": 295.0
+  },
+  "7": {
+   "kind": {
+    "characters": "확인했습니다, 다음 단계로 이동합니다",
+    "style": {
+     "case": "original",
+     "decoration": "none",
+     "fills": null,
+     "font_family": "Inter",
+     "font_size": 16.0,
+     "font_style": "Regular",
+     "letter_spacing": {
+      "unit": "percent",
+      "value": 0.0
+     },
+     "line_height": {
+      "unit": "auto"
+     },
+     "link": null
+    },
+    "type": "text"
+   },
+   "mirror": true,
+   "overrides": [
+    "characters"
+   ],
+   "parent": 6,
+   "source": 3,
+   "width": 254.0
+  },
+  "8": {
+   "mirror": true,
+   "parent": 6,
+   "source": 4,
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    270.0,
+    8.0
+   ]
+  }
+ }
+}

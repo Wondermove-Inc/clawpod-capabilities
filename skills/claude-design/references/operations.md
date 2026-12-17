@@ -4,9 +4,21 @@
 
 Run `onboarding.plan`, `onboarding.preflight`, `onboarding.status`, `auth.contract`, and `auth.status`, then open `https://claude.ai/design` with the browser capability. Readiness means the authenticated Design UI is visible and usable. Reuse the browser session. The human performs only missing sign-in, MFA, or provider consent. Default onboarding does not register an MCP endpoint, initiate Claude Code OAuth, request a setup token, or delegate CLI work.
 
-## Typed 61-command surface
+## Preflight and readiness (once per session)
 
-The Harness preserves 61 commands. It plans and guards browser work rather than pretending to execute provider mutations. Projects: list/get/search/create/update/iterate/comment/edit/present/share/export planning/diagnosis/verification/handoff/delete. Design systems: list/get/create/update/remix/publish/set-default/delete. Templates: list/get/create/update/delete. Code: browser login handoff and bidirectional sync. Destinations: list/handoff. Admin: status/permissions/usage/enable/role-update. System, onboarding, auth, browser input planning/verification/diagnosis, and optional MCP diagnostics complete the surface.
+Run `system.version`, `onboarding.plan`, `onboarding.preflight`, `onboarding.status`, `auth.contract`, and `auth.status` once per session, not before every edit. Before submitting a prompt or editing a project, verify from fresh evidence that the browser profile is running and CDP-ready (starting the managed browser is allowed when it is stopped; a browser timeout never authorizes a Gateway restart), the authenticated Design UI is readable, the exact project/file URL opens, and the canvas or thumbnail is actually served, not merely listed.
+
+Stale URL waiting, repeated refresh, and duplicate prompt or project creation are prohibited. On a stale or 404 file route, use `projects.reenter.plan` → `projects.reenter.verify` → `projects.file_route.diagnose` for at most two bounded attempts after a fresh project-list read; treat repeated `OmeletteService/GetFile`, thumbnail, or `claudeusercontent` 404s as provider file-serving failures, retry once after a fresh project-list read. After two identical failures, stop blind retries. Preserve the original project. Never create multiple duplicate projects. Browser/CDP failures are never provider failures.
+
+## Continuity, sync and organization changes
+
+- If a retry must happen later, create a retry Workboard card with the exact project/file, last verified state, retry step, and stop conditions. Add a cron wake-guard for the due time. On wake, explicitly run Workboard dispatch; never assume a scheduled card self-started. Report only meaningful state changes.
+- For code sync, pin repository and direction, inspect git status/diff before and after, and stop on unrelated changes. Push, deploy, publish, and destructive operations proceed with the exact displayed name and digest chained in the same turn, followed by source-of-truth absence verification.
+- Design-system publish/default/delete, organization enablement, and role changes are organization-impacting; permission propagation may take 15 minutes. Claude Design audit logs are unsupported.
+
+## Typed 66-command surface
+
+The Harness preserves 66 commands. It plans and guards browser work rather than pretending to execute provider mutations. Projects: list/get/search/create/update/iterate/comment/edit/present/share/export planning/diagnosis/verification/handoff/delete. Design systems: list/get/create/update/remix/publish/set-default/delete. Templates: list/get/create/update/delete. Code: browser login handoff and bidirectional sync. Destinations: list/handoff. Admin: status/permissions/usage/enable/role-update. System, onboarding, auth, browser input planning/verification/diagnosis, and optional MCP diagnostics complete the surface.
 
 Read and mutation commands return `HUMAN_VERIFICATION` with the browser URL and reconciliation source. Perform the action through the browser (or the Compute tool for native surfaces), preserve IDs/revisions, then verify list/detail, ACL, artifact, git, or organization state. Never convert the handoff itself into success.
 
@@ -39,6 +51,8 @@ MCP is optional acceleration and has no effect on capability readiness. `mcp.ins
 Claude Code 2.1.229 was verified to send an OAuth `redirect_uri` rejected by the provider for the documented Design MCP transport. This can leave transport discovery looking connected while tool calls remain unauthorized. Treat this as a provider/client interoperability defect, do not loop OAuth, and continue through the logged-in browser. The observed endpoint and prior schema are diagnostic context only, not readiness dependencies.
 
 A previously observed schema included project/file/comment/member operations, but omitted project deletion, design-system mutation, template/admin operations, and binary export. Even after MCP recovers, browser routing remains required for unsupported surfaces.
+
+Run `mcp.inspect` only for diagnostics. Enable MCP execution only after a real Claude Design tool smoke returns authorized data; `Connected` transport output is not authorization. MCP failure must not block browser readiness or trigger repeated OAuth attempts.
 
 ## Limits
 

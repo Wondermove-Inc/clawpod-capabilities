@@ -6,13 +6,13 @@ Reference architecture for generating slide presentations. Every presentation fo
 
 ```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"> <!-- lang="ko" for Korean decks -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Presentation Title</title>
 
-    <!-- Fonts: use Fontshare or Google Fonts — never system fonts -->
+    <!-- Fonts: use Fontshare or Google Fonts — never system fonts. Korean: one Hangul family first in every stack -->
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=...">
 
     <style>

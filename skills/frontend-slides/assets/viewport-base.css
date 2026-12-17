@@ -76,8 +76,35 @@ svg {
     z-index: 1000;
 }
 
-/* 7. Print one fixed-size slide per page */
+/* 7. Print one fixed-size slide per page (Chromium --print-to-pdf gives a
+   vector PDF with selectable text). Every slide prints in its final state:
+   no animation mid-flight, no hidden reveal items, no on-screen controls. */
+@page {
+    size: 1920px 1080px;
+    margin: 0;
+}
+
 @media print {
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .slide *,
+    .slide *::before,
+    .slide *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .reveal,
+    .slide [class*="reveal"] {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        visibility: visible !important;
+    }
+
     html,
     body {
         width: 1920px;
@@ -102,9 +129,11 @@ svg {
 
     .slide {
         position: relative;
-        display: block !important;
+        /* keep the slide's own display (grid/flex) so print matches the screen */
         visibility: visible !important;
         opacity: 1 !important;
+        transform: none !important;     /* slide-in transforms would shift the printed page */
+        transition: none !important;
         pointer-events: auto !important;
         width: 1920px;
         height: 1080px;
@@ -117,7 +146,12 @@ svg {
         page-break-after: auto;
     }
 
-    .deck-controls {
+    .deck-controls,
+    .edit-toggle,
+    .edit-hotzone,
+    .progress-bar,
+    .nav-dots,
+    [data-print="hide"] {
         display: none !important;
     }
 }
