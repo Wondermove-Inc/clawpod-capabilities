@@ -17,12 +17,22 @@ def bind(tmp,p="openai",**extra):
  return invoke(tmp,"connection.bind",x)
 def prep(tmp,**kw): return invoke(tmp,"request.prepare",req(**kw))[1]["data"]
 
-def test_routing_and_vertex_governance(tmp_path):
- for features,fmt,expected in [([],"png","openai"),(["vector"],"svg","recraft"),(["synthid"],"png","vertex"),(["photoreal"],"png","bfl")]:
+def test_routing_defaults_to_live_openai_and_vertex_governance(tmp_path):
+ # svg/vector/synthid/photoreal used to route silently to providers with no live transport
+ for features,fmt in [([],"png"),(["vector"],"svg"),(["synthid"],"png"),(["photoreal"],"png")]:
   x=req(features=features,format=fmt); x.pop("maxUsd"); x.pop("expiresAt")
-  if expected=="vertex": x.update(project="p",location="us",iam="role")
   _,o=invoke(tmp_path,"request.validate",x)
-  assert o["data"]["request"]["provider"]==expected and "error" not in o
+  assert o["data"]["request"]["provider"]=="openai" and "error" not in o
+  assert o["data"]["liveRunnable"]==(fmt!="svg" and "vector" not in features)  # OpenAI is raster only
+ x=req(provider="vertex",project="p",location="us",iam="role"); x.pop("maxUsd"); x.pop("expiresAt")
+ _,o=invoke(tmp_path,"request.validate",x); assert o["data"]["request"]["provider"]=="vertex" and not o["data"]["liveRunnable"] and "no live transport" in o["data"]["note"]
+ _,o=invoke(tmp_path,"request.validate",req(operation="edit",inputs=["a.png"])); assert not o["data"]["liveRunnable"]
+
+def test_estimate_is_quality_aware_and_unknown_models_warn(tmp_path):
+ _,o=invoke(tmp_path,"request.estimate",req(options={"size":"1024x1024","quality":"medium"})); assert o["data"]["estimatedUsd"]==0.042
+ _,o=invoke(tmp_path,"request.estimate",req(count=2)); assert o["data"]["estimatedUsd"]==0.5  # auto size/quality priced at the worst case
+ _,o=invoke(tmp_path,"request.estimate",req(model="gpt-image-2"))
+ assert o["ok"] and o["data"]["model"]=="gpt-image-2" and o["data"]["pricingStale"] and any("gpt-image-2" in w for w in o["data"]["warnings"])
 
 def test_schema_unknown_and_separate_policies(tmp_path):
  _,o=invoke(tmp_path,"request.validate",{**req(),"unexpected":1}); assert o["error"]["code"]=="SCHEMA_VIOLATION"

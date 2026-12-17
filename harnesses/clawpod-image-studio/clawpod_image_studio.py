@@ -8,15 +8,17 @@ from typing import Any
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import professional_studio
 
-VERSION="0.4.7"; SCHEMA="1.0"; MAX_COMPARE=4; MAX_COUNT=8; PRICE_MAX_AGE_DAYS=30
+VERSION="0.5.0"; SCHEMA="1.0"; MAX_COMPARE=4; MAX_COUNT=8; PRICE_MAX_AGE_DAYS=30
 OPENAI_BASE="https://api.openai.com/v1"; HTTP_TIMEOUT=45; MAX_RESPONSE_BYTES=25*1024*1024
 PROVIDERS={
- "openai":{"env":"OPENAI_API_KEY","auth":"api_key","models":["gpt-image-1"],"features":["generate","edit","mask","multi_image"]},
- "vertex":{"env":None,"auth":"adc_oauth_service_account","models":["imagen-3"],"features":["generate","edit","governance","synthid"],"requires":["project","location","iam"]},
- "bfl":{"env":"BFL_API_KEY","auth":"api_key","models":["flux-pro-1.1"],"features":["generate","edit","async","flux_control"]},
- "recraft":{"env":"RECRAFT_API_KEY","auth":"api_key","models":["recraft-v3"],"features":["generate","edit","vector","svg","design"]},
+ "openai":{"env":"OPENAI_API_KEY","auth":"api_key","models":["gpt-image-1"],"features":["generate","edit","mask","multi_image"],"liveOperations":["generate"]},
+ "vertex":{"env":None,"auth":"adc_oauth_service_account","models":["imagen-3"],"features":["generate","edit","governance","synthid"],"requires":["project","location","iam"],"liveOperations":[]},
+ "bfl":{"env":"BFL_API_KEY","auth":"api_key","models":["flux-pro-1.1"],"features":["generate","edit","async","flux_control"],"liveOperations":[]},
+ "recraft":{"env":"RECRAFT_API_KEY","auth":"api_key","models":["recraft-v3"],"features":["generate","edit","vector","svg","design"],"liveOperations":[]},
 }
-PRICES={"openai":{"gpt-image-1":0.04},"vertex":{"imagen-3":0.04},"bfl":{"flux-pro-1.1":0.05},"recraft":{"recraft-v3":0.04}}
+# USD per image. OpenAI gpt-image-1: quality -> [1024x1024, 1024x1536 or 1536x1024] (OpenAI pricing page, 2025-04).
+PRICING_AS_OF="2025-04-23"
+PRICES={"openai":{"gpt-image-1":{"low":[0.011,0.016],"medium":[0.042,0.063],"high":[0.167,0.25]}},"vertex":{"imagen-3":0.04},"bfl":{"flux-pro-1.1":0.05},"recraft":{"recraft-v3":0.04}}
 COMMANDS="provider.list provider.status provider.requirements onboarding.interview connection.bind connection.status connection.verify connection.revoke request.validate request.estimate request.prepare image.generate image.edit image.compare job.start job.status job.collect artifact.inspect pricing.snapshot".split()+professional_studio.STUDIO_COMMANDS
 INTERNAL_COMMANDS=["_job.worker"]
 SECRET_RE=re.compile(r"(?i)(bearer\s+\S+|(?:sk|key|token|secret)[-_][A-Za-z0-9._-]{8,})")
@@ -86,12 +88,8 @@ def safe_output(base,raw):
   if cur.exists() and cur.is_symlink(): raise E("PATH_VIOLATION","symlink path forbidden")
  return q
 def provider_for(req):
- if req.get("provider"): return req["provider"]
- fmt=req.get("format","png").lower(); purpose=req.get("purpose","").lower(); features=set(req.get("features",[]))
- if fmt=="svg" or features & {"vector","design"}: return "recraft"
- if features & {"governance","synthid"} or req.get("enterpriseGovernance"): return "vertex"
- if features & {"flux_control","photoreal"} or "photoreal" in purpose: return "bfl"
- return "openai"
+ # Only OpenAI has a live transport, so never route to another provider unless the user named it.
+ return req.get("provider") or "openai"
 def validate_request(req,operation=None):
  allowed={"operation","provider","model","prompt","count","output","format","purpose","features","options","inputs","mask","project","location","iam","enterpriseGovernance","safetyPolicy","rightsPolicy","publicationPolicy","legs","maxUsd","expiresAt","bindingDigest","preparedDigest","legDigests","aggregateDigest"}
  closed(req,allowed,("prompt","output"))
@@ -108,10 +106,21 @@ def validate_request(req,operation=None):
  if p=="vertex" and not all(req.get(x) for x in ("project","location","iam")): raise E("VERTEX_CONFIG_REQUIRED","Vertex project, location, and IAM lifecycle are required",exit_code=6)
  if op=="edit" and not req.get("inputs"): raise E("SCHEMA_VIOLATION","edit requires inputs")
  return {**req,"operation":op,"provider":p,"model":req.get("model") or PROVIDERS[p]["models"][0],"count":req.get("count",1),"format":req.get("format","png"),"options":req.get("options",{})}
+def unit_price(provider,model,options):
+ """Known price, or the provider's highest known price as a conservative stand-in (None when unknown)."""
+ table=PRICES[provider]; price=table.get(model)
+ if isinstance(price,dict):
+  q=options.get("quality") if options.get("quality") in price else "high"  # "auto" may pick high
+  return price[q][0 if options.get("size")=="1024x1024" else 1]
+ return price
 def estimate(req):
- r=validate_request(req); unit=PRICES[r["provider"]].get(r["model"])
- if unit is None: raise E("PRICE_UNKNOWN","model has no pinned price",exit_code=6)
- return {"provider":r["provider"],"model":r["model"],"count":r["count"],"estimatedUsd":round(unit*r["count"],6),"pricingAsOf":"2026-08-01","pricingStale":False}
+ r=validate_request(req); unit=unit_price(r["provider"],r["model"],r["options"] if isinstance(r["options"],dict) else {}); warnings=[]
+ if unit is None:
+  unit=max(max(sum(v.values(),[])) if isinstance(v,dict) else v for v in PRICES[r["provider"]].values())
+  warnings.append(f"no price on file for model {r['model']}; estimate uses the provider's highest known price, check the provider pricing page")
+ age=(dt.date.today()-dt.date.fromisoformat(PRICING_AS_OF)).days
+ if age>PRICE_MAX_AGE_DAYS: warnings.append(f"price table is {age} days old; set maxUsd with headroom and report the cost as an estimate")
+ return {"provider":r["provider"],"model":r["model"],"count":r["count"],"estimatedUsd":round(unit*r["count"],6),"pricingAsOf":PRICING_AS_OF,"pricingStale":bool(warnings),"warnings":warnings}
 def conn_path(r): return r/"connections.json"
 def connections(r): return readj(conn_path(r),{})
 def required_binding(provider,record):
@@ -438,10 +447,14 @@ def execute(cmd,x,r):
   closed(x,{"provider","confirm"},("provider","confirm"));
   if x["confirm"]!="revoke-binding": raise E("CONFIRMATION_REQUIRED","confirm revoke-binding",6)
   cs=connections(r); cs[x["provider"]]={"state":"revoked"}; atomic(conn_path(r),cs); return {"provider":x["provider"],"state":"revoked"}
- if cmd=="request.validate": return {"valid":True,"request":validate_request(x),"routeReason":"explicit" if x.get("provider") else "capability routing"}
+ if cmd=="request.validate":
+  v=validate_request(x); live=v["operation"] in PROVIDERS[v["provider"]]["liveOperations"]
+  vector=str(v.get("format","")).lower()=="svg" or bool(set(v.get("features") or [])&{"vector","svg"})
+  note=f"{v['provider']} {v['operation']} has no live transport in this harness; only OpenAI generation runs" if not live else "OpenAI returns raster images (png/jpeg/webp) only; there is no live SVG/vector output" if vector else None
+  return {"valid":True,"request":v,"routeReason":"explicit" if x.get("provider") else "default openai","liveRunnable":live and not vector,**({"note":note} if note else {})}
  if cmd=="request.estimate": return estimate(x)
  if cmd=="pricing.snapshot":
-  closed(x,{"asOf"}); asof=x.get("asOf","2026-08-01")
+  closed(x,{"asOf"}); asof=x.get("asOf",PRICING_AS_OF)
   try: age=(dt.date.today()-dt.date.fromisoformat(asof)).days
   except ValueError: raise E("SCHEMA_VIOLATION","asOf must be ISO date")
   return {"asOf":asof,"prices":PRICES,"ageDays":age,"stale":age>PRICE_MAX_AGE_DAYS,"maxAgeDays":PRICE_MAX_AGE_DAYS}

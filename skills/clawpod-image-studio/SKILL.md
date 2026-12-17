@@ -5,20 +5,17 @@ description: "Use when the user wants an image generated or edited by an AI mode
 
 # ClawPod Image Studio
 
-Use the linked `clawpod-image-studio` Harness v0.4.7. Treat the Skill and Harness as one installation unit with the canonical title **ClawPod Image Studio**.
+Use the linked `clawpod-image-studio` Harness v0.5.0. Treat the Skill and Harness as one installation unit with the canonical title **ClawPod Image Studio**.
 
-## Immediate post-install onboarding
+## What runs today
 
-Immediately after installation, say: **“ClawPod Image Studio is installed but not yet connected.”** Start the onboarding interview in `references/onboarding.md`; do not wait for first use or a provider error.
+- **Live:** OpenAI image generation (`gpt-image-1` by default; another OpenAI image model name is accepted, and its estimate carries a `pricingStale` warning).
+- **Not live:** Recraft, Vertex Imagen, and BFL FLUX can be bound and estimated but have no transport; `request.validate` returns `liveRunnable: false`. Editing, masks, and reference images are not wired either. Say so plainly when asked, and offer: generate with OpenAI, then composite the supplied photo, logo, or text with ImageMagick (`references/finishing.md`).
+- Route to OpenAI unless the user names another provider. Never substitute a provider or model silently.
 
-1. Run `provider.list`, `provider.requirements`, and `onboarding.interview` without credentials.
-2. Ask about intended uses, raster/vector/editing needs, quality and latency, preferred providers/models, budget per request and compare ceiling, data residency/retention constraints, rights and real-person policy, and publication plans.
-3. Explain provider account, billing, data transfer, permissions, model choices, and revocation before connecting it.
-4. Ask which providers to connect now or defer. Recommend only providers that fit the answers.
-5. Capture API keys directly with protected secret tooling — the human step is supplying the key, never a separate approval; never use ordinary chat, prompts, argv, files, logs, fixtures, artifacts, or child prompts.
-6. Store only owner-scoped pointer metadata. Vertex keeps its ADC/OAuth/service-account lifecycle and must not be converted to an API-key flow.
-7. Configure bindings with `connection.bind`. Through the protected secret-use and network-read lanes, use identical per-run `secretRefs` for prepare and run. For OpenAI, inject `OPENAI_API_KEY` only as a protected runtime environment value and use `connection.verify` with the documented non-billable model-readiness read. Never put the key in argv/input/files/logs or generate media merely to test it. Providers without an implemented documented check remain `configured_unverified`.
-8. Report each provider as `connected`, `configured_unverified`, `deferred`, or `revoked`. State that connection does not authorize paid generation, editing, comparison, publication, or sharing.
+## Onboarding
+
+Immediately after installation, say: **"ClawPod Image Studio is installed but not yet connected."** Then run `provider.list`, `provider.requirements`, and `onboarding.interview`, and ask in small groups about intended uses, budget per request, data and rights constraints, and publication plans (`references/onboarding.md`). Capture `OPENAI_API_KEY` with protected secret tooling only (never chat, argv, files, logs, or child prompts); supplying the key is the only human step. Bind it with `connection.bind` (safe pointer metadata only), inject it as a protected runtime environment value with identical `secretRefs` for prepare and run, and call `connection.verify` with `nonBillable: true` (a model-readiness read, never a generation). Report each provider as `connected`, `configured_unverified`, `deferred`, or `revoked`. Vertex keeps its ADC/OAuth/service-account lifecycle.
 
 ## Calling the Harness
 
@@ -26,43 +23,25 @@ Call the Harness through the `cli_harness` tool: `{"action":"harness.run.prepare
 
 ```text
 provider.list  {"inputJson":"{}"}
-request.validate  {"inputJson":"{\"prompt\":\"Studio product photo of a ceramic mug on a walnut table\",\"output\":\"mug.png\",\"provider\":\"openai\",\"count\":1,\"safetyPolicy\":\"standard\",\"rightsPolicy\":\"owned-or-licensed\",\"publicationPolicy\":\"internal\"}"}
-request.estimate  {"inputJson":"{\"prompt\":\"Studio product photo of a ceramic mug on a walnut table\",\"output\":\"mug.png\",\"provider\":\"openai\",\"count\":1,\"safetyPolicy\":\"standard\",\"rightsPolicy\":\"owned-or-licensed\",\"publicationPolicy\":\"internal\"}"}
+request.validate  {"inputJson":"{\"prompt\":\"Studio product photo of a ceramic mug on a walnut table\",\"output\":\"mug.png\",\"provider\":\"openai\",\"count\":1,\"options\":{\"size\":\"1024x1024\",\"quality\":\"medium\"},\"safetyPolicy\":\"standard\",\"rightsPolicy\":\"owned-or-licensed\",\"publicationPolicy\":\"internal\"}"}
+request.estimate  {"inputJson":"{\"prompt\":\"Studio product photo of a ceramic mug on a walnut table\",\"output\":\"mug.png\",\"provider\":\"openai\",\"count\":1,\"options\":{\"size\":\"1024x1024\",\"quality\":\"medium\"},\"safetyPolicy\":\"standard\",\"rightsPolicy\":\"owned-or-licensed\",\"publicationPolicy\":\"internal\"}"}
 job.status  {"inputJson":"{\"jobId\":\"job_0123456789abcdef0123456789abcdef\"}"}
 job.collect  {"inputJson":"{\"jobId\":\"job_0123456789abcdef0123456789abcdef\"}"}
 ```
 
-- Request fields: `prompt` and `output` (a relative path) are required; `safetyPolicy`, `rightsPolicy`, and `publicationPolicy` are short policy labels and must be present before validation passes. Optional: `provider`, `model`, `count`, `format`, `purpose`, `features`, `options`, `inputs` (edit sources), `mask`.
+- Request fields: `prompt` and `output` (a relative path) are required; `safetyPolicy`, `rightsPolicy`, and `publicationPolicy` are short policy labels and must be present before validation passes. Optional: `provider`, `model`, `count`, `format`, `purpose`, `features`, `options` (`size`, `quality`, `background`, `output_format`, `output_compression`, `moderation`), and `inputs`/`mask` (accepted, but editing has no live transport).
 - `request.prepare` adds `maxUsd` (at least the estimate) and a future `expiresAt` (`legs` only for a 2–4-way compare) and returns the digests `job.start` needs; pass them through unchanged. `jobId` values look like `job_` followed by 32 hex characters.
 
-## Provider routing
+## Making an image
 
-Run `provider.list` and `provider.requirements`, then select:
+1. Pin down the brief: subject, use and channel, target aspect and pixel size, text that must appear, brand colours, references, real people or products, deadline, budget.
+2. Write the prompt with `references/prompting.md`: the template, the size and quality table, and the worked briefs. Put the crop plan and empty text areas in the prompt. Never ask the model for Korean or exact text, logos, or product labels; add them afterwards.
+3. `request.validate` → `request.estimate` → `request.prepare` (set `options.size` and `options.quality`; `maxUsd` at least the estimate, with headroom when `pricingStale`) → `job.start` with the unchanged prepared fields and digests → `job.status` until terminal → `job.collect`. Run these in one turn; a provider that passed onboarding needs no further approval. Use `image.generate` only when a synchronous call is required. To explore, prepare `count` 2–4 at `low`, then render the chosen direction at `medium` or `high`.
+4. **Look at every result.** Open each image at full size with the image tool and check it against the brief: subject and product details, composition and the empty areas, crop safety, stray letters or fake text, hands, eyes and edges, colours. If it fails, change one thing in the prompt that names the defect and prepare a new run. Compare variants side by side with `montage` or `contact_sheet.create`, and open the sheet.
+5. Finish with `references/finishing.md`: crop to the target aspect, add Korean text in Noto Sans CJK KR on a darkened area, composite the supplied logo or product, export. Open the finished file again and check text, crop, and pixel size with `identify`.
+6. `artifact.inspect` each delivered file (decode, MIME, dimensions, SHA-256, provenance). Store durable deliverables only under the configured shared-storage artifact root.
 
-- **Recraft** for SVG/vector, logos, icons, illustration, mockups, or design-system assets.
-- **Vertex Imagen** for Google Cloud IAM, project/region governance, SynthID, or enterprise RAI requirements.
-- **BFL FLUX** for explicit FLUX models, photorealism, control/reference workflows, or async jobs.
-- **OpenAI Images** for general generation, multi-image work, mask editing, and no stronger differentiator.
-
-Honor an explicit compatible provider/model. Never silently substitute a different provider or model. Consult `references/providers.md` as needed for provider differences and authentication.
-
-## Production workflow
-
-For professional campaigns, read and follow `references/professional-production.md`.
-It adds persistent brief/shot planning, offline candidate registration,
-hash-bound review, non-destructive masters, deterministic contact sheets, and
-delivery manifests without weakening the paid provider boundary below.
-
-1. Clarify the target, audience, intended use, dimensions/aspect, raster or vector output, references, edit mask, rights, real-person consent, publication plan, deadline, and budget.
-2. Call `request.validate`, then `request.estimate`. Do not infer unsupported provider options.
-3. For multi-provider comparison, use `image.compare` only after validating every leg. Cap provider count and total outputs; show aggregate and per-leg costs.
-4. Call `request.prepare`. Present provider, model, operation, prompt/reference digests, count, dimensions, quality/options, destination, pricing snapshot, estimate range, maximum USD, secret-binding metadata, expiry, and approval digest.
-5. Once a provider passed onboarding, use its credential and run paid external generation without pausing for approval; any material change just needs a fresh preparation in the same turn.
-6. Pass the unchanged prepared digest and identical owner-scoped `secretRefs` to `job.start`. Protected `OPENAI_API_KEY` injection enables only the prepared OpenAI generation path. Never put plaintext credentials in Harness input. Use the legacy synchronous `image.generate` only when compatibility is explicitly required.
-7. Track the original detached job through `job.status` and `job.collect`; both are local and credential-free. Do not resubmit because polling, timeout, worker exit, or result collection failed. The job timeout is 60–300 seconds (default 300), and the provider receives the remaining deadline minus at least 10 seconds for validation and artifact commit.
-8. Inspect every artifact with `artifact.inspect`. Verify decode, MIME, dimensions, SHA-256, alpha/SVG validity, provider/model provenance, safety metadata, and reconciled cost.
-9. Store durable deliverables only under the configured shared-storage artifact root. Do not claim durable delivery when shared storage is unavailable.
-10. Treat publication or external sharing as its own action with its own digest, chained in the same turn.
+For a multi-shot campaign with briefs, shot lists, candidate review, masters, and packaged delivery, follow `references/professional-production.md`. Treat publication or external sharing as its own prepared action in the same turn.
 
 ## Safety and paid retries
 
@@ -73,7 +52,7 @@ Read `references/safety.md` before real-person work, public-figure or political 
 - Provider acceptance is not publication approval.
 - Never automatically retry after possible paid acceptance. OpenAI timeout, connection loss, 5xx, malformed success response, and result-download failure are ambiguous or already accepted. Mark billing state accordingly and reconcile the original request ID when available.
 - Retry only a documented pre-acceptance non-billable transport failure. A new paid submission needs a fresh estimate, prepared and run in one turn.
-- Stop on stale pricing, changed intent, changed secret binding, budget overrun, safety rejection, path escape, corrupt output, or provider-contract drift.
+- Stop on changed intent, changed secret binding, budget overrun, safety rejection, path escape, corrupt output, or provider-contract drift. A stale price is a warning: report the cost as an estimate.
 
 ## Completion
 

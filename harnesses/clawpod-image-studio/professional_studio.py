@@ -166,8 +166,8 @@ def _register(api, root, x, generation=False):
         for key in ("preparedDigest", "promptDigest"):
             if not re.fullmatch(r"sha256:[0-9a-f]{64}", x[key]):
                 raise api.E("SCHEMA_INVALID", f"{key} must be lowercase SHA-256")
-        if x["provider"] not in api.PROVIDERS or x["model"] not in api.PROVIDERS[x["provider"]]["models"]:
-            raise api.E("PROVIDER_MODEL_DRIFT", "provider/model is not declared by this harness")
+        if x["provider"] not in api.PROVIDERS:
+            raise api.E("PROVIDER_MODEL_DRIFT", "provider is not declared by this harness")
     existing = _version_for_hash(api, root, inspected["sha256"])
     if existing and existing["path"] == relative and existing["role"] == role:
         return {"version": existing, "registered": False, "idempotent": True}
@@ -238,8 +238,8 @@ def _validate_shot(api, spec, project_id):
     if plan.get("fallback") not in {"none", "fresh_approval"}:
         raise api.E("SCHEMA_INVALID", "provider fallback must be explicit")
     provider, model = plan.get("preferredProvider"), plan.get("preferredModel")
-    if provider not in api.PROVIDERS or model not in api.PROVIDERS[provider]["models"]:
-        raise api.E("PROVIDER_MODEL_DRIFT", "preferred provider/model is unavailable")
+    if provider not in api.PROVIDERS or not isinstance(model, str) or not model:
+        raise api.E("PROVIDER_MODEL_DRIFT", "preferred provider is unavailable or model is empty")
     unsupported = set(plan.get("requiredCapabilities", [])) - set(api.PROVIDERS[provider]["features"])
     if unsupported:
         raise api.E("UNSUPPORTED_CONTROL", "provider lacks required capabilities", details={"controls": sorted(unsupported)})
@@ -382,13 +382,12 @@ def execute(api, cmd, x, root):
         _closed(api, x, {"projectId", "versionIds", "columns", "actor"}, ("projectId", "versionIds", "columns", "actor"))
         versions = [_load(api, root, "versions", v) for v in x["versionIds"]]
         if not versions or any(v["projectId"] != x["projectId"] for v in versions) or not isinstance(x["columns"], int) or not 1 <= x["columns"] <= 8: raise api.E("SCHEMA_INVALID", "valid project versions and 1-8 columns required")
-        versions.sort(key=lambda v: (v["shotId"], v["versionId"]))
-        manifest = {"schemaVersion": 1, "projectId": x["projectId"], "rendererVersion": "svg-contact-v1", "colorLimitation": "review proxy; not delivery master", "items": [{"shotId": v["shotId"], "versionId": v["versionId"], "sha256": v["sha256"], "mimeType": v["mimeType"], "dimensions": v["dimensions"], "provider": v["provenance"].get("provider"), "model": v["provenance"].get("model")} for v in versions], "columns": x["columns"]}
+        # keep the requested order so cell N is versionIds[N-1]
+        manifest = {"schemaVersion": 1, "projectId": x["projectId"], "rendererVersion": "svg-contact-v2", "colorLimitation": "review proxy; not delivery master", "items": [{"shotId": v["shotId"], "versionId": v["versionId"], "sha256": v["sha256"], "mimeType": v["mimeType"], "dimensions": v["dimensions"], "provider": v["provenance"].get("provider"), "model": v["provenance"].get("model")} for v in versions], "columns": x["columns"]}
         digest = _digest(manifest); out_dir = _dir(root, "contact-artifacts"); stem = digest[7:]
-        labels = "".join(f'<text x="20" y="{45+i*34}" font-size="14">{i+1}. {v["shotId"]} {v["sha256"][7:19]} REVIEW PROXY</text>' for i, v in enumerate(versions))
-        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{100+34*len(versions)}"><rect width="100%" height="100%" fill="#eee"/><text x="20" y="22">NOT DELIVERY MASTER — COLOR LIMITED</text>{labels}</svg>'.encode()
+        svg = _contact_svg(api, root, versions, x["columns"])
         api.atomic_bytes(out_dir/(stem+".svg"), svg); api.atomic(out_dir/(stem+".manifest.json"), manifest)
-        rec = _base(api, "cs", "contactSheetId", x["actor"]); rec.update({"projectId": x["projectId"], "manifestDigest": digest, "manifestPath": str((out_dir/(stem+".manifest.json")).relative_to(root)), "path": str((out_dir/(stem+".svg")).relative_to(root)), "sourceHashes": [v["sha256"] for v in versions], "rendererVersion": "svg-contact-v1"})
+        rec = _base(api, "cs", "contactSheetId", x["actor"]); rec.update({"projectId": x["projectId"], "manifestDigest": digest, "manifestPath": str((out_dir/(stem+".manifest.json")).relative_to(root)), "path": str((out_dir/(stem+".svg")).relative_to(root)), "sourceHashes": [v["sha256"] for v in versions], "rendererVersion": "svg-contact-v2"})
         return _save(api, root, "contacts", rec)
     if cmd == "delivery.prepare":
         _closed(api, x, {"projectId", "versionIds", "destination", "external", "actor"}, ("projectId", "versionIds", "destination", "external", "actor"))
@@ -446,3 +445,29 @@ def execute(api, cmd, x, root):
                         except api.E: findings.append({"code": "LINEAGE_INVALID", "versionId": v["versionId"], "severity": "blocking"})
         return {"projectId": x["projectId"], "counts": counts, "findings": findings, "blocking": sum(f["severity"] == "blocking" for f in findings), "valid": not findings}
     raise api.E("INVALID_COMMAND", "unknown professional studio command")
+
+
+def _contact_svg(api, root, versions, columns):
+    """Grid of the real images (embedded as data: URLs) with a label under each cell."""
+    import base64, html
+    from pathlib import Path
+    cell, gap, label = 360, 16, 60
+    cols = min(columns, len(versions)); rows = -(-len(versions) // cols)
+    width = cols * cell + (cols + 1) * gap; height = 40 + rows * (cell + label + gap) + gap
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+             f'<rect width="100%" height="100%" fill="#f2f2f2"/>',
+             f'<text x="{gap}" y="26" font-family="sans-serif" font-size="14" fill="#555">Review proxy, not a delivery master. Colours are approximate.</text>']
+    for i, v in enumerate(versions):
+        data = (root / v["path"]).read_bytes()
+        if api.sha(data) != v["sha256"]:
+            raise api.E("HASH_MISMATCH", "asset changed since registration", details={"versionId": v["versionId"]})
+        x = gap + (i % cols) * (cell + gap); y = 40 + (i // cols) * (cell + label + gap)
+        uri = f'data:{v["mimeType"]};base64,' + base64.b64encode(data).decode()
+        dims = v.get("dimensions") or {}
+        size = f'{dims.get("width")}×{dims.get("height")}' if dims else "size unknown"
+        parts += [f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" fill="#fff" stroke="#ccc"/>',
+                  f'<image x="{x}" y="{y}" width="{cell}" height="{cell}" preserveAspectRatio="xMidYMid meet" href="{uri}"/>',
+                  f'<text x="{x}" y="{y + cell + 18}" font-family="sans-serif" font-size="13" fill="#222">{i + 1}. {html.escape(Path(v["path"]).name[:40])}</text>',
+                  f'<text x="{x}" y="{y + cell + 34}" font-family="sans-serif" font-size="11" fill="#555">{html.escape(v["versionId"])}</text>',
+                  f'<text x="{x}" y="{y + cell + 50}" font-family="sans-serif" font-size="11" fill="#555">{html.escape(size)} · {v["sha256"][7:15]}</text>']
+    return ("".join(parts) + "</svg>").encode()

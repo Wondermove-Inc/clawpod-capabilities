@@ -93,7 +93,7 @@ def test_prepared_digest_binding_cost_expiry_and_output_are_enforced(tmp_path,mo
  root=m.root(str(tmp_path)); rec={"state":"configured_unverified","pointer":"msp_example123"}
  m.atomic(m.conn_path(root),{"openai":rec})
  expiry=(dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=10)).isoformat().replace("+00:00","Z")
- req={**payload(),"output":"ok.png","maxUsd":0.04,"expiresAt":expiry,"safetyPolicy":"approved","rightsPolicy":"approved","publicationPolicy":"not-approved"}
+ req={**payload(),"output":"ok.png","maxUsd":0.25,"expiresAt":expiry,"safetyPolicy":"approved","rightsPolicy":"approved","publicationPolicy":"not-approved"}
  prepared=m.prepare(req,root); run={k:v for k,v in prepared.items() if k!="estimate"}
  monkeypatch.setenv("CLAWPOD_IMAGE_STUDIO_TRANSPORT","mock-success")
  out=m.run_image(run,root,"generate")

@@ -133,3 +133,19 @@ def test_hash_change_and_external_delivery_gates(tmp_path):
     (tmp_path/version["path"]).write_bytes(b"changed")
     audit = call(tmp_path, "audit.verify", {"projectId": project["projectId"]})
     assert not audit["valid"] and audit["findings"][0]["code"] == "HASH_MISMATCH"
+
+
+def test_contact_sheet_embeds_real_images_in_columns(tmp_path):
+    import base64, re
+    project, shot_record = setup_shot(tmp_path)
+    ids = []
+    for i in range(3):
+        raw = f'<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><rect width="{i+1}" height="1"/></svg>'.encode()
+        ids.append(call(tmp_path, "candidate.register", {"projectId": project["projectId"], "shotId": shot_record["shotId"], "path": stage(tmp_path, f"c{i}.svg", raw), "role": "variant", "actor": "producer"})["version"]["versionId"])
+    sheet = call(tmp_path, "contact_sheet.create", {"projectId": project["projectId"], "versionIds": ids, "columns": 2, "actor": "producer"})
+    svg = (tmp_path/sheet["path"]).read_text()
+    images = re.findall(r'<image x="(\d+)" y="(\d+)"[^>]*href="data:image/svg\+xml;base64,([^"]+)"', svg)
+    assert len(images) == 3 and len({x for x, _, _ in images}) == 2 and len({y for _, y, _ in images}) == 2
+    assert b"<rect" in base64.b64decode(images[0][2])
+    assert [b'width="%d"' % (i + 1) in base64.b64decode(img[2]) for i, img in enumerate(images)] == [True] * 3  # requested order
+    assert all(f"{i + 1}. c{i}.svg" in svg for i in range(3)) and all(v in svg for v in ids)

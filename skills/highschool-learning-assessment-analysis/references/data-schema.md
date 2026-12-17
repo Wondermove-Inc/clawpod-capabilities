@@ -1,7 +1,7 @@
 # data.json schema (schema_version 1)
 
 One JSON file per 성적표. `build_deck.py` reads only this file; every number and every Korean sentence on the slides comes from here. Two complete examples are in `examples/`:
-- `sample-g1-oct.json`: 고1 10월, 6 subjects, 교내 석차, 영역별 data, admission slide (14 slides). It reproduces the approved reference deck byte for byte.
+- `sample-g1-oct.json`: 고1 10월, 6 subjects, 교내 석차, 영역별 data, admission slide (14 slides). It reproduces the approved reference deck except the 보완할 점 slide, which changed on 2026-12-17 (see analysis-rules.md).
 - `sample-g2-jun.json`: 고2 6월, 미적분, 물리학Ⅰ/화학Ⅰ, no 교내 석차, no admission slide (12 slides).
 
 Copy the closer example and edit it. Do not start from scratch.
@@ -49,7 +49,7 @@ Copy the closer example and edit it. Do not start from scratch.
 | `wrong[]` | no | 보충학습 필요 문항 numbers as strings |
 | `weak_note` | no | the 참고 cell on the 보완할 점 slide |
 
-Derived automatically (do not type these in): `lost` = full − raw, area rate and 전국 rate (half-up %), %p gap, `weakest` area (lowest rate; ties go to more points lost), 교내 상위 % = rank/total (1 decimal, half-up), and the 보완할 점 order (points lost desc).
+Derived automatically (do not type these in): `lost` = full − raw, area rate and 전국 rate (half-up %), %p gap, `weakest` area (lowest rate; ties go to more points lost), 교내 상위 % = rank/total (1 decimal, half-up), and the 보완할 점 order (whole-subject points lost ÷ 만점, desc; the weakest area is a sub-label).
 
 ## slides.* (copy; a missing optional block drops its slide)
 | block | slide | required keys |

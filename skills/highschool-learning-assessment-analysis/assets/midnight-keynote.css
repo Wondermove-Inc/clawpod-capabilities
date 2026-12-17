@@ -242,9 +242,10 @@ body.editing [contenteditable="true"]{outline:1px dashed rgba(90,200,250,.5);out
 .wk td.a{font:700 34px/1.2 var(--body);color:var(--ink);letter-spacing:-.02em;width:330px}
 .wk td.g{font:300 46px/1 var(--num);color:var(--ink);width:220px;letter-spacing:-.02em}
 .wk td.g small{font-size:24px;color:var(--dim);margin-left:10px}
+.wk td.a small{display:block;margin-top:8px;font:400 24px/1.2 var(--num);color:var(--dim);letter-spacing:0}
 .wk td.l{width:430px}
 .wk .lb{display:flex;align-items:center;gap:18px}
-.wk .lb em{font:400 40px/1 var(--num);font-style:normal;color:var(--amber);width:90px;text-align:right}
+.wk .lb em{font:400 40px/1 var(--num);font-style:normal;color:var(--amber);width:100px;text-align:right}
 .wk .lb i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(224,179,106,.3),#f2cf92);box-shadow:0 0 14px rgba(224,179,106,.3)}
 .wk tr.top td.s{box-shadow:inset 3px 0 0 var(--amber)}
 

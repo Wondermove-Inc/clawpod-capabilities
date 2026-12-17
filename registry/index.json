@@ -153,7 +153,7 @@
     {
       "id": "clawpod-image-studio",
       "type": "skill",
-      "version": "0.4.7",
+      "version": "0.5.0",
       "description": "Use when the user wants an image generated or edited by an AI model (photo, illustration, product shot, campaign visual) or image results compared or checked. For slide decks use frontend-slides; for video use clawpod-video-studio.",
       "path": "skills/clawpod-image-studio",
       "compatibility": {
@@ -166,7 +166,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "8be767c8f56e4ed6aaf49cab1d6ce334adc8785afc81e49038d126f78fb50e38"
+          "sha256": "46f0a431a43e727c16dc6e8d350847c57d9f8262ee12bb8243b0a29c8211c659"
+        },
+        {
+          "path": "references/finishing.md",
+          "sha256": "993a856218c0f9cedfcaff3261cd6e3750118b123d35d8a692bcf45d045fd164"
         },
         {
           "path": "references/onboarding.md",
@@ -174,11 +178,15 @@
         },
         {
           "path": "references/professional-production.md",
-          "sha256": "5db60ff40307248d5dbeda9de1c54066c1de8d5dff38200916ae05f941b9916c"
+          "sha256": "1e9095508a9bef09b8662e72291284377b7fc9a7aacf3254a8e674b84c778d11"
+        },
+        {
+          "path": "references/prompting.md",
+          "sha256": "9e54495260cfb6eecabdd23fb8e67d9190d07e6ce57575db1fc11bbe8adcb365"
         },
         {
           "path": "references/providers.md",
-          "sha256": "11b4c828feb38f0715b9297d304f602911366fedd9540ed73fff7be6a3cb110b"
+          "sha256": "3f174c7cef4c678030842fca07e00c8c2e1b4119bc276b9bb97845f3aebdae2e"
         },
         {
           "path": "references/safety.md",
@@ -191,7 +199,7 @@
       },
       "linkedHarness": {
         "id": "clawpod-image-studio",
-        "version": "0.4.7"
+        "version": "0.5.0"
       }
     },
     {
@@ -349,7 +357,7 @@
     {
       "id": "clawpod-video-studio",
       "type": "skill",
-      "version": "0.2.9",
+      "version": "0.3.0",
       "description": "Use when the user wants a video planned, produced, edited, localized, or quality-checked, such as promos, explainers, social clips, or narrated and captioned videos. For a single still image use clawpod-image-studio.",
       "path": "skills/clawpod-video-studio",
       "compatibility": {
@@ -362,7 +370,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fc513e007ee15179ea1db4e53d7bf6c09137cf84e1114de021f66c50e0023f30"
+          "sha256": "13e8922fcba97a7e6fef6822cff57ddbdae242875ce41941d1fe1cf0c0b5281e"
         },
         {
           "path": "references/errors-and-recovery.md",
@@ -381,12 +389,20 @@
           "sha256": "df65c513fb3e989432fcd447b3150232e4e4ff4e56a3f5b7bc97bfd3b3be666c"
         },
         {
+          "path": "references/pacing-and-motion.md",
+          "sha256": "60519cc415f36ef5c318e8ff64d2226ed3bc1fc16014c5cb78721e3147d744c8"
+        },
+        {
           "path": "references/pipelines.md",
           "sha256": "fc5698812f845fd4578669067969f1b0359fc9f488a911c60316eb5642e07347"
         },
         {
           "path": "references/safety-and-cost.md",
           "sha256": "9f6c12c9755f25fd094ecdbc7476ef270b98742263d131878433c83c4e2568d1"
+        },
+        {
+          "path": "scripts/motion_qa.sh",
+          "sha256": "cd1f86f159734443f8c037a8a675dc84e0737b6f7dc535a5d19e7c56f773cfac"
         }
       ],
       "descriptionI18n": {
@@ -429,7 +445,7 @@
     {
       "id": "enterprise-newsletter",
       "type": "skill",
-      "version": "0.1.9",
+      "version": "0.2.0",
       "description": "Use when the user wants an enterprise newsletter, internal briefing email, or capability catalog validated and rendered to HTML, and bound to its recipients before sending. To actually send the email use resend-email.",
       "path": "skills/enterprise-newsletter",
       "compatibility": {
@@ -442,19 +458,23 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "8bf6a2d85fc7efd951ac81b8d570932c863d5e3b7a222d62822dbd39a80e72e2"
+          "sha256": "3b00f6cf7d4ef5f1b40b126ff8c24f27639c5ecb0aec8f61af9f225088eb4ca6"
         },
         {
-          "path": "assets/enterprise-dark-v1.html",
-          "sha256": "2917b53ec69ae600e17ebd33f37a251d2598e5511dea1ae8f7eff606ea8854e1"
+          "path": "assets/enterprise-light-v1.html",
+          "sha256": "45e74b581abf1462297c2e9aa3a12803e9acf08e7f3c44c8cf3b51ed49ea4906"
+        },
+        {
+          "path": "examples/newsletter-ko.json",
+          "sha256": "68146b7cb599ac9ba9668e1abadafa7192c4d2f5e466341aa97a2611bd6c6cb8"
         },
         {
           "path": "examples/newsletter.json",
-          "sha256": "086ea1f9226f0a6917ff2785589a231af5a150c6f484e2113d5826311af1e176"
+          "sha256": "a21032179c009679b2153f3fea7ef3e8e93887ec1e5c38aaba68c40c189dadc8"
         },
         {
           "path": "references/newsletter-contract.md",
-          "sha256": "aad2738b845f32951d78571d98244e6f2b0586900371c83a7d36d025c7908b36"
+          "sha256": "3d7daa453ded99dc465a9d14505735014bd639224b31506252840c394af91c9d"
         },
         {
           "path": "references/operations.md",
@@ -467,7 +487,7 @@
       },
       "linkedHarness": {
         "id": "enterprise-newsletter",
-        "version": "0.1.8"
+        "version": "0.2.0"
       }
     },
     {
@@ -1869,7 +1889,7 @@
     {
       "id": "highschool-learning-assessment-analysis",
       "type": "skill",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Use when the user shares a Korean high-school mock exam or CSAT score report and wants it analyzed into the standard 14-slide dark HTML deck and PDF with weak areas and next targets. For other decks use frontend-slides.",
       "path": "skills/highschool-learning-assessment-analysis",
       "compatibility": {
@@ -1882,7 +1902,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ee7f2ea59ca15837561add12c1dad72fc94f8e88f44e9d56f9312d27701e6878"
+          "sha256": "4cf56138e987433acad52d8a57c9f25abf31f5f7317c0b7885047e9014f57f0f"
         },
         {
           "path": "assets/deck.js",
@@ -1890,7 +1910,7 @@
         },
         {
           "path": "assets/midnight-keynote.css",
-          "sha256": "481b616bcd93679764abd9020c9ed49cd937c4ad41561368544856b1b4335db2"
+          "sha256": "1d1f5ae8c0cec0ce0d843250f34905404439bbea6eb6a981197cdb14fdc3d099"
         },
         {
           "path": "assets/viewport-base.css",
@@ -1902,19 +1922,19 @@
         },
         {
           "path": "examples/sample-g2-jun.json",
-          "sha256": "c961bca7f8165dd3d369050004339616e67ef3b34bb3df3289bc3b5d3e50552d"
+          "sha256": "4f257f4917fa0e41b637d57ad435c1b0af738f8a7c842598697f06199ac8922b"
         },
         {
           "path": "references/analysis-rules.md",
-          "sha256": "2190b04263bf500a8ef5c23a2464d6fab16ad51469fbb7d6e51c721d9669d21c"
+          "sha256": "5ada3a319d0f9ec92f624f8074566b72a1105b4513339586ef04679b0affb609"
         },
         {
           "path": "references/data-schema.md",
-          "sha256": "642bd12908b9e0fd79eb14f8c29741015d4765d522c59ff41049e2e8bce503f9"
+          "sha256": "1cc553116dbc336bbe962cdffa29c48f784e810cdf082c669eac0db2cc8a9295"
         },
         {
           "path": "scripts/build_deck.py",
-          "sha256": "5fee1f3d29daf811d6640da5e9ad4905bc9d517834cf47a68eb833aad22de27f"
+          "sha256": "693f72893c5dbb52fffba34e14a4302b1721b6ecb94f60aeaff741b8524935fd"
         },
         {
           "path": "scripts/make_deck.sh",
@@ -1930,7 +1950,7 @@
         },
         {
           "path": "scripts/qa.py",
-          "sha256": "dd959ca78e6e108ce9908893f3890f2e6964099545f488bc114439a9e36ef652"
+          "sha256": "ca55f5684d9be7db39e37ae271ab2f7651ef5c72d6eb93cd93bf5cbbd3b50a32"
         },
         {
           "path": "scripts/render.py",
@@ -2661,7 +2681,7 @@
     {
       "id": "vulnerability-assessment-report",
       "type": "skill",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "description": "Use when the user wants a vulnerability assessment result report written or checked using the standard Korean DOCX report and 16:9 PPTX deck templates. To verify CVE or factual claims use verified-research.",
       "path": "skills/vulnerability-assessment-report",
       "compatibility": {
@@ -2674,7 +2694,19 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a736e427bb3314fe74afacd133ae3f24f829363a01035062852df5fae1bfc175"
+          "sha256": "e936e887adf4b8056c619e63077619d7bf1d2f8a5a627c6527fb4200a224d71d"
+        },
+        {
+          "path": "examples/sample-report.json",
+          "sha256": "1496d04ff454d9e0b5129437f3f18717aadc3c036fc619259a4cfb3810378307"
+        },
+        {
+          "path": "references/report-schema.md",
+          "sha256": "4fcb93a599372d88766ac526d0a4acf0bd3f6725ab63e04ef1cf48d9b1c89d2d"
+        },
+        {
+          "path": "scripts/build_report.py",
+          "sha256": "32d87b0954e628950d650f6cc7aca7f3537d558bb2b8336c96096e8c0319a9ec"
         },
         {
           "path": "templates/usage-guide.md",
@@ -3201,7 +3233,7 @@
     {
       "id": "clawpod-image-studio",
       "type": "harness",
-      "version": "0.4.7",
+      "version": "0.5.0",
       "description": "Guarded detached OpenAI image jobs plus offline professional planning, review, finishing, proofing, and deterministic delivery.",
       "path": "harnesses/clawpod-image-studio",
       "compatibility": {
@@ -3214,11 +3246,11 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "dd3d116357263711e88f7c0f21d762dc57d3066604306d58c8f0446b1e6f84e7"
+          "sha256": "0df56134252a197201efb2a71c2cc6c7eaf191189bae31b7591c65a67cabbed7"
         },
         {
           "path": "clawpod_image_studio.py",
-          "sha256": "603958932511fc22933a85d075b6f341754b0fd7a6a8985e6efa34f0cd2b4e20"
+          "sha256": "ece940231920c94ad6e45b6427223263b74eae7cbd76cd246a45fa85c303405d"
         },
         {
           "path": "command_contracts.json",
@@ -3226,15 +3258,15 @@
         },
         {
           "path": "harness.json",
-          "sha256": "15288c73e3ab05f3f5bf5e0240468357b5c6517a13c47cd3e4537e1e70815836"
+          "sha256": "aefc40a8d0cf87860068139028792260c04b7356c9357d48ac9524640bb82ab8"
         },
         {
           "path": "professional_studio.py",
-          "sha256": "69787cce79c32f10ab63c84c7533dfc6e0a119b08e87a9e28773aa4fd7ea6e16"
+          "sha256": "20e742c50c2821386aff7754619b2b1beee6af6d557f3164e5be3b8c2f209a00"
         },
         {
           "path": "test_detached_jobs.py",
-          "sha256": "883366c69d4a8ff4e25bab2e1841eac1c6b2948e656363b0b648d7347ebec640"
+          "sha256": "c56e9f205028f683d64fcbc195ba882a18bb78259468ee871bdf0ffb3c92eeaa"
         }
       ],
       "descriptionI18n": {
@@ -3433,7 +3465,7 @@
     {
       "id": "enterprise-newsletter",
       "type": "harness",
-      "version": "0.1.8",
+      "version": "0.2.0",
       "description": "Validate complete bounded newsletter JSON, render brand tokens with computed HTML/text parity, inspect, and release-bind locally without credentials, Gateway calls, or email delivery.",
       "path": "harnesses/enterprise-newsletter",
       "compatibility": {
@@ -3446,11 +3478,11 @@
       "files": [
         {
           "path": "enterprise_newsletter.py",
-          "sha256": "506eac4a1614a6b611228aa3065d7fde8153c089c47eba2facc96e5754991ccb"
+          "sha256": "7946ee36c52172b7c74578ef09dbe91b69605db206f1c7d4f4db42977de9eb46"
         },
         {
           "path": "harness.json",
-          "sha256": "77d3433567b9ff33d7c139e1627d8c49af55d121e812fe744648127baf8a22ab"
+          "sha256": "56c56bb5e35d0a65d84e86f06ba9f1f770fd5d9db29eba963c6b7331d1e17ec2"
         }
       ],
       "descriptionI18n": {

@@ -4,7 +4,7 @@
   "name": "enterprise-newsletter",
   "title": "Enterprise Newsletter",
   "description": "Use when the user wants an enterprise newsletter, internal briefing email, or capability catalog validated and rendered to HTML, and bound to its recipients before sending. To actually send the email use resend-email.",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "entrypoint": "./enterprise_newsletter.py",
   "packageRoot": ".",
   "execution": {
@@ -222,7 +222,7 @@
       ]
     },
     "render": {
-      "description": "Render deterministic enterprise-dark-v1 HTML and plain text.",
+      "description": "Render deterministic enterprise-light-v1 email HTML (inline styles) and plain text.",
       "baseArgv": [
         "render"
       ],

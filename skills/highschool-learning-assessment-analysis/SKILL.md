@@ -5,12 +5,12 @@ description: "Use when the user shares a Korean high-school mock exam or CSAT sc
 
 # 고등 학습 평가 분석 (highschool-learning-assessment-analysis)
 
-This skill turns one 성적표 (image or PDF) into the approved "Midnight Keynote" dark deck: a single-file HTML with nav, edit mode and a no-JS fallback, plus 1920×1080 slide PNGs and a PDF. Slide copy is Korean. Quality bar: the approved v2 고1 10월 reference deck (2026-11-06). `examples/sample-g1-oct.json` reproduces it byte for byte.
+This skill turns one 성적표 (image or PDF) into the approved "Midnight Keynote" dark deck: a single-file HTML with nav, edit mode and a no-JS fallback, plus 1920×1080 slide PNGs and a PDF. Slide copy is Korean. Quality bar: the approved v2 고1 10월 reference deck (2026-11-06). `examples/sample-g1-oct.json` reproduces it except the 보완할 점 order, which now ranks by whole-subject loss ÷ 만점 (2026-12-17).
 
 Package:
 - `scripts/build_deck.py DATA OUT`: data.json → `OUT/학평분석-다크키노트.html`. Data-driven: slides drop or adapt when data is missing, giving about 10–16 slides.
 - `scripts/render.py OUT [--nojs] [--layout-only]`: local-font render copy → DOM layout check (`_layout.json`) → `slides/slide-N.png` → PDF → 2×2 `_sheet-K.png` → `_nojs.png`.
-- `scripts/qa.py DATA OUT`: numbers, half-up rounding, slide = PDF page count, privacy, emoji, no-JS CSS, 추정/제안 labels, vague words, leftovers, layout. Exits 1 on any failure.
+- `scripts/qa.py DATA OUT`: numbers, half-up rounding, slide = PDF page count, privacy, emoji, no-JS CSS, 추정/제안 labels, vague words, leftovers (whole numbers), layout. Exits 1 on any failure. Also prints `warnings` (headline numbers without a matching target); resolve them too.
 - `scripts/make_deck.sh DATA OUT`: all three stages in order.
 - `scripts/nojs_cdp.sh` + `nojs_shot.mjs`: optional no-JS cross-check with JavaScript truly disabled via CDP.
 - `assets/`: the design system (CSS, nav/edit JS, viewport base). Do not edit it per student.
@@ -46,7 +46,7 @@ The card notes must include:
 Main re-runs `qa.py` when it reviews the card.
 
 ## Rules that keep quality consistent
-- Never hardcode a student in the scripts. Everything lives in data.json. If a new layout need appears, add a generic data-driven option to `build_deck.py` and keep `sample-g1-oct.json` byte-identical to the reference. Check this with `cmp` against the reference HTML when it is available, or by re-running qa on both examples.
+- Never hardcode a student in the scripts. Everything lives in data.json. If a new layout need appears, add a generic data-driven option to `build_deck.py` and keep `sample-g1-oct.json` output unchanged apart from deliberate rule changes recorded below. Check with `cmp` against the previous build, and re-run qa on both examples.
 - Rounding is half-up (29/40 = **73%**). qa.py fails on a 72%.
 - Never invent grade cuts, national averages, item topics or 입결. General-knowledge notes (5등급제 from the 2025 고1 cohort, 2028 수능 통합사회·통합과학, 영어 절대평가 cuts) are written as "참고(일반 기준)".
 - No name or school anywhere: slides, title, file names.
@@ -67,8 +67,8 @@ Main re-runs `qa.py` when it reviews the card.
 - **qa numbers failure.** A value in data.json does not appear on any slide. Either it belongs in the copy (put it there) or the data has a typo. Recheck it against the image.
 - **Image tool** rejects `/tmp` paths. Keep all outputs under `/workspace`.
 
-## Validation record (2026-11-06)
-- `sample-g1-oct.json` → HTML byte-identical to the approved deck; slide PNGs pixel-identical (max channel diff 3/255 on 2 slides from the halo animation phase); 14 slides, 14 PDF pages; qa exit 0.
+## Validation record (2026-11-06, updated 2026-12-17)
+- `sample-g1-oct.json` → 14 slides, 14 PDF pages; qa exit 0. Byte-identical to the approved deck until 2026-12-17, when 보완할 점 began ranking every subject by whole-subject loss ÷ 만점 with the bar showing that percentage, leftovers began matching whole numbers, and headline/target mismatches began to warn.
 - `sample-g2-jun.json` (고2 6월, 미적분, 물리학Ⅰ/화학Ⅰ, no 석차, 영어 3등급) → 12 slides; qa exit 0; no sample-1 strings.
 - Negative test: changing the 29/40 rate to 72% makes qa exit 1 (rounding + numbers checks).
 - `nojs_cdp.sh` on the sample-g1 render: state `"|visible|1|15456"`; cover content visible with JS disabled.
