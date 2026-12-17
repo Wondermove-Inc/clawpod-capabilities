@@ -126,6 +126,8 @@ def journalctl(args: list[str], state: dict) -> int:
     if state.get("noSystemd"):
         sys.stderr.write("No journal files were found.\n")
         return out("" if "-q" in args else "-- No entries --\n")
+    if state.get("authNoiseOnly"):  # err-level lines a healthy host logs all day
+        return out("2026-08-27T10:00:01+0000 host sshd[9]: error: no more sessions\n2026-08-27T10:00:02+0000 host sshd[9]: error: connect_to 10.0.0.5 port 80: failed.\n2026-08-27T10:00:03+0000 host sudo[4]: ops : a password is required ; TTY=pts/0\n2026-08-27T10:00:04+0000 host su[5]: FAILED SU (to root) ops on pts/1\n")
     if "-t" in args and "sshd" in args:
         lines = [f"2026-08-27T10:00:{i:02d}+0000 host sshd[1]: Failed password for root from 203.0.113.9 port 4{i} ssh2" for i in range(25)]
         lines += ["2026-08-27T10:01:00+0000 host sshd[1]: Accepted publickey for ops from 198.51.100.4 port 5 ssh2", "2026-08-27T10:02:00+0000 host sudo[3]: ops : TTY=pts/0 ; COMMAND=/bin/ls"]

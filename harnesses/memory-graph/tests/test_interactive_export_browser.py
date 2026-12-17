@@ -162,6 +162,9 @@ class BrowserInteractionTests(unittest.TestCase):
                     cdp.call("Input.dispatchKeyEvent", {"type": "keyDown", "key": key, "code": "Space" if key == " " else "Enter"})
                     cdp.call("Input.dispatchKeyEvent", {"type": "keyUp", "key": key, "code": "Space" if key == " " else "Enter"})
                     self.assertIn(expected, cdp.evaluate("document.getElementById('details').textContent"))
+                # Shared entities keep the cluster of their first claim; the claim filter must still show this claim's edge and its endpoints.
+                shown = cdp.evaluate("(()=>{G.nodes.forEach(n=>n.cluster='other-claim');CF.value=G.edges[0].cluster;draw();return [document.querySelectorAll('g[role=button]').length,document.querySelectorAll('path.edge').length]})()")
+                self.assertEqual(shown, [2, 1])
             finally:
                 if cdp is not None:
                     cdp.close()

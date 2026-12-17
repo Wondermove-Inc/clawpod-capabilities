@@ -426,6 +426,9 @@ def cmd_host_services(ctx: Context) -> dict[str, Any]:
     return {"failedUnits": failed, "findings": findings}
 
 
+AUTH_NOISE = {"sshd", "sudo", "su"}
+
+
 def journal_lines(ctx: Context, since_seconds: int, tail: int, unit: str | None = None, priority: str | None = None, identifiers: tuple[str, ...] = (), grep: str | None = None) -> list[str]:
     # No -q: it would hide "No journal files were found." and make an absent journal look clean.
     argv = [ctx.tool("journalctl"), "--no-pager", "-o", "short-iso", "--since", f"-{since_seconds}s", "-n", str(tail)]
@@ -466,8 +469,11 @@ def cmd_host_journal(ctx: Context) -> dict[str, Any]:
             counts[ident] = counts.get(ident, 0) + 1
     top = sorted(counts.items(), key=lambda item: -item[1])[:10]
     findings = []
-    if lines and priority in {"emerg", "alert", "crit", "err", "0", "1", "2", "3"}:
-        findings.append({"severity": "warning", "code": "JOURNAL_ERRORS", "message": f"{len(lines)} error-level journal lines in the window; top: {', '.join(f'{k} ({v})' for k, v in top[:3])}"})
+    # sshd/sudo/su log routine auth failures at err level ("no more sessions", "a password is required"); they are noise for host health.
+    counted = {k: v for k, v in counts.items() if k not in AUTH_NOISE}
+    if counted and priority in {"emerg", "alert", "crit", "err", "0", "1", "2", "3"}:
+        ranked = sorted(counted.items(), key=lambda item: -item[1])
+        findings.append({"severity": "warning", "code": "JOURNAL_ERRORS", "message": f"{sum(counted.values())} error-level journal lines in the window (sshd/sudo/su excluded); top: {', '.join(f'{k} ({v})' for k, v in ranked[:3])}"})
     return {"sinceSeconds": since, "tail": tail, "unit": unit, "priority": priority, "lineCount": len(lines), "lines": lines, "topIdentifiers": [{"identifier": k, "count": v} for k, v in top], "findings": findings}
 
 

@@ -38,7 +38,7 @@ class TableToDocxTests(unittest.TestCase):
         spec["rows"][2][3] = "96,450"  # 98,450 misread
         p, out = run(spec)
         self.assertEqual(p.returncode, 1)
-        self.assertIn("합계 D열 759,780 ≠ 위 본문 행의 합 757,780", p.stdout)
+        self.assertIn("9행 합계 D열 759,780: 바로 위(또는 아래) 본문 행 묶음의 합과 맞지 않음", p.stdout)
         self.assertIn("E = C - D", p.stdout)
         self.assertTrue(out.exists())
 
@@ -52,12 +52,27 @@ class TableToDocxTests(unittest.TestCase):
                 [{"text": "영남", "rowspan": 2}, "부산", "30"], ["소계", "30"], [{"text": "합계", "colspan": 2}, "180"]]
         p, _ = run({"rows": rows, "checks": [{"sum": ["C"]}]})
         self.assertEqual(p.returncode, 1)
-        self.assertIn("4행 소계 C열 140 ≠ 위 본문 행의 합 150", p.stdout)
+        self.assertIn("4행 소계 C열 140: 바로 위", p.stdout)
         self.assertNotIn("7행 합계", p.stdout)  # grand total = all body rows (180), correct
         rows[3][1] = "150"
         p, _ = run({"rows": rows, "checks": [{"sum": ["C"]}]})
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn("검산 3건: 모두 일치", p.stdout)
+
+    def test_correct_total_layouts_all_pass(self):
+        layouts = {  # (rows of [label, amount]) — every one is arithmetically correct
+            "section totals then 총계": [["가", "10"], ["나", "20"], ["합계", "30"], ["다", "5"], ["라", "7"], ["합계", "12"], ["총계", "42"]],
+            "합계, 부가세, 총계 (VAT 포함)": [["의자", "100"], ["책상", "200"], ["합계", "300"], ["부가세", "30"], ["총계 (VAT 포함)", "330"]],
+            "소계 소계 계": [["a1", "10"], ["a2", "20"], ["소계", "30"], ["b1", "5"], ["b2", "7"], ["소계", "12"], ["계", "42"]],
+            "three levels": [["a1", "1"], ["a2", "2"], ["소계", "3"], ["a3", "4"], ["소계", "4"], ["합계", "7"], ["b1", "10"], ["소계", "10"], ["합계", "10"], ["총계", "17"]],
+            "합계 first": [["합계", "600"], ["서울", "300"], ["부산", "200"], ["대구", "100"]],
+            "계 first": [["계", "600"], ["서울", "300"], ["부산", "200"], ["대구", "100"]],
+            "single-row group": [["a1", "10"], ["a2", "20"], ["소계", "30"], ["b1", "5"], ["c1", "1"], ["c2", "2"], ["소계", "3"], ["합계", "38"]],
+            "discount and VAT": [["의자", "100"], ["책상", "200"], ["소계", "300"], ["할인", "-30"], ["부가세(10%)", "27"], ["합계 (VAT 포함)", "297"]],
+        }
+        for name, body in layouts.items():
+            p, _ = run({"rows": [["항목", "금액"]] + body, "checks": [{"sum": ["B"]}]})
+            self.assertEqual(p.returncode, 0, f"{name}: {p.stdout}")
 
     def test_quote_style_subtotal_then_vat_then_total(self):
         rows = [["품명", "금액"], ["의자", "100"], ["책상", "200"], ["소계", "290"], ["부가세(10%)", "30"], ["합계 (VAT 포함)", "330"]]

@@ -168,8 +168,11 @@ def test_fragmentary_quotes_and_other_video_with_raw_capture_fail(tmp_path):
         (tmp_path / "b.json").write_text(json.dumps({"claims": [{"id": f"c{i}", "kind": "fact", "text": "x", "status": "supported", "evidence": [e]} for i, e in enumerate(evidence)]}), encoding="utf-8")
         result = yea.validate_bundle(tmp_path, "b.json", "capture.json")
         return {x["code"] for x in result["issues"]}, {x["code"] for x in result["warnings"]}
-    for quote in ("…", "...", "물 … 2 … 마셔야"):
+    for quote in ("…", "...", "물 … 2 … 요"):
         assert "QUOTE_TOO_FRAGMENTARY" in codes(ev(quote))[0]
+    capture["segments"][1]["text"] = "음... 흔히 성인은 하루에 물을 2리터 마셔야 한다고 알려져 있죠."
+    (tmp_path / "capture.json").write_text(json.dumps(capture), encoding="utf-8")
+    assert not codes(ev("음... 흔히 성인은 하루에 물을"))[0]  # the speaker's own filler, quoted verbatim
     issues, warnings = codes(ev("하루에 물을 2리터"))
     assert not issues and "TRANSCRIPT_VIDEO_UNKNOWN" in warnings
     assert "TRANSCRIPT_VIDEO_MISMATCH" in codes(ev("하루에 물을 2리터"), ev("하루에 물을 2리터", other))[0]

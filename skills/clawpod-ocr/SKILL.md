@@ -17,13 +17,13 @@ Use the linked `clawpod-ocr` Harness. Treat the Skill and Harness as one install
 
 1. Call `ocr.quick` once through Harness `prepare → run` with bounded input root, relative image path, language, owner, and timeout.
 2. Reuse verified engine state. Do not repeat onboarding for every image.
-3. Read `reviewRequired`/`reviewReasons`. `low-coverage` means Tesseract found text regions it could not read (typical for tables and tilted photos); `low-confidence` means the words it read are uncertain. Either way, open the image yourself, compare, and say what is missing. Coverage only counts regions Tesseract detected, so always compare the text with the image before calling it complete.
+3. Read `reviewRequired`/`reviewReasons`. `low-coverage` means Tesseract found text regions it could not read (typical for tables and tilted photos); `low-confidence` means the words it read are uncertain. `coverage-unknown` means the only unread block was the photo background, so coverage cannot be measured. Either way, open the image yourself, compare, and say what is missing. Coverage only counts regions Tesseract detected, so always compare the text with the image before calling it complete.
 4. Return text immediately and preserve the completed job/result so it can feed `report.create`.
 5. On rejection or failure, report the reason and switch to the standard path only when safe.
 
 ## Installation and onboarding
 
-If `tesseract` is missing, install it once per session without pausing: `command -v tesseract || (apt-get update -qq && apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-kor tesseract-ocr-eng tesseract-ocr-osd)` (about 7 seconds). `ocrmypdf` is optional. Then run `engine.verify` and `system.preflight` once; do not repeat the verification chain on ordinary use, and trust the installed state until a command fails. Recommend local-only by default. Ollama remains optional; once its endpoint and secret are configured, use it without per-document pauses. Never persist plaintext tokens.
+If `tesseract` is missing, install it once per session without pausing: `command -v tesseract || (apt-get update -qq && apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-kor tesseract-ocr-eng tesseract-ocr-osd)`. `ocrmypdf` is optional. Then run `engine.verify` and `system.preflight` once; do not repeat the verification chain on ordinary use, and trust the installed state until a command fails. Recommend local-only by default. Ollama remains optional; once its endpoint and secret are configured, use it without per-document pauses. Never persist plaintext tokens.
 
 ## Standard OCR workflow
 

@@ -94,6 +94,26 @@ class Tests(unittest.TestCase):
   _,rep=call(args('report.create',state_root=str(self.s),job_ids='cov',output_root=str(self.r),output='cov.docx'));self.assertEqual(rep['data']['reviewRequired'],1)
   with zipfile.ZipFile(self.r/'cov.docx') as z:xml=z.read('word/document.xml').decode()
   self.assertIn('검토 필요',xml);self.assertIn('사진 일부를 읽지 못함',xml);self.assertNotIn('>통과<',xml)
+ def test_photo_background_block_is_not_counted_as_unread_text(self):
+  # Seeded: every text block was read, but Tesseract also returns a word-less block covering the whole photo (dark border).
+  h='level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n1\t1\t0\t0\t0\t0\t0\t0\t1000\t800\t-1\t\n'
+  frame='2\t1\t1\t0\t0\t0\t0\t0\t1000\t800\t-1\t\n'
+  words='2\t1\t2\t0\t0\t0\t100\t100\t600\t40\t-1\t\n5\t1\t2\t1\t1\t1\t100\t100\t300\t40\t95\t주차장\n5\t1\t2\t1\t1\t2\t420\t100\t280\t40\t94\t안내\n'
+  page=M.page_from_tsv(h+frame+words,1,{'language':'kor','source':{'sha256':'x'}})
+  self.assertIsNone(page['coverage']);self.assertEqual(page['unreadRegions'],[]);self.assertEqual(M.review_reasons(page,.75),['coverage-unknown'])
+  missed='2\t1\t3\t0\t0\t0\t100\t300\t600\t300\t-1\t\n'  # a real unread table block alongside the frame is still counted
+  page=M.page_from_tsv(h+frame+words+missed,1,{'language':'kor','source':{'sha256':'x'}})
+  self.assertLess(page['coverage'],.2);self.assertEqual(page['unreadRegions'],[[100,300,600,300]]);self.assertIn('low-coverage',M.review_reasons(page,.75))
+ def test_presentation_normalization_is_conservative_and_table_fallback_is_safe(self):
+  raw='상호: 테스트 상점\r\n금액  12,300원\n애매한 한 칸\n\n\n토큰   순서 유지'
+  rows=M.presentation_lines(raw);self.assertEqual(rows[0],('kv','상호:','테스트 상점'));self.assertEqual(rows[1],('kv','금액','12,300원'));self.assertEqual(rows[2],('line','애매한 한 칸',None));self.assertEqual(rows.count(('blank',None,None)),1)
+  rendered=' '.join(x for row in rows for x in row[1:] if x);self.assertEqual(rendered.split(),raw.replace('\r','').split())
+ def test_generic_long_line_uses_sentence_and_bounded_chunks(self):
+  raw=('첫 문장입니다. '+'긴문장토큰 '*80+'끝입니다!').strip();rows=M.presentation_lines(raw)
+  self.assertGreater(len(rows),2);self.assertTrue(all(len(r[1])<=180 for r in rows if r[0]=='line'))
+  self.assertEqual(' '.join(r[1] for r in rows if r[1]).split(),raw.split())
+ def test_unit_parenthetical_is_not_split_into_label_value(self):
+  rows=M.presentation_lines('(단위: 백만원)\n작성: 경영지원팀');self.assertEqual(rows[0],('line','(단위: 백만원)',None));self.assertEqual(rows[1],('kv','작성:','경영지원팀'))
  def test_receipt_raw_is_exactly_present_in_consolidated_appendix(self):
   raw='상호: 테스트 상점\n결제 금액  1,000 원\n둘째 줄 그대로'
   record={'filename':'receipt.txt','qa':'통과','reasons':[],'coverage':None,'confidence':.92,'language':'kor','engine':'test','sha':'a'*64,'dimensions':'n/a','pages':1,'cache':'miss','validation':'valid','raw_state':'preserved','review':False,'image':None,'raw':raw,'corrected':None}

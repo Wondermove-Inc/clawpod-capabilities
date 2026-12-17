@@ -205,6 +205,13 @@ class HostTests(HarnessCase):
         self.assertIn("JOURNAL_ERRORS", [f["code"] for f in payload["data"]["findings"]])
         self.assertFalse(payload["data"]["summary"]["healthy"])
 
+    def test_auth_noise_alone_is_not_a_journal_finding(self) -> None:
+        (self.tool_root / "state.json").write_text(json.dumps({"calls": [], "unitActive": "active", "authNoiseOnly": True}))
+        payload, code = self.run_cli("triage.host")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["data"]["sections"]["journalErrors"]["data"]["lineCount"], 4)
+        self.assertNotIn("JOURNAL_ERRORS", [f["code"] for f in payload["data"]["findings"]])
+
     def test_triage_host_without_systemd_is_degraded_not_healthy(self) -> None:
         (self.tool_root / "state.json").write_text(json.dumps({"calls": [], "noSystemd": True}))
         payload, code = self.run_cli("triage.host")

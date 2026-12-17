@@ -576,7 +576,9 @@ def page_from_tsv(tsv,page,m):
   out_lines.append({"text":" ".join(w[11] for w in ws),"bbox":[l,t,r-l,b-t],"confidence":round(sum(c)/len(c),4) if c else 0.0})
  read={x[2] for x in words};area=lambda x:int(x[8])*int(x[9]);blocks=[x for x in rows if x[0]=="2"]
  read_area=sum(area(x) for x in blocks if x[2] in read);unread=[x for x in blocks if x[2] not in read]
- coverage=None if not blocks else round(read_area/(read_area+sum(area(x) for x in unread)),4) if read_area else 0.0
+ # A word-less block covering >=90% of the page is the photo background/frame, not missed text; without other unread blocks coverage is unknown.
+ page_area=max([area(x) for x in rows if x[0]=="1"] or [0]);frame=[x for x in unread if page_area and area(x)>=0.9*page_area];unread=[x for x in unread if x not in frame]
+ coverage=None if not blocks or (frame and not unread) else round(read_area/(read_area+sum(area(x) for x in unread)),4) if read_area else 0.0
  result=page_result(page,"\n".join(x["text"] for x in out_lines),round(sum(conf)/len(conf),4) if conf else 0.0,"tesseract-5",m)
  result.update(lines=out_lines,coverage=coverage,unreadRegions=[[int(v) for v in x[6:10]] for x in unread]);return result
 def review_reasons(page,threshold):

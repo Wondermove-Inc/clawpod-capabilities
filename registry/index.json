@@ -246,7 +246,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "58a9b70be68aecd48a4070d8a498860719c7c512df98f196c68101044f826c03"
+          "sha256": "a30909eae272680ae14fdbef85659783493b32d1fff9762bd0bcf03d6e6c852c"
         },
         {
           "path": "examples/budget-merged-header.json",
@@ -270,7 +270,7 @@
         },
         {
           "path": "references/table-to-word.md",
-          "sha256": "481ca999b5d2226e7a0d465dc588b2e0784bd2c9dfcce0cbf54344d6e19164cc"
+          "sha256": "fe565166ef8a3839cf452ec06d9e6f201aa1aa4ca77672c12d281ca0eab52b46"
         },
         {
           "path": "scripts/preview_font.py",
@@ -282,7 +282,7 @@
         },
         {
           "path": "scripts/table_to_docx.py",
-          "sha256": "5217d562a90761408ac239201eccb26771b124526e9ce662e8a7ae06ffcfda36"
+          "sha256": "e021e2a330fb566712d58c191c09ea3cb71df4d82442337a01df87ac51f718ee"
         }
       ],
       "descriptionI18n": {
@@ -2134,7 +2134,7 @@
         },
         {
           "path": "references/playbook-host.md",
-          "sha256": "385abb16a415848c56a2364d01c659efe668664b3a0ca1e1350ae178a56d7672"
+          "sha256": "bf30e17e060a7c921d5e678243cdca6247f4dd8d92a04f86ec6ee65bdcc6cdbb"
         },
         {
           "path": "references/playbook-kubernetes.md",
@@ -2970,7 +2970,7 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "561b1b8f99f7372d1f7139a122fe5090bfcb3c3b43e7989b01d432192200badd"
+          "sha256": "fd3139809bb438b61832ec5380d718f59fc12097c56f150197561ad9b1d8aa64"
         },
         {
           "path": "references/report-example.md",
@@ -3318,7 +3318,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "e63267948b60d2be32ba2502231f856818361978cd7082feea2429b26a77d061"
+          "sha256": "36d67533f56e4d4f7912b2a0c49dfc5395f9b6b62ff732c09b5272818f151cf7"
         },
         {
           "path": "TEST.md",
@@ -3326,7 +3326,7 @@
         },
         {
           "path": "clawpod_ocr.py",
-          "sha256": "ea75adf16059376d288e478e4f5bb00dd24727b9236fa472e77efa99a42ebcff"
+          "sha256": "1f83066ac69d5354ad21592445d8d50944d4a536bc496da07df118bb83426f68"
         },
         {
           "path": "command_contracts.json",
@@ -3338,7 +3338,7 @@
         },
         {
           "path": "test_clawpod_ocr.py",
-          "sha256": "86e5dc3c6f152bb00d437b48ff4f6d7e17a638c5904a8f85f463d031734321c1"
+          "sha256": "639c75abc5bc8cc3cdd299e9d468e13db3004a173befd649be2a1e13187daafd"
         }
       ],
       "descriptionI18n": {
@@ -3670,7 +3670,7 @@
         },
         {
           "path": "semantic_v11.py",
-          "sha256": "03a1463499f22f70d94911a13a61a0f2991b8200e99b22c3f19240a0a7fa4962"
+          "sha256": "6eba8f986a5f2572ba95a82790b681320ef724c812961096ecdaa44ab80334ea"
         }
       ],
       "descriptionI18n": {
@@ -3786,7 +3786,7 @@
         },
         {
           "path": "ops_troubleshooting.py",
-          "sha256": "bc36b316163c11d583f354f5e3ade7406f74e61d84d7f76ea337b88d55532cf2"
+          "sha256": "9caeed1f5bc6e63510942e205ce7c5f4ad6ebe8e9151fd582c941f10ce4e864f"
         },
         {
           "path": "scripts/generate_manifest.py",
@@ -3954,7 +3954,7 @@
         },
         {
           "path": "youtube_evidence_analysis.py",
-          "sha256": "45c279b50d88bd7f3af78a6b91a238b8d3d857c609327d592973cbb8e43b1427"
+          "sha256": "2ab0adbdd82ae890f80d00ded276abd5ede06463169e3c97ae454ccea58ceac5"
         }
       ],
       "descriptionI18n": {

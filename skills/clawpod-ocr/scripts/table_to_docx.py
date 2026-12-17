@@ -11,7 +11,6 @@ from html import escape
 
 W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 TOTAL = re.compile(r"^\s*(합\s*계|총\s*계|소\s*계|계|total|subtotal|grand total)\s*(\(.*\))?\s*$", re.I)
-SUBTOTAL = re.compile(r"^\s*(소\s*계|계|subtotal)\b", re.I)
 
 
 def num(text):
@@ -101,7 +100,7 @@ def run_checks(spec, taken, ncols, head):
                     continue
                 except ZeroDivisionError:
                     done += 1
-                    problems.append(f"{r + 1}행: {chk['each']} → 0으로 나눔(분모 셀을 다시 읽거나 이 행은 원문 그대로임을 notes에 적는다)")
+                    problems.append(f"{r + 1}행: {chk['each']} → 0으로 나눔(분모 셀을 다시 읽는다. 원본이 정말 0이면 이 check를 지우고 전달 메시지에 알린다)")
                     continue
                 done += 1
                 if abs(vals[left] - got) > tolerance(text(r, ord(left[0]) - 65)):
@@ -110,22 +109,31 @@ def run_checks(spec, taken, ncols, head):
             if not totals:
                 problems.append("합계 행을 찾지 못함('합계'·'소계'·'총계'·'계' 셀이 필요)")
                 continue
-            # 소계 = body rows since the previous total-type row; 합계/총계 = all body rows since the previous 합계/총계.
+            # A total passes when it equals the sum of the k nearest body rows above it (k >= 1) or below it.
+            # This accepts 소계/합계/총계 nesting, totals above the detail, and VAT/discount rows without a fixed layout.
             label = lambda r: next(t for t in (text(r, c) for c in range(ncols)) if TOTAL.match(t))
             for letter in chk["sum"]:
                 c = ord(letter) - 65
                 skipped = 0
                 for t in totals:
-                    since = max([x for x in totals if x < t and (SUBTOTAL.match(label(t)) or not SUBTOTAL.match(label(x)))] or [head - 1])
-                    parts = [num(text(r, c)) for r in body if since < r < t]
                     total = num(text(t, c))
                     if total is None:
                         skipped += 1
                         continue
                     done += 1
-                    s = sum(p for p in parts if p is not None)
-                    if abs(s - total) > tolerance(text(t, c)):
-                        problems.append(f"{t + 1}행 {label(t)} {letter}열 {text(t, c)} ≠ 위 본문 행의 합 {s:,.10g}")
+                    tol, found, runs = tolerance(text(t, c)), False, []
+                    for rows in ([r for r in reversed(body) if r < t], [r for r in body if r > t]):
+                        s, run = 0.0, []
+                        for r in rows:
+                            s += num(text(r, c)) or 0
+                            run.append(s)
+                            if abs(s - total) <= tol:
+                                found = True
+                                break
+                        runs.append(run)
+                    if not found:
+                        near = ", ".join(f"{x:,.10g}" for x in runs[0][:6])
+                        problems.append(f"{t + 1}행 {label(t)} {letter}열 {text(t, c)}: 바로 위(또는 아래) 본문 행 묶음의 합과 맞지 않음" + (f" (위로 1·2·3…행 누적: {near})" if near else ""))
                 if skipped == len(totals):
                     problems.append(f"{letter}열 합계 셀이 숫자가 아님")
                 elif skipped:
