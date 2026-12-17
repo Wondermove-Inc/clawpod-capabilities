@@ -62,7 +62,7 @@ fi
 
 OUTPUT_DIR=$(dirname "$OUTPUT_PDF")
 mkdir -p "$OUTPUT_DIR"
-OUTPUT_PDF="$OUTPUT_DIR/$(basename "$OUTPUT_PDF")"
+OUTPUT_PDF="$(cd "$OUTPUT_DIR" && pwd)/$(basename "$OUTPUT_PDF")"   # absolute: the raster path runs from a temp dir
 
 report_pdf() {
     # Page count and embedded fonts, so the caller can compare them with the slide count and the declared font.
@@ -173,43 +173,20 @@ if (slideCount === 0) {
 mkdirSync(SCREENSHOT_DIR, { recursive: true });
 const screenshotPaths = [];
 
+// Same final state as print: no transitions or animations mid-flight, reveal classes shown, controls hidden.
+await page.addStyleTag({ content: `
+  .slide *, .slide *::before, .slide *::after { animation: none !important; transition: none !important; }
+  .reveal, .slide [class*="reveal"] { opacity: 1 !important; transform: none !important; filter: none !important; visibility: visible !important; }
+  .deck-controls, .edit-toggle, .edit-hotzone, .progress-bar, .nav-dots, [data-print="hide"] { display: none !important; }` });
+
 for (let i = 0; i < slideCount; i++) {
   await page.evaluate((index) => {
-    const slides = document.querySelectorAll('.slide');
-    slides.forEach((slide, idx) => {
-      if (idx === index) {
-        slide.style.display = '';
-        slide.style.opacity = '1';
-        slide.style.visibility = 'visible';
-        slide.style.position = 'relative';
-        slide.style.transform = 'none';
-        slide.classList.add('active');
-      } else {
-        slide.style.display = 'none';
-        slide.classList.remove('active');
-      }
+    document.querySelectorAll('.slide').forEach((slide, k) => {
+      slide.classList.toggle('active', k === index);
+      slide.classList.toggle('visible', k === index);
     });
-    if (window.presentation && typeof window.presentation.goToSlide === 'function') {
-      window.presentation.goToSlide(index);
-    }
-    slides[index]?.scrollIntoView({ behavior: 'instant' });
   }, i);
-
-  await page.waitForTimeout(500);
-
-  await page.evaluate((index) => {
-    const slides = document.querySelectorAll('.slide');
-    const currentSlide = slides[index];
-    if (currentSlide) {
-      currentSlide.querySelectorAll('.reveal').forEach(el => {
-        el.style.opacity = '1';
-        el.style.transform = 'none';
-        el.style.visibility = 'visible';
-      });
-    }
-  }, i);
-
-  await page.waitForTimeout(100);
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const screenshotPath = join(SCREENSHOT_DIR, `slide-${String(i + 1).padStart(3, '0')}.png`);
   await page.screenshot({ path: screenshotPath, fullPage: false });
   screenshotPaths.push(screenshotPath);

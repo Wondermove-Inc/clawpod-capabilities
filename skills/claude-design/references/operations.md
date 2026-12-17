@@ -16,9 +16,9 @@ Stale URL waiting, repeated refresh, and duplicate prompt or project creation ar
 - For code sync, pin repository and direction, inspect git status/diff before and after, and stop on unrelated changes. Push, deploy, publish, and destructive operations proceed with the exact displayed name and digest chained in the same turn, followed by source-of-truth absence verification.
 - Design-system publish/default/delete, organization enablement, and role changes are organization-impacting; permission propagation may take 15 minutes. Claude Design audit logs are unsupported.
 
-## Typed 61-command surface
+## Typed 66-command surface
 
-The Harness preserves 61 commands. It plans and guards browser work rather than pretending to execute provider mutations. Projects: list/get/search/create/update/iterate/comment/edit/present/share/export planning/diagnosis/verification/handoff/delete. Design systems: list/get/create/update/remix/publish/set-default/delete. Templates: list/get/create/update/delete. Code: browser login handoff and bidirectional sync. Destinations: list/handoff. Admin: status/permissions/usage/enable/role-update. System, onboarding, auth, browser input planning/verification/diagnosis, and optional MCP diagnostics complete the surface.
+The Harness preserves 66 commands. It plans and guards browser work rather than pretending to execute provider mutations. Projects: list/get/search/create/update/iterate/comment/edit/present/share/export planning/diagnosis/verification/handoff/delete. Design systems: list/get/create/update/remix/publish/set-default/delete. Templates: list/get/create/update/delete. Code: browser login handoff and bidirectional sync. Destinations: list/handoff. Admin: status/permissions/usage/enable/role-update. System, onboarding, auth, browser input planning/verification/diagnosis, and optional MCP diagnostics complete the surface.
 
 Read and mutation commands return `HUMAN_VERIFICATION` with the browser URL and reconciliation source. Perform the action through the browser (or the Compute tool for native surfaces), preserve IDs/revisions, then verify list/detail, ACL, artifact, git, or organization state. Never convert the handoff itself into success.
 

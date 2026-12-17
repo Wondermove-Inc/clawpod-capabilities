@@ -36,7 +36,7 @@ class ViewportBasePrintTests(unittest.TestCase):
         printing = css[css.index("@page"):css.index("/* 8.")]
         self.assertIn("size: 1920px 1080px", printing)
         self.assertNotIn("display: block !important", printing)   # forcing block collapsed grid/flex slides to the top in print
-        for needed in (".reveal", "animation: none !important", ".edit-toggle", ".edit-hotzone", "print-color-adjust: exact"):
+        for needed in (".reveal", "animation: none !important", "filter: none !important", ".edit-toggle", ".edit-hotzone", "print-color-adjust: exact"):
             self.assertIn(needed, printing)
 
     def test_export_defaults_to_vector_print(self) -> None:
@@ -103,6 +103,30 @@ class CheckDeckChromiumTests(unittest.TestCase):
         self.assertEqual(done.returncode, 1, done.stdout)
         for code in ("LANG", "KEEP_ALL", "MONO_HANGUL", "BODY_TOO_SMALL"):
             self.assertIn(code, done.stdout)
+
+    SEEDED = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{base}
+.slide{{font-family:"Noto Sans CJK KR",sans-serif;word-break:keep-all;padding:120px}} h2{{font-size:56px}} p{{font-size:28px}}
+.card{{width:600px;height:80px;overflow:hidden;border:1px solid #000;padding:16px}}
+@keyframes fadeIn{{to{{opacity:1}}}} .late{{opacity:0;animation:fadeIn .6s forwards}}
+.reveal-blur{{opacity:0;filter:blur(10px);transition:opacity .8s,filter .8s}} .visible .reveal-blur{{opacity:1;filter:blur(0)}} .soft{{filter:blur(6px)}}</style></head><body>
+<div class="deck-viewport"><main class="deck-stage">
+<section class="slide active visible"><h2 style="white-space:nowrap;font-size:150px">노쇼율이 11.4%에서 3.2%로 내려갔습니다 그리고 더 내려갑니다</h2></section>
+<section class="slide"><div class="card"><p>카드 안의 본문이 길어서 정해진 높이를 넘으면 아래쪽 줄이 잘려 보이지 않게 됩니다. 세 번째 줄과 네 번째 줄은 카드 밖으로 밀려납니다.</p></div></section>
+<section class="slide"><p class="late">애니메이션이 끝나야 보이는 문장은 인쇄와 PDF에서 사라집니다</p></section>
+<section class="slide"><h2 class="reveal-blur">흐림 효과로 나타나는 제목은 인쇄에서 선명해야 합니다</h2><p class="soft">흐리게 처리된 본문은 인쇄에서도 흐립니다</p></section>
+</main></div></body></html>"""
+
+    def test_seeded_overflow_and_hidden_text_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            deck_path = Path(tmp) / "seeded.html"
+            deck_path.write_text(self.SEEDED.format(base=(SKILL / "assets" / "viewport-base.css").read_text(encoding="utf-8")), encoding="utf-8")
+            done = subprocess.run(["python3", str(SKILL / "scripts" / "check-deck.py"), str(deck_path)], capture_output=True, text=True, timeout=180)
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertRegex(done.stdout, r"FAIL slide 1 OVERFLOW: <h2> .*cut off")      # nowrap heading running off the slide
+        self.assertRegex(done.stdout, r"FAIL slide 2 OVERFLOW: <p> .*cut off")       # text clipped by an overflow:hidden card
+        self.assertIn("FAIL slide 3 HIDDEN_TEXT", done.stdout)                       # keyframe animation from a hidden base style
+        self.assertIn('FAIL slide 4 BLURRED_TEXT: <p> "흐리게', done.stdout)          # a blur the print rules do not undo
+        self.assertNotIn('BLURRED_TEXT: <h2>', done.stdout)                          # .reveal-blur is cleared by viewport-base print rules
 
 
 if __name__ == "__main__":

@@ -53,14 +53,14 @@ Baseline limits still apply: no scrolling, no overflow, no overlapping panels, a
 
 ### Quality floor (every deck)
 
-- **Sizes** at 1920×1080: running text ≥ 24px; labels, page numbers and sources (`<small>`, `.source`) ≥ 18px; at most 6 sizes defined as CSS variables. Raise smaller template values to the floor; split the slide if it no longer fits.
+- **Sizes** at 1920×1080: body (any text of 20+ characters) ≥ 24px; labels, eyebrows, page numbers and sources (`.label`, `.eyebrow`, `.kicker`, `<small>`, `.source`) ≥ 18px; at most 6 sizes defined as CSS variables. Raise smaller template values to the floor; split the slide if it no longer fits.
 - **Vertical balance:** the content block sits on the optical centre or the grid fills the slide. A top-heavy slide with the lower 40% empty gets a larger visual, the supporting chart, or is merged.
 - **Numbers:** only from the user's material. A derived number shows its formula in a footnote (`연간 약 6억원 = 월 절감 5천만원 × 12`). An amount request gets an itemised breakdown; rows the user did not give read "확인 필요", never invented amounts.
 - **Gate:** `python3 scripts/check-deck.py deck.html` must end with 0 FAIL (overflow, size floor, Korean rules below); fix WARNs unless deliberate. Then export the PDF (6B), render its pages to PNG and look at every slide.
 
 ### 한국어 HTML·PDF 기본값 (Korean decks)
 - `<html lang="ko">`와 `<meta charset="utf-8">`를 넣는다.
-- 폰트 스택: `font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;` 슬라이드는 한글이 들어 있는 서체 하나를 Google Fonts(Noto Sans KR, Noto Serif KR, IBM Plex Sans KR, Gowun Batang 등)나 jsDelivr Pretendard에서 불러 맨 앞에 둔다. 파일로 공유·인쇄하는 HTML은 `python3 scripts/embed-fonts.py deck.html`로 폰트를 data: URL로 넣는다.
+- 폰트 스택: `font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;` 슬라이드는 한글이 들어 있는 서체 하나를 Google Fonts(Noto Sans KR, Noto Serif KR, IBM Plex Sans KR, Gowun Batang 등)나 Pretendard(`https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.min.css`, 서체 이름 `"Pretendard Variable"`; 한 파일짜리 `pretendard.min.css`는 임베드하면 9MB 안팎)에서 불러 맨 앞에 둔다. 파일로 공유·인쇄하는 HTML은 `python3 scripts/embed-fonts.py deck.html`로 폰트를 data: URL로 넣는다.
 - 한글·숫자·영문에 같은 서체군 하나를 쓴다. 숫자만 다른 폰트로 바꾸지 않는다(표 숫자는 `font-variant-numeric: tabular-nums`). 한글이 없는 Latin 서체(Source Serif, DM Sans 등)를 스택 맨 앞에 두면 숫자와 한글이 다른 서체로 섞인다.
 - 한글에 monospace 폰트를 쓰지 않는다. 코드 조각에만 쓴다. 라벨의 기계적인 느낌은 같은 서체의 자간·굵기로 낸다.
 - `word-break: keep-all; overflow-wrap: anywhere;`로 단어 중간 줄바꿈을 막는다.
@@ -265,7 +265,7 @@ bash scripts/export-pdf.sh <path-to-html> [output.pdf]     # vector PDF via Chro
 bash scripts/export-pdf.sh <path-to-html> --raster         # one screenshot per slide, for canvas/WebGL-heavy decks
 ```
 
-The default prints with the `@page` and `@media print` rules from `viewport-base.css`: one 1920×1080 page per slide, every element in its final state, no controls. The script prints the page count and `pdffonts` output (`apt-get install -y poppler-utils` if missing): pages must equal the slide count and the declared font must be embedded (a variable web font is listed as Type 3 under its default instance name, e.g. `NotoSansKR-Thin`; that is the declared font). Render the pages (`pdftoppm -r 40 -png deck.pdf pg`) and look at every one. Mention that animations do not carry into the PDF.
+The default prints with the `@page` and `@media print` rules from `viewport-base.css`: one 1920×1080 page per slide, every element in its final state, no controls. The script prints the page count and `pdffonts` output (`apt-get install -y poppler-utils` if missing): pages must equal the slide count and the declared font must be embedded (a variable web font is listed as Type 3 under its default instance name, e.g. `NotoSansKR-Thin`; that is the declared font). Render the pages (`pdftoppm -r 72 -png deck.pdf pg`) and look at every one. Mention that animations do not carry into the PDF.
 
 ---
 

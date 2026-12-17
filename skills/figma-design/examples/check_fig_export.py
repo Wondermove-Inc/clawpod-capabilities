@@ -9,9 +9,13 @@ in another instance, such as a swapped badge and its label), it writes the .fig 
 which the outer instances of those frames are detached, and compares again. The .figcraft is never
 changed; say in the delivery which frames lost their component links in the .fig.
 
-exit: 0 the .fig matches, 1 frames still differ (the lines are listed), 2 figcraft-cli failed
+It also compares each text layer's wordBreak: the .fig can drop `keepAll`, and Korean text then wraps
+mid-word in Figma. The count is printed; report it, or put manual line breaks in those layers.
+
+exit: 0 the .fig matches, 1 text or wordBreak still differs (the lines are listed), 2 figcraft-cli failed
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -31,20 +35,21 @@ def frames(path: str) -> list[tuple[str, int, str]]:
     return [(page["name"], frame["id"], frame["name"]) for page in info["pages"] for frame in page.get("frames", [])]
 
 
-def texts(path: str, ids: list[int], tmp: Path) -> list[list[str]]:
-    """The text of each frame, layer by layer in order, as the app resolves it (instance overrides included)."""
+def texts(path: str, ids: list[int], tmp: Path) -> list[list[tuple[str, str]]]:
+    """(text, wordBreak) of each frame's layers in order, as the app resolves them (instance overrides included)."""
     script = tmp / "texts.jsonl"
-    script.write_text("".join(json.dumps({"command": "node.get", "params": {"id": i, "depth": 64, "fields": ["characters"]}}) + "\n" for i in ids), encoding="utf-8")
+    script.write_text("".join(json.dumps({"command": "node.get", "params": {"id": i, "depth": 64, "fields": ["characters", "wordBreak"]}}) + "\n" for i in ids), encoding="utf-8")
     steps = [json.loads(line) for line in cli("run", str(script), "--in", path, "--out", str(tmp / "texts.figcraft")).splitlines() if line.startswith("{")]
 
-    def walk(node: dict) -> list[str]:
-        own = [node["characters"]] if "characters" in node else []
+    def walk(node: dict) -> list[tuple[str, str]]:
+        own = [(node["characters"], node.get("wordBreak", ""))] if "characters" in node else []
         return own + [t for child in node.get("children", []) for t in walk(child)]
 
     return [walk(step["result"]) for step in steps]
 
 
-def differing(design: str, fig: str, tmp: Path) -> list[tuple[int, str, list[str], list[str]]]:
+def differing(design: str, fig: str, tmp: Path) -> tuple[list[tuple[int, str, list[str], list[str]]], int]:
+    """Frames whose text differs, and how many Korean layers lost wordBreak keepAll."""
     cli("export", design, "-o", fig)
     want, got = frames(design), frames(fig)
     if [(p, n) for p, _, n in want] != [(p, n) for p, _, n in got]:
@@ -55,7 +60,10 @@ def differing(design: str, fig: str, tmp: Path) -> list[tuple[int, str, list[str
         cli("render", fig, "-o", str(pages / f"{index + 1:02d}.png"), "--page", page)
     mine = texts(design, [i for _, i, _ in want], tmp)
     theirs = texts(fig, [i for _, i, _ in got], tmp)
-    return [(i, f"{p} / {n}", a, b) for (p, i, n), a, b in zip(want, mine, theirs) if a != b]
+    lost_keep_all = sum(1 for a, b in zip(mine, theirs) if len(a) == len(b)
+                        for (text, wa), (_, wb) in zip(a, b) if wa == "keepAll" and wb != "keepAll" and re.search("[가-힣]", text))
+    text_only = [([t for t, _ in a], [t for t, _ in b]) for a, b in zip(mine, theirs)]
+    return [(i, f"{p} / {n}", a, b) for (p, i, n), (a, b) in zip(want, text_only) if a != b], lost_keep_all
 
 
 def outer_instances(design: str, frame_ids: set[int], tmp: Path) -> list[int]:
@@ -90,7 +98,7 @@ def main() -> int:
     try:
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            bad = differing(design, fig, tmp)
+            bad, syllable = differing(design, fig, tmp)
             if bad:
                 detach = outer_instances(design, {mine for mine, *_ in bad}, tmp)
                 print(f"{len(bad)} frame(s) lost text in the .fig: {', '.join(name for _, name, *_ in bad)}")
@@ -100,11 +108,14 @@ def main() -> int:
                     script.write_text(json.dumps({"command": "component.detach", "params": {"ids": detach}}) + "\n", encoding="utf-8")
                     cli("run", str(script), "--in", design, "--out", copy)
                     print(f"writing the .fig again with {len(detach)} outer instance(s) detached (the .figcraft keeps them)")
-                    bad = differing(copy, fig, tmp)
+                    bad, syllable = differing(copy, fig, tmp)
             for _, name, a, b in bad:
                 lost = [t for t in a if t not in b] or a
                 print(f"  STILL DIFFERS {name}: {lost[:5]}")
-            if bad:
+            if syllable:
+                print(f"  WORD BREAK: {syllable} Korean text layer(s) lose wordBreak keepAll in the .fig; where they wrap, "
+                      "Figma breaks mid-word. Tell the user, or put manual line breaks in those layers.")
+            if bad or syllable:
                 return 1
     except (RuntimeError, OSError, ValueError, KeyError) as error:
         print(f"NOT CHECKED: {error}")

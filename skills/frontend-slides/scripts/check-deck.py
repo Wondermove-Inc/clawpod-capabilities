@@ -3,14 +3,20 @@
 
     python3 scripts/check-deck.py deck.html [--body-px 24] [--label-px 18] [--max-sizes 6]
 
-Renders the deck once in headless Chromium with every slide in its final (revealed) state and checks:
-  FAIL  OVERFLOW        text or media outside the 1920x1080 slide, or cut off by a clipping box
-  FAIL  BODY_TOO_SMALL  running text (20+ characters) under --body-px; labels, and sources or footnotes in
-                        <small>, <figcaption>, <footer>, .source or .note, under --label-px
+Renders the deck once in headless Chromium in its print state (the deck's @media print rules, no animation; what
+the PDF shows) and checks:
+  FAIL  OVERFLOW        text or media outside the 1920x1080 slide, or text cut off by a clipping ancestor or the slide edge
+  FAIL  BODY_TOO_SMALL  body (any text of 20+ characters) under --body-px; labels, eyebrows and sources
+                        (<small>, <figcaption>, <footer>, .label, .eyebrow, .kicker, .source, .note) and
+                        short text under --label-px
+  FAIL  HIDDEN_TEXT     text invisible in print (a keyframe animation left the base style hidden, or the print
+                        rules of viewport-base.css are missing so other slides stay hidden)
+  FAIL  BLURRED_TEXT    text that prints under a blur() filter
   FAIL  LANG            Hangul on the page but <html lang> is not "ko"
   FAIL  KEEP_ALL        Hangul text without word-break: keep-all (breaks inside words)
   FAIL  MONO_HANGUL     Hangul set in a monospace font
   FAIL  HANGUL_FALLBACK the element's first font has no Hangul, so Hangul and Latin/digits render in two fonts
+  WARN  FONT_MISSING    the first declared font did not load (offline CDN, typo, CSP), so a fallback renders
   WARN  LATIN_FONT      a Korean deck sets numbers or Latin in a font without Hangul (use the Korean family)
   WARN  SIZE_SPRAWL     more than --max-sizes distinct font sizes in the deck
   WARN  BOTTOM_EMPTY    content ends above 62% of the slide height: move it to the optical centre or fill the space
@@ -47,26 +53,42 @@ CAPTURE_JS = r"""
     if (Math.abs(w(`100px "${fam}"`, t) - w(`100px "__no_such_font__"`, t)) >= 0.5) return true;
     return KOREAN_NAME.test(fam);   // same width as the fallback: either it is the fallback font or it has no Hangul
   };
+  const missing = fam => {   // the first font is not available at all: both generic fallbacks show through unchanged
+    if (/^(sans-serif|serif|monospace|system-ui|ui-sans-serif|ui-serif|ui-monospace|cursive|fantasy)$/.test(fam)) return false;
+    const t = 'Hamburgefonstiv 0123456789', m = w('100px monospace', t), s = w('100px serif', t);
+    return Math.abs(m - s) >= 0.5 && Math.abs(w(`100px "${fam}", monospace`, t) - m) < 0.5 && Math.abs(w(`100px "${fam}", serif`, t) - s) < 0.5;
+  };
+  // Measure the print state the PDF shows: apply the deck's own @media print rules on screen.
+  const printCss = [];
+  for (const sheet of document.styleSheets) { let rules; try { rules = sheet.cssRules; } catch (e) { continue; }
+    for (const r of rules) if (r instanceof CSSMediaRule && /\bprint\b/.test(r.media.mediaText)) for (const x of r.cssRules) printCss.push(x.cssText); }
+  const printStyle = document.createElement('style'); printStyle.textContent = printCss.join('\n'); document.head.appendChild(printStyle);
   const out = { lang: document.documentElement.lang || '', slides: [] };
   const own = el => [...el.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join('').replace(/\s+/g, ' ').trim();
   slides.forEach((slide, i) => {
-    slides.forEach(s => s.classList.remove('active', 'visible'));
-    slide.classList.add('active', 'visible');
+    // No class toggling: in print only the slide that was current has .active/.visible, so the print rules must reveal the rest.
     const base = slide.getBoundingClientRect(); const k = base.width / 1920 || 1;
     const items = [];
     for (const el of slide.querySelectorAll('*')) {
       const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1 || cs.visibility === 'hidden' || cs.display === 'none') continue;
+      if (r.width < 1 || r.height < 1 || cs.display === 'none') continue;
       const text = own(el); const media = el.matches('img,svg,canvas,video');
       if (!text && !media) continue;
       const fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+      let cut = 0, alpha = 1, blur = false;   // text cut by any clipping ancestor up to and including the slide; opacity and blur it prints with
+      if (cs.visibility === 'hidden') alpha = 0;
+      for (let p = el; p && p !== slide.parentElement; p = p.parentElement) { const pc = getComputedStyle(p); alpha *= parseFloat(pc.opacity); blur = blur || /blur\((?!0(px)?\))/.test(pc.filter); }
+      if (text) { const rg = document.createRange(); rg.selectNodeContents(el); const q = rg.getBoundingClientRect(); const fy = 0.3 * parseFloat(cs.fontSize) * k;
+        for (let p = el; p && p !== slide.parentElement; p = p.parentElement) { const pc = getComputedStyle(p); if (pc.overflowX === 'visible' && pc.overflowY === 'visible') continue;
+          const ar = p.getBoundingClientRect(); cut = Math.max(cut, ar.left - q.left, q.right - ar.right, ar.top - q.top - fy, q.bottom - ar.bottom - fy); } }
       const hangul = (text.match(new RegExp(H.source, 'g')) || []).slice(0, 12).join('');
       items.push({ tag: el.tagName.toLowerCase(), text: text.slice(0, 60), media,
         box: [(r.left - base.left) / k, (r.top - base.top) / k, r.width / k, r.height / k].map(v => Math.round(v)),
         px: parseFloat(cs.fontSize), fam, generic: cs.fontFamily,
         clip: cs.overflowX !== 'visible' || cs.overflowY !== 'visible',
         scroll: [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight],
-        note: !!el.closest('small,figcaption,footer,.source,.note'),
+        cut: Math.round(cut / k), alpha, blur, missing: text ? missing(fam) : false,
+        note: !!el.closest('small,figcaption,footer,.source,.note,.label,.eyebrow,.kicker'),
         hangul: !!hangul, keepAll: cs.wordBreak === 'keep-all',
         covers: hangul ? covers(fam, hangul) : covers(fam, '가나다라마'),
         latinish: /[0-9A-Za-z]/.test(text) });
@@ -77,7 +99,8 @@ CAPTURE_JS = r"""
   holder.textContent = JSON.stringify(out); document.documentElement.appendChild(holder);
 })();
 """
-FREEZE = "<style>*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}.reveal{opacity:1!important;transform:none!important}</style>"
+# Animations and transitions off, as in print; the deck's own @media print rules are applied in the page (CAPTURE_JS).
+FREEZE = "<style>.slide *,.slide *::before,.slide *::after{animation:none!important;transition:none!important}</style>"
 
 
 def capture(deck: Path, chrome: str) -> dict:
@@ -105,16 +128,27 @@ def judge(data: dict, body_px: float, label_px: float, max_sizes: int) -> list[t
     korean = any(i["hangul"] for s in data["slides"] for i in s["items"])
     if korean and not data["lang"].lower().startswith("ko"):
         found.append(("FAIL", 0, "LANG", f'<html lang="{data["lang"]}"> on a Korean deck; use lang="ko"'))
-    sizes = set()
+    sizes = set(); missing_fonts: set[str] = set()
     for s in data["slides"]:
         n = s["index"]; content = []
         for i in s["items"]:
             name = f'<{i["tag"]}> "{i["text"][:30]}"' if i["text"] else f'<{i["tag"]}>'
             x, y, w, h = i["box"]
-            if x < -2 or y < -2 or x + w > 1922 or y + h > 1082:
+            outside = x < -2 or y < -2 or x + w > 1922 or y + h > 1082
+            own_clip = i["clip"] and (i["scroll"][0] > 1 or i["scroll"][1] > 1)
+            if outside:
                 found.append(("FAIL", n, "OVERFLOW", f"{name} extends outside the slide ({x},{y},{w}x{h})"))
-            if i["clip"] and (i["scroll"][0] > 1 or i["scroll"][1] > 1):
+            if own_clip:
                 found.append(("FAIL", n, "OVERFLOW", f"{name} is cut off by its box ({i['scroll'][0]}px x {i['scroll'][1]}px hidden)"))
+            if i.get("cut", 0) > 2 and not (outside or own_clip):
+                found.append(("FAIL", n, "OVERFLOW", f"{name} is cut off by a clipping box or the slide edge ({i['cut']}px hidden)"))
+            if i["text"] and i.get("alpha", 1) < 0.05:
+                found.append(("FAIL", n, "HIDDEN_TEXT", f"{name} is invisible in print (opacity {i['alpha']:.2g} or visibility hidden): start animations from hidden, keep the base style visible, include viewport-base.css print rules"))
+            if i["text"] and i.get("blur"):
+                found.append(("FAIL", n, "BLURRED_TEXT", f"{name} prints blurred (a filter: blur() reveal without filter: none in @media print)"))
+            if i.get("missing") and i["fam"] not in missing_fonts:
+                missing_fonts.add(i["fam"])
+                found.append(("WARN", n, "FONT_MISSING", f"first font '{i['fam']}' did not load (offline, typo, or blocked); text uses a fallback"))
             if i["media"]:
                 content.append(i); continue
             sizes.add(round(i["px"]))

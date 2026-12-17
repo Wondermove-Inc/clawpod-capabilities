@@ -53,6 +53,10 @@ def inline_css(href: str, chars: str) -> str:
             url = urllib.parse.urljoin(href, m.group(1).strip("'\""))
             ext = url.split("?")[0].rsplit(".", 1)[-1].lower()
             return f"url(data:{MIME.get(ext, 'font/woff2')};base64,{base64.b64encode(get(url)).decode()})"
+        def first_source(m: re.Match) -> str:   # one format is enough for Chromium; embedding woff+ttf+eot multiplied the size
+            first = re.search(r"url\([^)]+\)(\s*format\([^)]*\))?", m.group(1))
+            return f"src: {first.group(0)}" if first else m.group(0)
+        block = re.sub(r"src:\s*([^;}]+)", first_source, block)
         out.append(re.sub(r"url\(([^)]+)\)", data_url, block))
     if not out:
         raise RuntimeError(f"no @font-face kept from {href}")

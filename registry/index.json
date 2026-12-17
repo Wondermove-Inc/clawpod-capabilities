@@ -74,7 +74,7 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "b4e2a77c7c098c274dfc01f0df43ab90d30f31a96120317c1e6bf583e1fc699c"
+          "sha256": "bc94cd0bcbaf513cea24657b0f79b3487827d7f929b34baa307e446f961f2726"
         },
         {
           "path": "references/quality-gates.md",
@@ -730,7 +730,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "e8d775653dc6c9cc5ce1c46f5be34bfef5336b03979841d916505e19fba30e65"
+          "sha256": "a3d56a7125532dd16bec19060af04a2a76312e447c1e102b1618c2c2ca71d8d4"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -970,7 +970,7 @@
         },
         {
           "path": "examples/check_fig_export.py",
-          "sha256": "8f55460e0715ed36c6c2d996f278a5563d22182b7b8c69da2d7398bdeabf267e"
+          "sha256": "c1be42d252707a812ee1cd92fcdf355a06fd4838fec77fcfd6c4f1c48f38f03d"
         },
         {
           "path": "examples/check_layout.py",
@@ -1450,7 +1450,7 @@
         },
         {
           "path": "references/scripting.md",
-          "sha256": "f4bbe03e6551534b4b8c7f586c72e2b1e58b0a80c1047e0c96ee66cc5fca1c90"
+          "sha256": "0deb95875ecd1dd0ca576fa3ed3cab59d71ecfe50cf69decce4fa7981f67df53"
         }
       ],
       "descriptionI18n": {
@@ -1478,11 +1478,11 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "8f74d9ab99a5c7b960b481d59a56847bf5a63ea37c7aa86d17db584e9c89957c"
+          "sha256": "7881be3bc58b66677eb9ee2f02727b3a685c09733874660e93b9bd708d596b63"
         },
         {
           "path": "assets/viewport-base.css",
-          "sha256": "dd88b12b05b87265ad4389945c6e99fda26ad2dff16413e27c307278ee31a041"
+          "sha256": "1047ca6c9b8dc77e9ca2f91f87aa3817f9146990c08cce9404a45f64e0c495e2"
         },
         {
           "path": "references/STYLE_PRESETS.md",
@@ -1782,7 +1782,7 @@
         },
         {
           "path": "scripts/check-deck.py",
-          "sha256": "8c57ccaef80a5d8cac0b27d1e5a42315d93d3885b95665810af076ddcafebf9b"
+          "sha256": "64e1efd2181ed1ad9c25d716ffc14c5b7fa54457c372b4177de1c411ce69ca03"
         },
         {
           "path": "scripts/deploy.sh",
@@ -1790,11 +1790,11 @@
         },
         {
           "path": "scripts/embed-fonts.py",
-          "sha256": "f6ae0ef2e86cbde8d85450b0540488d59023609301d5f62e6b1918febb3b2e56"
+          "sha256": "4778fea1c7024c745fb8880cb67a7f729d7900d9548900f39a433f5200cc6b8c"
         },
         {
           "path": "scripts/export-pdf.sh",
-          "sha256": "5e1a0f399f29bc4193d106c288207c8cc93e33845b7c4935cabbf4cb926db851"
+          "sha256": "003bfaf3c0d74fa5fbcaacfb2c958bdf836513552d9e1dc3900b5429f679c741"
         },
         {
           "path": "scripts/extract-pptx.py",
@@ -2126,7 +2126,7 @@
         },
         {
           "path": "references/workflow.md",
-          "sha256": "8004cc2cb9e0ffd3a475920a43080e7f8c26270a983e9b0237f6bccc7043c09f"
+          "sha256": "dd8f917208dac3db1c80200a63e9e00e48282a2ba01e229ffee5f931d61dee60"
         },
         {
           "path": "scripts/split-inline.py",
@@ -3114,7 +3114,7 @@
         },
         {
           "path": "claude_design.py",
-          "sha256": "61387b1824d31b43cf91800031c6e999ab7b618df546b22acf5a4592d4ff51af"
+          "sha256": "8a231c57d02563be71a4d7888e243ba62ffdd59db3daa9616abf2de4a335964c"
         },
         {
           "path": "command_contracts.json",

@@ -9,7 +9,7 @@ ClawPod agents have **FigCraft**: a design app that does what Figma does (Applic
 
 ```bash
 figcraft-cli run screen.jsonl --out app.figcraft        # build
-for page in Foundations Components Screens; do figcraft-cli export app.figcraft -o "out/$page/" --page "$page" --scale 2; done   # one PNG per frame; export covers one page, so name every page `info` lists
+figcraft-cli info app.figcraft --json | python3 -c 'import json,sys;[print(p["name"]) for p in json.load(sys.stdin)["pages"]]' | while IFS= read -r page; do figcraft-cli export app.figcraft -o "out/$page/" --page "$page" --scale 2; done   # one PNG per frame, every page (export covers one page at a time)
 python3 <this skill>/examples/check_layout.py app.figcraft   # unsized frames, clipped text, overlaps, inside instances too; exit 2 = NOT CHECKED, check by eye
 # then open every PNG and judge it before you change or deliver anything
 ```

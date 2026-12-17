@@ -162,6 +162,15 @@ class FigmaDesignSkillTests(unittest.TestCase):
             self.assertIn("1 outer instance(s) detached", run.stdout)
             self.assertTrue((Path(tmp) / "orders.fig-pages" / "01.png").is_file())
 
+    @unittest.skipUnless(shutil.which("figcraft-cli"), "FigCraft is not installed here")
+    def test_fig_export_check_reports_lost_keep_all(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            design, fig = Path(tmp) / "notice.figcraft", Path(tmp) / "notice.fig"
+            subprocess.run(["figcraft-cli", "run", str(FIXTURES / "keep-all.jsonl"), "--out", str(design)], check=True, capture_output=True)
+            run = subprocess.run([sys.executable, str(EXAMPLES / "check_fig_export.py"), str(design), str(fig)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 1, run.stdout)
+            self.assertIn("WORD BREAK: 1 Korean text layer(s)", run.stdout)
+
     def test_skill_does_not_pin_an_app_version(self) -> None:
         for doc in [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]:
             self.assertNotRegex(doc.read_text(encoding="utf-8"), r"FigCraft \d+\.\d+|figcraft-cli \d+\.\d+|\b0\.\d{2}\.\d\b", doc.name)

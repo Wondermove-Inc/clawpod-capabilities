@@ -271,7 +271,7 @@ def normalise(layout):
   if k<=0 or abs(k-1)<1e-3:continue
   for e in slide.get("elements",[]):
    if isinstance(e,dict) and bbox(e):e["bbox"]=[round(v/k,1) for v in bbox(e)]
-  if slide is layout["slides"][0]:vw,vh=vw/k,vh/k
+  if slide is layout["slides"][0]:vw,vh=round(vw/k),round(vh/k)
  return vw,vh
 def clips(e):return (e.get("overflow") or "clip")=="clip"
 
