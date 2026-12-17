@@ -1857,7 +1857,7 @@
     {
       "id": "google-workspace",
       "type": "skill",
-      "version": "0.4.9",
+      "version": "0.4.10",
       "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
       "path": "skills/google-workspace",
       "compatibility": {
@@ -1903,7 +1903,7 @@
       },
       "linkedHarness": {
         "id": "google-workspace",
-        "version": "0.4.7"
+        "version": "0.4.8"
       }
     },
     {
@@ -3565,7 +3565,7 @@
     {
       "id": "google-workspace",
       "type": "harness",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "description": "Execute typed Gmail, Calendar, Drive, and agent-desktop OAuth operations with stable JSON and safety controls.",
       "path": "harnesses/google-workspace",
       "compatibility": {
@@ -3593,8 +3593,12 @@
           "sha256": "27a5ba2b133654912c0a4d51dc487f9204fbe8e94c23de53b583749c3261a5fb"
         },
         {
+          "path": "CHANGES-v0.4.8.md",
+          "sha256": "93cc498dbeda17390c8b1d6b4b0be58f1a44cba2bc0f4e51dacda46fc43b5b0a"
+        },
+        {
           "path": "command_contracts.json",
-          "sha256": "ae13ac58a8a684bd4ba2ebd9477e7b1462f8f2aab18f69d75f474ceccb776617"
+          "sha256": "2ee35ece4b161268035ccc4744865f4aa9282d99eb77fef04b04af61d03f6660"
         },
         {
           "path": "google_workspace.py",
@@ -3646,7 +3650,7 @@
         },
         {
           "path": "google_workspace_core/scopes.py",
-          "sha256": "f81547649dd42a9e8349950ca301262c94c4d5bdd5ee511e4dcdc3865f5b0d90"
+          "sha256": "428e253c58a845283280eff7a2bf53fcf633b66607067c68fabe88d7e9aa42fb"
         },
         {
           "path": "google_workspace_core/security.py",
@@ -3666,7 +3670,7 @@
         },
         {
           "path": "harness.json",
-          "sha256": "b87672a129a55323a2c84ba72babb88acd30487cae8d271cc5846735363a04a6"
+          "sha256": "15e7397a2e824c15557fdd394b10665df36e97a1e438d72330e02b1b195813ca"
         },
         {
           "path": "scripts/generate_schemas.py",

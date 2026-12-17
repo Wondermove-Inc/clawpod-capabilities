@@ -23875,7 +23875,7 @@
       "additionalProperties": false
     },
     "requiredScopes": [
-      "https://www.googleapis.com/auth/calendar.settings.readonly"
+      "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
     ]
   },
   "calendar.settings.list": {

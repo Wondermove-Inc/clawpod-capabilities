@@ -1,6 +1,6 @@
 """Command-to-minimum OAuth scope policy (one exact least-privilege scope per command)."""
 GMAIL_META="https://www.googleapis.com/auth/gmail.metadata";GMAIL_READ="https://www.googleapis.com/auth/gmail.readonly";GMAIL_MOD="https://www.googleapis.com/auth/gmail.modify";GMAIL_LABELS="https://www.googleapis.com/auth/gmail.labels";GMAIL_COMPOSE="https://www.googleapis.com/auth/gmail.compose";GMAIL_SEND="https://www.googleapis.com/auth/gmail.send";GMAIL_INSERT="https://www.googleapis.com/auth/gmail.insert";GMAIL_SETTINGS="https://www.googleapis.com/auth/gmail.settings.basic";GMAIL_SHARING="https://www.googleapis.com/auth/gmail.settings.sharing";MAIL="https://mail.google.com/"
-CAL_SETTINGS="https://www.googleapis.com/auth/calendar.settings.readonly";CAL_LIST_RO="https://www.googleapis.com/auth/calendar.calendarlist.readonly";CAL_LIST="https://www.googleapis.com/auth/calendar.calendarlist";CAL_CAL_RO="https://www.googleapis.com/auth/calendar.calendars.readonly";CAL_CAL="https://www.googleapis.com/auth/calendar.calendars";CAL_EVENTS_RO="https://www.googleapis.com/auth/calendar.events.readonly";CAL_EVENTS="https://www.googleapis.com/auth/calendar.events";CAL_FREE="https://www.googleapis.com/auth/calendar.freebusy";CAL_ACL_RO="https://www.googleapis.com/auth/calendar.acls.readonly";CAL_ACL="https://www.googleapis.com/auth/calendar.acls";CAL="https://www.googleapis.com/auth/calendar"
+CAL_SETTINGS="https://www.googleapis.com/auth/calendar.settings.readonly";CAL_LIST_RO="https://www.googleapis.com/auth/calendar.calendarlist.readonly";CAL_LIST="https://www.googleapis.com/auth/calendar.calendarlist";CAL_CAL_RO="https://www.googleapis.com/auth/calendar.calendars.readonly";CAL_CAL="https://www.googleapis.com/auth/calendar.calendars";CAL_EVENTS_RO="https://www.googleapis.com/auth/calendar.events.readonly";CAL_EVENTS="https://www.googleapis.com/auth/calendar.events";CAL_FREE="https://www.googleapis.com/auth/calendar.freebusy";CAL_ACL_RO="https://www.googleapis.com/auth/calendar.acls.readonly";CAL_ACL="https://www.googleapis.com/auth/calendar.acls";CAL="https://www.googleapis.com/auth/calendar";CAL_RO="https://www.googleapis.com/auth/calendar.readonly"
 DRIVE_META="https://www.googleapis.com/auth/drive.metadata.readonly";DRIVE_READ="https://www.googleapis.com/auth/drive.readonly";DRIVE_FILE="https://www.googleapis.com/auth/drive.file";DRIVE="https://www.googleapis.com/auth/drive"
 DOCS_RO="https://www.googleapis.com/auth/documents.readonly";DOCS="https://www.googleapis.com/auth/documents"
 SHEETS_RO="https://www.googleapis.com/auth/spreadsheets.readonly";SHEETS="https://www.googleapis.com/auth/spreadsheets"
@@ -30,7 +30,10 @@ def required_scopes(c,safety=()):
   if a=='send':return {GMAIL_COMPOSE}
   return {GMAIL_COMPOSE}
  if c.startswith('gmail.attachments.'):return {GMAIL_READ}
- if c.startswith('calendar.settings.') or c=='calendar.colors.get':return {CAL_SETTINGS}
+ if c.startswith('calendar.settings.'):return {CAL_SETTINGS}
+ # colors.get does not accept calendar.settings.readonly; calendarlist.readonly is its
+ # least-privilege listed scope (calendar, calendar.readonly and calendarlist also satisfy it).
+ if c=='calendar.colors.get':return {CAL_LIST_RO}
  if c.startswith('calendar.calendarList.'):return {CAL_LIST_RO if a in ('list','get') else CAL_LIST}
  if c.startswith('calendar.calendars.'):return {CAL_CAL_RO if a=='get' else (CAL if a in ('delete','clear','transferOwnership') else CAL_CAL)}
  if c.startswith('calendar.events.'):return {CAL_EVENTS_RO if a in ('list','get','instances') else CAL_EVENTS}
@@ -61,6 +64,10 @@ def enforce(command,granted,safety=()):
  if GMAIL_READ in g:g|={GMAIL_META}
  if GMAIL_COMPOSE in g:g|={GMAIL_SEND,GMAIL_READ}
  if CAL in g:g|={CAL_SETTINGS,CAL_LIST_RO,CAL_LIST,CAL_CAL_RO,CAL_CAL,CAL_EVENTS_RO,CAL_EVENTS,CAL_FREE,CAL_ACL_RO,CAL_ACL}
+ if CAL_RO in g:g|={CAL_EVENTS_RO,CAL_LIST_RO,CAL_CAL_RO,CAL_SETTINGS,CAL_FREE}
+ # Per-command: acl.get accepts calendar.readonly but acl.list does not, and both
+ # require calendar.acls.readonly, so grant it for acl.get only.
+ if command=='calendar.acl.get' and CAL_RO in g:g.add(CAL_ACL_RO)
  if CAL_EVENTS in g:g.add(CAL_EVENTS_RO)
  if CAL_LIST in g:g.add(CAL_LIST_RO)
  if CAL_CAL in g:g.add(CAL_CAL_RO)
