@@ -10,7 +10,7 @@ import professional_studio
 
 VERSION="0.6.0"; SCHEMA="1.0"; PRICE_MAX_AGE_DAYS=30
 # gpt-image-1 at high quality can take minutes; a short socket timeout only turns a paid success into BILLING_AMBIGUOUS.
-OPENAI_BASE="https://api.openai.com/v1"; HTTP_TIMEOUT=300
+OPENAI_BASE="https://api.openai.com/v1"; HTTP_TIMEOUT=110  # must finish inside the Gateway's 120 s run limit; longer work uses job.start
 PROVIDERS={
  "openai":{"env":"OPENAI_API_KEY","auth":"api_key","models":["gpt-image-1"],"features":["generate","edit","mask","multi_image"],"liveOperations":["generate"]},
  "vertex":{"env":None,"auth":"adc_oauth_service_account","models":["imagen-3"],"features":["generate","edit","governance","synthid"],"requires":["project","location","iam"],"liveOperations":[]},

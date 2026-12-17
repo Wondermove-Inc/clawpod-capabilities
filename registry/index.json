@@ -3114,7 +3114,7 @@
         },
         {
           "path": "TEST.md",
-          "sha256": "06d8c8d588ee44344dfda2bc5ea8748cd3f685580959653863779381eca578d9"
+          "sha256": "a7c94724c9083233f6bab0f73a346c3374b22231f64d3718f2950242bcd1c3ae"
         },
         {
           "path": "claude_design.py",
@@ -3158,7 +3158,7 @@
         },
         {
           "path": "clawpod_capability_registry.py",
-          "sha256": "beb7aaa434c837bf1fe5defc0504cbe5b64b4fffae0fb400f3e9b05ffdd8b383"
+          "sha256": "ebebaf59bba854a616159d2f33150a817bed101b75e7a69c1ccfabf6c0ce43cb"
         },
         {
           "path": "harness.json",
@@ -3266,15 +3266,15 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "c6b040337ff31fd0553b7e8df265a278b4f099881d2d8294a7fefc66180ab954"
+          "sha256": "ab438e8c9d27101647e4dce1e4049cc69c938d313175bf448dded4e57ee5a587"
         },
         {
           "path": "clawpod_image_studio.py",
-          "sha256": "c0b80eb420759c64c4e65fa62b74411d987fac464c7af7d9063d6b3b04c60394"
+          "sha256": "9df9d297e92af480d0cbbd2d71be3bc22eae7ce47e69ff2eaa3eb8aed9f77242"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "186563454dd4f7aed390a3aa4775e5d16bd63616cd55a185108debbd935278ca"
+          "sha256": "360c224e80939bc5c20cdc5a6c3aa038c59848a3ee4304fc4c77b5184226b03f"
         },
         {
           "path": "harness.json",
@@ -3494,7 +3494,7 @@
       "files": [
         {
           "path": "enterprise_newsletter.py",
-          "sha256": "c6aba1e35659503a8ff39402b78f3bca816d46193e865646ab3dfdbbba6c6a71"
+          "sha256": "d7eaaf07128befe0e94b0a4bec82b3aea7b8f5cec3125f8d35bac9e0d4fb5479"
         },
         {
           "path": "harness.json",
@@ -3534,7 +3534,7 @@
         },
         {
           "path": "github.py",
-          "sha256": "10e410bde5223b13a325083fee0199988fa3b5bc74cb59058b37942fe10ab372"
+          "sha256": "e6b3536bf434b8ef0671ff73c1be99671e364a1ae8bf2f00fbb8ad20b51aecf3"
         },
         {
           "path": "harness.json",
@@ -3726,7 +3726,7 @@
         },
         {
           "path": "semantic_v11.py",
-          "sha256": "6ac9edf0abafc67469b4a3955289da32eff60c9421d257711c6dfade1649cee8"
+          "sha256": "e3c8461e32b5ecaf9c3d54871c3bd4a807028138e8487951abccd86fc083ae2e"
         }
       ],
       "descriptionI18n": {
@@ -3930,7 +3930,7 @@
         },
         {
           "path": "verified_research.py",
-          "sha256": "2e5ec19c6e037d6f79301bb3acdc4a4c8db02d82e1d4beaeb875d110c2e76830"
+          "sha256": "a2e244a4b551543785cd7fd47c041efa1e7b169e24c74b1bb1fbee48737892fb"
         }
       ],
       "descriptionI18n": {
@@ -3966,11 +3966,11 @@
         },
         {
           "path": "harness.json",
-          "sha256": "699bb90eed7ea99369c9d7b1a29478c92034f910e4dc8be2b49aabbfe3998333"
+          "sha256": "bfee9ed851355b63b25365581573dda766d7799552bdf1d53d7c8c22fe2d36e6"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "a8d1a6c6a1687f23387407e7c5601d2e7466322011cf933c28675d79413a1962"
+          "sha256": "ef7e7cb925e0a67aad07c5d4a5e106f15bd350ba888b9c592008f33ee0d0c445"
         },
         {
           "path": "youtube_evidence_analysis.py",

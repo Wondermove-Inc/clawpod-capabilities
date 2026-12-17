@@ -4,7 +4,7 @@ CLI Harness for OpenAI Images, with Vertex Imagen, BFL FLUX, and Recraft availab
 
 ## Generating
 
-`image.generate` sends one `POST /v1/images/generations` with the runtime `OPENAI_API_KEY` and a 300-second timeout. It accepts base64 results and HTTP(S) result URLs. Relative `output` paths land under `<root>/artifacts`; absolute paths are written as given. Artifacts carry MIME type, dimensions when detectable, SHA-256, and provenance.
+`image.generate` sends one `POST /v1/images/generations` with the runtime `OPENAI_API_KEY` and a 110-second timeout (inside the Gateway's 120 s run limit; use `job.start` for slower work). It accepts base64 results and HTTP(S) result URLs. Relative `output` paths land under `<root>/artifacts`; absolute paths are written as given. Artifacts carry MIME type, dimensions when detectable, SHA-256, and provenance.
 
 `request.validate`, `request.estimate` and `request.prepare` are optional previews. If you pass a `preparedDigest` to a run, a mismatch is only a warning: the request in the run is what executes.
 

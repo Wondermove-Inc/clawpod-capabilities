@@ -170,3 +170,9 @@ def test_accent_and_button_contrast_on_every_background_and_long_signal(tmp_path
         assert MODULE.contrast(fill,text)>=4.5 and (text=="#000000")==(brand=="#FFD400"),(brand,fill,text)
         assert "nowrap" not in html
     assert run("render","--input-root",src,"--input","in.json","--output-root",private(tmp_path/"alias"),"--template","enterprise-dark-v1")[0]==0
+
+def test_render_into_subfolder_keeps_existing_html(tmp_path):
+    src=private(tmp_path/"src"); write(src,"in.json",document()); out=private(tmp_path/"out")
+    (out/"n.html").write_text("old")
+    code,r=run("render","--input-root",src,"--input","in.json","--output-root",out,"--html","n.html","--text","sub/n.txt")
+    assert code==0 and (out/"sub"/"n.txt").exists() and (out/"n.html").read_text()!="old"

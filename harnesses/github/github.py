@@ -143,7 +143,7 @@ def _git_or_none(source,args,a):
  except RuntimeError:return None
 
 def _validate_branch_name(source,branch,a,flag):
- try:_run_local_git(source,["check-ref-format","--branch",branch],a)
+ try:_run_local_git(".",["check-ref-format","--branch",branch],a)  # pure syntax check; must not depend on --source
  except RuntimeError as e:raise ValueError(f"--{flag} is not a valid Git branch name") from e
 
 def _inspect_source(a):
@@ -151,10 +151,11 @@ def _inspect_source(a):
  source=Path(a.source)
  branch=_git_or_none(source,["symbolic-ref","--quiet","--short","HEAD"],a)
  head=_git_or_none(source,["rev-parse","--verify","HEAD"],a)
- dirty=_git_or_none(source,["status","--porcelain=v1","--untracked-files=all"],a)
+ try:dirty=_run_local_git(source,["status","--porcelain=v1","--untracked-files=all"],a)
+ except RuntimeError:dirty=None  # not a readable git checkout: cleanliness unknown
  if dirty:a.warnings.append("source has uncommitted changes; only committed history is pushed")
  if branch is None:a.warnings.append("source HEAD is not on a branch")
- return source,branch,head.lower() if head else None,not dirty
+ return source,branch,head.lower() if head else None,(None if dirty is None else not dirty)
 
 def _remote_branch(a):
  endpoint=f"repos/{a.repo}/git/matching-refs/heads/{quote(a.remote_branch,safe='')}"

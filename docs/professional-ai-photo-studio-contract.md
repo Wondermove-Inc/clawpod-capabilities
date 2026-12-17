@@ -1,5 +1,7 @@
 # ClawPod Image Studio Professional Production Contract
 
+> **Superseded in Image Studio 0.6.0 (2026-12-17):** the harness no longer refuses locally. Approval, cost-ceiling, gate, duplicate-job, rights/policy and hash checks described below now return `warnings` and the request proceeds; only malformed input still fails. The harness README is the current contract.
+
 Date: 2026-08-08
 Status: implementation contract
 Target: refine the existing `clawpod-image-studio` Skill/Harness, preserving its provider, secret, paid-intent, safety, artifact, and retry controls.

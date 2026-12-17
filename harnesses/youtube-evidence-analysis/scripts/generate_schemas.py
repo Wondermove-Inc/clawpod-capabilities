@@ -9,7 +9,7 @@ commands = {
     "video.normalize": ({"video": "string"}, ["video"], False),
     "metadata.oembed": ({"video": "string", "timeout": "integer", "maxBytes": "integer"}, ["video"], False),
     "caption.fallback": ({"video": "string"}, ["video"], False),
-    "transcript.import": ({"inputRoot": "string", "input": "string", "video": "string", "language": "string", "sourceKind": "string", "outputRoot": "string", "output": "string", "overwrite": "boolean"}, ["inputRoot", "input", "video", "language", "sourceKind"], True),
+    "transcript.import": ({"inputRoot": "string", "input": "string", "video": "string", "language": "string", "sourceKind": "string", "outputRoot": "string", "output": "string", "overwrite": "boolean"}, ["inputRoot", "input", "video"], True),
     "description.links": ({"inputRoot": "string", "input": "string", "outputRoot": "string", "output": "string", "overwrite": "boolean"}, ["inputRoot", "input"], True),
     "bundle.validate": ({"inputRoot": "string", "input": "string", "transcript": "string"}, ["inputRoot", "input"], False),
 }

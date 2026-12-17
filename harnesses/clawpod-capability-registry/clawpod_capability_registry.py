@@ -456,7 +456,12 @@ def rollback_installation(capability_id: str, target_root: str, backup_value: st
         displaced.parent.mkdir(parents=True, exist_ok=True)
         destination.rename(displaced)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    candidate.rename(destination)
+    try:
+        shutil.move(str(candidate), str(destination))  # works across filesystems
+    except OSError:
+        if displaced and not destination.exists():
+            displaced.rename(destination)
+        raise
     return {
         "id": capability_id,
         "destination": str(destination),

@@ -56,7 +56,7 @@
   "network": {
     "default": "openai-live; other providers have no transport",
     "openaiProtectedInjectionEnablesLivePath": true,
-    "openaiTimeoutSeconds": 300,
+    "openaiTimeoutSeconds": 110,
     "automaticRetries": 0,
     "liveReadinessRequiresOnboarding": false,
     "detachedOpenaiJob": {

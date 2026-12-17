@@ -421,7 +421,8 @@ def cmd(a):
   # Findings are reported with the bundle; they never stop it from being written.
   jp=safe_path(a.output_root,a.output,output=True); mp=safe_path(a.output_root,a.output+'.md',output=True)
   if not overwrite and (jp.exists() or mp.exists()): raise VError('OUTPUT_EXISTS','bundle output exists; pass --overwrite')
-  markdown=render_markdown(probe,warnings,issues)
+  try:markdown=render_markdown(probe,warnings,issues)
+  except (AttributeError,TypeError,KeyError) as e:raise VError('MALFORMED_INPUT',stable(issues)[:4000] if issues else str(e)) from e
   write_json(a.output_root,a.output,probe,overwrite); atomic(mp,markdown,overwrite)
   return {'bundle':probe,'valid':not issues,'issues':issues,'warnings':warnings,'jsonPath':a.output,'markdownPath':a.output+'.md'}
  if c in ('bundle.validate','bundle.inspect'):

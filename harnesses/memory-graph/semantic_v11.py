@@ -263,7 +263,7 @@ def normalized_time(value):
 
 def extractor_input(root,agent,workspace,api,limit=20,cursor=None):
  if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=20: fail(api,"invalid_claim_limit","claim limit must be an integer from 1..20")
- inspected=api["inspect"](root,"reject"); plan=api["plan"](inspected,False,api["namespace"](agent,root,workspace))
+ inspected=api["inspect"](root,"redact"); plan=api["plan"](inspected,False,api["namespace"](agent,root,workspace))
  ordered=sorted(inspected["claims"],key=lambda c:(c["path"],c["line"],c["claim_id"]))
  start=0
  if cursor:

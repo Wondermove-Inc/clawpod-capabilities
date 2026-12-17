@@ -262,6 +262,18 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(cap.CapabilityError):
             cap.validate_relative_path("../secret")
 
+    def test_rollback_from_external_backup_and_restore_on_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as other:
+            live = Path(root) / "foo"; live.mkdir(); (live / "SKILL.md").write_text("live")
+            backup = Path(other) / "bk"; backup.mkdir(); (backup / "SKILL.md").write_text("backup")
+            with patch.object(cap.shutil, "move", side_effect=OSError(18, "Invalid cross-device link")):
+                with self.assertRaises(OSError):
+                    cap.rollback_installation("foo", root, str(backup))
+            self.assertEqual((live / "SKILL.md").read_text(), "live")
+            result = cap.rollback_installation("foo", root, str(backup))
+            self.assertEqual((live / "SKILL.md").read_text(), "backup")
+            self.assertTrue(result["displacedCurrent"])
+
     def test_install_validate_update_and_rollback(self) -> None:
         old = b"---\nname: example-skill\ndescription: old\n---\n"
         new = b"---\nname: example-skill\ndescription: new\n---\n"

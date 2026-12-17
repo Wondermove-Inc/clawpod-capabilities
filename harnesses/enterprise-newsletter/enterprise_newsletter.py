@@ -51,6 +51,7 @@ def output_path(root_raw: str, name: str) -> Path:
     return p
 
 def atomic(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=".enterprise-newsletter-", dir=path.parent)
     try:
         os.fchmod(fd, 0o600)
@@ -267,7 +268,7 @@ def schema() -> dict:
         return {"type":"object","required":required,"properties":properties,"additionalProperties":False}
     sid=string(40,1,r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
     ids={"type":"array","minItems":0,"maxItems":8,"items":sid}
-    fact=obj(["text","evidenceRequired","sourceIds"],{"text":string(600),"evidenceRequired":{"type":"boolean"},"sourceIds":ids})
+    fact=obj(["text"],{"text":string(600),"evidenceRequired":{"type":"boolean"},"sourceIds":ids})
     card=obj(["title","facts","whyItMatters","cta"],{"title":string(180),"facts":{"type":"array","minItems":1,"maxItems":8,"items":fact},"whyItMatters":string(1000),"cta":obj(["label","url"],{"label":string(80),"url":string(2048,8,r"^https://[^\\s<>'\"]+$")}),"imageAlt":string(240),"imageUrl":string(2048,8,r"^https://[^\\s<>'\"]+$")})
     props={
       "schemaVersion":{"type":"number","const":1},"profile":{"type":"string","enum":sorted(PROFILES)},"locale":{"type":"string","enum":sorted(LABELS),"default":"en"},
@@ -275,7 +276,7 @@ def schema() -> dict:
       "edition":obj(["label","date"],{"label":string(80),"date":{"type":"string","format":"date"}}),
       "headline":string(180),"preheader":string(220),"executiveLead":string(2000),
       "atAGlance":{"type":"array","minItems":2,"maxItems":6,"items":obj(["title","summary"],{"title":string(100),"summary":string(300),"signal":string(160)})},
-      "keyNumbers":{"type":"array","minItems":2,"maxItems":4,"items":obj(["value","label","sourceIds"],{"value":string(30),"label":string(100),"sourceIds":{"type":"array","minItems":1,"maxItems":8,"items":sid}})},
+      "keyNumbers":{"type":"array","minItems":2,"maxItems":4,"items":obj(["value","label"],{"value":string(30),"label":string(100),"sourceIds":{"type":"array","minItems":1,"maxItems":8,"items":sid}})},
       "sections":{"type":"array","minItems":1,"maxItems":6,"items":obj(["title","cards"],{"title":string(120),"cards":{"type":"array","minItems":1,"maxItems":12,"items":card}})},
       "synthesis":{"type":"array","minItems":1,"maxItems":6,"items":string(500)},"methodology":string(2000),
       "footer":obj(["text","tagline"],{"text":string(500),"tagline":string(160),"unsubscribeUrl":string(2048,8,r"^https://[^\\s<>'\"]+$")}),
@@ -301,12 +302,7 @@ def execute(a) -> dict:
         if hp==tp: raise Error("invalid_input", "HTML and text outputs need different file names (one would overwrite the other)")
         rendered_html=render_html(d); rendered_text=render_text(d); parity_result=parity(d,rendered_html,rendered_text)
         if not parity_result["passed"]: warn("HTML and plain text differ in: " + ", ".join(k for k,v in parity_result.items() if not v and k!="passed"))
-        hb=rendered_html.encode(); tb=rendered_text.encode(); atomic(hp,hb)
-        try: atomic(tp,tb)
-        except Exception:
-            try: hp.unlink()
-            except OSError: pass
-            raise
+        hb=rendered_html.encode(); tb=rendered_text.encode(); atomic(tp,tb); atomic(hp,hb)
         return result(c,True,{"contentDigest":cd,"template":TEMPLATE,"html":{"file":hp.name,"sha256":hashlib.sha256(hb).hexdigest(),"bytes":len(hb)},"text":{"file":tp.name,"sha256":hashlib.sha256(tb).hexdigest(),"bytes":len(tb)},"parity":parity_result})
     rd,count=recipients(a.recipients)
     if c=="release.prepare":
