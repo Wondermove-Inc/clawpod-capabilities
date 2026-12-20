@@ -443,6 +443,30 @@
       }
     },
     {
+      "id": "coupang",
+      "type": "skill",
+      "version": "0.1.0",
+      "description": "Use when the user wants to search Coupang, compare products or prices, or read product reviews there through Browser.",
+      "path": "skills/coupang",
+      "compatibility": {
+        "openclaw": ">=2026.4.0"
+      },
+      "safety": {
+        "risk": "read-only",
+        "approvalRequired": false
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "cca8367e3e47b1210aafb4503acff3ae7a6f944bb923860b354088fd19ac660a"
+        }
+      ],
+      "descriptionI18n": {
+        "en": "Use when the user wants to search Coupang, compare products or prices, or read product reviews there through Browser.",
+        "ko": "사용자가 쿠팡에서 상품 검색, 상품·가격 비교, 상품평 확인을 원할 때 Browser로 처리합니다."
+      }
+    },
+    {
       "id": "enterprise-newsletter",
       "type": "skill",
       "version": "0.3.0",

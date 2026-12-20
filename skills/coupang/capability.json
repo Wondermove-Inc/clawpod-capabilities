@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "description": "Use when the user wants to search Coupang, compare products or prices, or read product reviews there through Browser.",
+  "descriptionI18n": {
+    "ko": "사용자가 쿠팡에서 상품 검색, 상품·가격 비교, 상품평 확인을 원할 때 Browser로 처리합니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "read-only",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter"
+}
