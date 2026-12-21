@@ -1,4 +1,66 @@
-# ClawPod Node 0.3.14 validation scope
+# ClawPod Node 0.3.15 validation scope
+
+The installers carry only the packages the node host can reach (with their dependencies), without
+docs, source maps, type declarations, Gateway-only parts, or the Node.js C headers; the node host
+no longer turns on plugins because of environment variables or config keys. The setup page,
+connections, saved settings, and the Agent tools are unchanged. Agent runtime and installers built
+from `a306a805e4db6809d756514a32dd6ca267e7f12c`, Node.js 24.15.0. Skill/Harness version: `0.7.22`.
+Recorded from `release.json`; `prepare_release.py check` matched the three installers' bytes and
+SHA-256 values.
+
+| Target | Installer 0.3.14 → 0.3.15 | Payload files 0.3.14 → 0.3.15 | Payload bytes 0.3.14 → 0.3.15 |
+| --- | ---: | ---: | ---: |
+| Linux x64 DEB | 175,883,540 → 94,307,996 | 69,622 → 20,613 | 981.0 MB → 424.4 MB |
+| macOS arm64 PKG | 262,720,442 → 121,342,481 | 69,563 → 20,554 | 900.7 MB → 383.5 MB |
+| Windows x64 EXE | 206,562,632 → 128,959,096 | 66,853 → 20,570 | 1,090.8 MB → 582.9 MB |
+
+- Shipped targets: Linux x64 (DEB), macOS Apple Silicon (PKG), Windows x64 (EXE). Intel Macs
+  are not supported.
+- The build's load-site, closed-world, node-pty and sharp/libvips checks passed for every
+  shipped target (and for a `darwin-x64` payload-only run, which stops at its missing native
+  helper; not shipped).
+- All three native helpers were rebuilt from this source: Linux in a Debian 12 container (minimum
+  glibc **2.36**), Windows with the bundled .NET 8 SDK and the sparse package identity, macOS on
+  the Mac build host. The macOS text input regression test passed on the build host.
+- Node tests: 132 passed (20 default skips). Browser UI tests against the packaged Linux payload
+  in headless Chromium: 14 passed. The node protocol test (`payload.test.mjs`) passed against the
+  Linux payload.
+- Linux: offline fresh install, the node protocol, reinstall and removal; offline 0.3.14 → 0.3.15
+  upgrade while running with two saved connections and a notification app targeting only the
+  default connection: settings, authentication and `notifications.json` preserved byte for byte,
+  the app still targets only the default connection, and files the new package no longer carries
+  (for example `@lancedb`, `docs`, `runtime/include`) are gone (20,613 installed files, equal to
+  the payload).
+- Extracted contents of the three platform installers compared with their payloads; no build
+  intermediates or build-machine paths in any payload; the macOS PKG archive table, scripts and
+  payload record root only, with no AppleDouble entries and `agent/native` 0755. The Windows
+  installer removes `app`, `agent`, `runtime`, `service` and `identity` before installing and
+  on uninstall, which covers every payload directory.
+- License notices: in each payload every shipped package is listed in
+  `agent/dependency-inventory.json` with its package name, version and license, keeps the same
+  license files as its installed source copy, and `runtime/LICENSE`, `agent/LICENSE` and
+  `THIRD-PARTY-NOTICES.md` are present.
+- Windows: installer, uninstaller, notification identity package (`0.3.15.0`, publisher equals the
+  certificate subject) and desktop helper are Authenticode signed by Wondermove Co.,Ltd (DigiCert,
+  timestamped).
+- macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the
+  app and the PKG, stapling, Gatekeeper; `codesign --verify --deep --strict` on the expanded app.
+  `Contents/MacOS/ClawPodNode` has exactly `com.apple.security.automation.apple-events = true`,
+  `runtime/bin/node` keeps its five `com.apple.security.cs.*` entitlements, and Info.plist has
+  `NSAppleEventsUsageDescription` and `NSLocalNetworkUsageDescription`. In the expanded app the
+  signed runtime (JIT, WebAssembly), native modules, Agent CLI, a node-pty spawn (its
+  `spawn-helper` keeps the exec bit and its signature) and a sharp resize ran in place.
+
+Not tested in this release: on a real Mac, install, upgrade over 0.3.14, removal, app launch and
+login startup (including the installed file count and `codesign --verify --deep --strict` after an
+upgrade); on a Windows device, installation, upgrade, removal, install time compared with 0.3.14,
+the ConPTY worker, notification access consent and identity registration; the macOS `--serve`
+supervisor smoke; element actions, hide/minimize on release and real notification forwarding on
+real desktops; browser automation through the node against a real browser, including the `user`
+profile through the bundled `npx`; `wss` with a certificate fingerprint and the
+`NODE_EXTRA_CA_CERTS` respawn; production Gateway pairing; the full monorepo test suite.
+
+# ClawPod Node 0.3.14 validation scope (previous release)
 
 The setup page is redesigned for people who aren't developers: light, dark, and automatic themes;
 an **Agents** list with each agent's real state and a plain cause when it can't connect; an
