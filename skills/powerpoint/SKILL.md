@@ -3,197 +3,75 @@ name: powerpoint
 description: "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides."
 ---
 
-# PPTX creation, editing, and analysis
+# PowerPoint decks
 
-A `.pptx` is a ZIP archive of XML files. Choose your approach by task:
+Paths are relative to this skill's directory.
 
-| Task | Approach |
+| Task | How |
 |---|---|
-| **Create** a new deck | Write a `pptxgenjs` script — see gotchas below |
-| **Edit** an existing deck, or build from a template | unzip → edit `ppt/slides/slideN.xml` → zip |
-| **Read** content | `markitdown deck.pptx` (one block per slide under `<!-- Slide number: N -->` markers); slide images: `deckcraft-cli render deck.pptx --all slides/` |
+| **Create** a deck | The deck kit, below |
+| **Edit** a deck or fill in a template | [references/editing.md](references/editing.md) |
+| **Read** content | `pip install -q "markitdown[pptx]"` once, then `markitdown deck.pptx` (one block per slide); slide images: see Look |
 
-## On ClawPod: use DeckCraft
+## Create a deck
 
-ClawPod agents have ArtCraft Office: the **DeckCraft** desktop app (Applications → Office) and `deckcraft-cli`. LibreOffice is not installed — `soffice` only prints the ArtCraft app list — so rendering and conversion use DeckCraft. It opens `.pptx` and `.deckcraft`, not legacy `.ppt`:
+`scripts/kit/deck.js` is an importable module with themes, a 13.33 x 7.5 in grid and slide components: spacing, hierarchy, native charts and tables, title placeholders, slide numbers and Korean line breaking are taken care of. Your work is the story.
 
-- **Slide images (optional preview):** `deckcraft-cli render deck.pptx --all slides/` writes `slides/slide-01.png`… (or `--slide N out.png`, 0-based).
-- **PDF:** `deckcraft-cli convert deck.pptx deck.pdf`.
-- **Inspect:** `deckcraft-cli info deck.pptx` prints slides, layouts and theme as JSON.
-- **Edit without a window:** `deckcraft-cli run --in deck.pptx --cmd 'id={json}' … --save out.pptx`; `deckcraft-cli commands` lists commands and `deckcraft-cli describe ID` explains one.
-- **Visual work** the user should see: open the deck in DeckCraft on the desktop.
+1. **Install once per session:** `node -e "require('pptxgenjs')" 2>/dev/null || npm install -g pptxgenjs`
+2. **Plan** with [references/craft.md](references/craft.md): the reader and the decision, then the slide titles read top to bottom as the argument.
+3. **Choose the look for this deck**, before writing: brand colours if the user has them, else a theme for the audience and subject, then a cover. All of them side by side: [themes and covers](references/previews/covers.jpg). Any theme works for any document; a company that gets three board decks should not get the same cover three times.
 
-Creating a deck with pptxgenjs (below) is unchanged; preview it with DeckCraft if you like.
+   | Theme | Feels like | Often right for |
+   |---|---|---|
+   | `board` pine green | calm, solid | 투자 심의, 제조·물류·식품·환경 |
+   | `mono` black and white, red highlights | sharp, modern | 이사회, 투자자, 기술·디자인 회사 |
+   | `wine` burgundy and brass | formal, premium | 금융, 법무, 문화, 유통 |
+   | `public` navy and sky | conventional | 공공기관, 협회, 학교, 의료 |
+   | `report` graphite and cobalt | precise, dense | 월간·분기 실적, 데이터 보고 |
+   | `proposal` vermilion | warm, confident | 고객 제안, 영업, 마케팅 |
+   | `campus` black on yellow | lively, large type | 교육, 제품 소개, 행사 |
 
-## Korean decks
+   Brand colours: `createDeck({ theme: 'mono', colors: { accent: 'E4002B', deep: '3A0A12' } })`.
+4. **See what good looks like** in the sample nearest to your document, then read its script for how parts are called. Borrow the craft, not the order, the theme or the cover.
 
-Read [references/korean.md](references/korean.md) first (Korean document defaults, deck content rules). A verified 10-slide Korean example is `scripts/examples/deck_ko.js` (`node scripts/examples/deck_ko.js deck.pptx`): copy its helpers, layouts and chart options.
+   | Sample (`scripts/samples/`) | Document | Preview |
+   |---|---|---|
+   | `board_decision.js` | 이사회·경영진 의사결정 | [image](references/previews/board_decision.jpg) |
+   | `sales_proposal.js` | 고객 제안서 | [image](references/previews/sales_proposal.jpg) |
+   | `quarterly_report.js` | 분기 실적 보고 | [image](references/previews/quarterly_report.jpg) |
+   | `training_visual.js` | 사내 교육, 글이 적은 발표 | [image](references/previews/training_visual.jpg) |
 
-- **Deliver in Malgun Gothic** (`fontFace: "Malgun Gothic"` on every text, table and chart label). No serif or Latin-only header font: Korean falls back and loses bold.
-- **Preview a font-replaced copy, deliver the original.** If the previewer lacks Malgun Gothic (`fc-list | grep -i malgun` prints nothing) it silently substitutes, which can drop Korean bold. Render the copy:
-  `deckcraft-cli run --in deck.pptx --cmd 'font.replace={"from":"Malgun Gothic","to":"Noto Sans CJK KR"}' --save preview.pptx`, then `pdffonts` on `deckcraft-cli convert preview.pptx preview.pdf` should list only Noto Sans CJK KR.
-- **One-line titles:** at 28pt a 9" title holds about 28 Korean characters; shorten the claim rather than wrap into the content below.
+5. **Write your own script** next to the output, requiring the kit by its absolute path. For each slide pick the component its message needs from [references/kit.md](references/kit.md).
 
-## Scripts
+   ```js
+   const { createDeck } = require('/abs/path/to/powerpoint/scripts/kit/deck.js');
+   const d = createDeck({ theme: 'mono', title: '신규 매장 출점안', org: '점포개발팀', date: '2026. 12. 17.' });
+   d.cover({ style: 'band', tag: '경영회의 안건', title: '성수에 첫 직영점을\n열겠습니다', subtitle: '2027년 4월 개점', figures: [{ label: '투자', value: '6억 원' }, { label: '회수', value: '2.4년' }], notes: '발표자가 말할 내용' });
+   const p = d.slide({ title: '성수 유동인구는 2년 새 41% 늘었습니다', section: '왜 성수인가', source: '출처: 상권정보시스템, 2024~2026년 10월', notes: '…' });
+   const [left, right] = p.body.cols([8, 4]);
+   p.chart(left, { type: 'column', title: '하루 평균 유동인구', unit: '천 명', cats: ['2024', '2025', '2026'], series: [{ name: '유동인구', values: [58, 69, 82] }], highlight: -1 });
+   p.insight(right, { head: '의미', points: [{ t: '주말이 평일의 1.8배입니다', d: '주말 인력을 두 배로 배치합니다.' }, { t: '20~30대가 63%입니다', d: '체험형 진열이 맞습니다.' }] });
+   d.save('store.pptx', { preview: 'preview.pptx' });
+   ```
+6. **Look** at the preview, fix what a design director would send back, and deliver `store.pptx`.
 
-Paths are relative to this skill's directory. Everything else is plain Python, `node`, or shell.
+Every `cover`, `section` and `slide` takes `notes`: write what the presenter says on that slide (the point, the number to stress, the likely question), not a copy of the slide. Content titles are 26pt, set by the kit; write one assertion of up to about 40 Korean characters.
 
-| Script | What it does |
-|---|---|
-| `scripts/add_slide.py unpacked/ slide2.xml [--after slideN.xml]` | Duplicate a slide (or a `slideLayoutN.xml`) with all the package bookkeeping. Also takes a `.pptx` directly with `-o out.pptx` |
-| `scripts/clean.py unpacked/` | Delete slides, media, and rels no longer referenced. Run **after** `<p:sldIdLst>` is final |
-| `scripts/office/validate.py deck.pptx [--original src.pptx]` | Optional, advisory (exits 0): schema, relationship, content-type, chart and slide checks; each finding names its fix. Pass `--original` for any template-derived deck — it baselines the schema checks against the template, so the template's own XSD errors don't read as yours |
+Need something the kit does not have? `p.text`, `p.rect`, `p.hline` place parts on the same grid, and `p.s` is the pptxgenjs slide itself. Its traps: [references/pptxgenjs.md](references/pptxgenjs.md).
 
-## Creating with pptxgenjs — gotchas
+## Look
 
-Install what is missing once per session: `for m in pptxgenjs react react-dom react-icons sharp; do node -e "require('$m')" 2>/dev/null || npm install -g $m; done` and `python3 -c "import lxml, markitdown" 2>/dev/null || pip install -q lxml "markitdown[pptx]"` (validate.py needs lxml). The model knows the API; these are the footguns:
-
-- **Set `pres.layout` before adding slides.** The default canvas is `LAYOUT_16x9` = **10" × 5.625"**, not 13.3" wide. Coordinates past the edge are written, not clamped — the shape just isn't on the slide. (`LAYOUT_WIDE` is 13.3" × 7.5".)
-- **Hex colors: never `#`, never 8 digits.** `color: "FF0000"`. Both `"#FF0000"` and alpha baked into the hex (`"00000020"`) **corrupt the file**. For translucency: `transparency: 0-100` on fills and images, `opacity: 0.0-1.0` on shadows — each is silently ignored on the other.
-- **pptxgenjs mutates option objects in place** (converts values to EMU on first use). Never share one `shadow`/options object across two `add*` calls — build a fresh object each time.
-- **Shadow `offset` must be ≥ 0** — a negative offset corrupts the file. To cast a shadow upward, use `angle: 270` with a positive offset.
-- **`letterSpacing` is silently ignored** — the real option is `charSpacing`.
-- **Lists:** `bullet: true` on each item, never a literal `•` (renders double bullets). Set `breakLine: true` on every array item except the last. Space bulleted paragraphs with `paraSpaceAfter`, not `lineSpacing` (huge gaps).
-- **One `new pptxgen()` per output file** — never reuse an instance.
-- **`rectRadius` only works on `ROUNDED_RECTANGLE`**, not `RECTANGLE`.
-- **Table cell `margin` is in inches** (`margin: [0, 0.1, 0, 0.1]`); point-sized values like `8` squeeze every cell to one character per line.
-- **Gradient fills aren't supported** — use a gradient image as the background instead.
-- **Text boxes have built-in internal padding** — set `margin: 0` whenever text must align with a shape, line, or icon at the same x.
-- **Speaker notes go in `slide.addNotes("...")`** (plain text, once per slide), never in a text box on the slide.
-- **Keep charts native.** Use `addChart()` for everything PowerPoint can chart (pass an array of `{type, data, options}` for combos). For PowerPoint-native features the library doesn't expose (trendlines, error bars), compute the extra series yourself or post-process the generated OOXML — do not fall back to a rendered image. Only chart types PowerPoint has no native form for (Sankey, network, chord) go in as images.
-- **Default charts render bare** — no data labels, dated palette, raw numbers. Put the chart title in a slide text box above the chart with the unit (`월별 문의 (단위: 건)`) and set `showTitle: false`: a built-in title can collide with the plot. Set `valAxisLabelFormatCode: "#,##0"` (and `dataLabelFormatCode` with `showValue: true` + `dataLabelPosition`), `chartColors: [...]` from your palette, and quiet the frame (`catAxisLabelColor`/`valAxisLabelColor`, `valGridLine: { color, size }`, `catGridLine: { style: "none" }`, `showLegend: false` for a single series). Chart text has no East Asian font slot, so a previewer can measure Korean legend entries too narrow and overlap them in a bottom row: if the render shows that, use `legendPos: "r"`.
-- **On a stacked bar or column chart, `dataLabelPosition` must be `ctr`, `inEnd`, or `inBase`.** `outEnd` **corrupts the file**.
-- **A combo series using `secondaryValAxis`/`secondaryCatAxis` needs both `valAxes` and `catAxes` on the chart options, two entries each.** Without them pptxgenjs writes axis *ids* it never declares, and PowerPoint **discards that chart** and reports the file as corrupt. Supplying only `valAxes` is not enough.
-- **Optionally, after `writeFile()`, run `python scripts/office/validate.py deck.pptx` once.** It reports the two chart faults above and the slide-XML defects PowerPoint refuses (advisory, exits 0). Fix real ones in your generator, not by hand-editing the packed XML.
-- **Never reorder the children of `<p:presentation>`.** pptxgenjs writes `<p:notesMasterIdLst>` right after `<p:sldIdLst>` and points both masters at one theme part. PowerPoint reads that happily — move the element and the same deck becomes unopenable.
-- **Icons:** render `react-icons` to SVG (`ReactDOMServer.renderToStaticMarkup`), rasterize with `sharp` at ≥256px, and insert via `addImage({ data: "image/png;base64," + buf.toString("base64") })` — the `image/png;base64,` prefix is required (install line above).
-
-## Editing existing decks and templates
-
-Pick layouts first: `deckcraft-cli render template.pptx --all template-slides/` writes one image per slide into a folder named after the deck (copy a `.potx` to a `.pptx` name first). Use it with `markitdown` to map each content section onto a template slide, and vary the layouts — don't put every section on the same title-and-bullets slide.
+`d.save(file, { preview })` writes a second copy for this machine. The deliverable uses 맑은 고딕, which is not installed here; the copy uses a font that is, and shows chart numbers in their PowerPoint size and place. Render the copy, deliver the first file:
 
 ```bash
-python3 -c "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall('unpacked')" deck.pptx
-python scripts/add_slide.py unpacked/ slide2.xml --after slide2.xml   # duplicate a slide (or slideLayoutN.xml); prints the new slide's path
-# reorder / delete slides = edit <p:sldIdLst> in ppt/presentation.xml
-python scripts/clean.py unpacked/                                     # after deletions: removes orphaned slides, media, rels
-# edit slide content in ppt/slides/slideN.xml
-(cd unpacked && rm -f ../out.pptx && zip -Xr ../out.pptx .)           # zip from INSIDE the dir; rm first or deleted parts survive
-python scripts/office/validate.py out.pptx --original deck.pptx   # optional, advisory
+rm -rf slides sheet*.png && deckcraft-cli render preview.pptx --all slides
+montage slides/slide-*.png -tile 2x3 -geometry 960x540+6+6 sheet.png    # up to 6 slides: sheet.png; more: sheet-0.png, sheet-1.png …
 ```
 
-- **Do all structural work — add, delete, reorder — before editing any slide's content.** `add_slide.py` copies a slide file verbatim, so duplicating after you edit clones the edited content; and `clean.py` deletes any slide missing from `<p:sldIdLst>`, including one you just wrote.
-- **Never copy a slide file by hand** — `add_slide.py` does every registration a new slide needs and reports what it made (`Created ppt/slides/slide17.xml from slide2.xml`). It also works directly on a file: `add_slide.py deck.pptx slide2.xml -o out.pptx` — **pass `-o`, or it rewrites the input deck in place.** A duplicated slide still *references* its source's chart/SmartArt/embedded-object parts rather than cloning them, so editing one slide's chart changes the other's.
-- **If you use `python-pptx`**, three things it won't do: duplicate a slide (its only entry point is `add_slide(layout)`), preserve formatting through `text_frame.text = "..."` (that collapses the paragraph to a single unstyled run — assign `run.text` instead), or read the SVG/EMF most template art uses (`add_picture` raises `UnidentifiedImageError`).
-- Legacy `.ppt`: nothing here converts it (`soffice` is only the ArtCraft app list), so ask the user for a `.pptx`. `.potx` templates unpack and pack identically — keep the `.potx` extension on the output.
-- To reuse a template icon or image, duplicate a slide or layout that already contains it.
+- **Showing the deck on this machine:** open the preview copy in DeckCraft. The deliverable opens there too, with all its numbers, but in thin titles and small chart labels, because DeckCraft has no bold for the missing font. In PowerPoint it looks like the preview. Tell the user which file is which.
+- **PDF of the deck:** `deckcraft-cli convert preview.pptx deck.pdf`, from the preview copy.
+- **A deck the kit did not make:** `deckcraft-cli run --in deck.pptx --cmd 'font.replace={"from":"Malgun Gothic","to":"Noto Sans CJK KR"}' --save preview.pptx`, or Korean bold is lost.
+- `python3 scripts/office/validate.py deck.pptx` (needs `pip install lxml`) is an optional advisory check, useful after hand-editing XML.
+- DeckCraft, the desktop app (Applications → Office), opens the deck when the user wants to watch or edit. `deckcraft-cli info deck.pptx` lists slides and layouts; `deckcraft-cli commands` and `describe ID` cover windowless edits. LibreOffice is not installed.
 
-When filling in a template:
-
-- If you script an XML transform, parse with `defusedxml.minidom` — round-tripping OOXML through `xml.etree.ElementTree` rewrites namespace prefixes and corrupts the deck.
-- **Template slots ≠ source items.** If the template shows 4 team members and you have 3, delete the 4th member's entire group (image + text boxes), not just its text.
-- One `<a:p>` per list item — never concatenate items into a single paragraph. Copy the sibling `<a:pPr>` to preserve spacing, and put `b="1"` on the `<a:rPr>` of titles, section headers, and inline labels (`Status:`, `Owner:`).
-- Let bullets inherit from the layout; only add `<a:buChar>`, `<a:buAutoNum>` (numbered), or `<a:buNone>` to override — never a literal `•` in the text.
-- Text with leading or trailing spaces needs `xml:space="preserve"` on its `<a:t>`.
-
-## Design Ideas
-
-**Don't create boring slides.** Plain bullets on a white background won't impress anyone. Consider ideas from this list for each slide.
-
-### Before Starting
-
-- **Pick a bold, content-informed color palette**: The palette should feel designed for THIS topic. If swapping your colors into a completely different presentation would still "work," you haven't made specific enough choices.
-- **Dominance over equality**: One color should dominate (60-70% visual weight), with 1-2 supporting tones and one sharp accent. Never give all colors equal weight.
-- **Dark/light contrast**: Dark backgrounds for title + conclusion slides, light for content ("sandwich" structure). Or commit to dark throughout for a premium feel.
-- **Commit to a visual motif**: Pick ONE distinctive element and repeat it — rounded image frames, icons in colored circles. Carry it across every slide. **Do not use a color bar or accent stripe as your motif** (see Avoid list).
-
-### Color Palettes
-
-Choose colors that match your topic — don't default to generic blue. Ten starting palettes: [references/palettes.md](references/palettes.md).
-
-### For Each Slide
-
-**Every slide needs a visual element** — image, chart, icon, or shape. Text-only slides are forgettable.
-
-**Layout options:**
-- Two-column (text left, illustration on right)
-- Icon + text rows (icon in colored circle, bold header, description below)
-- 2x2 or 2x3 grid (image on one side, grid of content blocks on other)
-- Half-bleed image (full left or right side) with content overlay
-
-**Data display:**
-- Large stat callouts (big numbers 60-72pt with small labels below)
-- Comparison columns (before/after, pros/cons, side-by-side options)
-- Timeline or process flow (numbered steps, arrows)
-
-**Visual polish:**
-- Icons in small colored circles next to section headers
-- Italic accent text for key stats or taglines
-
-### Typography
-
-**Font names you write into the .pptx are rendered by the user's PowerPoint, not by this environment.** Your visual QA renders via DeckCraft, which substitutes fonts it doesn't have — and for some fonts the substitute has different widths, so your QA preview can show text overflow (or fit) that the real deck won't have. The lists below were measured with LibreOffice's metric-compatible fonts and are not verified for DeckCraft, so leave ~10% slack wherever fit matters. To keep your QA trustworthy:
-
-- **Korean decks:** Malgun Gothic only, previewed through the font-replaced copy (see Korean decks). The lists below are for Latin-only decks.
-- **Safe fonts** (render true-to-width in QA *and* ship with Office): **Arial, Calibri, Cambria, Times New Roman, Courier New, Bookman Old Style, Century Schoolbook**. Use these for body text and anything where fit matters; a serif header (Cambria) over a sans body (Calibri) is fine in Latin-only decks.
-- **If the user asks for a font outside the safe list** (e.g. Georgia or Trebuchet MS): use it where the user asked, but size those containers with extra slack (~10%) and don't trust QA text-fit on those elements — the preview of that font is approximate. If the user hasn't specified, prefer safe-list fonts for body text.
-- **QA-unreliable fonts** (substitute has different widths — overflow checks can be wrong): Georgia, Trebuchet MS, Impact, Arial Black, Garamond, Consolas, Palatino Linotype. Calibri Light substitution varies by environment; treat as QA-unreliable. Fine for titles/accents with slack; don't trust QA text-fit on these.
-- **Never default to Aptos** — Office's post-2023 default has no metric-compatible substitute here *and* is missing from older Office installs, so it's unreliable on both ends.
-
-| Element | Size |
-|---------|------|
-| Slide title | 36-44pt bold (Korean assertion titles: 28-32pt, one line) |
-| Section header | 20-24pt bold |
-| Body text | 14-16pt |
-| Captions | 10-12pt muted |
-
-### Spacing
-
-- 0.5" minimum margins
-- 0.3-0.5" between content blocks
-- Leave breathing room—don't fill every inch
-
-### Avoid (Common Mistakes)
-
-- **Don't repeat the same layout** — vary columns, cards, and callouts across slides
-- **Don't center body text** — left-align paragraphs and lists; center only titles
-- **Don't skimp on size contrast** — titles need 36pt+ to stand out from 14-16pt body
-- **Don't default to blue** — pick colors that reflect the specific topic
-- **Don't mix spacing randomly** — choose 0.3" or 0.5" gaps and use consistently
-- **Don't style one slide and leave the rest plain** — commit fully or keep it simple throughout
-- **Don't create text-only slides** — add images, icons, charts, or visual elements; avoid plain title + bullets
-- **Don't forget text box padding** — when aligning lines or shapes with text edges, set `margin: 0` on the text box or offset the shape to account for padding
-- **Don't use low-contrast elements** — icons AND text need strong contrast against the background; avoid light text on light backgrounds or dark text on dark backgrounds
-- **NEVER use accent lines under titles** — these are a hallmark of AI-generated slides; use whitespace or background color instead
-- **NEVER add decorative color bars or accent stripes** — this includes: header/footer bars spanning the slide width, vertical sidebar stripes down one edge of the slide, thin accent stripes along one edge of a card or content block, and "single-side borders" on rectangles. These read as AI-generated filler. If you want to set a card apart, use a subtle background tint, a drop shadow, or an icon — not an edge stripe.
-- **Don't default to cream/beige backgrounds** — when no background is specified, use white (`FFFFFF`) or the user's brand palette; avoid warm-neutral defaults like `F5F5DC`, `FAF0E6`, `FAEBD7`, `FFF8E1`
-- **Don't ship text that overflows its shape** — if text doesn't fit, reduce font size, split across slides, or enlarge the container; never leave content cut off or spilling past bounds
-
-## Optional quick check
-
-Checks are advisory — none of them gates delivery. One pass is enough:
-
-```bash
-python scripts/office/validate.py output.pptx                      # add --original src.pptx for a template-derived deck
-```
-
-It prints findings and exits 0. Worth fixing (in the generator, then rebuild once): chart or slide-XML faults it names, because PowerPoint refuses those files even though other tools open them. With `--original`, the template's own schema errors are baselined away.
-
-Optionally render once (below) and glance for text overflowing its box, overlapping elements, or leftover placeholder text; fix anything obvious and deliver.
-
-## Converting to Images
-
-Convert presentations to slide images for an optional look:
-
-```bash
-rm -rf slides && deckcraft-cli render output.pptx --all slides   # Korean deck: render preview.pptx
-ls -1 "$PWD"/slides/slide-*.png
-```
-
-**Pass the absolute paths printed above directly to the view tool.** The `rm` clears stale images from prior runs. Images are named `slide-01.png`, `slide-02.png`, … in slide order.
-
-## Dependencies
-
-`pptxgenjs`, `react`, `react-dom`, `react-icons`, `sharp` (npm) · `markitdown[pptx]`, `lxml` (pip) — none preinstalled; install line under "Creating with pptxgenjs" · `defusedxml`, `deckcraft-cli`, `pdffonts` (in the image)
-
-_Modified by Wondermove for ClawPod: removed `scripts/thumbnail.py` and `scripts/office/soffice.py` and replaced their LibreOffice steps with `deckcraft-cli render`/`convert` (LibreOffice is not installed on ClawPod); added the "On ClawPod: use DeckCraft" section; renamed from `pptx` to `powerpoint` so the catalog shows a familiar name; the frontmatter description was shortened to the registry's 500-character limit and the `license` frontmatter key was removed (the registry allows only name and description; terms remain in LICENSE.txt), the placeholder grep writes `TOD[O]` (same match) because the registry validator rejects a literal to-do marker; added the Korean deck section, `references/korean.md`, `scripts/examples/deck_ko.js`, chart number-format and slide-text chart titles, truthful install lines, and moved the palette table to `references/palettes.md`. Original: anthropics/skills@2c5958e._
+_Modified by Wondermove for ClawPod: LibreOffice steps replaced with `deckcraft-cli`; `scripts/thumbnail.py` and `scripts/office/soffice.py` removed; renamed from `pptx` to `powerpoint`, with a shorter description and no `license` key (terms are in LICENSE.txt). The deck kit (`scripts/kit`), samples (`scripts/samples`), previews and the kit and craft references are Wondermove's; the editing and pptxgenjs notes are condensed from the original. Original: anthropics/skills@2c5958e._
