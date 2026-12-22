@@ -1,0 +1,31 @@
+"""The Higgsfield skill leaves ordinary picture and video requests to the agent's own models and copies commands an agent can run."""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+SKILL = (Path(__file__).resolve().parents[1] / "skills" / "clawpod-higgsfield" / "SKILL.md").read_text(encoding="utf-8")
+
+
+class HiggsfieldSkillTests(unittest.TestCase):
+    def test_description_waits_for_a_higgsfield_job(self) -> None:
+        description = re.search(r'^description: "(.*)"$', SKILL, re.M)[1]
+        self.assertTrue(description.startswith("Use when the user names Higgsfield or Kling"))
+        self.assertIn("`image_generate` or `video_generate`", SKILL)
+
+    def test_command_blocks_are_valid_shell(self) -> None:
+        blocks = re.findall(r"```bash\n(.*?)```", SKILL, re.S)
+        self.assertGreater(len(blocks), 6)
+        for block in blocks:
+            for arguments in re.findall(r"--args '(.*?)'", block):
+                json.loads(arguments)
+            script = re.sub(r"<[\w ]+>", "ID", block)
+            run = subprocess.run(["sh", "-n"], input=script, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, f"{block}\n{run.stderr}")
+
+
+if __name__ == "__main__":
+    unittest.main()

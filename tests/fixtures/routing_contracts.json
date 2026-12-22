@@ -83,7 +83,8 @@
     "adjacent": [
       "claude-design",
       "clawpod-video-studio",
-      "figma-design"
+      "figma-design",
+      "clawpod-higgsfield"
     ]
   },
   "clawpod-ocr": {
@@ -139,7 +140,8 @@
     ],
     "adjacent": [
       "clawpod-image-studio",
-      "claude-design"
+      "claude-design",
+      "clawpod-higgsfield"
     ]
   },
   "cloudflare-quick-tunnel-preview": {
@@ -544,6 +546,24 @@
     ],
     "adjacent": [
       "verified-research"
+    ]
+  },
+  "clawpod-higgsfield": {
+    "positive": [
+      "Make this photo move with Kling",
+      "Connect my Higgsfield account",
+      "Train my face and use it in campaign pictures",
+      "Dub this video into English",
+      "Turn this story into a short drama episode"
+    ],
+    "negative": [
+      "Generate one product image",
+      "Make a 20-second vertical ad with voice-over and music",
+      "Cut these clips in Final Cut Pro"
+    ],
+    "adjacent": [
+      "clawpod-image-studio",
+      "clawpod-video-studio"
     ]
   }
 }
