@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- 부품 모음: 필요한 덩어리를 복사해 쓴다. data-theme을 바꿔 인쇄하면 다른 테마로 볼 수 있다. 숫자는 모두 가상. -->
+<html lang="ko" data-theme="institute"><head><meta charset="utf-8">
+<title>인쇄 키트 부품 모음</title>
+<link rel="stylesheet" href="kit.css">
+</head><body>
+
+<section class="sheet">
+  <header><p class="kicker">그래프 1</p><h2>크기와 추세</h2></header>
+  <div class="row" style="--gap:12mm">
+    <figure>
+      <figcaption>column: 하나를 강조하고 이유를 적는다 <small>예상치(est)는 빗금, 단위: 억 원</small></figcaption>
+      <script type="application/json" data-chart="column">{"h":56,"x":["2023","2024","2025","2026"],"v":[182,197,241,268],"hl":[2],"est":[3],"note":{"i":2,"text":"구독 요금제 도입"}}</script>
+    </figure>
+    <figure>
+      <figcaption>column + series: 두 시점을 나란히 <small>강조하는 묶음은 hlSeries, 단위: 점</small></figcaption>
+      <script type="application/json" data-chart="column">{"h":56,"x":["친절","속도","정확","가격"],"series":[{"name":"2025년","v":[4.1,3.2,4.0,3.6]},{"name":"2026년","v":[4.3,4.1,4.2,3.5]}]}</script>
+    </figure>
+  </div>
+  <figure>
+    <figcaption>line: 주인공 한 줄만 진하게, 이름은 선 끝에 <small>목표선(ref), 표시할 점(mark), 단위: 분</small></figcaption>
+    <script type="application/json" data-chart="line">{"h":62,"x":["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월"],"unit":"분","hl":0,"series":[{"name":"본점","v":[31,30,32,29,24,21,19,18,17,16]},{"name":"2호점","v":[27,28,26,27,26,25,26,24,25,24]},{"name":"3호점","v":[22,23,22,24,23,23,22,23,22,22]}],"mark":[0,3],"ref":{"v":20,"label":"목표 20분"},"note":{"i":4,"text":"예약제 시작"}}</script>
+  </figure>
+  <div class="row" style="--gap:12mm">
+    <figure>
+      <figcaption>stack: 합계와 구성을 함께 <small>hl은 강조할 계열 번호, 단위: 만 명</small></figcaption>
+      <script type="application/json" data-chart="stack">{"h":58,"x":["2024","2025","2026"],"hl":2,"series":[{"name":"매장","v":[42,40,37]},{"name":"전화","v":[18,14,9]},{"name":"앱","v":[12,25,48]}]}</script>
+    </figure>
+    <figure>
+      <figcaption>slope: 두 시점, 누가 올랐나 <small>단위: %</small></figcaption>
+      <script type="application/json" data-chart="slope">{"h":58,"x":["2025","2026"],"unit":"%","hl":1,"series":[{"name":"서울","v":[34,33]},{"name":"경기","v":[21,31]},{"name":"부산","v":[17,16]},{"name":"대구","v":[12,14]}]}</script>
+    </figure>
+  </div>
+</section>
+
+<section class="sheet">
+  <header><p class="kicker">그래프 2</p><h2>순위, 비중, 증감 요인</h2></header>
+  <div class="row" style="--gap:12mm">
+    <figure>
+      <figcaption>rank: 큰 순서로 자동 정렬 <small>prev는 지난해 값(세로 표시), 단위: 건</small></figcaption>
+      <script type="application/json" data-chart="rank">{"h":48,"x":["배송 지연","파손","오배송","결제 오류","기타"],"v":[412,187,140,96,58],"prev":[288,240,151,90,61],"prevLabel":"지난해","hl":[0]}</script>
+    </figure>
+    <figure>
+      <figcaption>bridge: 처음과 끝은 합계, 사이는 증감 <small>단위: 억 원</small></figcaption>
+      <script type="application/json" data-chart="bridge">{"h":48,"x":["25년","신규","단가","해지","26년"],"v":[120,34,12,-21,145]}</script>
+    </figure>
+  </div>
+  <figure>
+    <figcaption>share: 전체를 100으로 놓고 비교 <small>단위: %</small></figcaption>
+    <script type="application/json" data-chart="share">{"h":30,"x":["20대","50대"],"hl":0,"series":[{"name":"매우 만족","v":[46,22]},{"name":"만족","v":[31,35]},{"name":"보통","v":[15,27]},{"name":"불만족","v":[8,16]}]}</script>
+  </figure>
+  <div class="row" style="--c:1.3fr 1fr;--gap:12mm">
+    <figure>
+      <figcaption>donut: 한 조각만 말할 때 <small>4조각 이하, 그 밖에는 rank</small></figcaption>
+      <script type="application/json" data-chart="donut">{"h":36,"x":["재구매 고객","첫 구매","휴면 복귀"],"v":[63,29,8]}</script>
+    </figure>
+    <figure>
+      <figcaption>waffle: 100명 가운데 몇 명 <small>옆에 큰 숫자를 둔다</small></figcaption>
+      <div class="row end" style="--c:30mm 1fr;--gap:6mm"><div><script type="application/json" data-chart="waffle">{"h":30,"v":[27]}</script></div><p class="big md">27<small>명</small></p></div>
+    </figure>
+  </div>
+</section>
+
+<section class="sheet">
+  <header><p class="kicker">숫자와 글</p><h2>그래프가 필요 없을 때 쓰는 것</h2></header>
+  <div class="row" style="--gap:12mm">
+    <figure>
+      <figcaption>pair: 전후 비교 한 쌍은 막대그래프 대신 이것 <small>증감은 자동 계산, 단위: 건</small></figcaption>
+      <script type="application/json" data-chart="pair">{"x":["2025년","2026년"],"v":[15,7],"unit":"건"}</script>
+    </figure>
+    <figure>
+      <figcaption>pair: 단위가 %면 %p로 계산 <small>change로 문구를 직접 쓸 수도 있다</small></figcaption>
+      <script type="application/json" data-chart="pair">{"x":["도입 전","도입 후"],"v":[38,52],"unit":"%"}</script>
+    </figure>
+  </div>
+  <div class="kpis">
+    <div class="hl"><span>kpis: 가장 중요한 하나에 hl</span><b>4.6<small>점</small></b><em>지난해 4.2점, 목표 4.5점</em></div>
+    <div><span>재방문율</span><b>38<small>%</small></b><em>지난해 31%</em></div>
+    <div><span>평균 체류</span><b>74<small>분</small></b><em>지난해 69분</em></div>
+  </div>
+  <div class="versus">
+    <div><h3>versus: 지금</h3><ul><li>신청서를 종이로 낸다</li><li>처리까지 평균 6일</li></ul></div>
+    <div><h3>바뀐 뒤</h3><ul><li>휴대전화로 신청한다</li><li>처리까지 평균 2일</li></ul></div>
+  </div>
+  <ol class="timeline"><li><time>3월</time><b>timeline</b>끝난 일은 채운 점</li><li><time>6월</time><b>시험 운영</b>지점 2곳</li><li class="next"><time>9월</time><b>next</b>앞으로 할 일은 빈 점</li><li class="next"><time>12월</time><b>전체 확대</b>지점 14곳</li></ol>
+  <div class="row fill" style="--gap:0mm;--c:1fr 1fr">
+    <div class="dark pad"><h3>dark / brand / tint 바탕</h3><p class="small">같은 부품을 넣으면 색이 알아서 바뀐다.</p>
+      <script type="application/json" data-chart="column">{"h":28,"x":["1분기","2분기","3분기"],"v":[12,15,21],"hl":[2]}</script></div>
+    <div class="tint pad"><h3>강조할 문장이 있으면</h3><p>본문 안에서는 <mark>형광펜(mark)</mark>을 한 쪽에 한 번만 쓴다. 각주<sup>1)</sup>는 쪽 맨 아래 notes에 모은다.</p></div>
+  </div>
+  <ol class="notes"><li>notes: 각주는 번호를 붙여 이렇게 적는다.</li><li>출처가 표나 그림 하나에만 걸리면 바로 아래 src에 적는다.</li></ol>
+</section>
+
+<section class="full opener dark">
+  <p class="no" style="color:var(--spark)">2</p>
+  <h1 style="margin-top:14mm">장을 여는 쪽</h1>
+  <p class="lead push" style="max-width:110mm">opener: 20쪽이 넘는 문서에서 장이 바뀔 때만 쓴다. 이 장에서 답할 질문을 한두 문장으로 적는다.</p>
+</section>
+
+<!-- 표지 네 가지. 그림은 문서의 실제 자료로 그린다. 고르는 법은 references/kit.md의 Covers -->
+<section class="full cover dark">
+  <script type="application/json" data-cover="bars">{"x":["2022","2023","2024","2025","2026"],"v":[212,248,301,365,426],"unit":"억 원"}</script>
+  <p><strong>bars: 해마다, 분기마다 커지거나 줄어든 이야기</strong></p>
+  <h1 style="margin-top:18mm">다섯 해 만에<br>매출이 두 배</h1>
+  <p class="lead" style="margin-top:6mm">2026년 연간 실적 보고</p>
+  <div class="cover-meta push"><b>경영기획실</b><span>2027. 1. 20.</span></div>
+</section>
+
+<section class="full cover dark">
+  <script type="application/json" data-cover="line">{"x":["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월"],"v":[31,30,32,29,24,21,19,18,17,16],"unit":"분","min":10}</script>
+  <p><strong>line: 꾸준한 변화, 기록, 감시</strong></p>
+  <h1 style="margin-top:18mm">기다리는 시간이<br>절반이 되기까지</h1>
+  <p class="lead" style="margin-top:6mm">민원 대기시간 단축 사업 결과</p>
+  <div class="cover-meta push"><b>민원서비스과</b><span>2026. 11. 30.</span></div>
+</section>
+
+<section class="full cover brand">
+  <script type="application/json" data-cover="field">{"v":[27]}</script>
+  <p><strong>field: 전체 가운데 몇 %인가</strong></p>
+  <h1 style="margin-top:18mm">네 명 중 한 명은<br>혼자 저녁을 먹는다</h1>
+  <p class="lead" style="margin-top:6mm">1인 가구 식생활 조사 (흰 칸 27%)</p>
+  <div class="cover-meta push"><b>생활연구센터</b><span>2026. 9. 8.</span></div>
+</section>
+
+<section class="full cover dark">
+  <script type="application/json" data-cover="number">{"text":"40%"}</script>
+  <p><strong>number: 결과 하나가 전부일 때</strong></p>
+  <h1 style="margin-top:18mm">전기를 덜 쓰고도<br>더 많이 만들었다</h1>
+  <p class="lead" style="margin-top:6mm">공장 에너지 절감 결과</p>
+  <div class="cover-meta push"><b>생산기술팀</b><span>2026. 12. 3.</span></div>
+</section>
+
+<script src="kit.js"></script>
+</body></html>

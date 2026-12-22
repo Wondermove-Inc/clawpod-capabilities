@@ -1,0 +1,191 @@
+<!doctype html>
+<!-- 회사·서비스 소개서, A4 가로 8쪽. 테마 studio. 표지 → 문제 → 해결 구조 → 증거 → 고객 사례 → 요금 → 도입 절차 → 연락처 -->
+<html lang="ko" data-theme="studio"><head><meta charset="utf-8">
+<title>온도로 서비스 소개서</title>
+<meta name="author" content="온도로 주식회사">
+<link rel="stylesheet" href="kit.css">
+<style>
+@page { size:A4 landscape; }
+:root { --pw:297mm; --ph:210mm; --mt:18mm; --mx:20mm; --mb:20mm; --body:11.5pt; --chart-zoom:1.18; }
+.price td { padding-block:4mm; }
+.case .foot span { color:#fff; }
+</style>
+</head><body>
+
+<!-- 1. 표지: 실제 배송 한 건의 온도 기록이 그대로 그림이 된다 -->
+<section class="full cover brand">
+  <svg class="art" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true">
+    <rect y="112" width="297" height="50" fill="#fff" opacity=".13"/>
+    <polyline points="0,143.7 33,147.0 66,138.7 99,127.0 132,142.0 165,145.3 198,118.7 231,133.7 264,142.0 297,143.7" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="198" cy="118.7" r="2.6" fill="#8fe3ff"/>
+  </svg>
+  <p style="font-weight:800;font-size:13pt">온도로</p>
+  <h1 style="margin-top:13mm;font-size:54pt">새벽 내내<br>5℃를 넘지 않는다</h1>
+  <p class="small" style="position:absolute;left:203mm;top:114.5mm;font-weight:700">새벽 4시 하차 4.6℃</p>
+  <p class="small" style="position:absolute;left:20mm;top:113.5mm">관리 범위 2~5℃</p>
+  <div class="push row end" style="--c:1fr auto">
+    <p class="lead">식자재 새벽 배송 서비스 소개서<br><span class="small">선은 2026년 9월 17일 이천 허브에서 성남 급식소까지 간 배송 한 건의 온도 기록이다.</span></p>
+    <p class="small">2026년 11월</p>
+  </div>
+</section>
+
+<!-- 2. 문제: 숫자 하나가 주인공 -->
+<section class="full" data-foot="온도로 서비스 소개서">
+  <div class="row fill grow" style="--c:112mm 1fr;--gap:18mm">
+    <div style="display:flex;flex-direction:column">
+      <p class="kicker">문제</p>
+      <p class="big" style="font-size:150pt;margin-top:8mm">41<small>%</small></p>
+      <p class="lead" style="margin-top:6mm"><strong>식자재 반품 사유 가운데 ‘온도 이탈’의 비중.</strong><br>급식·외식 업체 64곳의 2025년 반품 3,180건을 분류했다.</p>
+      <p class="src push">자료: 온도로 고객 입고 기록 분석(2025. 1.~12.)</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:space-between;padding-bottom:4mm">
+      <h2 style="margin:0">식자재는 차 안이 아니라<br>옮겨 싣는 순간에 상한다</h2>
+      <figure>
+        <figcaption>온도 이탈이 일어난 곳 <small>온도 이탈 1,304건, 단위: %</small></figcaption>
+        <script type="application/json" data-chart="rank">{"h":72,"x":["허브 상하차","납품처 하차","운송 중","보관 중"],"v":[46,31,14,9],"hl":[0,1]}</script>
+      </figure>
+      <p>이탈의 77%가 문을 여는 짧은 시간에 생겼다. 냉장차 성능을 높여도 해결되지 않는 이유다. 그래서 온도로는 차량보다 <strong>상하차 구간</strong>을 먼저 바꿨다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 해결: 흐름을 한 줄로 -->
+<section class="full dark" data-foot="온도로 서비스 소개서">
+  <p class="kicker">온도로의 방식</p>
+  <h2>산지에서 주방까지, 문이 열리는 시간을 줄였다</h2>
+  <svg viewBox="0 0 257 62" style="width:100%;margin-top:9mm" aria-hidden="true">
+    <path d="M0 46H257" stroke="#bcc6f2" stroke-width=".4"/>
+    <g fill="none" stroke="#8fe3ff" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">
+      <path transform="translate(-8)" d="M8 46V24l14-9 14 9v22M16 46V32h12v14"/>
+      <path transform="translate(-11.5)" d="M78 46V14h40v32M84 46V32h9v14M103 46V32h9v14M78 21h40"/>
+      <g transform="translate(-17)"><path d="M150 42V20h30v22M180 27h9l6 7v8h-3.9M150 42h3.4M160.6 42h23.300"/><circle cx="157" cy="42.5" r="3.6"/><circle cx="187.5" cy="42.5" r="3.6"/></g>
+      <path transform="translate(-18.5)" d="M222 46V22h28v24M218 22h36l-4-8h-28zM231 46V32h10v14"/>
+    </g>
+  </svg>
+  <div class="row" style="--c:repeat(4,1fr);--gap:9mm;margin-top:3mm">
+    <div><h3>산지 예냉</h3><p class="small">수확 후 2시간 안에 3℃까지 식힌다. 산지 창고 22곳과 직접 계약했다.</p></div>
+    <div><h3>밀폐 도크</h3><p class="small">허브 문과 차량 문을 맞붙여 바깥 공기를 막는다. 비 오는 날에도 상자가 젖지 않는다.</p></div>
+    <div><h3>칸막이 냉장차</h3><p class="small">납품처마다 칸을 나눠 한 칸만 연다. 차량 214대가 1분마다 온도를 보낸다.</p></div>
+    <div><h3>무인 입고함</h3><p class="small">납품처 앞 냉장함에 넣고 잠근다. 주방은 출근 후 온도 기록과 함께 받는다.</p></div>
+  </div>
+  <div class="push row" style="--c:repeat(4,1fr);--gap:9mm;padding-bottom:4mm">
+    <div><p class="big md">2<small>시간</small></p><p class="sub small" style="margin-top:2mm">수확부터 예냉까지 걸리는 최대 시간</p></div>
+    <div><p class="big md">7<small>분</small></p><p class="sub small" style="margin-top:2mm">허브 상하차 평균<br>(밀폐 도크 설치 전 18분)</p></div>
+    <div><p class="big md">0.08<small>%</small></p><p class="sub small" style="margin-top:2mm">온도 이탈률, 2026년 1~9월<br>(2024년 0.31%)</p></div>
+    <div><p class="big md">98.7<small>%</small></p><p class="sub small" style="margin-top:2mm">약속 시간 안에 도착한 배송,<br>2026년 1~9월</p></div>
+  </div>
+</section>
+
+<!-- 4. 증거: 하룻밤의 기록 -->
+<section class="full" data-foot="온도로 서비스 소개서">
+  <div class="row end" style="--c:1fr 84mm;--gap:14mm">
+    <div><p class="kicker">하룻밤의 기록</p><h2 style="margin:0">가장 더웠던 순간도 4.6℃였다</h2></div>
+    <p>고객은 배송마다 이 그래프를 받는다. 관리 범위를 벗어나면 도착 전에 전화가 가고, 해당 상자는 값을 받지 않는다.</p>
+  </div>
+  <figure class="mt">
+    <figcaption>이천 허브에서 성남 급식소까지, 적재함 온도 <small>2026. 9. 17.~18. 배송번호 끝자리 4071, 단위: ℃</small></figcaption>
+    <script type="application/json" data-chart="line">{"h":84,"min":0,"max":8,"unit":"℃","x":["22시","23시","0시","1시","2시","3시","4시","5시","6시","7시"],"v":[3.1,2.9,3.4,4.1,3.2,3.0,4.6,3.7,3.2,3.1],"band":{"from":2,"to":5,"label":"관리 범위 2~5℃"},"mark":[3],"note":{"i":6,"text":"급식소 하차 4.6℃\n문 연 시간 3분 10초"}}</script>
+  </figure>
+  <div class="row push" style="--c:repeat(3,1fr);--gap:10mm;padding-bottom:4mm">
+    <div><h4>1분마다 기록</h4><p class="small sub">적재함 칸마다 센서 2개를 달았다. 하나가 멈춰도 기록이 끊기지 않는다.</p></div>
+    <div><h4>벗어나면 먼저 연락</h4><p class="small sub">5℃를 5분 넘기면 관제 담당자가 고객에게 전화하고 대체 상자를 보낸다.</p></div>
+    <div><h4>위생 점검 자료로 제출</h4><p class="small sub">월별 온도 기록을 PDF로 내려받아 위생 점검 때 그대로 낼 수 있다.</p></div>
+  </div>
+</section>
+
+<!-- 5. 고객 사례 -->
+<section class="full case" data-foot="온도로 서비스 소개서" style="padding-left:0;padding-top:0;padding-bottom:0">
+  <div class="row fill grow" style="--c:112mm 1fr;--gap:0mm">
+    <div class="brand" style="padding:18mm 14mm 20mm 20mm;display:flex;flex-direction:column">
+      <p class="kicker">고객 사례</p>
+      <h2>맑은식탁은<br>버리는 식자재를<br>절반 넘게 줄였다</h2>
+      <p style="margin-top:4mm">사업장 42곳에 하루 1만 9천 끼를 내는 단체급식 회사다. 2025년 9월 모든 사업장의 납품을 온도로로 바꿨다.</p>
+      <blockquote class="pull push" style="color:#fff;font-size:14pt">“아침 검수 시간이 35분에서 12분으로 줄어 조리를 20분 일찍 시작합니다.”<cite>맑은식탁 구매팀장</cite></blockquote>
+    </div>
+    <div style="padding:18mm 0 20mm 16mm;display:flex;flex-direction:column">
+      <figure>
+        <figcaption>식자재 폐기율 <small>입고량 대비 무게, 단위: %</small></figcaption>
+        <script type="application/json" data-chart="line">{"h":68,"unit":"%","max":5,"x":["25년 3분기","4분기","26년 1분기","2분기","3분기"],"v":[3.8,2.9,2.1,1.6,1.4],"mark":[0,1,2,3]}</script>
+      </figure>
+      <div class="push" style="padding-bottom:7mm">
+        <div class="thead"><h3>전환 전후 비교</h3><span class="unit">2025년 3분기 / 2026년 3분기</span></div>
+        <table>
+          <colgroup><col style="width:42%"><col><col><col></colgroup>
+          <thead><tr><th>항목</th><th>전환 전</th><th>전환 후</th><th>변화</th></tr></thead>
+          <tbody>
+            <tr><td>식자재 폐기율</td><td>3.8%</td><td>1.4%</td><td><b>−2.4%p</b></td></tr>
+            <tr><td>월평균 납품 클레임</td><td>27건</td><td>6건</td><td><b>−78%</b></td></tr>
+            <tr><td>사업장당 아침 검수</td><td>35분</td><td>12분</td><td><b>−23분</b></td></tr>
+            <tr><td>끼니당 배송비</td><td>214원</td><td>231원</td><td>+17원</td></tr>
+          </tbody>
+        </table>
+        <p class="src">배송비는 끼니당 17원 올랐지만 폐기 감소로 끼니당 식자재비가 63원 줄었다. 자료: 맑은식탁 구매팀.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 요금 -->
+<section class="full" data-foot="온도로 서비스 소개서">
+  <p class="kicker">요금</p>
+  <h2>하루 납품처 수에 맞춰 고른다</h2>
+  <table class="text price" style="margin-top:4mm">
+    <colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>
+    <thead><tr><th></th><th>함께 배송<small style="display:block;font-weight:400">납품처 1~9곳</small></th><th class="hl">구역 전담<small style="display:block;font-weight:400">납품처 10~49곳</small></th><th>전용 차량<small style="display:block;font-weight:400">납품처 50곳 이상</small></th></tr></thead>
+    <tbody>
+      <tr><td><b>배송 1건당 요금</b></td><td style="font-size:17pt;font-weight:800">14,500원</td><td class="hl" style="font-size:17pt;font-weight:800;color:var(--accent)">11,800원</td><td style="font-size:17pt;font-weight:800">별도 견적</td></tr>
+      <tr><td><b>도착 시간</b></td><td>새벽 2~7시</td><td class="hl">1시간 단위 지정</td><td>30분 단위 지정</td></tr>
+      <tr><td><b>온도 기록</b></td><td>요청할 때 제공</td><td class="hl">배송마다 자동 발송</td><td>자동 발송, 고객 시스템 연동</td></tr>
+      <tr><td><b>온도 이탈 보상</b></td><td>해당 상자 값의 100%</td><td class="hl">해당 상자 값의 100%, 대체 배송</td><td>해당 상자 값의 100%, 대체 배송</td></tr>
+      <tr><td><b>무인 입고함</b></td><td>월 45,000원</td><td class="hl">무료 설치</td><td>무료 설치</td></tr>
+      <tr><td><b>계약 기간</b></td><td>1개월 단위</td><td class="hl">6개월</td><td>12개월</td></tr>
+    </tbody>
+  </table>
+  <div class="row push" style="--c:1fr 1fr;--gap:14mm;padding-bottom:4mm">
+    <p class="small sub">부가가치세 별도. 상자 6개(120L)까지 같은 요금이고, 한 상자 늘 때마다 1,200원이 붙는다. 수도권·충청·부산 울산 경남 기준이며 그 밖의 지역은 문의하면 하루 안에 답한다.</p>
+    <p><strong>고객 186곳 가운데 112곳이 ‘구역 전담’을 쓴다.</strong> 납품처가 10곳을 넘으면 건당 2,700원이 싸지고 도착 시간을 고를 수 있다.</p>
+  </div>
+</section>
+
+<!-- 7. 도입 절차 -->
+<section class="full" data-foot="온도로 서비스 소개서">
+  <div class="row fill grow" style="--c:78mm 1fr;--gap:18mm">
+    <div style="display:flex;flex-direction:column">
+      <p class="kicker">도입 절차</p>
+      <h2>계약에서<br>첫 배송까지 4주</h2>
+      <p>기존 납품을 멈추지 않는다. 3주 차에 두 곳에서 시험 배송을 하고, 결과를 보고 나서 전체를 옮길지 정한다.</p>
+      <div class="note push" style="margin-bottom:5mm"><h4>고객이 준비할 것</h4><p>납품처 주소와 출입 방법, 최근 4주 발주 내역, 냉장고 앞 가로 120cm 공간</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9mm;justify-content:space-between;padding-bottom:5mm">
+      <ol class="steps">
+        <li><h3>현장 확인</h3><p>담당자가 납품처를 돌며 하차 위치, 출입 시간, 냉장 공간을 잰다. 비용은 없다.</p></li>
+        <li><h3>노선 설계</h3><p>최근 4주 발주로 차량과 도착 시간을 짜고 확정 견적을 낸다.</p></li>
+        <li><h3>시험 배송</h3><p>두 곳을 골라 1주일 동안 기존 업체와 함께 배송한다. 온도와 도착 기록을 비교해 보여준다.</p></li>
+        <li><h3>전체 전환</h3><p>이틀에 나눠 옮긴다. 첫 2주는 전담 직원이 새벽 2시부터 전화를 받는다.</p></li>
+      </ol>
+      <div class="gantt" style="--n:4;--w:34mm">
+        <div><span></span><span>1주</span><span>2주</span><span>3주</span><span>4주</span></div>
+        <div><span>현장 확인</span><i style="--from:1;--to:1">5일</i></div>
+        <div><span>노선 설계·계약</span><i style="--from:1;--to:2">8일</i></div>
+        <div><span>시험 배송</span><i style="--from:3;--to:3">7일</i></div>
+        <div><span>전체 전환</span><i class="hl" style="--from:4;--to:4">2일 + 집중 지원</i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 뒤표지 -->
+<section class="full dark">
+  <svg class="art" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="0,99.7 33,103.0 66,94.7 99,83.0 132,98.0 165,101.3 198,74.7 231,89.7 264,98.0 297,99.7" fill="none" stroke="#1f3fd6" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>
+  <h2 style="font-size:36pt;margin-top:6mm">납품처 두 곳에서<br>먼저 확인해 보세요</h2>
+  <div class="push row end" style="--c:1.2fr 1fr 1fr;--gap:12mm">
+    <div><p class="lead"><strong>시험 배송 신청</strong></p><p style="font-size:22pt;font-weight:800;letter-spacing:-.02em;color:var(--spark)">000-0000-0000</p><p class="sub">trial@ondoro.example · 평일 9~18시</p></div>
+    <div class="small"><h4>허브</h4><p class="sub">이천 경기 이천시 (본사)<br>대전 대전 유성구<br>김해 경남 김해시</p></div>
+    <div class="small"><h4>온도로 주식회사</h4><p class="sub">2019년 설립, 직원 340명<br>냉장차 214대, 고객 186곳<br>2026년 9월 말 기준</p></div>
+  </div>
+</section>
+
+<script src="kit.js"></script>
+</body></html>

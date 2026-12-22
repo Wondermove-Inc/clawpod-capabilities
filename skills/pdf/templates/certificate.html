@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- 수료증(상장·위촉장·참가확인서도 같은 틀), A4 가로 1장. 테마 ledger + 명조 제목. 여러 명이면 section을 사람 수만큼 반복한다. -->
+<html lang="ko" data-theme="ledger"><head><meta charset="utf-8">
+<title>수료증 2026-데이터-018 박서연</title>
+<meta name="author" content="한결교육원">
+<link rel="stylesheet" href="kit.css">
+<style>
+@page { size:A4 landscape; }
+:root { --pw:297mm; --ph:210mm; --head:KitSerif,"Noto Serif CJK KR",serif !important; }
+.cert { padding:27mm 34mm 24mm; text-align:center; align-items:center; }
+.cert h1 { font-size:44pt; letter-spacing:.42em; margin-right:-.42em; color:var(--accent); }
+.cert .name { font:700 27pt/1.3 var(--head); letter-spacing:.18em; margin-right:-.18em; }
+</style>
+</head><body>
+
+<section class="full cert">
+  <svg class="art" viewBox="0 0 297 210" aria-hidden="true">
+    <defs>
+      <pattern id="wave" x="10.5" y="9" width="6" height="6" patternUnits="userSpaceOnUse"><g fill="none" stroke="#1d3a63" stroke-width=".2"><circle cx="3" cy="3" r="3"/><circle cx="3" cy="3" r="1.6"/><circle r="3"/><circle cx="6" r="3"/><circle cy="6" r="3"/><circle cx="6" cy="6" r="3"/></g></pattern>
+    </defs>
+    <path fill-rule="evenodd" fill="url(#wave)" d="M10.5 9H286.5V201H10.5ZM16.5 15V195H280.5V15Z"/>
+    <g fill="none" stroke="#1d3a63"><rect x="10.5" y="9" width="276" height="192" stroke-width=".7"/><rect x="16.5" y="15" width="264" height="180" stroke-width=".35"/><rect x="18.5" y="17" width="260" height="176" stroke="#c8a558" stroke-width=".5"/></g>
+  </svg>
+  <p class="sub" style="align-self:flex-start">제 2026-데이터-018 호</p>
+  <h1 style="margin-top:7mm">수료증</h1>
+  <p class="name" style="margin-top:12mm">박서연</p>
+  <p class="sub" style="margin-top:1.5mm">1994년 3월 8일생</p>
+  <p style="font-size:15pt;line-height:1.9;margin-top:10mm">위 사람은 한결교육원이 운영한<br><strong>「현업 담당자를 위한 데이터 분석 실무」</strong> 과정을<br>성실히 이수하였기에 이 증서를 드립니다.</p>
+  <p class="sub" style="margin-top:6mm">교육 기간 2026. 9. 7. ~ 10. 30. · 총 48시간 · 출석률 96%</p>
+  <div class="push" style="position:relative">
+    <p style="font-size:12pt">2026년 10월 30일</p>
+    <p style="font:700 19pt/1.4 var(--head);letter-spacing:.14em;margin-top:3mm">한결교육원장 정하윤</p>
+    <span class="seal" style="position:absolute;left:calc(100% + 5mm);bottom:-3mm">직인</span>
+  </div>
+</section>
+
+<script src="kit.js"></script>
+</body></html>

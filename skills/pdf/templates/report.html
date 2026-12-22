@@ -1,66 +1,326 @@
 <!doctype html>
-<!-- Korean A4 report template. Replace the content, keep the CSS. Print: see SKILL.md "Create a designed PDF". -->
-<html lang="ko"><head><meta charset="utf-8"><title>2026년 하반기 고객지원센터 운영 성과 보고서</title>
-<style>
-@page { size: A4; margin: 20mm 18mm 22mm; @bottom-center { content: counter(page) " / " counter(pages); font-size: 8.5pt; color: #6b7280; } }
-:root { --ink:#111827; --muted:#6b7280; --rule:#d1d5db; --accent:#0b3c5d; --tint:#eef4f8; }
-body { margin: 0; font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
-  color: var(--ink); font-size: 10.5pt; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
-h1 { font-size: 22pt; line-height: 1.3; margin: 0 0 4mm; color: var(--accent); }
-.meta { color: var(--muted); font-size: 9pt; border-bottom: 1.2pt solid var(--accent); padding-bottom: 3mm; margin-bottom: 7mm; }
-h2 { font-size: 13.5pt; line-height: 1.3; margin: 8mm 0 2.5mm; color: var(--accent); break-after: avoid; }
-p { margin: 0 0 2.5mm; }
-.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0 6mm; break-inside: avoid; }
-.kpi { background: var(--tint); padding: 4mm; border-radius: 2mm; }
-.kpi b { display: block; font-size: 18pt; line-height: 1.25; color: var(--accent); font-variant-numeric: tabular-nums; }
-.kpi span { font-size: 9pt; color: var(--muted); }
-.unit { text-align: right; font-size: 9pt; color: var(--muted); margin: 0 0 1mm; }
-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; font-variant-numeric: tabular-nums; }
-thead { display: table-header-group; }   /* repeat the header row on every page */
-tr { break-inside: avoid; }
-th { text-align: right; font-weight: 700; border-bottom: 1pt solid var(--ink); padding: 1.6mm 2mm; }
-td { text-align: right; border-bottom: .5pt solid var(--rule); padding: 1.6mm 2mm; }
-th:first-child, td:first-child { text-align: left; }   /* text left, numbers right */
-caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: 8.5pt; padding-top: 1.5mm; }
-ul { padding-left: 5mm; margin: 2mm 0; } li { margin: 1mm 0; }
-.decision { margin-top: 6mm; padding: 4mm; border: 1pt solid var(--accent); border-radius: 2mm; break-inside: avoid; }
-.decision h2 { margin-top: 0; }
-</style></head><body>
-<h1>2026년 하반기 고객지원센터<br>운영 성과 보고서</h1>
-<div class="meta">고객경험본부 · 2026. 12. 17. · 대상 기간 2026년 7~11월(12월은 예상치)</div>
+<!-- 성과·연구 보고서, A4 세로 9쪽. 테마 institute. 표지 → 요약+차례 → 장별 1쪽 → 결정 요청 → 부록 -->
+<html lang="ko" data-theme="institute"><head><meta charset="utf-8">
+<title>해온시 야간 어린이진료 사업 3년 성과 보고서</title>
+<meta name="author" content="해온시 보건정책과">
+<link rel="stylesheet" href="kit.css">
+</head><body>
 
-<h2>1. 요약</h2>
-<p>하반기 월평균 문의는 48,200건으로 전년 동기보다 12.4% 늘었지만, 평균 대기시간은 41초에서 29초로 29.3% 줄었다. 챗봇 1차 해결률이 38%에서 52%로 오른 것이 가장 큰 요인이다. 첫 통화 해결률은 목표에 1.4%p 못 미쳤다.</p>
-<div class="kpis">
-  <div class="kpi"><b>4.42점</b><span>CSAT (목표 4.30)</span></div>
-  <div class="kpi"><b>29초</b><span>평균 대기 (전년 41초)</span></div>
-  <div class="kpi"><b>78.6%</b><span>첫 통화 해결률 (목표 80%)</span></div>
-</div>
+<section class="full cover dark">
+  <script type="application/json" data-cover="dots">{"x":["18시","19시","20시","21시","22시","23시"],"v":[14,24,27,20,11,4]}</script>
+  <p style="font-weight:700">해온시 보건정책과</p>
+  <h1 style="margin-top:24mm">밤에 아픈 아이,<br>응급실 대신<br>동네 병원으로</h1>
+  <p class="lead" style="margin-top:7mm;color:var(--sub)">야간 어린이진료 사업 3년 성과 보고서<br>2023. 3. ~ 2026. 2.</p>
+  <div class="push">
+    <p class="small" style="margin-bottom:9mm;color:#fff">원의 넓이는 2025년 3월~2026년 2월 시간대별 진료 비중이다. 저녁 7시부터 10시 사이에 71%가 몰렸다.</p>
+    <div class="cover-meta" style="color:#fff"><span><b>시의회 보건복지위원회 보고용</b></span><span>2026. 4. 20.</span></div>
+  </div>
+</section>
 
-<h2>2. 월별 처리 실적</h2>
-<p class="unit">(단위: 건)</p>
-<table>
-<thead><tr><th>구분</th><th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th><th>12월(예상)</th></tr></thead>
-<tbody>
-<tr><td>총 문의</td><td>45,120</td><td>47,890</td><td>46,300</td><td>49,750</td><td>50,210</td><td>49,900</td></tr>
-<tr><td>챗봇 처리</td><td>18,050</td><td>21,550</td><td>22,690</td><td>25,370</td><td>26,610</td><td>26,450</td></tr>
-<tr><td>평균 대기(초)</td><td>36</td><td>33</td><td>31</td><td>28</td><td>26</td><td>25</td></tr>
-<tr><td>CSAT(점)</td><td>4.31</td><td>4.36</td><td>4.40</td><td>4.45</td><td>4.49</td><td>4.50</td></tr>
-</tbody>
-<caption>출처: 고객지원센터 CTI·챗봇 로그, 2026. 12. 15. 추출. 12월은 1~14일 실적 기준 예상치.</caption>
-</table>
+<section class="sheet">
+  <header>
+    <p class="kicker">요약</p>
+    <h2 id="summary">3년 만에 경증 응급실 방문이 40% 줄었다.<br>남은 과제는 남부권이다.</h2>
+  </header>
+  <p class="lead">야간 어린이진료는 1년 차 18,420건에서 3년 차 46,830건으로 늘었고, 같은 기간 진료 1건에 드는 시비는 21% 줄었다. 다만 참여 병원이 한 곳도 없는 남부권의 이용률은 시 평균의 37%에 그친다. 4년 차에는 남부권 2개소 신설을 포함해 15.8억 원을 요청한다.</p>
+  <div class="kpis">
+    <div class="hl"><span>경증 소아 응급실 방문</span><b>−40<small>%</small></b><em>21,400건(사업 전 1년)에서<br>12,840건(3년 차)으로</em></div>
+    <div><span>야간 진료</span><b>46,830<small>건</small></b><em>1년 차의 2.5배,<br>3년 누적 96,510건</em></div>
+    <div><span>평균 대기</span><b>28<small>분</small></b><em>응급실 경증 소아 대기<br>112분의 4분의 1</em></div>
+    <div><span>진료 1건당 시비</span><b>26,479<small>원</small></b><em>1년 차 33,659원보다<br>7,180원 적음</em></div>
+  </div>
+  <div class="row" style="--c:1fr 62mm;--gap:12mm">
+    <div>
+      <h3>무엇을 결정해야 하나</h3>
+      <ol>
+        <li><strong>남부권 2개소 신설.</strong> 어린이 11,200명이 사는데 야간에 갈 병원이 없다. 신설비 2.4억 원.</li>
+        <li><strong>야간 당직 상한 월 5회.</strong> 8개 병원 중 6곳이 운영지침의 권고 횟수를 넘겼다. 대체 의사 인건비 0.5억 원 증액.</li>
+        <li><strong>4년 차 예산 15.8억 원.</strong> 3년 차 12.4억 원보다 3.4억 원(27%) 많다.</li>
+      </ol>
+      <p class="mt">위원회가 5월 추경 심사에서 의결하면 남부권 두 곳은 9월에 진료를 시작할 수 있다. 하반기 심사로 넘어가면 환자가 가장 많은 겨울을 지나 2027년 3월에 문을 연다.</p>
+    </div>
+    <nav>
+      <h3>차례</h3>
+      <ol class="toc">
+        <li><a href="#s1">이용: 3년 연속 증가</a></li>
+        <li><a href="#s2">효과: 응급실 부담 감소</a></li>
+        <li><a href="#s3">비용: 건당 시비 21% 감소</a></li>
+        <li><a href="#s4">격차: 비어 있는 남부권</a></li>
+        <li><a href="#s5">인력: 의사 당직 과부하</a></li>
+        <li><a href="#s6">제안: 4년 차 계획과 예산</a></li>
+        <li><a href="#s7">부록: 조사 방법과 용어</a></li>
+      </ol>
+    </nav>
+  </div>
+  <div>
+    <div class="thead"><h3>3년 한눈에 보기</h3><span class="unit">만족도는 5점 만점</span></div>
+    <table class="tight">
+      <colgroup><col style="width:34%"><col><col><col><col></colgroup>
+      <thead><tr><th>구분</th><th>사업 전</th><th>1년 차</th><th>2년 차</th><th>3년 차</th></tr></thead>
+      <tbody>
+        <tr><td>참여 병원(곳)</td><td>-</td><td>3</td><td>5</td><td>8</td></tr>
+        <tr><td>경증 소아 응급실 방문(건)</td><td>21,400</td><td>19,850</td><td>16,300</td><td>12,840</td></tr>
+        <tr><td>보호자 만족도(점)</td><td>-</td><td>4.1</td><td>4.3</td><td>4.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">1년 차는 2023. 3.~2024. 2., 2년 차는 2024. 3.~2025. 2., 3년 차는 2025. 3.~2026. 2.이다. 사업 전은 2022. 3.~2023. 2.이다.</p>
+</section>
 
-<h2>3. 주요 이슈</h2>
-<ul>
-<li>10월 둘째 주 결제 장애 당일 문의 4,800건, 최대 대기 3분 12초. 장애 공지가 앱 푸시보다 40분 늦었다.</li>
-<li>환불·교환 문의의 31%가 물류팀 확인을 거쳐 재문의로 이어졌다.</li>
-</ul>
+<section class="sheet">
+  <header>
+    <p class="kicker">1. 이용</p>
+    <h2 id="s1">병원이 3곳에서 8곳으로 늘자<br>이용은 2.5배가 됐다</h2>
+  </header>
+  <div class="row" style="--c:1fr 58mm">
+    <figure>
+      <figcaption>연차별 야간 진료 건수 <small>단위: 건</small></figcaption>
+      <script type="application/json" data-chart="column">{"h":66,"x":["1년 차\n3개소","2년 차\n5개소","3년 차\n8개소"],"v":[18420,31260,46830],"hl":[2],"note":{"i":2,"text":"신도시 2개소와\n동부 1개소 추가"}}</script>
+      <p class="src">자료: 해온시 야간진료 청구 집계(2026. 3. 10. 기준)</p>
+    </figure>
+    <div class="stack" style="--gap:5mm">
+      <p>3년 차 진료는 46,830건으로 전년보다 15,570건(50%) 늘었다. 병원 1곳당 진료도 6,140건, 6,252건, 5,854건으로 큰 차이가 없다. 병원을 늘린 만큼 새 이용이 생겼다는 뜻이다.</p>
+      <p>보호자 만족도는 5점 만점에 4.1점에서 4.5점으로 올랐다. 가장 많이 꼽은 이유는 ‘집에서 가깝다’(46%)였다.</p>
+    </div>
+  </div>
+  <figure >
+    <figcaption>시간대별 진료 비중, 3년 차 <small>평일 기준, 단위: %</small></figcaption>
+    <script type="application/json" data-chart="column">{"h":52,"x":["18시","19시","20시","21시","22시","23시"],"v":[14,24,27,20,11,4],"hl":[1,2,3],"note":{"i":2,"text":"19~22시에 71%"}}</script>
+  </figure>
+  <div>
+    <h3>사업이 걸어온 길</h3>
+    <ol class="timeline" style="margin-top:5mm">
+      <li><time>2023. 3.</time><b>3개소로 시작</b>평일 18~23시 진료</li>
+      <li><time>2024. 3.</time><b>5개소로 확대</b>서부권 첫 병원 참여</li>
+      <li><time>2024. 11.</time><b>자정까지 연장</b>23시 이후 접수 허용</li>
+      <li><time>2025. 3.</time><b>8개소로 확대</b>동부권 첫 병원 참여</li>
+      <li><time>2025. 7.</time><b>통합 예약 개통</b>대기 인원 실시간 공개</li>
+    </ol>
+  </div>
+</section>
 
-<div class="decision">
-<h2>4. 결정 요청</h2>
-<ul>
-<li>장애 공지 SLA 15분 수립(CX운영팀, 2027. 1.)</li>
-<li>상담사에게 물류 조회 권한 부여(CX시스템팀, 2027. 2.) — 첫 통화 해결률 +3%p 기대</li>
-</ul>
-</div>
+<section class="sheet">
+  <header>
+    <p class="kicker">2. 효과</p>
+    <h2 id="s2">경증 환자가 빠지면서<br>응급실이 중증 환자에게 돌아갔다</h2>
+  </header>
+  <figure>
+    <figcaption>경증 소아 환자의 진료 장소 <small>관내 응급실 2곳과 야간진료 참여 병원, 단위: 건</small></figcaption>
+    <script type="application/json" data-chart="line">{"h":88,"x":["사업 전","1년 차","2년 차","3년 차"],"unit":"건","hl":1,"series":[{"name":"야간진료","v":[0,18420,31260,46830]},{"name":"응급실","v":[21400,19850,16300,12840]}],"mark":[0,1,2]}</script>
+    <p class="src">자료: 해온시 응급의료 이용 현황(각 연도), 야간진료 청구 집계. 경증은 한국형 응급환자 분류 4·5등급.</p>
+  </figure>
+  <div class="row" style="--c:1fr 1fr;--gap:10mm">
+    <div>
+      <p>응급실의 경증 소아 방문은 사업 전 21,400건에서 3년 차 12,840건으로 8,560건 줄었다. 같은 기간 두 응급실의 중증 소아 환자 평균 대기는 24분에서 15분으로 짧아졌다.</p>
+      <p>줄어든 응급실 방문보다 야간진료 증가 폭이 훨씬 크다. 전에는 밤을 넘기고 다음 날 진료받던 수요가 함께 들어왔기 때문이다. 보호자 조사에서 ‘다음 날까지 기다렸을 것’이라는 답이 41%로 가장 많았다.</p>
+    </div>
+    <figure>
+      <figcaption>야간진료가 없었다면 어떻게 했을까 <small>3년 차 보호자 1,120명, 단위: %</small></figcaption>
+      <script type="application/json" data-chart="rank">{"x":["다음 날까지 기다림","응급실 방문","약국·자가 처치","기타"],"v":[41,38,15,6],"hl":[1],"h":46}</script>
+    </figure>
+  </div>
+  <div class="note">
+    <h4>절감액은 얼마나 되나</h4>
+    <p>경증 소아 1건의 평균 진료비는 응급실 118,000원, 야간진료 41,000원이다. 줄어든 8,560건에 차액 77,000원을 곱하면 3년 차 한 해 약 6.6억 원의 진료비를 아낀 셈이다. 사업 외 요인(출생아 감소, 감염병 유행)은 반영하지 않은 추정치다.</p>
+  </div>
+</section>
+
+<section class="sheet">
+  <header>
+    <p class="kicker">3. 비용</p>
+    <h2 id="s3">예산은 두 배가 됐지만<br>진료 1건에 드는 시비는 21% 줄었다</h2>
+  </header>
+  <div class="row" style="--c:58mm 1fr;--gap:10mm">
+    <div class="stack" style="--gap:5mm">
+      <div><p class="big md">26,479<small>원</small></p><p class="sub small" style="margin-top:2mm">3년 차 진료 1건당 시비</p></div>
+      <p>운영 보조금이 더 많은 진료에 나뉘면서 단가가 내려갔다. 병원 1곳당 보조금은 1년 차 1.53억 원에서 3년 차 1.33억 원으로 줄었다. 새로 들어온 병원의 규모가 작아서다.</p>
+    </div>
+    <figure>
+      <figcaption>진료 1건당 시비 <small>단위: 원</small></figcaption>
+      <script type="application/json" data-chart="column">{"h":66,"x":["1년 차","2년 차","3년 차"],"v":[33659,29111,26479],"hl":[2],"ref":{"v":28702,"label":"3년 평균\n28,702"}}</script>
+    </figure>
+  </div>
+  <div>
+    <div class="thead"><h3>연차별 사업비와 성과</h3><span class="unit">금액 단위: 억 원</span></div>
+    <table>
+      <colgroup><col style="width:38%"><col><col><col><col></colgroup>
+      <thead><tr><th>구분</th><th>1년 차</th><th>2년 차</th><th class="hl">3년 차</th><th>3년 합계</th></tr></thead>
+      <tbody>
+        <tr><td>운영 보조금</td><td>4.6</td><td>7.3</td><td class="hl">10.6</td><td>22.5</td></tr>
+        <tr><td>대체 의사 인건비</td><td>0.7</td><td>0.9</td><td class="hl">1.0</td><td>2.6</td></tr>
+        <tr><td>안내·예약 시스템</td><td>0.6</td><td>0.6</td><td class="hl">0.5</td><td>1.7</td></tr>
+        <tr><td>평가·행정</td><td>0.3</td><td>0.3</td><td class="hl">0.3</td><td>0.9</td></tr>
+        <tr class="total"><td>사업비 합계</td><td>6.2</td><td>9.1</td><td class="hl">12.4</td><td>27.7</td></tr>
+        <tr><td>진료 건수(건)</td><td>18,420</td><td>31,260</td><td class="hl">46,830</td><td>96,510</td></tr>
+        <tr><td>1건당 시비(원)</td><td>33,659</td><td>29,111</td><td class="hl"><b>26,479</b></td><td>28,702</td></tr>
+      </tbody>
+    </table>
+    <p class="src">자료: 해온시 보건정책과 결산(3년 차는 2026. 2. 28. 집행액 기준). 1건당 시비는 사업비 합계를 진료 건수로 나눈 값.</p>
+  </div>
+  <div class="row" style="--gap:10mm">
+    <div><h3>단가가 더 내려가기 어려운 이유</h3><p>3년 차 신규 병원 3곳은 개소 첫해라 진료가 적었다. 4년 차에 남부권을 새로 열면 같은 일이 되풀이되므로 1건당 시비는 27,000원대로 잠시 오를 전망이다.</p></div>
+    <div><h3>다른 도시와 견주려면</h3><p>시마다 보조금에 포함하는 항목이 달라 단가를 그대로 비교할 수 없다. 이 보고서는 해온시의 연차별 변화만 비교했고, 타 시 비교는 도 단위 공동 평가(2026년 하반기)에 맡긴다.</p></div>
+  </div>
+</section>
+
+<section class="sheet">
+  <header>
+    <p class="kicker">4. 격차</p>
+    <h2 id="s4">남부권 어린이는 중앙권의<br>4분의 1만 야간진료를 이용한다</h2>
+  </header>
+  <figure>
+    <figcaption>어린이 100명당 야간진료 이용, 3년 차 <small>0~12세 인구 기준, 단위: 건</small></figcaption>
+    <script type="application/json" data-chart="rank">{"h":56,"x":["중앙권","신도시권","동부권","서부권","남부권"],"v":[127.9,116.8,84.4,61.5,31.3],"hl":[4],"ref":{"v":85.8,"label":"시 평균 85.8"}}</script>
+  </figure>
+  <div>
+    <div class="thead"><h3>권역별 병원과 이용</h3><span class="unit">3년 차 기준</span></div>
+    <table>
+      <colgroup><col style="width:20%"><col><col><col><col><col style="width:21%"></colgroup>
+      <thead><tr><th>권역</th><th>참여 병원(곳)</th><th>0~12세(명)</th><th>진료(건)</th><th>100명당(건)</th><th>가장 가까운 병원까지<br>차로 걸리는 시간</th></tr></thead>
+      <tbody>
+        <tr><td>중앙권</td><td>3</td><td>9,350</td><td>11,960</td><td>127.9</td><td>8분</td></tr>
+        <tr><td>신도시권</td><td>3</td><td>14,900</td><td>17,400</td><td>116.8</td><td>9분</td></tr>
+        <tr><td>동부권</td><td>1</td><td>9,700</td><td>8,190</td><td>84.4</td><td>14분</td></tr>
+        <tr><td>서부권</td><td>1</td><td>9,400</td><td>5,780</td><td>61.5</td><td>19분</td></tr>
+        <tr class="hl"><td>남부권</td><td>0</td><td>11,200</td><td>3,500</td><td>31.3</td><td>34분</td></tr>
+        <tr class="total"><td>해온시 전체</td><td>8</td><td>54,550</td><td>46,830</td><td>85.8</td><td>17분</td></tr>
+      </tbody>
+    </table>
+    <p class="src">자료: 주민등록 인구(2025. 12.), 야간진료 청구 집계, 해온시 교통정보센터 평일 20시 평균 주행시간(전체는 인구 가중 평균).</p>
+  </div>
+  <div class="row" style="--c:1fr 70mm;--gap:12mm">
+    <div>
+      <p>이용률은 거리와 반대로 움직인다. 차로 10분 안에 병원이 있는 중앙권과 신도시권은 어린이 100명당 110건을 넘지만, 34분이 걸리는 남부권은 31건에 그친다. 남부권에서 응급실을 찾은 경증 소아는 3년 동안 6%만 줄었다.</p>
+      <p>남부권 이용률이 서부권 수준(61.5건)만 되어도 한 해 약 3,400건의 야간진료가 새로 생긴다.</p>
+    </div>
+    <blockquote class="pull">“열이 39도인데 시내까지 30분을 더 가야 하니, 그냥 응급실로 갑니다.”<cite>남부권 보호자, 2026년 1월 심층 면접</cite></blockquote>
+  </div>
+</section>
+
+<section class="sheet">
+  <header>
+    <p class="kicker">5. 인력</p>
+    <h2 id="s5">의사 한 명이 한 달에<br>평균 6.6번 야간 당직을 선다</h2>
+  </header>
+  <div class="row" style="--c:1fr 60mm;--gap:10mm">
+    <figure>
+      <figcaption>병원별 의사 1인당 월평균 야간 당직 <small>3년 차, 단위: 회</small></figcaption>
+      <script type="application/json" data-chart="rank">{"h":88,"x":["A병원","B병원","C병원","D의원","E병원","F의원","G의원","H병원"],"v":[9.2,8.4,7.6,6.9,6.1,5.6,4.8,4.2],"hl":[0,1,2,3,4,5],"ref":{"v":5,"label":"지침 권고 5회"}}</script>
+      <p class="src">자료: 참여 병원 근무표(2025. 3.~2026. 2.). 병원 이름은 요청에 따라 가렸다.</p>
+    </figure>
+    <div class="stack" style="--gap:5mm">
+      <p>8곳 중 6곳이 운영지침이 권고하는 월 5회를 넘겼다. 가장 많은 A병원은 9.2회로, 의사들이 사흘에 한 번꼴로 자정까지 진료한다.</p>
+      <p>3년 차에 의사 4명이 당직 부담을 이유로 사직했다. 이 때문에 두 병원이 모두 23일간 진료를 줄였고, 그날 예약의 38%는 응급실로 갔다.</p>
+      <p>대체 의사 풀은 현재 11명이다. 권고 횟수를 지키려면 6명이 더 필요하다.</p>
+    </div>
+  </div>
+  <div>
+    <div class="thead"><h3>당직 부담을 줄이는 세 가지 방법</h3><span class="unit">비용은 연간 추정</span></div>
+    <table class="text airy">
+      <colgroup><col style="width:23%"><col style="width:33%"><col style="width:15%"><col></colgroup>
+      <thead><tr><th>방법</th><th>효과</th><th>비용</th><th>판단</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>대체 의사 6명 추가</td><td>평균 6.6회에서 5.0회로</td><td>0.5억 원</td><td>권고. 3개월 안에 모집할 수 있다</td></tr>
+        <tr><td>병원 간 순번 진료</td><td>평균 6.6회에서 4.4회로</td><td>없음</td><td>보류. 권역마다 여는 병원이 줄어 격차가 커진다</td></tr>
+        <tr><td>23시 이후 진료 중단</td><td>당직 1회당 1시간 단축</td><td>없음</td><td>보조. 이용의 4%만 해당하지만 효과도 작다</td></tr>
+      </tbody>
+    </table>
+    <p class="src">대체 의사 비용은 1회 34만 원, 1인당 월 2회, 12개월 근무를 가정했다(6명 × 24회 × 34만 원 = 약 0.49억 원).</p>
+  </div>
+</section>
+
+<section class="sheet">
+  <header>
+    <p class="kicker">6. 제안</p>
+    <h2 id="s6">4년 차에는 15.8억 원으로<br>남부권을 열고 당직을 줄인다</h2>
+  </header>
+  <figure>
+    <figcaption>3년 차 집행액에서 4년 차 요청액까지 <small>단위: 억 원</small></figcaption>
+    <script type="application/json" data-chart="bridge">{"h":76,"x":["3년 차\n집행","남부권\n2개소 신설","기존 8개소\n운영비 인상","대체 의사\n6명","예약 안내\n개선","평가·행정\n절감","4년 차\n요청"],"v":[12.4,2.4,0.6,0.5,0.2,-0.3,15.8],"digits":1,"note":{"i":1,"text":"증가분의 71%"}}</script>
+  </figure>
+  <div>
+    <h3>추진 일정</h3>
+    <div class="gantt" style="--n:8;--w:44mm">
+      <div><span>2026년</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div>
+      <div><span>추경 심사·의결</span><i class="hl" style="--from:1;--to:1">의결</i></div>
+      <div><span>남부권 병원 공모·협약</span><i style="--from:2;--to:3">공모와 현장 심사</i></div>
+      <div><span>시설 준비, 인력 채용</span><i style="--from:3;--to:4">진료실·엑스레이</i></div>
+      <div><span>남부권 진료</span><i class="hl" style="--from:5;--to:8">9월 1일 진료 시작</i></div>
+      <div><span>대체 의사 6명 모집</span><i style="--from:2;--to:4">모집·교육</i></div>
+    </div>
+  </div>
+  <div class="row" style="--c:1fr 68mm;--gap:12mm">
+    <div class="ask">
+      <h3>위원회에 요청하는 결정</h3>
+      <ol>
+        <li>남부권 야간진료 병원 2개소 신설(2.4억 원)</li>
+        <li>의사 1인당 야간 당직 월 5회 상한을 지침에서 의무로 변경</li>
+        <li>위 내용을 담은 4년 차 예산 15.8억 원 의결(5월 추경)</li>
+      </ol>
+    </div>
+    <div>
+      <h3>4년 차 목표</h3>
+      <dl class="facts">
+        <dt>진료 건수</dt><dd>46,830건 → 58,000건</dd>
+        <dt>남부권 이용률</dt><dd>100명당 31건 → 60건</dd>
+        <dt>의사 당직</dt><dd>월 6.6회 → 5회 이하</dd>
+        <dt>1건당 시비</dt><dd>26,479원 → 27,200원 수준</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="sheet">
+  <header>
+    <p class="kicker">부록</p>
+    <h2 id="s7">조사 방법과 용어</h2>
+  </header>
+  <div class="cols">
+    <h3>분석 범위</h3>
+    <p>2023년 3월부터 2026년 2월까지 해온시 야간 어린이진료 참여 병원에서 청구한 96,510건을 모두 분석했다. 같은 환자가 하루에 두 번 진료받은 경우는 2건으로 셌다. 응급실 자료는 관내 지역응급의료센터 2곳의 0~12세 방문 기록이다.</p>
+    <h3>보호자 조사</h3>
+    <p>3년 차 이용자 가운데 연락에 동의한 보호자 3,200명에게 문자로 설문을 보내 1,120명이 답했다(응답률 35%). 95% 신뢰수준에서 표본오차는 ±2.9%포인트다. 응답자는 만족한 이용자에 치우쳤을 수 있다. 남부권 보호자 12명은 2026년 1월 전화로 심층 면접했다.</p>
+    <h3>절감액 추정</h3>
+    <p>응급실 방문 감소가 모두 이 사업 때문이라고 보고 계산한 상한값이다. 같은 기간 해온시 0~12세 인구는 4.1% 줄었다. 인구 감소분을 빼면 절감액은 약 5.9억 원으로 낮아진다.</p>
+    <h3>한계</h3>
+    <p>관외 병원을 이용한 야간진료는 집계에서 빠졌다. 남부권은 이웃한 도담군 병원을 이용하는 비율이 높을 수 있어 실제 야간진료 이용은 이 보고서의 수치보다 많을 가능성이 있다.</p>
+  </div>
+  <div>
+    <h3>용어</h3>
+    <dl class="facts" style="grid-template-columns:38mm 1fr">
+      <dt>야간진료</dt><dd>평일 18시부터 24시까지 참여 병원에서 소아청소년과 의사가 하는 외래 진료</dd>
+      <dt>경증</dt><dd>한국형 응급환자 분류도구(KTAS) 4등급(준응급)과 5등급(비응급)</dd>
+      <dt>1건당 시비</dt><dd>해온시가 집행한 사업비를 진료 건수로 나눈 값. 건강보험 급여비와 본인 부담금은 제외</dd>
+      <dt>대체 의사</dt><dd>참여 병원의 당직을 대신 서는 시 등록 의사. 회당 수당을 시가 지급</dd>
+      <dt>이용률</dt><dd>권역에 주소를 둔 0~12세 어린이 100명당 한 해 야간진료 건수</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>자료 목록</h3>
+    <table class="text tight">
+      <colgroup><col style="width:34%"><col style="width:36%"><col></colgroup>
+      <thead><tr><th>자료</th><th>만든 곳</th><th>기준</th></tr></thead>
+      <tbody>
+        <tr><td>야간진료 청구 집계</td><td>참여 병원 8곳, 보건정책과</td><td>2023. 3.~2026. 2.</td></tr>
+        <tr><td>응급의료 이용 현황</td><td>지역응급의료센터 2곳</td><td>2022. 3.~2026. 2.</td></tr>
+        <tr><td>보호자 만족도 조사</td><td>해온시 시민조사센터</td><td>2026. 1. 12.~1. 30.</td></tr>
+        <tr><td>참여 병원 근무표</td><td>참여 병원 8곳</td><td>2025. 3.~2026. 2.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h3>권역 구분</h3>
+    <table class="text tight">
+      <colgroup><col style="width:18%"><col></colgroup>
+      <tbody>
+        <tr><td><b>중앙권</b></td><td>본동, 시청동, 역전동, 온천1·2동</td></tr>
+        <tr><td><b>신도시권</b></td><td>새온동, 가람1·2·3동</td></tr>
+        <tr><td><b>동부권·서부권</b></td><td>동부: 솔밭동, 해맞이면 / 서부: 포구동, 갈매면</td></tr>
+        <tr><td><b>남부권</b></td><td>너른들읍, 남산면, 물안면</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script src="kit.js"></script>
 </body></html>

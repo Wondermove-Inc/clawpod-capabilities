@@ -72,7 +72,10 @@ def fill_pdf_fields(input_pdf_path: str, fields_json_path: str, output_pdf_path:
         print(f"WARNING --keep-fields: {sorted(candidates)} hold non-Latin values that many viewers draw blank "
               "with the form's font. Render the output and look; drop --keep-fields if they are blank.")
 
-    writer.set_need_appearances_writer(True)
+    # Asking the viewer to redraw every field also redraws ticks and radio dots, which poppler-based viewers then show
+    # empty. Only a Korean value left in its field needs it (Acrobat then finds a font); all others are already drawn.
+    if candidates and keep_fields:
+        writer.set_need_appearances_writer(True)
 
     with open(output_pdf_path, "wb") as f:
         writer.write(f)
