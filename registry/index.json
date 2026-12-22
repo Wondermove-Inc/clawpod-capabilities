@@ -2293,7 +2293,7 @@
     {
       "id": "powerpoint",
       "type": "skill",
-      "version": "0.1.4",
+      "version": "0.2.0",
       "description": "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides.",
       "path": "skills/powerpoint",
       "compatibility": {
@@ -2310,15 +2310,43 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "c09c145bffd8a1844dece9144856ae17350ff8f8e64c4b8cfb2856f6f1cbe803"
+          "sha256": "8895a27ec4d6210ffc7dadad57dcea605f3e6e461a2a4236c183e2cc3a9dbca5"
         },
         {
-          "path": "references/korean.md",
-          "sha256": "2d765ec643df44ce23ada0fd79fb11be45bd09dd7315c19276f94c981f33497f"
+          "path": "references/craft.md",
+          "sha256": "d8781bb478876e80d94560ddfd76ec591adf94d1d59c02dbe53705cc9e03f5e5"
         },
         {
-          "path": "references/palettes.md",
-          "sha256": "251729da043afda2082a8214f7a44c765ffe06f122b0bce41d20e96cdcc19888"
+          "path": "references/editing.md",
+          "sha256": "7a69a5748dd2899dba193e90ded1483f7bfd05f2facdae7cede75cec6e7f5d86"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "050f24bcec394c05949aae9fcc95c0434fffa2687c53c9015e53281ffd6396df"
+        },
+        {
+          "path": "references/pptxgenjs.md",
+          "sha256": "c5f73bbb0ebaf1c55449c2a856d13e98d28df72d5c22dc89f7b1744ab4e369bf"
+        },
+        {
+          "path": "references/previews/board_decision.jpg",
+          "sha256": "c6c9ce86d349cd2f102413a705c3d135ac982d9b484cf685d297350fdc46b42f"
+        },
+        {
+          "path": "references/previews/covers.jpg",
+          "sha256": "f13a2b20761a48334e3fc97e84f4a954fce1ea8f6a3491ce6abe375c79e61aca"
+        },
+        {
+          "path": "references/previews/quarterly_report.jpg",
+          "sha256": "75530188c76779c3bf69e685bb3972fef5d1348232c28b83a7c4a3025345cb89"
+        },
+        {
+          "path": "references/previews/sales_proposal.jpg",
+          "sha256": "0ef4baf1c6df054db5dbe99c528a8550b09b10acefdf41240c8c1cef022593de"
+        },
+        {
+          "path": "references/previews/training_visual.jpg",
+          "sha256": "f6734a048db5d50b39cbc886e95d0511403eda36982fc5b17c6ef7cf75a066da"
         },
         {
           "path": "scripts/__init__.py",
@@ -2333,8 +2361,8 @@
           "sha256": "5c808cd4dff7e02661ef3c68b5917f4e25097cc6610c92a3a7df4a6366a5c3c1"
         },
         {
-          "path": "scripts/examples/deck_ko.js",
-          "sha256": "c1801bfda005126340a856b3c9a9b6ca3490d9feb2c917d22b462d112bcee4c9"
+          "path": "scripts/kit/deck.js",
+          "sha256": "028ea897e4ade7be387250abe538c60f42cb5724fd987e579ed3b86517379158"
         },
         {
           "path": "scripts/office/helpers/__init__.py",
@@ -2531,6 +2559,22 @@
         {
           "path": "scripts/office/validators/redlining.py",
           "sha256": "ed50d0885eee4b9c387f546b059bcaed64086815880a5167336244f93e305123"
+        },
+        {
+          "path": "scripts/samples/board_decision.js",
+          "sha256": "b0a1dd8455a6e0e70635967561c1feba73a656a5ff2dd812ed708ac1e63598ba"
+        },
+        {
+          "path": "scripts/samples/quarterly_report.js",
+          "sha256": "d08b0fbf47cc10e342036e1714eab650366999916d79271f22e74d0dc375c2e8"
+        },
+        {
+          "path": "scripts/samples/sales_proposal.js",
+          "sha256": "d6da3ad29bdc8fe3845c036e7f5c0c615f54d57b13bd3e4f3badac702b5e2ec9"
+        },
+        {
+          "path": "scripts/samples/training_visual.js",
+          "sha256": "1f7b961da5fa10a6b08eb900d131d501b342b617da53cfafbd3cb104dd7217c7"
         }
       ],
       "descriptionI18n": {
