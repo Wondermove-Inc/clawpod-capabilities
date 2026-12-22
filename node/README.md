@@ -5,20 +5,26 @@ Download just the installer matching **that computer's** operating system and CP
 You do not need access to the Agent source repository, npm, or a separate Node.js
 installation. Installation is offline; connecting requires access to your Gateway.
 
-## Download 0.3.15 preview
+## Download 0.3.16 preview
 
 | Computer | Installer |
 | --- | --- |
-| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.15/ClawPod-Node-0.3.15-linux-x64.deb) |
-| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.15/ClawPod-Node-0.3.15-darwin-arm64.pkg) |
-| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.15/ClawPod-Node-0.3.15-win32-x64.exe) |
+| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.16/ClawPod-Node-0.3.16-linux-x64.deb) |
+| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.16/ClawPod-Node-0.3.16-darwin-arm64.pkg) |
+| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.16/ClawPod-Node-0.3.16-win32-x64.exe) |
 
-[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.15)
-· [Release notes](RELEASE-NOTES-0.3.15.md)
+[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.16)
+· [Release notes](RELEASE-NOTES-0.3.16.md)
 
 Final installer hashes and exact byte sizes are recorded in
 [release.json](release.json). See [validation scope](VALIDATION.md) for execution
 coverage and remaining limits.
+
+Version 0.3.16 also leaves out the packages behind code the node host never runs: the other CLI
+commands, model streams, PDF and web parsing, image understanding, the memory index, and the MCP
+SDK's server parts. Installing and upgrading write fewer than half the files of 0.3.15 (about 9,300
+instead of about 20,600 on Linux), and the installers shrink again. Node commands, the browser,
+`remote_computer`, notifications, desktop setup, saved settings, and the Agent tools are unchanged.
 
 Version 0.3.15 makes the installers much smaller: they carry only the packages the node host can
 reach, without docs, source maps, type declarations, Gateway-only parts, or the Node.js C headers,
@@ -211,8 +217,8 @@ text-only observations. Do not rescale or add monitor offsets. Zoom attachment
 pixels are not input coordinates. Release desktop
 control before handing it to the user or another agent session.
 
-Use ClawPod Node **0.2.4 or later** (0.3.15 current) and an updated controlling
-Agent. Skill/Harness **0.7.22** supplies the updated guidance; installing it alone
+Use ClawPod Node **0.2.4 or later** (0.3.16 current) and an updated controlling
+Agent. Skill/Harness **0.7.23** supplies the updated guidance; installing it alone
 updates neither app.
 
 ## Connect one computer to several Agents

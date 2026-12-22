@@ -205,7 +205,7 @@
     {
       "id": "clawpod-node-host",
       "type": "skill",
-      "version": "0.7.22",
+      "version": "0.7.23",
       "description": "Use when the user wants a Linux, macOS, or Windows computer connected to ClawPod: Tailscale sign-in, ClawPod Node install, Gateway values, device pairing, desktop permissions, recovery, or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
       "path": "skills/clawpod-node-host",
       "compatibility": {
@@ -222,11 +222,11 @@
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "872d249bc9f68377630ece02e8f711297773dae3ad848f531594fa5a97235279"
+          "sha256": "bc6e0345162c58614f505796b6d7cd0da356e6efd5b0fbaad4c5c519fd3eca2f"
         },
         {
           "path": "references/operations.md",
-          "sha256": "7a31ef689a289f2af4cd6f8f078e485efd05016bf3a216e4ac3bd28b1cc3270b"
+          "sha256": "e1143f3817082c3f0b8258cfd4a52832539f3f23a88c14d60978840844c39cb3"
         }
       ],
       "descriptionI18n": {
@@ -235,7 +235,7 @@
       },
       "linkedHarness": {
         "id": "clawpod-node-host",
-        "version": "0.7.22"
+        "version": "0.7.23"
       }
     },
     {
@@ -3321,7 +3321,7 @@
     {
       "id": "clawpod-node-host",
       "type": "harness",
-      "version": "0.7.22",
+      "version": "0.7.23",
       "description": "Use when the user wants a Linux, macOS, or Windows computer connected to ClawPod: Tailscale sign-in, ClawPod Node install, Gateway values, device pairing, desktop permissions, recovery, or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
       "path": "harnesses/clawpod-node-host",
       "compatibility": {
@@ -3334,11 +3334,11 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "7e21db0a5bf73ba57c9bc614efd6a7ab1e21973c7906859fa1e9da8c1d2e4f6c"
+          "sha256": "1445d9558d5133b4f2a1034167bcf235fea5ccba5a7fe575be8e65f71b0201ac"
         },
         {
           "path": "TEST.md",
-          "sha256": "975ba02c26c12488c3975199c8f6dae9d1be22a5d5a674b8640622fc00959c9b"
+          "sha256": "018b60f5d0b4c734b78a9cb8e34436c9eb82ffd466880c4f0a680bae97f1f295"
         },
         {
           "path": "agent_tailscale.py",
@@ -3350,15 +3350,15 @@
         },
         {
           "path": "harness.json",
-          "sha256": "18003629d38ec601ecf12d9f0fc61b6b4920dbb9eb3311db0f851477f7bb7b32"
+          "sha256": "117f4ca293065432e7eb2b1ff59bf5613caa351791a6827b0dd9bd478215f6da"
         },
         {
           "path": "installer-manifest.json",
-          "sha256": "aae0756d93f36ffdfbf4ce6bdcd31856b224e51719d00dc8c1456af86e519402"
+          "sha256": "60e7bfb588bbdad0b5cafc453543d76c33a914cac646bbaaf6706a10b2ca1844"
         },
         {
           "path": "installer.py",
-          "sha256": "e8cc2f0fe2e7152d95e346da42a5ef3671dd66cefea2fc8d60c135678d18e8b1"
+          "sha256": "bb102747193b38ea9a4c5cca677a164c4a59c89282f9b1e49769fe841aa03a30"
         },
         {
           "path": "schemas/error-exit-codes.json",

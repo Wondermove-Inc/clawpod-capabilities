@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.7.22",
+  "version": "0.7.23",
   "descriptionSource": "skill-frontmatter",
   "description": "Use when the user wants a Linux, macOS, or Windows computer connected to ClawPod: Tailscale sign-in, ClawPod Node install, Gateway values, device pairing, desktop permissions, recovery, or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
   "descriptionI18n": {
@@ -16,6 +16,6 @@
   },
   "linkedHarness": {
     "id": "clawpod-node-host",
-    "version": "0.7.22"
+    "version": "0.7.23"
   }
 }
