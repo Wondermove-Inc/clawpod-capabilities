@@ -83,7 +83,8 @@
     "adjacent": [
       "claude-design",
       "clawpod-video-studio",
-      "figma-design"
+      "figma-design",
+      "clawpod-higgsfield"
     ]
   },
   "clawpod-ocr": {
@@ -139,7 +140,8 @@
     ],
     "adjacent": [
       "clawpod-image-studio",
-      "claude-design"
+      "claude-design",
+      "clawpod-higgsfield"
     ]
   },
   "cloudflare-quick-tunnel-preview": {
@@ -544,6 +546,25 @@
     ],
     "adjacent": [
       "verified-research"
+    ]
+  },
+  "clawpod-higgsfield": {
+    "positive": [
+      "Make a UGC review ad for our strawberry latte",
+      "Turn this story into a short drama episode",
+      "Dub this video into English",
+      "Give this video golden-hour lighting",
+      "Use my face in all the campaign pictures",
+      "Make this photo move with Kling"
+    ],
+    "negative": [
+      "Generate one product image",
+      "Make a five-second clip of waves",
+      "Cut these clips in Final Cut Pro"
+    ],
+    "adjacent": [
+      "clawpod-image-studio",
+      "clawpod-video-studio"
     ]
   }
 }
