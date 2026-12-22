@@ -18,7 +18,6 @@ SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?"
 # contract versions merely because their names or values contain "version".
 RUNTIME_CONSTANTS = {
     "claude-design": ("claude_design.py", "VERSION"),
-    "clawpod-image-studio": ("clawpod_image_studio.py", "VERSION"),
     "clawpod-ocr": ("clawpod_ocr.py", "VERSION"),
     "clawpod-video-studio": ("clawpod_video_studio.py", "VERSION"),
     "cloudflare-quick-tunnel-preview": ("cloudflare_quick_tunnel_preview.py", "VERSION"),

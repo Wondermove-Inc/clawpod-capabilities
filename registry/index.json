@@ -153,8 +153,8 @@
     {
       "id": "clawpod-image-studio",
       "type": "skill",
-      "version": "0.6.0",
-      "description": "Use when the user wants an image generated or edited by an AI model (photo, illustration, product shot, campaign visual) or image results compared or checked. For slide decks use frontend-slides; for video use clawpod-video-studio.",
+      "version": "1.0.0",
+      "description": "Use when the user wants an image made or professionally edited: photos, illustrations, product shots, ads, thumbnails, posters, retouching, background removal, compositing, titles on images, or layered PSD files. For video use clawpod-video-studio.",
       "path": "skills/clawpod-image-studio",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -166,40 +166,24 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "4dd3eb8e71eb38c047bfb33e8907539f55c86e0acc779470e7179da8672184b2"
+          "sha256": "edd2268a68199785ff09c5678f7e162d5d1c9aadc192c058dc0404c52235324c"
         },
         {
-          "path": "references/finishing.md",
-          "sha256": "993a856218c0f9cedfcaff3261cd6e3750118b123d35d8a692bcf45d045fd164"
+          "path": "references/imagemagick.md",
+          "sha256": "e16a9deb1ea0caf0ed64b2f0319623b0387d1eb8dd11bb3a53a515db38a3fdde"
         },
         {
-          "path": "references/onboarding.md",
-          "sha256": "d3ba10c4a5af8934311b03e47cb62b9e3f16c304a08eb39ac7321ca8d68fc6c6"
-        },
-        {
-          "path": "references/professional-production.md",
-          "sha256": "50ceadd7d1853a001eb1616f52e9e9fdd21b70989861c5dbdf9e2fdda0d13117"
+          "path": "references/photocraft.md",
+          "sha256": "846ec6b32b95688c0524516ee3889b61cba3f76833fee2df6616fddcfe323c92"
         },
         {
           "path": "references/prompting.md",
-          "sha256": "9e54495260cfb6eecabdd23fb8e67d9190d07e6ce57575db1fc11bbe8adcb365"
-        },
-        {
-          "path": "references/providers.md",
-          "sha256": "75885e788c525b276529a73a829df274046caf824b8d2dc997e11d284544ef99"
-        },
-        {
-          "path": "references/safety.md",
-          "sha256": "a4327c0128528e10cffdba8c8be9124d8459c43138d90422a1880389dd999114"
+          "sha256": "f9ac5b54c93e310bdecf32ad1ed0945e7f736f73c8b2c55aaf0bc276d40648d6"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants an image generated or edited by an AI model (photo, illustration, product shot, campaign visual) or image results compared or checked. For slide decks use frontend-slides; for video use clawpod-video-studio.",
-        "ko": "AI 모델로 이미지(사진, 일러스트, 제품 컷, 캠페인 비주얼)를 생성·편집하거나 결과 이미지를 비교·점검할 때 사용합니다. 슬라이드 덱은 frontend-slides, 영상은 clawpod-video-studio를 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "clawpod-image-studio",
-        "version": "0.6.0"
+        "en": "Use when the user wants an image made or professionally edited: photos, illustrations, product shots, ads, thumbnails, posters, retouching, background removal, compositing, titles on images, or layered PSD files. For video use clawpod-video-studio.",
+        "ko": "이미지를 만들거나 전문적으로 편집할 때 사용합니다: 사진, 일러스트, 제품 컷, 광고, 썸네일, 포스터, 보정, 배경 제거, 합성, 이미지 위 제목, 레이어가 있는 PSD 파일. 영상은 clawpod-video-studio를 사용합니다."
       }
     },
     {
@@ -3272,50 +3256,6 @@
       "descriptionI18n": {
         "en": "Execute ClawPod Cloud Webhooks operations with protected onboarding, redaction, optional previews, and verified readback.",
         "ko": "보호된 초기 연결, 민감 정보 가림, 선택적 미리보기, 변경 결과 재조회 검증을 갖춘 ClawPod Cloud 웹훅 작업을 실행합니다."
-      }
-    },
-    {
-      "id": "clawpod-image-studio",
-      "type": "harness",
-      "version": "0.6.0",
-      "description": "One-call OpenAI image generation (sync or detached) plus offline professional planning, review, finishing, proofing, and deterministic delivery.",
-      "path": "harnesses/clawpod-image-studio",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "externally-visible",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "README.md",
-          "sha256": "ab438e8c9d27101647e4dce1e4049cc69c938d313175bf448dded4e57ee5a587"
-        },
-        {
-          "path": "clawpod_image_studio.py",
-          "sha256": "9df9d297e92af480d0cbbd2d71be3bc22eae7ce47e69ff2eaa3eb8aed9f77242"
-        },
-        {
-          "path": "command_contracts.json",
-          "sha256": "360c224e80939bc5c20cdc5a6c3aa038c59848a3ee4304fc4c77b5184226b03f"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "8247021e0b04d1cdc877d205c68f737bb90f023677407b591130013b2b5b29b7"
-        },
-        {
-          "path": "professional_studio.py",
-          "sha256": "fe7416f109f3be4172fd2cddb5f0ab337636bd8533eb2c36c21ac615b43814fa"
-        },
-        {
-          "path": "test_detached_jobs.py",
-          "sha256": "9c68e2fe2c9355eb0809627acb77956e2c15fac50caf3df6a8880c03a8524248"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "One-call OpenAI image generation (sync or detached) plus offline professional planning, review, finishing, proofing, and deterministic delivery.",
-        "ko": "한 번의 호출로 실행되는 OpenAI 이미지 생성(동기·분리 실행)과 오프라인 전문 제작 기획·검토·마무리·교정·재현 가능한 납품을 수행합니다."
       }
     },
     {

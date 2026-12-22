@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.6.0",
-  "description": "Generate OpenAI images in one call (sync or detached) and run an offline professional photo production procedure.",
+  "version": "1.0.0",
+  "description": "Use when the user wants an image made or professionally edited: photos, illustrations, product shots, ads, thumbnails, posters, retouching, background removal, compositing, titles on images, or layered PSD files. For video use clawpod-video-studio.",
   "descriptionI18n": {
-    "ko": "AI 모델로 이미지(사진, 일러스트, 제품 컷, 캠페인 비주얼)를 생성·편집하거나 결과 이미지를 비교·점검할 때 사용합니다. 슬라이드 덱은 frontend-slides, 영상은 clawpod-video-studio를 사용합니다."
+    "ko": "이미지를 만들거나 전문적으로 편집할 때 사용합니다: 사진, 일러스트, 제품 컷, 광고, 썸네일, 포스터, 보정, 배경 제거, 합성, 이미지 위 제목, 레이어가 있는 PSD 파일. 영상은 clawpod-video-studio를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
@@ -12,10 +12,6 @@
   "safety": {
     "risk": "externally-visible",
     "approvalRequired": false
-  },
-  "linkedHarness": {
-    "id": "clawpod-image-studio",
-    "version": "0.6.0"
   },
   "descriptionSource": "skill-frontmatter"
 }

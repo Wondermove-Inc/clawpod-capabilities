@@ -72,8 +72,8 @@
   "clawpod-image-studio": {
     "positive": [
       "Generate a standalone campaign image",
-      "Compare OpenAI and Recraft image outputs",
-      "Quality-check this edited photo"
+      "Put our product photo in a new scene and add a Korean title",
+      "Remove the background and give me a transparent PNG"
     ],
     "negative": [
       "Build a presentation deck",
