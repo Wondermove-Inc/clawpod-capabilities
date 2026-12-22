@@ -19,7 +19,17 @@ Higgsfield makes images, video, voices, and websites on the user's own account a
 | One picture or one clip, no model named | `image_generate` or `video_generate`: the models chosen for this agent in the portal |
 | Cutting, titles, captions in the user's own editor | `clawpod-video-studio`; clips from Higgsfield go in like any other clip |
 
-## Connect once
+## Right after installation
+
+Say that ClawPod Higgsfield is installed but not connected yet, and start the sign-in below in the same message. Tell the user:
+
+- what they can ask for now: review ads, short dramas, explainers, dubbing, new lighting and color, Kling clips
+- that they need a Higgsfield account; https://higgsfield.ai makes one for free, and Kling, trained faces, and virality scores need a paid plan
+- the sign-in link and its steps
+
+When it is connected, say so with the plan and the credits left, and suggest a first job that this plan can do. If the user leaves it for later, start the sign-in again at their first Higgsfield job.
+
+## Connect
 
 This line shows the credits and the plan when the account is connected:
 
@@ -27,7 +37,7 @@ This line shows the credits and the plan when the account is connected:
 mcporter call higgsfield.balance --no-oauth
 ```
 
-"Unknown MCP server" or "Authorization required" means the user has to sign in, which they do in their own browser:
+"Unknown MCP server" or "Authorization required" means the user has to sign in:
 
 1. Start the sign-in. It waits for an hour in the background and prints the address:
 
@@ -37,8 +47,20 @@ mcporter call higgsfield.balance --no-oauth
    sleep 8; grep -m1 '^https' /tmp/higgsfield-login.txt
    ```
 
-2. Send the user the address and these steps: open it, sign in to Higgsfield, and approve. If a page with plans appears, choose **Skip** at the top right (건너뛰고 MCP로 이동); that connects without buying anything. The browser then shows a page that does not open, and that is right. Copy its whole address, which starts with `http://127.0.0.1:`, and send it back here soon. Tell them too that the connected account pays for every Higgsfield job this agent does, whoever asks.
-3. Pass that address on, in single quotes, and run the first line again. The answer says "Authorization successful" or what was missing:
+2. Send the user the sign-in link with these steps. They open it in their own browser; Higgsfield's pages are too heavy for the browser on your desktop.
+
+   > **Sign in to Higgsfield:** (the full address from step 1, as a link)
+   >
+   > 1. Open the link on your computer, sign in, and approve.
+   > 2. At the end the browser shows a page that does not open. That is right.
+   > 3. Copy the whole address of that page, which starts with `http://127.0.0.1:`, and paste it here soon. Or open my desktop in the portal and paste it into the address bar of the browser there.
+   >
+   > If a page with plans appears, choose **Skip** at the top right (건너뛰고 MCP로 이동). Nothing is bought.
+   >
+   > The connected account pays for every Higgsfield job I do, whoever asks.
+
+   That address is the only thing that brings the approval from their browser to you. It works once, for a short time, and only with the sign-in waiting on your side.
+3. When the address arrives, pass it on in single quotes and check the connection. When the user pasted it on your desktop, only check. The answer says "Authorization successful" or what was missing:
 
    ```bash
    curl -s 'http://127.0.0.1:PORT/callback?code=…&state=…'; sleep 5; mcporter call higgsfield.balance --no-oauth

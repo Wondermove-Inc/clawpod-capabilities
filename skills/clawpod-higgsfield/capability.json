@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Use when the user wants a finished video or ad made with a professional recipe: UGC and product review ads, short dramas, anime, presenter shorts, faceless explainers, dubbing, voice change, sound effects, relighting and color looks, one trained face across pictures, Kling clips, or a virality score. Runs on their Higgsfield account and credits. For one plain picture or clip use image_generate or video_generate.",
   "descriptionI18n": {
     "ko": "전문 제작법으로 영상과 광고를 완성할 때 사용합니다: 후기·언박싱 광고(UGC), 숏드라마, 애니메이션, 진행자 쇼츠, 얼굴 없는 설명 영상, 더빙, 목소리 바꾸기, 효과음, 조명·색감 바꾸기, 같은 얼굴로 여러 장 만들기(얼굴 학습), Kling 영상, 반응 예측 점수. 사용자의 힉스필드(Higgsfield) 계정과 크레딧으로 실행합니다. 단순한 그림이나 영상 한 개는 기본 이미지·영상 도구를 사용합니다."
