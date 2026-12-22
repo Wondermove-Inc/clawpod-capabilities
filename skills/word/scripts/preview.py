@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Render a .docx to a good-looking PDF and one picture of all pages; the .docx itself is not changed.
+
+    python3 preview.py report.docx            -> report.pdf, report-pages.png
+    python3 preview.py report.docx out.pdf    -> out.pdf, out-pages.png
+
+The renderer has no Malgun Gothic (Korean bold gets lost) and breaks lines inside Korean words; Word does neither.
+So a temporary copy gets Noto Sans CJK KR and invisible word joiners, which are then removed from the PDF's text layer.
+"""
+import re, subprocess, sys, tempfile, zipfile
+from pathlib import Path
+
+WJ = "\u2060"
+WORD = r"[0-9A-Za-z가-힣%.,)\]’”·]"
+
+
+def keep_words(xml: str) -> str:
+    def paragraph(m):
+        texts = list(re.finditer(r"(<w:t(?: [^>]*)?>)([^<]*)(</w:t>)", m.group()))
+        out, pos = [], 0
+        for i, t in enumerate(texts):
+            s = re.sub(rf"(?<=[0-9A-Za-z가-힣(\[%.,·])(?=(?!&){WORD})", WJ, re.sub(r"&\w+;", lambda e: "\0" + e.group()[1:], t.group(2)))
+            s = s.replace("\0", "&")
+            s = re.sub(r"&([^;]*);", lambda e: "&" + e.group(1).replace(WJ, "") + ";", s)
+            following = texts[i + 1].group(2) if i + 1 < len(texts) and "<w:t" not in m.group()[t.end():texts[i + 1].start()] and "<w:tab/>" not in m.group()[t.end():texts[i + 1].start()] else ""
+            if s and following and re.match(r"[0-9A-Za-z가-힣(\[%.,)·]", s[-1]) and re.match(WORD, following):
+                s += WJ
+            out += [m.group()[pos:t.start()], t.group(1), s, t.group(3)]
+            pos = t.end()
+        return "".join(out) + m.group()[pos:]
+    return re.sub(r"<w:p[ >](?:(?!<w:p[ >]).)*?</w:p>", paragraph, xml, flags=re.S)
+
+
+def main(src: Path, pdf: Path):
+    with tempfile.TemporaryDirectory() as tmp:
+        copy, raw, qdf = Path(tmp, "copy.docx"), Path(tmp, "raw.pdf"), Path(tmp, "q.pdf")
+        with zipfile.ZipFile(src) as zin, zipfile.ZipFile(copy, "w", zipfile.ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                data = zin.read(item)
+                if item.filename.endswith(".xml"):
+                    text = data.decode("utf-8")
+                    text = re.sub("Malgun Gothic|맑은 고딕", "Noto Sans CJK KR", text)
+                    if re.match(r"word/(document|header|footer|footnotes)", item.filename):
+                        text = keep_words(text)
+                    data = text.encode("utf-8")
+                zout.writestr(item.filename, data)
+        subprocess.run(["wordcraft-cli", "convert", copy, raw], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["qpdf", "--qdf", "--object-streams=disable", raw, qdf], check=True)
+        data = re.sub(rb"(<[0-9A-Fa-f]{4}>) <2060>\n", rb"\1 <>\n", qdf.read_bytes())          # character map
+        data = re.sub(rb"<feff(?:[0-9A-Fa-f]{4})*>", lambda m: b"<feff" + b"".join(             # bookmarks, replacement text
+            x for x in re.findall(rb"[0-9A-Fa-f]{4}", m.group()[5:]) if x != b"2060") + b">", data)
+        data = re.sub(rb"\n *\/Suspects false(?=\n)", b"", data)                                    # the default value; Poppler reports it as an error
+        qdf.write_bytes(data)
+        qdf.write_bytes(subprocess.run(["fix-qdf", qdf], check=True, stdout=subprocess.PIPE).stdout)  # new lengths and offsets
+        subprocess.run(["qpdf", "--object-streams=generate", qdf, pdf], check=True)
+        subprocess.run(["pdftoppm", "-png", "-r", "75", pdf, Path(tmp, "p")], check=True)
+        sheet = pdf.with_name(pdf.stem + "-pages.png")
+        subprocess.run(["montage", *sorted(Path(tmp).glob("p-*.png")), "-tile", "4x", "-geometry", "+8+8", "-background", "#8a8a8a", sheet], check=True)
+    print(pdf, sheet, sep="\n")
+
+
+if __name__ == "__main__":
+    source = Path(sys.argv[1])
+    main(source, Path(sys.argv[2]) if len(sys.argv) > 2 else source.with_suffix(".pdf"))
