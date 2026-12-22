@@ -2769,7 +2769,7 @@
     {
       "id": "word",
       "type": "skill",
-      "version": "0.1.4",
+      "version": "0.2.0",
       "description": "Use when the user wants a Word document (.docx or .dotx) created, read, or edited: reports, memos, letters, tables of contents, tracked changes, comments, or images. For HWP or HWPX documents use hwp-desktop.",
       "path": "skills/word",
       "compatibility": {
@@ -2786,11 +2786,35 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "89ac9c96d78bb957401d2791fa487c512f0f620b4dbacb8a35ff00a0fc5b2270"
+          "sha256": "f079286ceefd07a9d4b5094ca051700c44fb954d30e6898331c0e1c5548e653c"
         },
         {
-          "path": "references/korean.md",
-          "sha256": "e5125879a7fd7b2303024a750b21256f0e7a6ad88452b15d08a21a2e61bc279a"
+          "path": "references/craft.md",
+          "sha256": "ad2a5a6a6d4b535a8ec4d275e10cf36c12cf9c977f841f14cf37ea6d0ab66fab"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "832ae5659dd231a6946125db75480919d444107832b390b5deecf6d6f2d47fab"
+        },
+        {
+          "path": "references/previews/analysis_report.jpg",
+          "sha256": "ec4b42e4c36fd363be62047ed018f02755caa6ee29268a2b9b902d7ca39f4387"
+        },
+        {
+          "path": "references/previews/contract.jpg",
+          "sha256": "90ad3333258375f3d538f434704d01d0162d04a699f80f2bbeaef3bf6aa06c29"
+        },
+        {
+          "path": "references/previews/covers.jpg",
+          "sha256": "918743a314c0f2c6c79b3d7356428b9e13e0082de9cfed10d05c00ac520c4497"
+        },
+        {
+          "path": "references/previews/letter_minutes_memo.jpg",
+          "sha256": "5c342cce9ea9d656980d2a9931f36f793b18610f4d440c74912194c64e5a3c31"
+        },
+        {
+          "path": "references/previews/proposal.jpg",
+          "sha256": "c43561cea0ee932d622fe4096664b88ed0144e9a876d707c891f0e48b37e00d8"
         },
         {
           "path": "scripts/__init__.py",
@@ -2801,8 +2825,32 @@
           "sha256": "37d116e5f56bb142b208c6c6a4bbcf960495abf470ddb7c6675ccfac864ba3d7"
         },
         {
-          "path": "scripts/examples/report_ko.js",
-          "sha256": "f9e4ee3001883f73bfa14afa0a3764faeabc88d05cdada9a984f510c67cd20ee"
+          "path": "scripts/examples/analysis_report_ko.js",
+          "sha256": "1ece02e8dfe584bace17b6336fc074ce5b4479bd25f46eb25c937ecd5d6b0091"
+        },
+        {
+          "path": "scripts/examples/contract_ko.js",
+          "sha256": "fac3f1339c41f8e22a17dd79cbcc93a3050510bd00620208be6d984f314798bb"
+        },
+        {
+          "path": "scripts/examples/memo_ko.js",
+          "sha256": "fa7d1de072f6d9c597e729c570db5239bc92bbb88dd54d5660cb873d9868fe6d"
+        },
+        {
+          "path": "scripts/examples/minutes_ko.js",
+          "sha256": "9bd6cda3e652247c63e30c6a600e738d76af120d631110b064e8bf8b068813b9"
+        },
+        {
+          "path": "scripts/examples/official_letter_ko.js",
+          "sha256": "170a927ab861193f98702bdb6b95fa6a76e2c4b9043bdf6f3bb60bb726d1bd81"
+        },
+        {
+          "path": "scripts/examples/proposal_ko.js",
+          "sha256": "73bb55e6b9305af37c97bb678d6c14db5d6d71799b079a9859611ee652c3cd51"
+        },
+        {
+          "path": "scripts/kit/kit.js",
+          "sha256": "ceddad70f5fc6e0314b27414cbb475a872e15e543afe1485f3999d6b6c5741dd"
         },
         {
           "path": "scripts/merge_runs.py",
@@ -3003,6 +3051,10 @@
         {
           "path": "scripts/office/validators/redlining.py",
           "sha256": "ed50d0885eee4b9c387f546b059bcaed64086815880a5167336244f93e305123"
+        },
+        {
+          "path": "scripts/preview.py",
+          "sha256": "7822e8d2e095dad9fe97710315a641095a336c3b06061a51f8902b5bcc6e95ed"
         },
         {
           "path": "scripts/templates/comments.xml",
