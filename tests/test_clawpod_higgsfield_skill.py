@@ -11,10 +11,11 @@ SKILL = (Path(__file__).resolve().parents[1] / "skills" / "clawpod-higgsfield" /
 
 
 class HiggsfieldSkillTests(unittest.TestCase):
-    def test_description_waits_for_a_higgsfield_job(self) -> None:
+    def test_description_names_the_jobs_and_leaves_plain_ones_to_the_agent(self) -> None:
         description = re.search(r'^description: "(.*)"$', SKILL, re.M)[1]
-        self.assertTrue(description.startswith("Use when the user names Higgsfield or Kling"))
-        self.assertIn("`image_generate` or `video_generate`", SKILL)
+        for job in ("UGC", "short dramas", "dubbing", "Kling", "Higgsfield"):
+            self.assertIn(job, description)
+        self.assertIn("For one plain picture or clip use image_generate or video_generate", description)
 
     def test_command_blocks_are_valid_shell(self) -> None:
         blocks = re.findall(r"```bash\n(.*?)```", SKILL, re.S)

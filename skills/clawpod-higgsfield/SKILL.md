@@ -1,6 +1,6 @@
 ---
 name: "clawpod-higgsfield"
-description: "Use when the user names Higgsfield or Kling, or wants a trained face (Soul ID), a UGC or presenter ad, a short drama or anime episode, a video dubbed into another language, a voice changed in a video, or a virality score. Runs on their Higgsfield account and credits."
+description: "Use when the user wants a finished video or ad made with a professional recipe: UGC and product review ads, short dramas, anime, presenter shorts, faceless explainers, dubbing, voice change, sound effects, relighting and color looks, one trained face across pictures, Kling clips, or a virality score. Runs on their Higgsfield account and credits. For one plain picture or clip use image_generate or video_generate."
 ---
 
 # ClawPod Higgsfield
@@ -11,9 +11,12 @@ Higgsfield makes images, video, voices, and websites on the user's own account a
 
 | The user wants | Use |
 |---|---|
-| A picture or video, no model named | `image_generate` or `video_generate`: the models chosen for this agent in the portal |
-| Something made with Higgsfield or Kling, or with a model your own tools do not have | this skill |
-| The same real person in many pictures, UGC and presenter ads, dramas, dubbing, another voice, a virality score | this skill |
+| An ad with a person using or reviewing the product, an unboxing, a try-on, a set of ad versions | this skill |
+| A story: short drama, anime, picture story, narrated explainer, short with one presenter | this skill |
+| A finished video changed: dubbed, another voice, sound effects, new lighting or color look, virality score | this skill |
+| The same real person or character in many pictures and shots | this skill |
+| Higgsfield or Kling by name, or a model your own tools do not have | this skill |
+| One picture or one clip, no model named | `image_generate` or `video_generate`: the models chosen for this agent in the portal |
 | Cutting, titles, captions in the user's own editor | `clawpod-video-studio`; clips from Higgsfield go in like any other clip |
 
 ## Connect once
