@@ -16,7 +16,7 @@ Run `uv run --with pytest python -m pytest harnesses/clawpod-node-host/tests`.
 Repository checks include Registry package installation, source/file inventories,
 manifest synchronization, routing, and distribution asset integrity. Regenerate
 `registry/index.json` using `python3 scripts/sync_registry.py` after package edits.
-Version 0.7.22 includes guidance and installer metadata for Node 0.3.15 and rejects Intel Macs, which have no installer. The suite tests automatic
+Version 0.7.23 includes guidance and installer metadata for Node 0.3.16 and rejects Intel Macs, which have no installer. The suite tests automatic
 private/Tailscale IP ws:// acceptance, CIDR boundaries, and IPv4-mapped IPv6, and that a
 mismatched Gateway URL, non-local `--target`, or non-`NeedsLogin` login state warns and proceeds.
 These tests are not proof of live Tailscale sign-in, Gateway pairing, native OS installation,

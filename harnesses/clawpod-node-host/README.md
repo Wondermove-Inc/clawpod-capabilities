@@ -43,7 +43,11 @@ The package uses Python's standard library. `scripts/install.py --bin-dir <dir>`
 creates only the local **Harness command wrapper**, for callers wanting a
 `clawpod-node-host` executable. It does not generate a node installation script.
 
-Version 0.7.22 selects Node 0.3.15 installers (Linux x64, macOS arm64, Windows x64), which
+Version 0.7.23 selects Node 0.3.16 installers (Linux x64, macOS arm64, Windows x64), which
+also leave out the packages behind code the node host never runs, so they install fewer than
+half the files of 0.3.15; node commands, the browser, `remote_computer`, notifications, and
+desktop setup are unchanged.
+Version 0.7.22 selected Node 0.3.15 installers (Linux x64, macOS arm64, Windows x64), which
 carry only the packages the node host can reach, so they are much smaller and install fewer
 files; the setup page, connections, and Agent tools are unchanged.
 Version 0.7.21 removed local refusals: `agent.login` starts sign-in in any non-`Running`
@@ -91,7 +95,7 @@ All desktop components are included in ClawPod Node. macOS grants belong to
 ClawPod Node; Windows and Linux use their interactive desktop facilities.
 The existing automatic private/Tailscale IP `ws://` behavior, token/password
 handoff, command schemas, and exact device approval remain unchanged.
-Update both Skill and Harness to 0.7.22. Use Node 0.2.4 or later (0.3.15 current)
+Update both Skill and Harness to 0.7.23. Use Node 0.2.4 or later (0.3.16 current)
 and an updated controlling Agent for the corrected `remote_computer` behavior.
 
 Node GUI work uses `remote_computer` with an explicit `node`; CLI uses
