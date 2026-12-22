@@ -1,10 +1,10 @@
 # Pacing and motion
 
-Slow, floaty video is the most common complaint. Decide the energy in the plan and cut to it. Measuring the render is optional.
+Slow, floaty video is the most common complaint. Decide the energy first and cut to it.
 
-## 1. Pick the energy level in the plan
+## 1. Pick the energy level
 
-Write it into `project.plan` (for example `"energy": "dynamic"`) together with the targets below, and pass the numbers to the edit stage as the playbook `min_scene_hold_seconds` / `max_scene_hold_seconds` and per-cut `out_seconds`. Upstream style playbooks allow holds of 8–12 s; override them.
+Write it at the top of the shot list and take the shot lengths from this table.
 
 | Energy | Default for | Shot length | Cuts per minute | Still image on screen | Transitions |
 |---|---|---|---|---|---|
@@ -26,7 +26,7 @@ When the user did not say, use **dynamic** for promo and social and **standard**
 
 ## 3. Moves on still images
 
-Ease every move (`ease-in-out`, cubic or `Easing.bezier(0.33, 0, 0.67, 1)` in Remotion); never a linear crawl. Size the move to the shot length so it is visible:
+Size the move to the shot length so it is visible:
 
 | Move | dynamic (1–2.5 s) | standard (2.5–4 s) | calm (4–7 s) |
 |---|---|---|---|
@@ -34,16 +34,16 @@ Ease every move (`ease-in-out`, cubic or `Easing.bezier(0.33, 0, 0.67, 1)` in Re
 | Pan / drift | 8–15% of frame width | 5–8% | 3–5% |
 | Parallax (foreground vs background) | 2× speed difference | 1.5× | 1.3× |
 
-Vary the move from shot to shot (push, pan left, pull out, pan right, static detail). Never give every cut the same `ken-burns` default. Add a 0.2–0.4 s overshoot or a punch-in on beats for dynamic edits.
+Vary the move from shot to shot: push, pan left, pull out, pan right, static detail. A punch-in on the beat suits dynamic edits.
 
 Prompt words for generated video clips: dynamic: "fast dolly in", "whip pan", "handheld tracking shot", "quick push-in", "snap zoom", "subject moves toward camera", "high shutter, crisp motion". Standard: "smooth dolly", "slow orbit", "steady tracking". Calm: "locked-off", "gentle drift", "slow crane". Always name the subject's own action ("pours", "turns", "runs"), not only the camera.
 
-## 4. Optional: measure the render
+## 4. Check the render
 
-If useful, run the motion check once and open the frame sheet (advisory; it never blocks delivery):
+Run the check on the finished film in your workspace and open the frame sheet:
 
 ```bash
-bash <skill dir>/scripts/motion_qa.sh renders/final.mp4 renders/qa-motion   # prints and writes motion.json
+bash <skill folder>/scripts/motion_qa.sh final.mp4 qa   # prints the numbers and writes qa/frames.png
 ```
 
 | Measure | dynamic | standard | calm |
@@ -54,4 +54,4 @@ bash <skill dir>/scripts/motion_qa.sh renders/final.mp4 renders/qa-motion   # pr
 
 `meanMotionYDIF` is a rough guide: under about 2 the picture looks static.
 
-`cutsPerMinute` counts hard cuts (scdet at full frame rate) plus dissolves and other soft transitions (scdet on one frame per second, which sees a 0.3–1 s fade as one change); `hardCuts` and `softTransitions` give the split. The soft count is approximate (fast pans or zooms can add one, a very slow dissolve can be missed): compare it with the number of dissolves in the edit plan and with `frames.png` before trusting it. A freeze that runs to the end of the file (a held end card) is counted too. Open `frames.png` (one frame per second, timestamped): adjacent frames should differ visibly, text must be readable and inside the safe area, nothing cropped or black. If a number is far off its band, shorten the holds or enlarge the moves and render again if the user wants it tighter; otherwise deliver and mention it.
+`cutsPerMinute` counts hard cuts (scdet at full frame rate) plus dissolves and other soft transitions (scdet on one frame per second, which sees a 0.3–1 s fade as one change); `hardCuts` and `softTransitions` give the split. Both counts are approximate (a fast pan or zoom can add one, a slow dissolve or a cut between similar pictures can be missed): compare it with the number of dissolves in the edit plan and with `frames.png` before trusting it. A freeze that runs to the end of the file (a held end card) is counted too. Open `frames.png` (one frame per second, timestamped): adjacent frames should differ visibly, text must be readable and inside the safe area, nothing cropped or black. If a number is far off its band, shorten the holds or enlarge the moves and render again if the user wants it tighter; otherwise deliver and mention it.

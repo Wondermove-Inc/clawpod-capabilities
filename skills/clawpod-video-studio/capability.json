@@ -1,21 +1,17 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.4.0",
-  "description": "Route governed end-to-end video production through ClawPod Video Studio and its OpenMontage backend.",
+  "version": "1.0.0",
+  "description": "Use when the user wants a video produced or edited on their connected computer in Final Cut Pro, Premiere Pro, or FilmCraft: promos, ads, shorts, explainers, titles, captions, narration, music. Needs a ClawPod Node. For images use clawpod-image-studio.",
   "descriptionI18n": {
-    "ko": "홍보 영상, 설명 영상, 소셜 클립, 내레이션·자막 영상처럼 영상을 기획·제작·편집·현지화하거나 품질 점검할 때 사용합니다. 정지 이미지 한 장은 clawpod-image-studio를 사용합니다."
+    "ko": "연결된 사용자 컴퓨터의 Final Cut Pro, Premiere Pro, FilmCraft로 영상을 만들거나 편집할 때 사용합니다: 홍보, 광고, 쇼츠, 설명 영상, 제목, 자막, 내레이션, 음악. ClawPod Node로 연결된 컴퓨터가 필요합니다. 이미지는 clawpod-image-studio를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
   },
   "safety": {
-    "risk": "credential-related",
+    "risk": "externally-visible",
     "approvalRequired": false
-  },
-  "linkedHarness": {
-    "id": "clawpod-video-studio",
-    "version": "0.4.0"
   },
   "descriptionSource": "skill-frontmatter"
 }
