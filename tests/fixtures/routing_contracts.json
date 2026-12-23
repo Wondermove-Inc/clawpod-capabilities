@@ -61,9 +61,10 @@
   },
   "clawpod-ocr": {
     "positive": [
-      "Extract Korean text from this PDF",
-      "Export OCR results from these images",
-      "Create an OCR comparison DOCX",
+      "Turn these receipt photos into an expense sheet",
+      "Make this scanned contract an editable Word file",
+      "Put the tables of this 40-page scan into Excel",
+      "Make this scanned PDF searchable",
       "Read the text in this photo of a receipt"
     ],
     "negative": [

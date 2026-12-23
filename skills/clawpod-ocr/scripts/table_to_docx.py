@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Table cell JSON -> native Word table (.docx), with arithmetic checks and an optional Tesseract cross-check.
+"""Table cell JSON -> native Word table (.docx), with arithmetic checks.
 
-usage: python3 table_to_docx.py table.json out.docx [--image photo.png] [--font "Noto Sans CJK KR"]
+usage: python3 table_to_docx.py table.json out.docx
 
-Standard library only. The JSON format and the workflow are in references/table-to-word.md.
+Standard library only. The JSON format and the workflow are in references/table.md.
 The .docx is always written. Arithmetic mismatches are advisory findings (exit 0); exit 1 only when a check could not run
-(malformed check, division by zero, no total row, tesseract unavailable or unreadable image). Either way the file is usable.
+(malformed check, division by zero, no total row). Either way the file is usable.
 """
-import ast, json, re, shutil, subprocess, sys, zipfile
+import ast, json, re, sys, zipfile
 from html import escape
 
 W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
@@ -142,23 +142,6 @@ def run_checks(spec, taken, ncols, head):
     return done, problems, mismatches
 
 
-def ocr_crosscheck(image, placed, head, lang):
-    """Flag numeric cells that Tesseract did not see anywhere on the photo. A flag means: zoom in and re-read that cell."""
-    if not shutil.which("tesseract"):
-        return None, ["tesseract가 없어 사진 대조를 못 했습니다. apt-get install -y tesseract-ocr tesseract-ocr-kor 후 다시 실행하세요."]
-    seen = set()
-    for psm in ("6", "11"):
-        z = subprocess.run(["tesseract", image, "stdout", "-l", lang, "--psm", psm], capture_output=True, text=True)
-        if z.returncode:
-            return None, [f"tesseract가 {image}를 읽지 못했습니다: {(z.stderr.strip().splitlines() or ['?'])[-1]}"]
-        out = z.stdout
-        seen |= {re.sub(r"[^\d.]", "", t).strip(".") for t in out.split()}
-    key = lambda t: re.sub(r"[^\d.]", "", t).strip(".")
-    cells = [c for c in placed if c["r"] >= head and num(c["text"]) is not None and len(key(c["text"])) > 1]  # 1-digit cells (row numbers) are too noisy to compare
-    missing = [f"{col(c['c'])}{c['r'] + 1} {c['text']}" for c in cells if key(c["text"]) not in seen]
-    return (len(cells), missing), []
-
-
 def width_of(text):
     return max([sum(2 if ord(ch) > 0x2E80 else 1 for ch in line) for line in str(text).split("\n")] or [0])
 
@@ -239,10 +222,9 @@ def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
     spec = json.load(open(argv[0], encoding="utf-8"))
-    image = argv[argv.index("--image") + 1] if "--image" in argv else None
     head = int(spec.get("headerRows", 1))
     taken, placed, ncols = grid(spec["rows"])
-    build(spec, taken, placed, ncols, head, argv[1], argv[argv.index("--font") + 1] if "--font" in argv else "Malgun Gothic")
+    build(spec, taken, placed, ncols, head, argv[1])
     print(f"작성: {argv[1]} ({1 + max(r for r, _ in taken)}행 × {ncols}열, 머리글 {head}행, 병합 셀 {sum(1 for c in placed if c['rowspan'] > 1 or c['colspan'] > 1)}개)")
     done, problems, mismatches = run_checks(spec, taken, ncols, head)
     if not spec.get("checks"):
@@ -253,15 +235,6 @@ def main(argv):
             print("  - " + p)
         if done == 0:
             print("  - 검산이 한 건도 실행되지 않았습니다. 열 문자(A, B, …)와 셀 숫자 형식을 확인하세요.")
-    if image:
-        result, errors = ocr_crosscheck(image, placed, head, spec.get("language", "kor+eng"))
-        for e in errors:
-            print("사진 대조 실패: " + e)
-        if result:
-            total, missing = result
-            print(f"사진 대조(Tesseract): 두 자리 이상 숫자 셀 {total}개 중 {total - len(missing)}개를 Tesseract도 읽음")
-            if missing:
-                print("  다시 볼 셀(사진을 확대해 읽고 맞으면 그대로 둔다. 기울거나 어두운 사진에서는 Tesseract가 자주 놓친다): " + ", ".join(missing))
     return 0  # findings are advice; the .docx is always written
 
 
