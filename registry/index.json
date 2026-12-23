@@ -2093,7 +2093,7 @@
     {
       "id": "pdf",
       "type": "skill",
-      "version": "0.1.3",
+      "version": "0.2.0",
       "description": "Use when the user wants a PDF read, extracted from, merged, split, rotated, watermarked, filled in, encrypted, or created. For scanned pages that need OCR use clawpod-ocr.",
       "path": "skills/pdf",
       "compatibility": {
@@ -2110,7 +2110,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "9a91495494086238572f1dedc3e1835b96f4d4c3f077919e501beaa7bfb89514"
+          "sha256": "5159cca7121d98fbeec012c619a6ad0e4cb4802327ab4202f765c40aa3384664"
         },
         {
           "path": "forms.md",
@@ -2118,7 +2118,43 @@
         },
         {
           "path": "reference.md",
-          "sha256": "e36ac4f2b33a4196343decd6b1946e14906e8fdb764b4aa5929afdf94d741ece"
+          "sha256": "f9952d0fedcf880686555805474b72f84a30a31e1b83836818f526146d1424fb"
+        },
+        {
+          "path": "references/design-guide.md",
+          "sha256": "b5add567e69d3817fcbc0154307931988fd96e16acdb085ed339c121515f9c26"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "15c8e465efb92176d33693767e6e73a231a4f871628c9eb0e8f6acb45d47844c"
+        },
+        {
+          "path": "references/previews/brochure.jpg",
+          "sha256": "ed985c109d46367cc769561123389e4045354d89ee5f283f2abe1e157199d192"
+        },
+        {
+          "path": "references/previews/components.jpg",
+          "sha256": "80895fdf2562a1568c014f3efbc1f138931c3c3e5f118855746b6279b579f32d"
+        },
+        {
+          "path": "references/previews/guide.jpg",
+          "sha256": "fff81e91d20eb890f885f6e0be4082a8713029baa20b8bdbf4610c69a62e5124"
+        },
+        {
+          "path": "references/previews/onepager.jpg",
+          "sha256": "0cc4aff13e5a11d2c7cf4c0253db8a2046a2524dbb34e714d4234f69a585a47c"
+        },
+        {
+          "path": "references/previews/quote-certificate.jpg",
+          "sha256": "650b1f4a171c9434bf1b9adc8ebf9ec42ff6f352271f93263389b8bb55aaabea"
+        },
+        {
+          "path": "references/previews/report.jpg",
+          "sha256": "488108f4e58c617735aecea067827da4ccc2998afb1b16cca00efc9869e27d55"
+        },
+        {
+          "path": "references/recipes.md",
+          "sha256": "bd4867b3104930bb8d3ee391c60b9ede331b6732fc4b8ed3ac1bf886bcc15d3c"
         },
         {
           "path": "scripts/check_bounding_boxes.py",
@@ -2142,7 +2178,7 @@
         },
         {
           "path": "scripts/fill_fillable_fields.py",
-          "sha256": "4c124e5f2b74260879b152428e255aae88414b562d2e97d0be281044ac825670"
+          "sha256": "be4b1b0828a49b5f553927d870ae03bd14e4fa19df66e0c8d9c9eaa5c1714a50"
         },
         {
           "path": "scripts/fill_pdf_form_with_annotations.py",
@@ -2153,8 +2189,64 @@
           "sha256": "8a712793eb9512fca41898de4d2540723b0d1ed00801f434116f02beca3ae30d"
         },
         {
+          "path": "templates/brochure.html",
+          "sha256": "fe8f9f0600043259e409a020153ba47c81302d7cca9ba814bdf05592325640b2"
+        },
+        {
+          "path": "templates/certificate.html",
+          "sha256": "1ab083f6a7d0b9399cee21e935ae1b632dbb9a2372f4b53dea6c5e4cddc20c90"
+        },
+        {
+          "path": "templates/components.html",
+          "sha256": "55ea2863d1be345ddd6c164f9bfe9df47e10d655fbed8ec2c202281c1d6fa885"
+        },
+        {
+          "path": "templates/fonts/KitSans-Bold.woff2",
+          "sha256": "739fa1327469ed41c71e50aecac20987d135eef743b1f0a0fba11743c70920df"
+        },
+        {
+          "path": "templates/fonts/KitSans-ExtraBold.woff2",
+          "sha256": "b5f09be5875382ca4363fd6064fdcd53d04bef91516334a47a69302bd3dcf227"
+        },
+        {
+          "path": "templates/fonts/KitSans-Regular.woff2",
+          "sha256": "189276da93ce337b731f6e80ad3c793a332c730976455cb466930c89be2ef63a"
+        },
+        {
+          "path": "templates/fonts/NotoSerifKR-Bold-1.woff2",
+          "sha256": "0f2f68ebfe5f2fbd7a5720e6ff28ca6f8354eef54af9aa532ef73b3fe1af3f4a"
+        },
+        {
+          "path": "templates/fonts/NotoSerifKR-Bold-2.woff2",
+          "sha256": "5de70e72af902381061b842f2550fe45d92a7d7cd9f1ab17c3815e05e881cfa5"
+        },
+        {
+          "path": "templates/fonts/OFL.txt",
+          "sha256": "350371ddcc0fdfd377255269dedfd28ca63b18e54fe9aaf551b5c08c42774e7d"
+        },
+        {
+          "path": "templates/guide.html",
+          "sha256": "9aba6cc38e1dd7b589e14c5924a002aa841c165024646e751bc6c5d8a47eb6e1"
+        },
+        {
+          "path": "templates/kit.css",
+          "sha256": "6dfde69d55c2c3ccadd83ed90d4e9a0920dbc5426db46c23b55012e1359221f9"
+        },
+        {
+          "path": "templates/kit.js",
+          "sha256": "6ac12ca5e759523d8cb7ee381cd4200bb9d0922ee58c0cdd8d4f45a968c9e11e"
+        },
+        {
+          "path": "templates/onepager.html",
+          "sha256": "078d2a3af079b78e263738f1d04cdbdad966bae9b771506f9008cc568da2cedd"
+        },
+        {
+          "path": "templates/quote.html",
+          "sha256": "a73c7e1ea24df9649b451abeabf772cf81da3ff4c2ff25a2aa920c9680a68e67"
+        },
+        {
           "path": "templates/report.html",
-          "sha256": "9fce7a0cf5827df210a928894c2838dea2fc0f39bea4abc762d2cc4f48c6bdb4"
+          "sha256": "ce796133c6fed040da8c44645605949e378b5ffb74a6dc8c43203e4c41c67edc"
         }
       ],
       "descriptionI18n": {

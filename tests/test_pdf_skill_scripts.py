@@ -141,6 +141,15 @@ class PdfKoreanFormTests(Base):
 
         self.assertEqual(PdfReader(out).get_fields()["email"].get("/V"), "minji@example.com")
 
+    def test_viewer_is_not_asked_to_redraw_filled_fields(self) -> None:
+        """NeedAppearances makes poppler-based viewers show a selected radio button as empty."""
+        result, out = self.fill({"name": "Kim Minsu"})
+        self.assertOk(result)
+        from pypdf import PdfReader
+
+        flag = PdfReader(out).trailer["/Root"]["/AcroForm"].get("/NeedAppearances", False)
+        self.assertNotEqual(flag, True)
+
     def test_plain_string_choice_options_parse_whole(self) -> None:
         info = self.tmp / "info.json"
         result = self.run_script("extract_form_field_info.py", str(self.form), str(info))
