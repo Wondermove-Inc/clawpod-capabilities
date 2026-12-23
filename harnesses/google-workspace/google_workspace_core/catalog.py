@@ -77,12 +77,13 @@ def operation(command:str, params:dict) -> dict:
   if resource=="profile": path="profile"
   elif resource in ("messages","threads","labels","drafts","history"):
    path=resource; ids={"messages":"messageId","threads":"threadId","labels":"labelId","drafts":"draftId"}
-   if action in ("get","modify","trash","untrash","delete","patch","update") or (action=="send" and resource=="drafts"):
+   if action=="send" and resource=="drafts":_need(p,"draftId");used.add("draftId")  # the id travels in the body
+   if action in ("get","modify","trash","untrash","delete","patch","update"):
     vals=_need(p,ids[resource]); used.add(ids[resource]); path+="/"+vals[0]
    suffix={"modify":"modify","trash":"trash","untrash":"untrash","send":"send"}.get(action)
    if suffix:path+="/"+suffix
    if action in ("batchModify","batchDelete"):path=resource+"/"+action
-   if action in ("import","insert","send") and resource=="messages":path=resource+"/"+action
+   if action in ("import","send") and resource=="messages":path=resource+"/"+action
   elif resource=="attachments":
    m,a=_need(p,"messageId","attachmentId");used|={"messageId","attachmentId"};path=f"messages/{m}/attachments/{a}"
   elif resource=="watch": path="watch" if action=="start" else "stop"
@@ -141,7 +142,7 @@ def operation(command:str, params:dict) -> dict:
     fid,=_need(p,"fileId");used.add("fileId");path+="/"+fid
    if action in ("copy","watch"):path+="/"+action
    if action=="export":path+="/export"
-   if action in ("emptyTrash","generateIds"):path="files/"+action
+   if action in ("emptyTrash","generateIds"):path="files/"+{"emptyTrash":"trash"}.get(action,action)
    if action=="download": query["alt"]="media"
    if action=="export":
     mime,=_need(p,"mimeType");used.add("mimeType");query["mimeType"]=p["mimeType"]

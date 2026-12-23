@@ -1,5 +1,5 @@
 from __future__ import annotations
-import base64,json,random,time,urllib.error,urllib.parse,urllib.request
+import base64,http.client,json,random,socket,time,urllib.error,urllib.parse,urllib.request
 class HTTPError(Exception):
  def __init__(self,status,reason,payload=None):self.status=status;self.reason=reason;self.payload=payload or {};super().__init__(reason)
 class Transport:
@@ -29,12 +29,21 @@ class ScriptedTransport:
   if 'error' in r:raise HTTPError(r.get('status',500),r['error'],r)
   value=base64.b64decode(r['bodyBase64']) if 'bodyBase64' in r else r.get('body',{})
   return r.get('status',200),r.get('headers',{}),value
+def _no_answer(e):
+ """A failed connection never reached Google; anything else may have been carried out before the answer was lost."""
+ cause=getattr(e,"reason",e)
+ if isinstance(cause,(ConnectionRefusedError,socket.gaierror)):return "unreachable"
+ return "timeout" if isinstance(cause,TimeoutError) or "timed out" in str(cause) else "connectionLost"
 def retry_request(transport,*args,safe=True,attempts=5,sleep=time.sleep,jitter=random.random,**kwargs):
+ """safe=True: repeating is harmless. "refused": a write that must not happen twice, repeated only when Google or the network turned it away unread. False: never repeated."""
  last=None
  for n in range(attempts):
-  try:return (*transport.request(*args,**kwargs),n)
+  try:
+   try:return (*transport.request(*args,**kwargs),n)
+   except (OSError,http.client.HTTPException) as e:raise HTTPError(0,_no_answer(e)) from e
   except HTTPError as e:
-   last=e
-   if not safe or e.status not in (408,429,500,502,503,504) or n+1==attempts:raise
+   last=e;e.attempts=n
+   retry=(0,408,429,500,502,503,504) if safe is True else (429,) if safe else ()
+   if not (e.status in retry or safe and e.reason=="unreachable") or n+1==attempts:raise
    sleep(min(.05*(2**n)*(.5+jitter()),1))
  raise last

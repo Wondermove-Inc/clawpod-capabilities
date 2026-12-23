@@ -7,8 +7,8 @@ from google_workspace_core.catalog import operation
 from google_workspace_core.scopes import required_scopes
 from google_workspace_core.contracts import body_schema,QUERY_TYPES,S,O,A
 p=ROOT/'harness.json';doc=json.loads(p.read_text())
-# Gateway uses synchronous process execution; every control-plane call must be short.
-doc.setdefault('execution',{})['timeoutMs']=10000
+# Covers Drive conversions and large batchUpdates; a shorter limit kills the process after Google has accepted the write.
+doc.setdefault('execution',{})['timeoutMs']=60000
 # Seed locally evaluated onboarding policy from an existing lifecycle-compatible
 # auth command. Rich schemas below remain the semantic source of truth.
 if 'auth.onboarding.decide' not in doc['commands']:
@@ -84,7 +84,7 @@ def allowed_query(cmd,action):
  if cmd.startswith('gmail.threads.list'):out|={'labelIds','includeSpamTrash'}
  if cmd=='gmail.history.list':out|={'startHistoryId','labelId','historyTypes'}
  if cmd.startswith('calendar.events.'):
-  out|={'timeMin','timeMax','timeZone','sendUpdates','maxAttendees','conferenceDataVersion'}
+  out|={'timeMin','timeMax','timeZone','sendUpdates','maxAttendees','conferenceDataVersion','supportsAttachments'}
   if action in ('list','instances','watch'):out|={'syncToken','showDeleted','singleEvents','showHiddenInvitations','eventTypes','iCalUID','privateExtendedProperty','sharedExtendedProperty'}
   if action=='quickAdd':out|={'text'}
   if action=='move':out|={'destination'}
@@ -248,6 +248,7 @@ for cmd,c in commands.items():
  else:
   props['body']=bs
   if op['method'] in ('POST','PUT','PATCH') and op['action'] not in ('quickAdd','move','clear','setDefault','verify','hide','unhide') and not (cmd.startswith('gmail.') and op['action'] in ('trash','untrash')) and 'body' not in s['required']:s['required'].append('body')
+ if cmd in ('gmail.drafts.send','drive.files.move','drive.files.trash','drive.files.untrash'):s['required']=[k for k in s['required'] if k!='body']
  if cmd=='drive.files.upload':s['required']=list(dict.fromkeys(s['required']+['inputPath','transferRoot']))
  if cmd in ('drive.files.download','drive.files.export'):s['required']=list(dict.fromkeys(s['required']+['outputPath','transferRoot']))
 
@@ -300,6 +301,8 @@ for command in commands.values():
  for name in ('fields','params','body','batch'):
   if name in schema.get('properties',{}):schema['properties'][name]={'type':'string'}
  command['inputSchema']=lifecycle_schema(schema)
+ # The body may come from the JSON file named by inputPath, so only the entrypoint can tell whether it is missing.
+ if 'inputPath' in schema.get('properties',{}) and 'body' in command['inputSchema'].get('required',[]) and command['baseArgv'][0]!='drive.files.upload':command['inputSchema']['required'].remove('body')
  command['outputSchema']=lifecycle_schema(command['outputSchema'])
 contracts={cmd:{'inputSchema':c.pop('_richInputSchema'),'outputSchema':c.pop('_richOutputSchema'),'requiredScopes':sorted(required_scopes(cmd,c.get('safetyClasses',[]))) if not cmd.startswith('auth.') else []} for cmd,c in commands.items()}
 (ROOT/'command_contracts.json').write_text(json.dumps(contracts,indent=2,ensure_ascii=False)+'\n')

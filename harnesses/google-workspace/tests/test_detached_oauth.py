@@ -11,7 +11,7 @@ class DetachedOAuth(unittest.TestCase):
  def test_contracts_are_short_typed_and_legacy_fails_fast(self):
   commands=catalog()
   for name in ('auth.login.start','auth.login.status','auth.login.finalize','auth.login.cancel','auth.login.recover'):self.assertIn(name,commands)
-  manifest=json.loads((ROOT/'harness.json').read_text());self.assertLessEqual(manifest['execution']['timeoutMs'],10000)
+  manifest=json.loads((ROOT/'harness.json').read_text());self.assertLessEqual(manifest['execution']['timeoutMs'],60000)
   started=time.monotonic();r=self.cli('auth.login','--account','work','--transfer-root','/tmp','--body','{"clientPath":"client.json","profiles":["identity"]}')
   self.assertLess(time.monotonic()-started,2);self.assertEqual(json.loads(r.stdout)['error']['code'],'LOGIN_DETACHED_REQUIRED')
  def test_handle_validation_and_recover_are_sanitized(self):

@@ -13416,9 +13416,7 @@
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "body"
-      ],
+      "required": [],
       "properties": {
         "account": {
           "type": "string",
@@ -15399,8 +15397,51 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "enableAutoReply": {
+              "type": "boolean"
+            },
+            "responseSubject": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "responseBodyPlainText": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "responseBodyHtml": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "restrictToContacts": {
+              "type": "boolean"
+            },
+            "restrictToDomain": {
+              "type": "boolean"
+            },
+            "startTime": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[0-9]+$"
+            },
+            "endTime": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[0-9]+$"
+            },
             "enabled": {
               "type": "boolean"
+            },
+            "autoExpunge": {
+              "type": "boolean"
+            },
+            "maxFolderSize": {
+              "type": "integer",
+              "minimum": 0
             },
             "emailAddress": {
               "type": "string",
@@ -15424,6 +15465,7 @@
               "minLength": 1,
               "maxLength": 4096,
               "enum": [
+                "disabled",
                 "allMail",
                 "fromNowOn"
               ]
@@ -15438,40 +15480,10 @@
                 "trash"
               ]
             },
-            "language": {
+            "displayLanguage": {
               "type": "string",
               "minLength": 1,
               "maxLength": 4096
-            },
-            "responseSubject": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "responseBodyPlainText": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 10000
-            },
-            "responseBodyHtml": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 20000
-            },
-            "restrictToContacts": {
-              "type": "boolean"
-            },
-            "startTime": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096,
-              "pattern": "^[0-9]+$"
-            },
-            "endTime": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096,
-              "pattern": "^[0-9]+$"
             }
           },
           "minProperties": 1
@@ -15592,8 +15604,51 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
+                  "enableAutoReply": {
+                    "type": "boolean"
+                  },
+                  "responseSubject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "responseBodyPlainText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  },
+                  "responseBodyHtml": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000
+                  },
+                  "restrictToContacts": {
+                    "type": "boolean"
+                  },
+                  "restrictToDomain": {
+                    "type": "boolean"
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^[0-9]+$"
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^[0-9]+$"
+                  },
                   "enabled": {
                     "type": "boolean"
+                  },
+                  "autoExpunge": {
+                    "type": "boolean"
+                  },
+                  "maxFolderSize": {
+                    "type": "integer",
+                    "minimum": 0
                   },
                   "emailAddress": {
                     "type": "string",
@@ -15617,6 +15672,7 @@
                     "minLength": 1,
                     "maxLength": 4096,
                     "enum": [
+                      "disabled",
                       "allMail",
                       "fromNowOn"
                     ]
@@ -15631,40 +15687,10 @@
                       "trash"
                     ]
                   },
-                  "language": {
+                  "displayLanguage": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 4096
-                  },
-                  "responseSubject": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4096
-                  },
-                  "responseBodyPlainText": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 10000
-                  },
-                  "responseBodyHtml": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 20000
-                  },
-                  "restrictToContacts": {
-                    "type": "boolean"
-                  },
-                  "startTime": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4096,
-                    "pattern": "^[0-9]+$"
-                  },
-                  "endTime": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4096,
-                    "pattern": "^[0-9]+$"
                   }
                 },
                 "minProperties": 1
@@ -29440,6 +29466,9 @@
             "singleEvents": {
               "type": "boolean"
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "syncToken": {
               "type": "string",
               "minLength": 1,
@@ -29657,6 +29686,9 @@
                     "type": "boolean"
                   },
                   "singleEvents": {
+                    "type": "boolean"
+                  },
+                  "supportsAttachments": {
                     "type": "boolean"
                   },
                   "syncToken": {
@@ -29893,6 +29925,9 @@
                 "none"
               ]
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "timeMax": {
               "type": "string",
               "minLength": 1,
@@ -30051,6 +30086,9 @@
                       "externalOnly",
                       "none"
                     ]
+                  },
+                  "supportsAttachments": {
+                    "type": "boolean"
                   },
                   "timeMax": {
                     "type": "string",
@@ -30343,6 +30381,9 @@
             "singleEvents": {
               "type": "boolean"
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "syncToken": {
               "type": "string",
               "minLength": 1,
@@ -30566,6 +30607,9 @@
                     "type": "boolean"
                   },
                   "singleEvents": {
+                    "type": "boolean"
+                  },
+                  "supportsAttachments": {
                     "type": "boolean"
                   },
                   "syncToken": {
@@ -30800,6 +30844,9 @@
                 "none"
               ]
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "timeMax": {
               "type": "string",
               "minLength": 1,
@@ -30842,7 +30889,7 @@
             "description": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 4096
+              "maxLength": 8192
             },
             "location": {
               "type": "string",
@@ -30926,6 +30973,17 @@
                   "additionalGuests": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "responseStatus": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "needsAction",
+                      "declined",
+                      "tentative",
+                      "accepted"
+                    ]
                   }
                 }
               },
@@ -31095,6 +31153,233 @@
                   "properties": {}
                 }
               }
+            },
+            "colorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "reminders": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "useDefault": {
+                  "type": "boolean"
+                },
+                "overrides": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "email",
+                          "popup"
+                        ]
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40320
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "minutes"
+                    ]
+                  },
+                  "maxItems": 5
+                }
+              }
+            },
+            "guestsCanModify": {
+              "type": "boolean"
+            },
+            "guestsCanInviteOthers": {
+              "type": "boolean"
+            },
+            "guestsCanSeeOtherGuests": {
+              "type": "boolean"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fileUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "iconLink": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "fileUrl"
+                ]
+              },
+              "maxItems": 25
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              }
+            },
+            "eventType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "enum": [
+                "default",
+                "focusTime",
+                "outOfOffice",
+                "workingLocation",
+                "birthday"
+              ]
+            },
+            "focusTimeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "chatStatus": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "available",
+                    "doNotDisturb"
+                  ]
+                }
+              }
+            },
+            "outOfOfficeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              }
+            },
+            "workingLocationProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "homeOffice",
+                    "officeLocation",
+                    "customLocation"
+                  ]
+                },
+                "homeOffice": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {}
+                },
+                "customLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                },
+                "officeLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "buildingId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorSectionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "deskId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                }
+              }
             }
           },
           "minProperties": 1
@@ -31222,6 +31507,9 @@
                       "none"
                     ]
                   },
+                  "supportsAttachments": {
+                    "type": "boolean"
+                  },
                   "timeMax": {
                     "type": "string",
                     "minLength": 1,
@@ -31264,7 +31552,7 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 4096
+                    "maxLength": 8192
                   },
                   "location": {
                     "type": "string",
@@ -31348,6 +31636,17 @@
                         "additionalGuests": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "responseStatus": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "enum": [
+                            "needsAction",
+                            "declined",
+                            "tentative",
+                            "accepted"
+                          ]
                         }
                       }
                     },
@@ -31515,6 +31814,233 @@
                           "maxLength": 4096
                         },
                         "properties": {}
+                      }
+                    }
+                  },
+                  "colorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "reminders": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "useDefault": {
+                        "type": "boolean"
+                      },
+                      "overrides": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "method": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096,
+                              "enum": [
+                                "email",
+                                "popup"
+                              ]
+                            },
+                            "minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 40320
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "minutes"
+                          ]
+                        },
+                        "maxItems": 5
+                      }
+                    }
+                  },
+                  "guestsCanModify": {
+                    "type": "boolean"
+                  },
+                  "guestsCanInviteOthers": {
+                    "type": "boolean"
+                  },
+                  "guestsCanSeeOtherGuests": {
+                    "type": "boolean"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "fileUrl": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "mimeType": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "iconLink": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "fileUrl"
+                      ]
+                    },
+                    "maxItems": 25
+                  },
+                  "source": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "format": "uri"
+                      }
+                    }
+                  },
+                  "eventType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "default",
+                      "focusTime",
+                      "outOfOffice",
+                      "workingLocation",
+                      "birthday"
+                    ]
+                  },
+                  "focusTimeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "chatStatus": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "available",
+                          "doNotDisturb"
+                        ]
+                      }
+                    }
+                  },
+                  "outOfOfficeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      }
+                    }
+                  },
+                  "workingLocationProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "homeOffice",
+                          "officeLocation",
+                          "customLocation"
+                        ]
+                      },
+                      "homeOffice": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {}
+                      },
+                      "customLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
+                      },
+                      "officeLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "buildingId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorSectionId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "deskId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
                       }
                     }
                   }
@@ -31717,6 +32243,9 @@
                 "none"
               ]
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "timeMax": {
               "type": "string",
               "minLength": 1,
@@ -31759,7 +32288,7 @@
             "description": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 4096
+              "maxLength": 8192
             },
             "location": {
               "type": "string",
@@ -31843,6 +32372,17 @@
                   "additionalGuests": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "responseStatus": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "needsAction",
+                      "declined",
+                      "tentative",
+                      "accepted"
+                    ]
                   }
                 }
               },
@@ -32012,6 +32552,233 @@
                   "properties": {}
                 }
               }
+            },
+            "colorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "reminders": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "useDefault": {
+                  "type": "boolean"
+                },
+                "overrides": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "email",
+                          "popup"
+                        ]
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40320
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "minutes"
+                    ]
+                  },
+                  "maxItems": 5
+                }
+              }
+            },
+            "guestsCanModify": {
+              "type": "boolean"
+            },
+            "guestsCanInviteOthers": {
+              "type": "boolean"
+            },
+            "guestsCanSeeOtherGuests": {
+              "type": "boolean"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fileUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "iconLink": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "fileUrl"
+                ]
+              },
+              "maxItems": 25
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              }
+            },
+            "eventType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "enum": [
+                "default",
+                "focusTime",
+                "outOfOffice",
+                "workingLocation",
+                "birthday"
+              ]
+            },
+            "focusTimeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "chatStatus": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "available",
+                    "doNotDisturb"
+                  ]
+                }
+              }
+            },
+            "outOfOfficeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              }
+            },
+            "workingLocationProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "homeOffice",
+                    "officeLocation",
+                    "customLocation"
+                  ]
+                },
+                "homeOffice": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {}
+                },
+                "customLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                },
+                "officeLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "buildingId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorSectionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "deskId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                }
+              }
             }
           },
           "minProperties": 1
@@ -32139,6 +32906,9 @@
                       "none"
                     ]
                   },
+                  "supportsAttachments": {
+                    "type": "boolean"
+                  },
                   "timeMax": {
                     "type": "string",
                     "minLength": 1,
@@ -32181,7 +32951,7 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 4096
+                    "maxLength": 8192
                   },
                   "location": {
                     "type": "string",
@@ -32265,6 +33035,17 @@
                         "additionalGuests": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "responseStatus": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "enum": [
+                            "needsAction",
+                            "declined",
+                            "tentative",
+                            "accepted"
+                          ]
                         }
                       }
                     },
@@ -32432,6 +33213,233 @@
                           "maxLength": 4096
                         },
                         "properties": {}
+                      }
+                    }
+                  },
+                  "colorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "reminders": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "useDefault": {
+                        "type": "boolean"
+                      },
+                      "overrides": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "method": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096,
+                              "enum": [
+                                "email",
+                                "popup"
+                              ]
+                            },
+                            "minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 40320
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "minutes"
+                          ]
+                        },
+                        "maxItems": 5
+                      }
+                    }
+                  },
+                  "guestsCanModify": {
+                    "type": "boolean"
+                  },
+                  "guestsCanInviteOthers": {
+                    "type": "boolean"
+                  },
+                  "guestsCanSeeOtherGuests": {
+                    "type": "boolean"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "fileUrl": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "mimeType": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "iconLink": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "fileUrl"
+                      ]
+                    },
+                    "maxItems": 25
+                  },
+                  "source": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "format": "uri"
+                      }
+                    }
+                  },
+                  "eventType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "default",
+                      "focusTime",
+                      "outOfOffice",
+                      "workingLocation",
+                      "birthday"
+                    ]
+                  },
+                  "focusTimeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "chatStatus": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "available",
+                          "doNotDisturb"
+                        ]
+                      }
+                    }
+                  },
+                  "outOfOfficeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      }
+                    }
+                  },
+                  "workingLocationProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "homeOffice",
+                          "officeLocation",
+                          "customLocation"
+                        ]
+                      },
+                      "homeOffice": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {}
+                      },
+                      "customLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
+                      },
+                      "officeLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "buildingId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorSectionId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "deskId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
                       }
                     }
                   }
@@ -32634,6 +33642,9 @@
                 "none"
               ]
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "text": {
               "type": "string",
               "minLength": 1,
@@ -32682,7 +33693,7 @@
             "description": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 4096
+              "maxLength": 8192
             },
             "location": {
               "type": "string",
@@ -32766,6 +33777,17 @@
                   "additionalGuests": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "responseStatus": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "needsAction",
+                      "declined",
+                      "tentative",
+                      "accepted"
+                    ]
                   }
                 }
               },
@@ -32935,6 +33957,233 @@
                   "properties": {}
                 }
               }
+            },
+            "colorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "reminders": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "useDefault": {
+                  "type": "boolean"
+                },
+                "overrides": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "email",
+                          "popup"
+                        ]
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40320
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "minutes"
+                    ]
+                  },
+                  "maxItems": 5
+                }
+              }
+            },
+            "guestsCanModify": {
+              "type": "boolean"
+            },
+            "guestsCanInviteOthers": {
+              "type": "boolean"
+            },
+            "guestsCanSeeOtherGuests": {
+              "type": "boolean"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fileUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "iconLink": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "fileUrl"
+                ]
+              },
+              "maxItems": 25
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              }
+            },
+            "eventType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "enum": [
+                "default",
+                "focusTime",
+                "outOfOffice",
+                "workingLocation",
+                "birthday"
+              ]
+            },
+            "focusTimeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "chatStatus": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "available",
+                    "doNotDisturb"
+                  ]
+                }
+              }
+            },
+            "outOfOfficeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              }
+            },
+            "workingLocationProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "homeOffice",
+                    "officeLocation",
+                    "customLocation"
+                  ]
+                },
+                "homeOffice": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {}
+                },
+                "customLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                },
+                "officeLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "buildingId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorSectionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "deskId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                }
+              }
             }
           },
           "minProperties": 1
@@ -33062,6 +34311,9 @@
                       "none"
                     ]
                   },
+                  "supportsAttachments": {
+                    "type": "boolean"
+                  },
                   "text": {
                     "type": "string",
                     "minLength": 1,
@@ -33110,7 +34362,7 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 4096
+                    "maxLength": 8192
                   },
                   "location": {
                     "type": "string",
@@ -33194,6 +34446,17 @@
                         "additionalGuests": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "responseStatus": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "enum": [
+                            "needsAction",
+                            "declined",
+                            "tentative",
+                            "accepted"
+                          ]
                         }
                       }
                     },
@@ -33361,6 +34624,233 @@
                           "maxLength": 4096
                         },
                         "properties": {}
+                      }
+                    }
+                  },
+                  "colorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "reminders": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "useDefault": {
+                        "type": "boolean"
+                      },
+                      "overrides": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "method": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096,
+                              "enum": [
+                                "email",
+                                "popup"
+                              ]
+                            },
+                            "minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 40320
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "minutes"
+                          ]
+                        },
+                        "maxItems": 5
+                      }
+                    }
+                  },
+                  "guestsCanModify": {
+                    "type": "boolean"
+                  },
+                  "guestsCanInviteOthers": {
+                    "type": "boolean"
+                  },
+                  "guestsCanSeeOtherGuests": {
+                    "type": "boolean"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "fileUrl": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "mimeType": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "iconLink": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "fileUrl"
+                      ]
+                    },
+                    "maxItems": 25
+                  },
+                  "source": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "format": "uri"
+                      }
+                    }
+                  },
+                  "eventType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "default",
+                      "focusTime",
+                      "outOfOffice",
+                      "workingLocation",
+                      "birthday"
+                    ]
+                  },
+                  "focusTimeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "chatStatus": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "available",
+                          "doNotDisturb"
+                        ]
+                      }
+                    }
+                  },
+                  "outOfOfficeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      }
+                    }
+                  },
+                  "workingLocationProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "homeOffice",
+                          "officeLocation",
+                          "customLocation"
+                        ]
+                      },
+                      "homeOffice": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {}
+                      },
+                      "customLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
+                      },
+                      "officeLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "buildingId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorSectionId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "deskId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
                       }
                     }
                   }
@@ -33568,6 +35058,9 @@
                 "none"
               ]
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "timeMax": {
               "type": "string",
               "minLength": 1,
@@ -33611,7 +35104,7 @@
             "description": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 4096
+              "maxLength": 8192
             },
             "location": {
               "type": "string",
@@ -33695,6 +35188,17 @@
                   "additionalGuests": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "responseStatus": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "needsAction",
+                      "declined",
+                      "tentative",
+                      "accepted"
+                    ]
                   }
                 }
               },
@@ -33864,6 +35368,233 @@
                   "properties": {}
                 }
               }
+            },
+            "colorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "reminders": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "useDefault": {
+                  "type": "boolean"
+                },
+                "overrides": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "email",
+                          "popup"
+                        ]
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40320
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "minutes"
+                    ]
+                  },
+                  "maxItems": 5
+                }
+              }
+            },
+            "guestsCanModify": {
+              "type": "boolean"
+            },
+            "guestsCanInviteOthers": {
+              "type": "boolean"
+            },
+            "guestsCanSeeOtherGuests": {
+              "type": "boolean"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fileUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "iconLink": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "fileUrl"
+                ]
+              },
+              "maxItems": 25
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              }
+            },
+            "eventType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "enum": [
+                "default",
+                "focusTime",
+                "outOfOffice",
+                "workingLocation",
+                "birthday"
+              ]
+            },
+            "focusTimeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "chatStatus": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "available",
+                    "doNotDisturb"
+                  ]
+                }
+              }
+            },
+            "outOfOfficeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              }
+            },
+            "workingLocationProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "homeOffice",
+                    "officeLocation",
+                    "customLocation"
+                  ]
+                },
+                "homeOffice": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {}
+                },
+                "customLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                },
+                "officeLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "buildingId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorSectionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "deskId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                }
+              }
             }
           },
           "minProperties": 1
@@ -33996,6 +35727,9 @@
                       "none"
                     ]
                   },
+                  "supportsAttachments": {
+                    "type": "boolean"
+                  },
                   "timeMax": {
                     "type": "string",
                     "minLength": 1,
@@ -34039,7 +35773,7 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 4096
+                    "maxLength": 8192
                   },
                   "location": {
                     "type": "string",
@@ -34123,6 +35857,17 @@
                         "additionalGuests": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "responseStatus": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "enum": [
+                            "needsAction",
+                            "declined",
+                            "tentative",
+                            "accepted"
+                          ]
                         }
                       }
                     },
@@ -34290,6 +36035,233 @@
                           "maxLength": 4096
                         },
                         "properties": {}
+                      }
+                    }
+                  },
+                  "colorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "reminders": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "useDefault": {
+                        "type": "boolean"
+                      },
+                      "overrides": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "method": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096,
+                              "enum": [
+                                "email",
+                                "popup"
+                              ]
+                            },
+                            "minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 40320
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "minutes"
+                          ]
+                        },
+                        "maxItems": 5
+                      }
+                    }
+                  },
+                  "guestsCanModify": {
+                    "type": "boolean"
+                  },
+                  "guestsCanInviteOthers": {
+                    "type": "boolean"
+                  },
+                  "guestsCanSeeOtherGuests": {
+                    "type": "boolean"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "fileUrl": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "mimeType": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "iconLink": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "fileUrl"
+                      ]
+                    },
+                    "maxItems": 25
+                  },
+                  "source": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "format": "uri"
+                      }
+                    }
+                  },
+                  "eventType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "default",
+                      "focusTime",
+                      "outOfOffice",
+                      "workingLocation",
+                      "birthday"
+                    ]
+                  },
+                  "focusTimeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "chatStatus": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "available",
+                          "doNotDisturb"
+                        ]
+                      }
+                    }
+                  },
+                  "outOfOfficeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      }
+                    }
+                  },
+                  "workingLocationProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "homeOffice",
+                          "officeLocation",
+                          "customLocation"
+                        ]
+                      },
+                      "homeOffice": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {}
+                      },
+                      "customLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
+                      },
+                      "officeLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "buildingId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorSectionId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "deskId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
                       }
                     }
                   }
@@ -34497,6 +36469,9 @@
                 "none"
               ]
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "timeMax": {
               "type": "string",
               "minLength": 1,
@@ -34540,7 +36515,7 @@
             "description": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 4096
+              "maxLength": 8192
             },
             "location": {
               "type": "string",
@@ -34624,6 +36599,17 @@
                   "additionalGuests": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "responseStatus": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "needsAction",
+                      "declined",
+                      "tentative",
+                      "accepted"
+                    ]
                   }
                 }
               },
@@ -34793,6 +36779,233 @@
                   "properties": {}
                 }
               }
+            },
+            "colorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "reminders": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "useDefault": {
+                  "type": "boolean"
+                },
+                "overrides": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "email",
+                          "popup"
+                        ]
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40320
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "minutes"
+                    ]
+                  },
+                  "maxItems": 5
+                }
+              }
+            },
+            "guestsCanModify": {
+              "type": "boolean"
+            },
+            "guestsCanInviteOthers": {
+              "type": "boolean"
+            },
+            "guestsCanSeeOtherGuests": {
+              "type": "boolean"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fileUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "iconLink": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "fileUrl"
+                ]
+              },
+              "maxItems": 25
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              }
+            },
+            "eventType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "enum": [
+                "default",
+                "focusTime",
+                "outOfOffice",
+                "workingLocation",
+                "birthday"
+              ]
+            },
+            "focusTimeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "chatStatus": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "available",
+                    "doNotDisturb"
+                  ]
+                }
+              }
+            },
+            "outOfOfficeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              }
+            },
+            "workingLocationProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "homeOffice",
+                    "officeLocation",
+                    "customLocation"
+                  ]
+                },
+                "homeOffice": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {}
+                },
+                "customLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                },
+                "officeLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "buildingId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorSectionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "deskId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                }
+              }
             }
           },
           "minProperties": 1
@@ -34925,6 +37138,9 @@
                       "none"
                     ]
                   },
+                  "supportsAttachments": {
+                    "type": "boolean"
+                  },
                   "timeMax": {
                     "type": "string",
                     "minLength": 1,
@@ -34968,7 +37184,7 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 4096
+                    "maxLength": 8192
                   },
                   "location": {
                     "type": "string",
@@ -35052,6 +37268,17 @@
                         "additionalGuests": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "responseStatus": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "enum": [
+                            "needsAction",
+                            "declined",
+                            "tentative",
+                            "accepted"
+                          ]
                         }
                       }
                     },
@@ -35219,6 +37446,233 @@
                           "maxLength": 4096
                         },
                         "properties": {}
+                      }
+                    }
+                  },
+                  "colorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "reminders": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "useDefault": {
+                        "type": "boolean"
+                      },
+                      "overrides": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "method": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096,
+                              "enum": [
+                                "email",
+                                "popup"
+                              ]
+                            },
+                            "minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 40320
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "minutes"
+                          ]
+                        },
+                        "maxItems": 5
+                      }
+                    }
+                  },
+                  "guestsCanModify": {
+                    "type": "boolean"
+                  },
+                  "guestsCanInviteOthers": {
+                    "type": "boolean"
+                  },
+                  "guestsCanSeeOtherGuests": {
+                    "type": "boolean"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "fileUrl": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "mimeType": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "iconLink": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "fileUrl"
+                      ]
+                    },
+                    "maxItems": 25
+                  },
+                  "source": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "format": "uri"
+                      }
+                    }
+                  },
+                  "eventType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "default",
+                      "focusTime",
+                      "outOfOffice",
+                      "workingLocation",
+                      "birthday"
+                    ]
+                  },
+                  "focusTimeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "chatStatus": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "available",
+                          "doNotDisturb"
+                        ]
+                      }
+                    }
+                  },
+                  "outOfOfficeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      }
+                    }
+                  },
+                  "workingLocationProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "homeOffice",
+                          "officeLocation",
+                          "customLocation"
+                        ]
+                      },
+                      "homeOffice": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {}
+                      },
+                      "customLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
+                      },
+                      "officeLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "buildingId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorSectionId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "deskId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
                       }
                     }
                   }
@@ -35431,6 +37885,9 @@
                 "none"
               ]
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "timeMax": {
               "type": "string",
               "minLength": 1,
@@ -35475,7 +37932,7 @@
             "description": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 4096
+              "maxLength": 8192
             },
             "location": {
               "type": "string",
@@ -35559,6 +38016,17 @@
                   "additionalGuests": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "responseStatus": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "needsAction",
+                      "declined",
+                      "tentative",
+                      "accepted"
+                    ]
                   }
                 }
               },
@@ -35728,6 +38196,233 @@
                   "properties": {}
                 }
               }
+            },
+            "colorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "reminders": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "useDefault": {
+                  "type": "boolean"
+                },
+                "overrides": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "email",
+                          "popup"
+                        ]
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40320
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "minutes"
+                    ]
+                  },
+                  "maxItems": 5
+                }
+              }
+            },
+            "guestsCanModify": {
+              "type": "boolean"
+            },
+            "guestsCanInviteOthers": {
+              "type": "boolean"
+            },
+            "guestsCanSeeOtherGuests": {
+              "type": "boolean"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fileUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "iconLink": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "fileUrl"
+                ]
+              },
+              "maxItems": 25
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              }
+            },
+            "eventType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "enum": [
+                "default",
+                "focusTime",
+                "outOfOffice",
+                "workingLocation",
+                "birthday"
+              ]
+            },
+            "focusTimeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "chatStatus": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "available",
+                    "doNotDisturb"
+                  ]
+                }
+              }
+            },
+            "outOfOfficeProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "autoDeclineMode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "declineNone",
+                    "declineAllConflictingInvitations",
+                    "declineOnlyNewConflictingInvitations"
+                  ]
+                },
+                "declineMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              }
+            },
+            "workingLocationProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "enum": [
+                    "homeOffice",
+                    "officeLocation",
+                    "customLocation"
+                  ]
+                },
+                "homeOffice": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {}
+                },
+                "customLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                },
+                "officeLocation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "buildingId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "floorSectionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "deskId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  }
+                }
+              }
             }
           },
           "minProperties": 1
@@ -35865,6 +38560,9 @@
                       "none"
                     ]
                   },
+                  "supportsAttachments": {
+                    "type": "boolean"
+                  },
                   "timeMax": {
                     "type": "string",
                     "minLength": 1,
@@ -35909,7 +38607,7 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 4096
+                    "maxLength": 8192
                   },
                   "location": {
                     "type": "string",
@@ -35993,6 +38691,17 @@
                         "additionalGuests": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "responseStatus": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "enum": [
+                            "needsAction",
+                            "declined",
+                            "tentative",
+                            "accepted"
+                          ]
                         }
                       }
                     },
@@ -36160,6 +38869,233 @@
                           "maxLength": 4096
                         },
                         "properties": {}
+                      }
+                    }
+                  },
+                  "colorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "reminders": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "useDefault": {
+                        "type": "boolean"
+                      },
+                      "overrides": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "method": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096,
+                              "enum": [
+                                "email",
+                                "popup"
+                              ]
+                            },
+                            "minutes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 40320
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "minutes"
+                          ]
+                        },
+                        "maxItems": 5
+                      }
+                    }
+                  },
+                  "guestsCanModify": {
+                    "type": "boolean"
+                  },
+                  "guestsCanInviteOthers": {
+                    "type": "boolean"
+                  },
+                  "guestsCanSeeOtherGuests": {
+                    "type": "boolean"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "fileUrl": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "mimeType": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "iconLink": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "fileUrl"
+                      ]
+                    },
+                    "maxItems": 25
+                  },
+                  "source": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "format": "uri"
+                      }
+                    }
+                  },
+                  "eventType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "enum": [
+                      "default",
+                      "focusTime",
+                      "outOfOffice",
+                      "workingLocation",
+                      "birthday"
+                    ]
+                  },
+                  "focusTimeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "chatStatus": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "available",
+                          "doNotDisturb"
+                        ]
+                      }
+                    }
+                  },
+                  "outOfOfficeProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "autoDeclineMode": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "declineNone",
+                          "declineAllConflictingInvitations",
+                          "declineOnlyNewConflictingInvitations"
+                        ]
+                      },
+                      "declineMessage": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      }
+                    }
+                  },
+                  "workingLocationProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "enum": [
+                          "homeOffice",
+                          "officeLocation",
+                          "customLocation"
+                        ]
+                      },
+                      "homeOffice": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {}
+                      },
+                      "customLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
+                      },
+                      "officeLocation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "buildingId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "floorSectionId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "deskId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        }
                       }
                     }
                   }
@@ -36365,6 +39301,9 @@
                 "none"
               ]
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "timeMax": {
               "type": "string",
               "minLength": 1,
@@ -36523,6 +39462,9 @@
                       "externalOnly",
                       "none"
                     ]
+                  },
+                  "supportsAttachments": {
+                    "type": "boolean"
                   },
                   "timeMax": {
                     "type": "string",
@@ -36792,6 +39734,9 @@
             "singleEvents": {
               "type": "boolean"
             },
+            "supportsAttachments": {
+              "type": "boolean"
+            },
             "syncToken": {
               "type": "string",
               "minLength": 1,
@@ -37037,6 +39982,9 @@
                     "type": "boolean"
                   },
                   "singleEvents": {
+                    "type": "boolean"
+                  },
+                  "supportsAttachments": {
                     "type": "boolean"
                   },
                   "syncToken": {
@@ -44769,9 +47717,7 @@
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "body"
-      ],
+      "required": [],
       "properties": {
         "account": {
           "type": "string",
@@ -45184,9 +48130,7 @@
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "body"
-      ],
+      "required": [],
       "properties": {
         "account": {
           "type": "string",
@@ -45501,9 +48445,7 @@
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "body"
-      ],
+      "required": [],
       "properties": {
         "account": {
           "type": "string",
@@ -60397,8 +63339,7 @@
                   "additionalProperties": {}
                 }
               },
-              "minItems": 1,
-              "maxItems": 500
+              "minItems": 1
             },
             "writeControl": {
               "type": "object",
@@ -60543,8 +63484,7 @@
                         "additionalProperties": {}
                       }
                     },
-                    "minItems": 1,
-                    "maxItems": 500
+                    "minItems": 1
                   },
                   "writeControl": {
                     "type": "object",
@@ -62280,8 +65220,7 @@
                   "additionalProperties": {}
                 }
               },
-              "minItems": 1,
-              "maxItems": 500
+              "minItems": 1
             },
             "includeSpreadsheetInResponse": {
               "type": "boolean"
@@ -62425,8 +65364,7 @@
                         "additionalProperties": {}
                       }
                     },
-                    "minItems": 1,
-                    "maxItems": 500
+                    "minItems": 1
                   },
                   "includeSpreadsheetInResponse": {
                     "type": "boolean"
@@ -68548,8 +71486,7 @@
                   "additionalProperties": {}
                 }
               },
-              "minItems": 1,
-              "maxItems": 500
+              "minItems": 1
             },
             "writeControl": {
               "type": "object",
@@ -68689,8 +71626,7 @@
                         "additionalProperties": {}
                       }
                     },
-                    "minItems": 1,
-                    "maxItems": 500
+                    "minItems": 1
                   },
                   "writeControl": {
                     "type": "object",

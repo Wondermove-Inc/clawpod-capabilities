@@ -1,5 +1,5 @@
 from __future__ import annotations
-import base64, hashlib, json, mimetypes, os, time, uuid
+import base64, hashlib, json, mimetypes, os, re, time, uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
@@ -11,7 +11,7 @@ from .security import atomic_write,digest,redact,safe_path,append_audit,canonica
 from .transport import Transport,ScriptedTransport,HTTPError,retry_request
 from .validation import validate,ValidationError
 from .scopes import enforce,missing_scopes,required_scopes
-from .state import issue_preview,check_confirm,idempotency_lookup,idempotency_store,bind_token,unbind_token,token_context,transfer_load,transfer_store
+from .state import issue_preview,check_confirm,list_done,list_mark,idempotency_lookup,idempotency_store,bind_token,unbind_token,token_context,transfer_load,transfer_store
 from .bindings import (BindingError,binding_root,ensure_root,list_bindings,normalize_alias,resolve_binding,
  plan_import,import_binding,plan_rename,rename_binding,plan_remove,remove_binding,
  register_staged_binding)
@@ -36,10 +36,26 @@ def envelope(command,payload,account=None):
 def fail(command,payload,code,message,status=None,reason=None,account=None,details=None):
  out=envelope(command,payload,account);out["ok"]=False;out.pop("data",None);out.pop("page",None);out["error"]={"code":code,"message":message,"retryable":code in ("RATE_LIMITED","TRANSIENT","TIMEOUT","NETWORK_ERROR"),"providerStatus":status,"providerReason":reason,"details":redact(details or {}),"remediation":remediation(code)};return out,EXIT.get(code,12)
 def remediation(code):
- return {"ALREADY_RUN":"This exact call already ran with this confirm token. To run it again, send it without confirm","AUTH_REQUIRED":"Inject an approved existing OAuth credential file/provider","SYNC_TOKEN_EXPIRED":"Perform a fresh full synchronization","AMBIGUOUS_COMMIT":"Reconcile using the returned request fingerprint before retrying"}.get(code,"Review the sanitized error and correct the request")
+ return {"ALREADY_RUN":"This exact call already ran with this confirm token. To run it again, send it without confirm","AUTH_REQUIRED":"Inject an approved existing OAuth credential file/provider","SYNC_TOKEN_EXPIRED":"Perform a fresh full synchronization","AMBIGUOUS_COMMIT":"It may have gone through: look first (Sent mail, the file, the calendar), and repeat only what is missing"}.get(code,"Review the sanitized error and correct the request")
 def unmatched(note):
  return {"code":"CONFIRM_IGNORED","message":note+"; ran the request as given"}
+# batchUpdate verbs the skill's kits can do without: the script option that rebuilds the same file without them.
+KIT_OPTIONS={"updateNamedStyle":"--no-styles","createDropdownDefinition":"--no-chips","insertDropdown":"--no-chips","insertDate":"--no-chips","insertPerson":"--no-chips","addTable":"--no-tables","setDataValidation":"--no-chips","updateSpreadsheetProperties":"--no-scheme","updatePageElementTransform":"--no-master"}
+def provider_details(e,command="",payload=None):
+ """Google's own sentence, e.g. which batchUpdate request was wrong or which API is switched off, and that request itself."""
+ details=_provider_message(e);index=re.search(r"requests\[(\d+)\]",details.get("providerMessage",""));requests=((payload or {}).get("body") or {}).get("requests") or []
+ if index and int(index[1])<len(requests):
+  item=requests[int(index[1])];verb=next(iter(item),"");spec=item.get(verb) or {};option=KIT_OPTIONS.get(verb)
+  if command.startswith("slides."):option="--no-scheme" if "colorScheme" in (spec.get("pageProperties") or {}) else "--no-master" if verb in ("updateTextStyle","updateShapeProperties","updatePageElementTransform") and not str(spec.get("objectId","")).startswith("slide") else None
+  details["request"]=json.dumps(item,ensure_ascii=False)[:400]
+  if option:details["tryNext"]=f"Nothing was applied. If a skill template made this file, run the same script again with {option} (or --plain for the simplest form) and send the new file"
+ return details
+def _provider_message(e):
+ error=e.payload.get("error") if isinstance(e.payload,dict) else None
+ message=error.get("message") if isinstance(error,dict) else None
+ return {"providerMessage":message[:1000]} if isinstance(message,str) else {}
 def provider_error(e):
+ if e.status==0:return "TIMEOUT" if e.reason=="timeout" else "NETWORK_ERROR"
  if e.status==401:return "AUTH_EXPIRED"
  if e.status==404:return "NOT_FOUND"
  if e.status==409:return "CONFLICT"
@@ -197,6 +213,26 @@ def gmail_read_details(transport,op,data,params,headers,timeout):
  data[key]=[r[0] for r in results]
  return sum(r[1] for r in results)
 
+def event_differences(wanted,present):
+ """Fields a person would notice when an event is already there under the same id."""
+ people=lambda e:sorted(a.get("email","").lower() for a in e.get("attendees") or [])
+ return [k for k in ("summary","description","location") if present and k in wanted and (wanted[k] or "")!=(present.get(k) or "")]+(["attendees"] if present and people(wanted)!=people(present) else [])
+def repeated(command,payload,account,done):
+ """An item of a list file that an earlier run already handled: never carried out twice."""
+ if done["ambiguous"]:return fail(command,payload,"AMBIGUOUS_COMMIT","an earlier run got no clear answer for this item and it may have gone through; look first, and if it is missing run it with a new idempotencyKey",account=account)
+ out=envelope(command,payload,account);out["data"]={"resource":done["result"] or {}};out["warnings"].append({"code":"ALREADY_DONE","message":"this item of the list succeeded in an earlier run within 24 hours; skipped"});return out,0
+
+MEDIA_UPLOADS=("drive.files.upload","drive.files.create","drive.files.update")
+
+def body_from_file(command,payload):
+ """`inputPath` names a JSON request body, so a large batchUpdate or HTML mail never travels through argv.
+ An object is the body (keys given in `body` win); an array runs the command once per item."""
+ if not payload.get("inputPath") or command in MEDIA_UPLOADS or command.startswith("auth.") or payload.get("batch") is not None:return payload
+ doc=json.loads(safe_path(payload.get("transferRoot") or ".",payload["inputPath"]).read_text(encoding="utf-8"))
+ rest={k:v for k,v in payload.items() if k not in ("inputPath","body")};inline=payload.get("body") or {}
+ if isinstance(doc,list):return {**rest,"@list":True,"batch":[{"body":{**item,**inline}} for item in doc]}
+ return {**rest,"body":{**doc,**inline}}
+
 def run(command,payload):
  explicit_account=payload.get("account");explicit_path=payload.get("credentialPath");environment_account=os.environ.get("GOOGLE_WORKSPACE_ACCOUNT")
  # A typed credentialPath is the complete selection boundary. In particular,
@@ -204,20 +240,34 @@ def run(command,payload):
  # the deprecated environment alias.
  account=explicit_account if explicit_account is not None else (None if explicit_path else environment_account);out=envelope(command,payload,account)
  if command not in catalog(): return fail(command,payload,"INVALID_ARGUMENT","unknown command",account=account)
+ try:payload=body_from_file(command,payload)
+ except (OSError,ValueError,TypeError) as e:return fail(command,payload,"INVALID_ARGUMENT",f"inputPath must be a JSON request body: {e}",account=account)
  # Validate batch items independently so one malformed item produces a per-item
  # PARTIAL_FAILURE instead of rejecting the entire batch before any work starts.
+ from_list=payload.pop("@list",False) and bool({"writeSafe","externalSideEffect"}&set(catalog()[command]["safetyClasses"]));started=time.time()
  if payload.get("batch") is not None:
   if not isinstance(payload["batch"],list) or not payload["batch"]:return fail(command,payload,"INVALID_ARGUMENT","batch must be a non-empty array",account=account)
-  base={k:v for k,v in payload.items() if k!="batch"};results=[];failed=0;halted=None
+  base={k:v for k,v in payload.items() if k!="batch"};results=[];failed=0;halted=None;skipped=[]
+  round_=base.pop("idempotencyKey",None) if from_list else None  # for a list the key names the round, not one request
   for i,item in enumerate(payload["batch"]):
    if halted:
     child,code=fail(command,base,"PARTIAL_FAILURE",f"not launched after systemic {halted}",account=account,details={"halted":True,"systemicCode":halted})
    elif not isinstance(item,dict):child,code=fail(command,base,"INVALID_ARGUMENT","batch item must be an object",account=account)
-   else:child,code=run(command,{**base,**item})
+   else:
+    full={**base,**item};done=list_done(command,account,full,round_,started) if from_list else None
+    if done:child,code=repeated(command,full,account,done)
+    else:
+     child,code=run(command,full)
+     if from_list and (code==0 or child.get("error",{}).get("code")=="AMBIGUOUS_COMMIT") and not payload.get("dryRun") and not payload.get("preview"):list_mark(command,account,full,round_,(child.get("data") or {}).get("resource"),code!=0)
+   skipped+=[w["code"] for w in child.get("warnings",[]) if code==0 and w["code"] in ("ALREADY_DONE","ALREADY_EXISTS")][:1]
    results.append({"index":i,"ok":code==0,"launched":halted is None,"result":child});failed+=code!=0
    if code and child.get("error",{}).get("code") in ("AUTH_REQUIRED","AUTH_EXPIRED","INSUFFICIENT_SCOPE","QUOTA_EXCEEDED","RATE_LIMITED"):halted=child["error"]["code"]
-  out["data"]={"items":results,"succeeded":len(results)-failed,"failed":failed,"haltedOn":halted}
-  if failed:out["ok"]=False;out["error"]={"code":"PARTIAL_FAILURE","message":f"{failed} of {len(results)} batch items failed","retryable":False,"details":{},"remediation":"Inspect each item result and retry only failed safe items"};return out,9
+  out["data"]={"items":results,"succeeded":len(results)-failed-len(skipped),"skipped":len(skipped),"failed":failed,"haltedOn":halted}
+  if skipped:out["warnings"].append({"code":"LIST_ITEMS_SKIPPED","message":f"{len(skipped)} of {len(results)} items were not carried out: "+"; ".join(text for code,text in (("ALREADY_DONE","an earlier run within 24 hours already did them (to repeat them on purpose run the list with a new idempotencyKey such as \"again-1\")"),("ALREADY_EXISTS","the calendar already has those events and they were not changed (to make them once more change \"번호\" in the data of gcal.py; to change them use calendar.events.patch)")) if code in skipped)})
+  if failed:
+   unclear=sum(x["result"].get("error",{}).get("code")=="AMBIGUOUS_COMMIT" for x in results);plain=failed-unclear
+   remedy="Inspect each item result and retry only failed safe items" if not from_list else " ".join(filter(None,["Correct the failed items and run the same file again within 24 hours: finished items are skipped." if plain else "",f"{unclear} item(s) got no clear answer (AMBIGUOUS_COMMIT) and are not repeated by running the file again: look whether they went through, and run only the missing ones in a list of their own with a new idempotencyKey." if unclear else ""]))
+   out["ok"]=False;out["error"]={"code":"PARTIAL_FAILURE","message":f"{failed} of {len(results)} batch items failed","retryable":False,"details":{},"remediation":remedy};return out,9
   return out,0
  payload=alias_resource_id(command,payload)
  try: validate(payload,catalog()[command]["inputSchema"],command,semantic=False)
@@ -277,7 +327,7 @@ def run(command,payload):
       _,probe_headers,probe,_=retry_request(transport,check["method"],check["url"],headers=headers,query=check["query"],timeout=payload.get("timeoutMs",30000)/1000,safe=True)
       if check["etag"]:observed_etag=(probe.get("etag") if isinstance(probe,dict) else None) or probe_headers.get("ETag")
      if payload.get("ifMatch") and observed_etag and payload["ifMatch"]!=observed_etag:return fail(command,payload,"PRECONDITION_FAILED","dry-run observed a different target ETag",account=account)
-    except HTTPError as e:return fail(command,payload,provider_error(e),str(e),status=e.status,reason=e.reason,account=account)
+    except HTTPError as e:return fail(command,payload,provider_error(e),str(e),status=e.status,reason=e.reason,account=account,details=provider_details(e,command,payload))
    preview_token=issue_preview(command,account,payload,target,observed_etag)
    out["effects"]=[{"kind":"planned","targets":redact(payload.get("params",{})),"before":None,"after":redact(payload.get("body",{})),"recoverability":"permanent" if "destructive" in safety else "provider-dependent","effectDigest":preview_token}]
    out["data"]={"preview":True,"dryRun":bool(payload.get("dryRun")),"effectDigest":preview_token,"duplicateFingerprint":effect,"requiredScopes":needed,"target":target,"etag":observed_etag};return out,0
@@ -285,7 +335,7 @@ def run(command,payload):
    if payload.get("confirm") and check["method"] and check["etag"]:
     _,probe_headers,probe,_=retry_request(transport,check["method"],check["url"],headers=headers,query=check["query"],timeout=payload.get("timeoutMs",30000)/1000,safe=True)
     observed_etag=(probe.get("etag") if isinstance(probe,dict) else None) or probe_headers.get("ETag")
-  except HTTPError as e:return fail(command,payload,provider_error(e),str(e),status=e.status,reason=e.reason,account=account)
+  except HTTPError as e:return fail(command,payload,provider_error(e),str(e),status=e.status,reason=e.reason,account=account,details=provider_details(e,command,payload))
   ran,note=check_confirm(payload.get("confirm"),command,account,payload,target,observed_etag)
   if ran:return fail(command,payload,"ALREADY_RUN",note,account=account)
   if note:out["warnings"].append(unmatched(note))
@@ -317,11 +367,16 @@ def run(command,payload):
  if payload.get("pageToken"):
   try:params["pageToken"]=unbind_token(payload["pageToken"],command,account,{**{k:v for k,v in params.items() if k!="pageToken"},"@url":op["url"]})
   except ValueError as e:return fail(command,payload,"INVALID_ARGUMENT",str(e),account=account)
- safe_retry=not (command in ("gmail.messages.send","gmail.drafts.send") or "destructive" in safety)
+ # An event with its own id is created at most once, however often it is sent; every other mutating POST may double.
+ own_event=command=="calendar.events.insert" and bool((payload.get("body") or {}).get("id"))
+ once=mutating and op["method"]=="POST" and not own_event
+ safe_retry=False if command in ("gmail.messages.send","gmail.drafts.send") or "destructive" in safety else "refused" if once else True
  try:
   request_body=payload.get("body") or None
   if command.startswith("gmail.") and command.rsplit(".",1)[-1] in ("trash","untrash"):
    request_body=None
+  if command in ("gmail.drafts.create","gmail.drafts.update","gmail.drafts.send"):  # a Draft wraps its message
+   request_body={**({"id":payload["params"]["draftId"]} if command.endswith("send") else {}),**({"message":request_body} if request_body else {})}
   if command in ("drive.files.trash","drive.files.untrash"):
    request_body={"trashed":command.endswith(".trash")}
   if command=="drive.folders.create":
@@ -366,8 +421,14 @@ def run(command,payload):
    retries+=gmail_read_details(transport,op,data,operation_params,headers,payload.get("timeoutMs",30000)/1000)
  except HTTPError as e:
   code=provider_error(e)
-  if command in ("gmail.messages.send","gmail.drafts.send") and e.status>=500:code="AMBIGUOUS_COMMIT"
-  return fail(command,payload,code,str(e),status=e.status,reason=e.reason,account=account)
+  if own_event and e.status==409:
+   try:_,_,present,_=retry_request(transport,"GET",op["url"]+"/"+quote(payload["body"]["id"],safe=""),headers=headers,query={},body=None,timeout=payload.get("timeoutMs",30000)/1000)
+   except HTTPError:present={}
+   if present.get("status")=="cancelled":return fail(command,payload,"CONFLICT","this event was created before and then deleted, and Google does not reuse its id. To create it again put \"번호\": 2 (or the next number) into the data of gcal.py, or give the event another id",status=409,account=account)
+   differs=event_differences(payload["body"],present)
+   out["warnings"].append({"code":"ALREADY_EXISTS","message":"the calendar already has this event; nothing was created or changed"+(f". The one there differs in {', '.join(differs)}: change it with calendar.events.patch, or make a second event with another \"번호\"" if differs else "")});out["data"]={"resource":present or {"id":payload["body"]["id"]}};out.pop("page",None);return out,0
+  if once and (e.status>=500 or e.status==0 and e.reason!="unreachable"):code="AMBIGUOUS_COMMIT"
+  return fail(command,payload,code,str(e),status=e.status,reason=e.reason,account=account,details=provider_details(e,command,payload))
  if out.get("account") is None:out["account"]={}
  out["account"].update({"email":meta.get("email"),"subject":meta.get("subject_hash")})
  if resume_prefix:
@@ -393,6 +454,12 @@ def run(command,payload):
   try:
    target=safe_path(payload.get("transferRoot") or ".",payload["outputPath"],output=True);raw=base64.urlsafe_b64decode(data["data"]+"="*(-len(data["data"])%4));atomic_write(target,raw,payload.get("overwrite",False));out["data"]={"transfer":{"path":str(target),"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"mimeType":data.get("mimeType"),"resumed":False,"remoteId":payload.get("params",{}).get("fileId")}}
   except Exception as e:return fail(command,payload,"LOCAL_IO_ERROR",str(e),account=account)
+ if payload.get("outputPath") and isinstance(data,dict) and "transfer" not in data and "transfer" not in out["data"]:
+  # Large JSON results go to a file; the call already happened, so a failed save only warns and keeps the full result.
+  try:
+   target=safe_path(payload.get("transferRoot") or ".",payload["outputPath"],output=True);raw=json.dumps(data,ensure_ascii=False,indent=1).encode();atomic_write(target,raw,payload.get("overwrite",False))
+   out["data"]={"transfer":{"path":str(target),"bytes":len(raw),"mimeType":"application/json"},"resource":{k:v for k,v in data.items() if isinstance(v,(str,int,float,bool))}}
+  except OSError as e:out["warnings"].append({"code":"OUTPUT_NOT_SAVED","message":f"outputPath was not written ({type(e).__name__}); pass overwrite or another path. The result is in data"})
  if payload.get("idempotencyKey"):idempotency_store(payload["idempotencyKey"],command,account,payload,out)
  audit=os.environ.get("GOOGLE_WORKSPACE_AUDIT_FILE")
  if audit:append_audit(audit,{"command":command,"requestId":out["requestId"],"alias":account,"inputHash":hashlib.sha256(canonical(redact(payload)).encode()).hexdigest(),"safetyClasses":safety,"resultCode":"ok","effectDigests":[item.get("effectDigest") for item in out["effects"] if item.get("effectDigest")]})

@@ -1,0 +1,8 @@
+{"presentationId":"PRES","pageSize":{"width":{"magnitude":9144000,"unit":"EMU"},"height":{"magnitude":5143500,"unit":"EMU"}},"title":"t",
+"slides":[{"objectId":"p","slideProperties":{"layoutObjectId":"p2","masterObjectId":"simple-light-2"}}],
+"masters":[{"objectId":"simple-light-2","pageType":"MASTER","pageElements":[
+{"objectId":"simple-light-2-t","size":{"width":{"magnitude":3000000,"unit":"EMU"},"height":{"magnitude":3000000,"unit":"EMU"}},"transform":{"scaleX":2.8402,"scaleY":0.1909,"translateX":311700,"translateY":445025,"unit":"EMU"},"shape":{"shapeType":"TEXT_BOX","placeholder":{"type":"TITLE"}}},
+{"objectId":"simple-light-2-b","size":{"width":{"magnitude":3000000,"unit":"EMU"},"height":{"magnitude":3000000,"unit":"EMU"}},"transform":{"scaleX":2.8402,"scaleY":1.1388,"translateX":311700,"translateY":1152475,"unit":"EMU"},"shape":{"shapeType":"TEXT_BOX","placeholder":{"type":"BODY"}}}]}],
+"layouts":[{"objectId":"p2","pageType":"LAYOUT","layoutProperties":{"masterObjectId":"simple-light-2","name":"TITLE"},"pageElements":[]},
+{"objectId":"p6","pageType":"LAYOUT","layoutProperties":{"masterObjectId":"simple-light-2","name":"TITLE_ONLY","displayName":"Title only"},"pageElements":[
+{"objectId":"p6_i0","size":{"width":{"magnitude":3000000,"unit":"EMU"},"height":{"magnitude":3000000,"unit":"EMU"}},"transform":{"scaleX":2.8402,"scaleY":0.1909,"translateX":311700,"translateY":445025,"unit":"EMU"},"shape":{"shapeType":"TEXT_BOX","placeholder":{"type":"TITLE","parentObjectId":"simple-light-2-t"}}}]}]}

@@ -1997,7 +1997,7 @@
     {
       "id": "google-workspace",
       "type": "skill",
-      "version": "0.4.12",
+      "version": "0.5.0",
       "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
       "path": "skills/google-workspace",
       "compatibility": {
@@ -2010,31 +2010,223 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "9e5c94a4e3c42b75218cebd384eb0e39a8a3ead25d5a832e4e7779ab7b48d90f"
+          "sha256": "1e625201b3332037f0bbedb5fd392258ec8926b1c542c4a44fd7d6f76fdc286a"
         },
         {
-          "path": "references/documents.md",
-          "sha256": "e398231be85d9051c773f93dc399a0a4799bc48c8c6102f097c84b91411e9615"
+          "path": "references/calendar.md",
+          "sha256": "f2037108fb8a31fd0f8d19407812e244548b7e0bdb10b2718e6e1e3b1dcd2dda"
+        },
+        {
+          "path": "references/docs.md",
+          "sha256": "c599770a88c113b5b7d18c7a31415825c2b72bb04c75c9dd3a60e94e72e36b4f"
+        },
+        {
+          "path": "references/live_check.md",
+          "sha256": "25d3d7d5c6095581644d4d64af94bf3ffcfffea88c7f6ce350c8947cb2ff7ef1"
+        },
+        {
+          "path": "references/mail.md",
+          "sha256": "2aa255b5ca8e8c89b85b786478b35cb6215fb04f3af8e85486e77bcbd645fbaf"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "e18af033b67e24a26d6d0cfb806e3624af97b013c19a359be64af9902937a97e"
+          "sha256": "e349b70d5aa8cbd18028ad20fdee21857a98ecfa1b71f55577bb48b9efa3488b"
         },
         {
           "path": "references/operations.md",
-          "sha256": "8bdb162111259279344ac19b755e286ceee9aaab9cad60337aea98fe92854c80"
+          "sha256": "177de0e1d287bffe9d3d8e3d81615cfa798f6b3de9a0f308c55b33144a933bcb"
+        },
+        {
+          "path": "references/previews/calendar.jpg",
+          "sha256": "250e36dcace1a9db38d5e08202444c82b87042ae84f23bea012d460a40042975"
+        },
+        {
+          "path": "references/previews/docs-people.jpg",
+          "sha256": "6b1116db6468c14373cf1b48162c5f80507de44e813d2a2523a4e7dae33de949"
+        },
+        {
+          "path": "references/previews/docs-plans.jpg",
+          "sha256": "d53388f0f6bd3b8826fa53b38b3c55a241787708ff3b9dc292e120122d1507d3"
+        },
+        {
+          "path": "references/previews/docs-reports.jpg",
+          "sha256": "27c9f425b7b2c945090778f6e146a102916c0354a1c59db7fee50ab661f3f4ee"
+        },
+        {
+          "path": "references/previews/mail.jpg",
+          "sha256": "2bcd436e0a4bbe0c39749327a15fd4f19781f5ab222c46981e40b58e26dbf2fb"
+        },
+        {
+          "path": "references/previews/sheets-money.jpg",
+          "sha256": "25e6c44bf7b05d8f0543096ee4a526dadb413b2da01e6945320756b238d8714a"
+        },
+        {
+          "path": "references/previews/sheets-operations.jpg",
+          "sha256": "6ad70e5f1b587a046774bafb7ee96f70e77bc9128aaeaadc7afd687cf2e3933b"
+        },
+        {
+          "path": "references/previews/sheets-projects.jpg",
+          "sha256": "a54de95067b0ad627375ad44b2ec1b9d8a267d5849d0a8e9524f3cdcff805e7e"
+        },
+        {
+          "path": "references/previews/slides-kickoff-training.jpg",
+          "sha256": "e4f8b69438edef82830fca585c501f91ad26795e47b3a8b46db469f54c64ffa9"
+        },
+        {
+          "path": "references/previews/slides-report-proposal.jpg",
+          "sha256": "1d139bd9daf6722b6309fa5efaafc78ec45f7b1549a7cc8b185f6300209facf2"
         },
         {
           "path": "references/scopes.md",
-          "sha256": "2fbf13ab16a207e4908de967acbe1b95614d2415e0dde2bc3db80e9f390a9d32"
+          "sha256": "b9ab74a61b65f1bf6d536bd6621cd7b9382526264a37d8fff616cf5b1158385f"
         },
         {
-          "path": "templates/make_reference_ko.py",
-          "sha256": "f1289af77fb79393583798f3782624b6b9a88a375f2abec0c26f80e411194cd0"
+          "path": "references/sheets.md",
+          "sha256": "5023b4ed2c4d5891f9b92145ada4cf7872404fa473e8c43045a74e7b9e15b970"
         },
         {
-          "path": "templates/reference-ko.docx",
-          "sha256": "bdbafb3de3e13c1f114b22a19957addf7ce484c51ccec322dd6e8ed5f92b62b3"
+          "path": "references/slides.md",
+          "sha256": "8855d79c92b48a01c0631651a4b063a79f751c9483072e566803519f279786db"
+        },
+        {
+          "path": "references/workflows.md",
+          "sha256": "3b38acac9e812774d215582ca3d22ecdc17f38bb07a0b566ef49769f781ee8f3"
+        },
+        {
+          "path": "scripts/docs/agenda.py",
+          "sha256": "54dfbd32b179b9e9b6f790e8e6032f573dc417b321c40b37a5c2455795b61d8f"
+        },
+        {
+          "path": "scripts/docs/handover.py",
+          "sha256": "51380da57cddc74a76a6819ccb32f598d4430af23f41e9478cd1806b2547f912"
+        },
+        {
+          "path": "scripts/docs/interview_scorecard.py",
+          "sha256": "22523bef59eb360dad27305847cf2c99fecd26db7840c92845feb72c6801877d"
+        },
+        {
+          "path": "scripts/docs/minutes.py",
+          "sha256": "8b9810d2b7506a52634447d6b65a59636af1e0b29daa343908657c805d5188ae"
+        },
+        {
+          "path": "scripts/docs/notice.py",
+          "sha256": "d00425c8e97fdde03acf3f74a83708bb890fc705a42eb60a02596d8609948b65"
+        },
+        {
+          "path": "scripts/docs/okr.py",
+          "sha256": "6dc4062dc8924fae86c025979f464b43a83d2c5131924c0f2fcad40802ec11df"
+        },
+        {
+          "path": "scripts/docs/one_on_one.py",
+          "sha256": "094f80381c1e4482df6143e7b8681ba245cc93d2b447df6de586bea490112e48"
+        },
+        {
+          "path": "scripts/docs/project_brief.py",
+          "sha256": "ce6f4a170a9eab95b154337dc79ee5deef8e4a768b3c699feb145244ed981ae1"
+        },
+        {
+          "path": "scripts/docs/proposal.py",
+          "sha256": "165be183071bb78a3f208f935d96f855978ffc118cdcdac4463d4a6d1644877a"
+        },
+        {
+          "path": "scripts/docs/weekly_report.py",
+          "sha256": "90881a61533cbf26c2591f30650271759f998a6a307722c9a49b73c4f7d4d188"
+        },
+        {
+          "path": "scripts/docs/work_report.py",
+          "sha256": "a66fd14facc514265c8129497c173602e34c791c6e55707ce3d685a0c8590f20"
+        },
+        {
+          "path": "scripts/gcal.py",
+          "sha256": "3747badcfe22b3a8823f5e91200208cc42788f011f31eb66293ce5b02c247ca4"
+        },
+        {
+          "path": "scripts/gdocs.py",
+          "sha256": "ca96e41d7222714b89e0353c084d0f90f7d958dd8e098d760bd05547fd3dcf2f"
+        },
+        {
+          "path": "scripts/gkit.py",
+          "sha256": "adeaabdd689365a0a389304b6ba6e25d16c264917833dc0951694255dac0dfce"
+        },
+        {
+          "path": "scripts/gmail.py",
+          "sha256": "13c98ff2710dd24779748aa02d1c028267e8c5a34cf336b899db8eb5a0768de3"
+        },
+        {
+          "path": "scripts/gsheets.py",
+          "sha256": "14cf7e038a8b2a18591ccd0301aee64d10483edc73e768920cb341949454ce16"
+        },
+        {
+          "path": "scripts/gslides.py",
+          "sha256": "5ee76b811e04c0dc596c664ee15353cb159ad67999af5b2852b6c70f20f21b15"
+        },
+        {
+          "path": "scripts/live_check.py",
+          "sha256": "7e284fbe5e77fb7d9f0b5c29db6b9ecbb1d75d4c5fcbc7c539b3d54e6c94907c"
+        },
+        {
+          "path": "scripts/merge.py",
+          "sha256": "56f4e4adaf96b4e8b45de71f44e1aa360ef4fefab2368e10ac7bf805f9324e96"
+        },
+        {
+          "path": "scripts/preview.py",
+          "sha256": "79df3cdd421aa9a3f40b95262a0cfdee9eac58cd7c69c1c32acacf69a113eaa2"
+        },
+        {
+          "path": "scripts/sheets/budget.py",
+          "sha256": "36086bc2ecad8646f8d91a610e522d2aa421073886330b1e0609fccb60574be8"
+        },
+        {
+          "path": "scripts/sheets/content_calendar.py",
+          "sha256": "b6d8c359e4a2bd88054f6de5676913034c713aeb559b8e831ef8e3fcf12f7981"
+        },
+        {
+          "path": "scripts/sheets/inventory.py",
+          "sha256": "bc35a3d37c88fce722cd0d2f356d2ed3349cc15bf553b14d410cdd2947b9cd0a"
+        },
+        {
+          "path": "scripts/sheets/kpi_dashboard.py",
+          "sha256": "f7b85c76f77b5248c28ac406e91ac4172a8789711976d5aa73657f5d5644bfd1"
+        },
+        {
+          "path": "scripts/sheets/project_tracker.py",
+          "sha256": "02ab19aebf92f910a36383248a3bd9c7e8af6fdc72d2e05757a6d67de9109e35"
+        },
+        {
+          "path": "scripts/sheets/sales_crm.py",
+          "sha256": "559913f8b32b9459dbdff14f94f666e8ac3e1b2a90e68c73539cb9d3dccf3e72"
+        },
+        {
+          "path": "scripts/sheets/shift_leave.py",
+          "sha256": "d57370ce9c82d26b96a4ae3feeb009f678b0735636297952cc69e80159b81943"
+        },
+        {
+          "path": "scripts/sheets/survey.py",
+          "sha256": "25b16373fea77910d55c6e4f4ccfb70bb305d0129e7488fe8d46e050861f0ca9"
+        },
+        {
+          "path": "scripts/slides/kickoff.py",
+          "sha256": "c04ac35f9f203b0609fadc77339743f732f69c2f970fa5fd107a5c2138151da8"
+        },
+        {
+          "path": "scripts/slides/proposal.py",
+          "sha256": "057a9f151c586b7a93c668e403ff3f53c88c5512185cc7bcd476e08e07aa646e"
+        },
+        {
+          "path": "scripts/slides/report.py",
+          "sha256": "265e9301600b4162ff6581afce5fb11916c8bca6bca90835c826e4ee66315c04"
+        },
+        {
+          "path": "scripts/slides/training.py",
+          "sha256": "45204c6565e2ddea6830394255bae95638db163fc468d999e9b5e67b9a2be13a"
+        },
+        {
+          "path": "templates/gmail-labels.json",
+          "sha256": "888ca6d74dff81061d7cefaeb5d3d956faf555c80aef6439df90f0dbeab3c548"
+        },
+        {
+          "path": "templates/mail.md",
+          "sha256": "4bb41decb220c863601b4fb62e370c4971cb62e55a04547473cca63dccc467b5"
         }
       ],
       "descriptionI18n": {
@@ -2043,7 +2235,7 @@
       },
       "linkedHarness": {
         "id": "google-workspace",
-        "version": "0.4.10"
+        "version": "0.4.11"
       }
     },
     {
@@ -3769,7 +3961,7 @@
     {
       "id": "google-workspace",
       "type": "harness",
-      "version": "0.4.10",
+      "version": "0.4.11",
       "description": "Execute typed Gmail, Calendar, Drive, and agent-desktop OAuth operations with stable JSON and safety controls.",
       "path": "harnesses/google-workspace",
       "compatibility": {
@@ -3801,6 +3993,10 @@
           "sha256": "d2778d86a0f04a3a3429cb3f291b9a4790cf3fa7d3c3e9adff6b070b69ccc37f"
         },
         {
+          "path": "CHANGES-v0.4.11.md",
+          "sha256": "e6f07f3aec57743a710b9b11050cbe69be7fad64fce3b2ce1c35715d140fbe08"
+        },
+        {
           "path": "CHANGES-v0.4.8.md",
           "sha256": "93cc498dbeda17390c8b1d6b4b0be58f1a44cba2bc0f4e51dacda46fc43b5b0a"
         },
@@ -3810,7 +4006,7 @@
         },
         {
           "path": "command_contracts.json",
-          "sha256": "2ee35ece4b161268035ccc4744865f4aa9282d99eb77fef04b04af61d03f6660"
+          "sha256": "25d04c9bda80673a3c222090ef894116fb14d71ee6f99888abf422ce0b71d086"
         },
         {
           "path": "google_workspace.py",
@@ -3830,15 +4026,15 @@
         },
         {
           "path": "google_workspace_core/catalog.py",
-          "sha256": "0f663bc50673f4d8666f2f83217cb46e11fe9f0228d21fd35740d696c3d6dee2"
+          "sha256": "2de678a53447a87f1c60fa64eab53fad3405e3360668c345d638e9b0b252e053"
         },
         {
           "path": "google_workspace_core/contracts.py",
-          "sha256": "4eb5a84104d55b2e5894293acb520acf73f82ece9ddcfb41e5edc175a4ff498b"
+          "sha256": "e548632bb1f8bfcb874d58df2b14d05a9e563a054a5b982d19d91924c028f2e2"
         },
         {
           "path": "google_workspace_core/core.py",
-          "sha256": "c2bd47237dabb7471cb4d01e440a2e0681fb3a7a0564026059be52445b7d7ea5"
+          "sha256": "3a54300b70d8ccaa84c13c3e1382ce195a51dfa7392ba47596686e791f6a742d"
         },
         {
           "path": "google_workspace_core/high_level_reads.py",
@@ -3870,23 +4066,23 @@
         },
         {
           "path": "google_workspace_core/state.py",
-          "sha256": "6928b7569a50fe87f8693189efb7247f34bd868898f49608e19cbf6e84ea17d3"
+          "sha256": "acc7decef5a11475e2bab3a3b8e576f69f52f8db5d95c03f3cd3d6bc9d8bf416"
         },
         {
           "path": "google_workspace_core/transport.py",
-          "sha256": "3fd3bf0956c91159d269c45b6ca66cbe606dfdb68a09517abdf2d2cac6254c2d"
+          "sha256": "e7777ce5175c991355141ef1392d944d6742e1d51ae0cac2339644b4d2153a5c"
         },
         {
           "path": "google_workspace_core/validation.py",
-          "sha256": "a12471e85549f0db829b833d4ee925a9d3e0f5abd1eb36c088d223ca693ee3cf"
+          "sha256": "f06ac52d703f71ad262449d5fd567d57916bba30dbeb9d9a8662b3bdcbe77cf5"
         },
         {
           "path": "harness.json",
-          "sha256": "5b5d139c2313a9348c1f95ecaa5284e78080ed1813f225ca5c3e4296aea9298e"
+          "sha256": "5896d35145ff4cd9ded5493dd3918dbb16b7e5bde37662f9f8348fa0fb63c50a"
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "98e2dea5476ab87ed530847c164bf004320546ee561294470f0ca8fd3b4f1a52"
+          "sha256": "2592466f6f4564249f3285b2bb71cbda6b1cbe83a953784c06050489aee6cd24"
         }
       ],
       "descriptionI18n": {

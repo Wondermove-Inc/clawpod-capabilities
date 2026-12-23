@@ -8,6 +8,16 @@ Immediately after installation and validation, inspect whether the selected alia
 
 Tell the owner that the agent will perform every automatable console step. The owner is needed only for Google login/MFA and steps Google itself gates on the owner's session (final Publish click, admin console confirmations, Google review). If the owner steps away, record authorization as pending and give the exact resume action.
 
+### Calls, in order
+
+1. The exact alias, never guessed when several exist: `auth.bindings.list` (also `auth.bindings.status`, `auth.bindings.resolve`).
+2. `auth.login.start` with `workspace-max` on this agent's managed desktop, `auth.login.status` until `ready_to_finalize`, `auth.login.finalize`. The detached flow keeps each call short and binds the alias in protected pod-local state outside the replaceable packages.
+3. `auth.onboarding.decide`, then the runbook below; stop only at login/MFA or Google review, the only steps outside the agent's own session. Track a pending review with a wake-guard; after approval reauthorize every agent and verify audience, membership/domain, granted scopes and the Gmail, Calendar and Drive smoke tests.
+
+Afterwards pass the alias as `account`; an explicit `credentialPath` is the highest-precedence compatibility path. The broad consent does not authorize later sends, shares or deletions by itself. Import, rename, remove and migration of bindings run in one call and never delete legacy files; removing a binding deletes its credential only with `deleteCredential: true`. On package rollback to 0.2.6 select the credential with `credentialPath`, because that version has no aliases. Package install, update, uninstall and rollback must never recursively touch the protected binding root.
+
+Readiness means the selected OAuth file exists and parses. Do not inspect, reject or repair it by filesystem mode, owner, symlink or link count. Missing optional `credentials/` and `backups/` directories are not a fault; do not create them during inspection.
+
 ## 1. Inspect and choose the durable audience path
 
 Once the user's sign-in completes, use the managed browser and the Compute tool to open Google Cloud Console, select the exact OAuth project, and inspect **Google Auth Platform → Audience**. Treat the rendered project name, user type, and publishing status as source of truth; capture sanitized evidence without client IDs, tokens, secrets, or user content.
