@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.13",
+  "version": "0.2.0",
   "description": "Resend email with per-run Gateway memory-secret injection, onboarding, previews, and retry-safe delivery.",
   "descriptionI18n": {
     "ko": "실행별 Gateway 메모리 비밀 정보 주입, 초기 연결, 미리보기, 안전한 재시도를 갖춘 Resend 이메일 발송을 수행합니다."

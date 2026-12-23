@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.3.0",
-  "description": "Compose bounded, brand-token enterprise newsletters with computed HTML/text parity and bind reviewed content and private recipient sets to deterministic release manifests.",
+  "version": "0.4.0",
+  "description": "Use when the user wants an email newsletter written and designed: staff news, CEO letter, executive briefing, customer or shop mail, launch, event invitation, research digest, release notes, or donor update. To send it use resend-email.",
   "descriptionI18n": {
-    "ko": "기업 뉴스레터, 사내 브리핑 메일, 능력 카탈로그를 검증하고 HTML로 렌더링해 발송 전에 수신자와 묶을 때 사용합니다. 실제 메일 발송은 resend-email을 사용합니다."
+    "ko": "직원 소식지, 대표 편지, 경영진 브리핑, 고객·매장 메일, 출시 안내, 행사 초대, 리서치 다이제스트, 업데이트 소식, 후원자 소식 같은 이메일 뉴스레터를 쓰고 디자인할 때 사용합니다. 실제 발송은 resend-email을 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
@@ -12,10 +12,6 @@
   "safety": {
     "risk": "write-safe",
     "approvalRequired": false
-  },
-  "linkedHarness": {
-    "id": "enterprise-newsletter",
-    "version": "0.3.0"
   },
   "descriptionSource": "skill-frontmatter"
 }

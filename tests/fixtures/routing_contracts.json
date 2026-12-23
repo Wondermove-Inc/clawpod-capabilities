@@ -131,9 +131,9 @@
   },
   "enterprise-newsletter": {
     "positive": [
-      "Render the enterprise newsletter",
-      "Validate a capability catalog",
-      "Release-bind the rendered newsletter to its recipients"
+      "Make our monthly staff newsletter",
+      "Design a customer email about the new product launch",
+      "Turn these research notes into a newsletter digest"
     ],
     "negative": [
       "Send the transactional email now",

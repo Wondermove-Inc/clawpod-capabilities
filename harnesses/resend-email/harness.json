@@ -4,7 +4,7 @@
   "name": "resend-email",
   "title": "Resend Email",
   "description": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
-  "version": "0.1.13",
+  "version": "0.2.0",
   "entrypoint": "./resend_email.py",
   "packageRoot": ".",
   "execution": {
@@ -718,6 +718,12 @@
           },
           "attachment": {
             "type": "string"
+          },
+          "attachments": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -850,6 +856,20 @@
           "valueType": "path",
           "optional": true,
           "pathRole": "input"
+        },
+        {
+          "arg": "attachments",
+          "type": "option",
+          "flag": "--attachments",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "headers",
+          "type": "option",
+          "flag": "--headers",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
@@ -915,6 +935,12 @@
             "type": "string"
           },
           "attachment": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "string"
+          },
+          "headers": {
             "type": "string"
           },
           "dryRun": {
@@ -1077,6 +1103,20 @@
           "pathRole": "input"
         },
         {
+          "arg": "attachments",
+          "type": "option",
+          "flag": "--attachments",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "headers",
+          "type": "option",
+          "flag": "--headers",
+          "valueType": "string",
+          "optional": true
+        },
+        {
           "arg": "dryRun",
           "type": "booleanFlag",
           "flag": "--dry-run",
@@ -1107,8 +1147,7 @@
         "type": "object",
         "required": [
           "from",
-          "subject",
-          "to"
+          "subject"
         ],
         "properties": {
           "baseUrl": {
@@ -1126,6 +1165,9 @@
           "to": {
             "type": "string"
           },
+          "recipientsFile": {
+            "type": "string"
+          },
           "subject": {
             "type": "string"
           },
@@ -1141,6 +1183,9 @@
           "htmlFile": {
             "type": "string"
           },
+          "previewDir": {
+            "type": "string"
+          },
           "replyTo": {
             "type": "string"
           },
@@ -1151,6 +1196,12 @@
             "type": "string"
           },
           "attachment": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "string"
+          },
+          "headers": {
             "type": "string"
           },
           "dryRun": {
@@ -1245,7 +1296,15 @@
           "type": "option",
           "flag": "--to",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "recipientsFile",
+          "type": "option",
+          "flag": "--recipients-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
         },
         {
           "arg": "subject",
@@ -1285,6 +1344,14 @@
           "pathRole": "input"
         },
         {
+          "arg": "previewDir",
+          "type": "option",
+          "flag": "--preview-dir",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "output"
+        },
+        {
           "arg": "replyTo",
           "type": "option",
           "flag": "--reply-to",
@@ -1312,6 +1379,20 @@
           "valueType": "path",
           "optional": true,
           "pathRole": "input"
+        },
+        {
+          "arg": "attachments",
+          "type": "option",
+          "flag": "--attachments",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "headers",
+          "type": "option",
+          "flag": "--headers",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "dryRun",

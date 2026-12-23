@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="{{tint}}"/>
+<g><rect x="36" y="40" width="238" height="320" rx="22" fill="#13201f"/><rect x="46" y="50" width="218" height="300" rx="14" fill="#cfd8d6"/>
+<path d="M46 64a14 14 0 0 1 14-14h190a14 14 0 0 1 14 14v116H46z" fill="#a9c3cf"/><path d="M46 180h218v170H46z" fill="#b9a68c"/>
+<path d="M46 250l74-44 66 26 78-40v158H46z" fill="#a08a6e"/>
+<g stroke="#5f6e74" stroke-width="5" fill="none"><path d="M74 210V88M126 196V88M178 214V88M230 194V88M66 96h172M66 134h172M66 172h172"/></g><g stroke="#5f6e74" stroke-width="2.5"><path d="M74 134l52-38M126 172l52-38M178 134l52-38"/></g>
+<g fill="#e2a33a"><path d="M92 268a13 13 0 0 1 26 0z"/><path d="M196 276a13 13 0 0 1 26 0z"/></g><g fill="#40565c"><rect x="93" y="268" width="24" height="36" rx="8"/><rect x="197" y="276" width="24" height="36" rx="8"/></g><circle cx="105" cy="270" r="8" fill="#7d5a43"/><circle cx="209" cy="278" r="8" fill="#7d5a43"/><path d="M92 268h26M196 276h26" stroke="#e2a33a" stroke-width="4"/>
+<g fill="none" stroke="#fff" stroke-width="3"><path d="M62 84V66h18M248 84V66h-18M62 316v18h18M248 316v18h-18"/></g><circle cx="155" cy="326" r="13" fill="#fff"/></g>
+<g stroke="{{brand}}" stroke-width="3" fill="none"><path d="M286 200h34"/><path d="M311 191l10 9-10 9"/></g>
+<g font-family="Noto Sans CJK KR"><rect x="336" y="58" width="272" height="284" rx="12" fill="#fff"/><path d="M336 70a12 12 0 0 1 12-12h248a12 12 0 0 1 12 12v32H336z" fill="{{brand}}"/><text x="354" y="86" font-size="15.5" font-weight="700" fill="{{on}}">12월 18일 작업일지</text>
+<g font-size="14" fill="#5a6967"><text x="354" y="134">공종</text><text x="354" y="172">인원</text><text x="354" y="210">장비</text><text x="354" y="248">날씨</text></g>
+<g font-size="14.5" font-weight="700" fill="#13201f"><text x="414" y="134">외부 비계 설치</text><text x="414" y="172">작업자 2명</text><text x="414" y="210">이동식 크레인 1대</text><text x="414" y="248">맑음, 영하 3도</text></g>
+<g stroke="#dfe6e4" stroke-width="1.4"><path d="M354 148h236M354 186h236M354 224h236M354 262h236"/></g>
+<rect x="354" y="282" width="112" height="38" rx="8" fill="{{brand}}"/><text x="410" y="306" text-anchor="middle" font-size="14.5" font-weight="700" fill="{{on}}">맞아요</text><rect x="478" y="282" width="112" height="38" rx="8" fill="#eef2f1"/><text x="534" y="306" text-anchor="middle" font-size="14.5" font-weight="700" fill="#13201f">고칠게요</text></g></svg>

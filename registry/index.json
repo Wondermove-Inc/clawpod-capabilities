@@ -429,8 +429,8 @@
     {
       "id": "enterprise-newsletter",
       "type": "skill",
-      "version": "0.3.0",
-      "description": "Use when the user wants an enterprise newsletter, internal briefing email, or capability catalog validated and rendered to HTML, and bound to its recipients before sending. To actually send the email use resend-email.",
+      "version": "0.4.0",
+      "description": "Use when the user wants an email newsletter written and designed: staff news, CEO letter, executive briefing, customer or shop mail, launch, event invitation, research digest, release notes, or donor update. To send it use resend-email.",
       "path": "skills/enterprise-newsletter",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -442,36 +442,196 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "31b1f2854f6725a74156f97cb5216e7de97390032560d1af8523d3e3cc32a612"
+          "sha256": "96de831607c04a7ca25efd2089cbb3d624172ed944ea1b7ab279dd16096b1e52"
         },
         {
-          "path": "assets/enterprise-light-v1.html",
-          "sha256": "45e74b581abf1462297c2e9aa3a12803e9acf08e7f3c44c8cf3b51ed49ea4906"
+          "path": "references/craft.md",
+          "sha256": "5ada8e2ee2fcfc41ac1bf100290be86bcf4b106314385ac5f451df8854a1843e"
         },
         {
-          "path": "examples/newsletter-ko.json",
-          "sha256": "68146b7cb599ac9ba9668e1abadafa7192c4d2f5e466341aa97a2611bd6c6cb8"
+          "path": "references/kit.md",
+          "sha256": "84c4ec10105e4472463cfbb9d111986e33d6bb9252d78826b3fe8dba79b16a34"
         },
         {
-          "path": "examples/newsletter.json",
-          "sha256": "a21032179c009679b2153f3fea7ef3e8e93887ec1e5c38aaba68c40c189dadc8"
+          "path": "references/previews/all.jpg",
+          "sha256": "9e0be5b30fe6a79d4e30a9f6a3f5c823fbcb35f1226accf7fd22ec93f4eb19d6"
         },
         {
-          "path": "references/newsletter-contract.md",
-          "sha256": "70a880b92d42ec879c12f391f94f6509a1034dcd12dfd4ba729ed662587ccab3"
+          "path": "references/previews/briefing.jpg",
+          "sha256": "5741950cb27bd1f549c623ec82a5d62d04f191cfe98a80a5c6a750eb82f53c42"
         },
         {
-          "path": "references/operations.md",
-          "sha256": "af893f6cefdffb10792a5126a29355fe1bd6986d6d16b24d3410f8683888c65b"
+          "path": "references/previews/briefing.txt",
+          "sha256": "977e1771b65230bb9b9a0b5af691a142d3cf5697461f0b160c03af02ce444dec"
+        },
+        {
+          "path": "references/previews/digest.jpg",
+          "sha256": "53b2c425b006ab75bc4bab4a5cc78a9dff7d977e5689ad2d76fd46985394d21e"
+        },
+        {
+          "path": "references/previews/digest.txt",
+          "sha256": "bd6fb9ec74367594152ed891cd904db87f9aab784f5129335f28a9febf329a4b"
+        },
+        {
+          "path": "references/previews/donor.jpg",
+          "sha256": "cb05f979858469beaf13587300d89e82c213164b5200d44e3706bef7fc37da5c"
+        },
+        {
+          "path": "references/previews/donor.txt",
+          "sha256": "a569bfe3abc030fd32211f788fcf454de675b80dac7c9026669179b053d26479"
+        },
+        {
+          "path": "references/previews/invite.jpg",
+          "sha256": "85c356934d1f18c7fa7bd07852ea4eb1c4abf589405a557496a38ebcc905bb05"
+        },
+        {
+          "path": "references/previews/invite.txt",
+          "sha256": "635b7e2fd1875eb274c3341d44aae9f458cc5d4d51e0177fae9484cf85e2e5ef"
+        },
+        {
+          "path": "references/previews/launch.jpg",
+          "sha256": "59b4fc35987603bded2de21c12973117798434adf204990544091afd83288607"
+        },
+        {
+          "path": "references/previews/launch.txt",
+          "sha256": "d9c46636dcc9020ccc4219f19d3f0b2b30dfa6c11cb3063fc5c9494b547ed1d8"
+        },
+        {
+          "path": "references/previews/letter.jpg",
+          "sha256": "a63e5a43966680a51b6dd0744bcb2f90cb8bcc8a903ee149c9c0e5a5bb3baaf2"
+        },
+        {
+          "path": "references/previews/letter.txt",
+          "sha256": "08c1beedbca6ccb739887effb07b342b06436857c17b71f676689cd5a6ba112f"
+        },
+        {
+          "path": "references/previews/public.jpg",
+          "sha256": "84b7048009eb8f8df824e9e63a5952df700503476998d9dfbf316a79264869b9"
+        },
+        {
+          "path": "references/previews/public.txt",
+          "sha256": "2e125c431bad04de2be97560161b5364423e775fb134c3581c3915e2322af7c7"
+        },
+        {
+          "path": "references/previews/release.jpg",
+          "sha256": "086a55790e90510a932065eff1e00bfdd1072ab23f3ca2f6ec69ee6f8196bd21"
+        },
+        {
+          "path": "references/previews/release.txt",
+          "sha256": "7794de3e04ba16786346bc56de0647b6b84349a7ecbf7cdbbb418a5e147d6ee3"
+        },
+        {
+          "path": "references/previews/shop.jpg",
+          "sha256": "44190d27e7e9971a22e5cb57adde2d5473c032028503f0c810bc0ec76a8e405a"
+        },
+        {
+          "path": "references/previews/shop.txt",
+          "sha256": "10d5e977c70ef93806223c1a8eb1498ba34e658683337f1f664197dc77090dbb"
+        },
+        {
+          "path": "references/previews/staff.jpg",
+          "sha256": "87d21809b942286f1cf75fe575843c2c3be0322949ded99be6447c27d5adf3dc"
+        },
+        {
+          "path": "references/previews/staff.txt",
+          "sha256": "bd2bfc7f227cb600702faf10eff04c2a64e2e8be422ad439b6428c20d4d1a147"
+        },
+        {
+          "path": "references/sending.md",
+          "sha256": "a800d38df8766443bafe5258b171b22bea155255da3924167b20616d5c40a40f"
+        },
+        {
+          "path": "templates/art/dieline.svg",
+          "sha256": "9b417e6720216302201f41059f0a9151a08452af996b1390dfbc6108e55c4863"
+        },
+        {
+          "path": "templates/art/first-bus.svg",
+          "sha256": "7aa0d4b3fb698ac6fef0d8e1a1dee911e25c9f1f4bb6c66c1f4e0d262ec84ba4"
+        },
+        {
+          "path": "templates/art/hill-124-trees.svg",
+          "sha256": "080a6762ebc1a6432514437687c49a24e703f152f95fa4786385aed66497ce56"
+        },
+        {
+          "path": "templates/art/hill-burnt.svg",
+          "sha256": "a7a54661b3879769cc77cf057b3aacabdb678b4e0fb6674446ecf44bfc5a1a8b"
+        },
+        {
+          "path": "templates/art/lamp.svg",
+          "sha256": "ec97b8f36ab04c6d9044bff862f37edc6bbe3d4903a6e37d60dcbb3bcacb0bb5"
+        },
+        {
+          "path": "templates/art/photo-to-log.svg",
+          "sha256": "6005b36f1453b8d7e01b7f3795456bd22b2adb8d5c9cf3d4fe819e41b8918654"
+        },
+        {
+          "path": "templates/briefing.py",
+          "sha256": "130b2854d3ff1ce49952e492705e619ea82318e1943ab95b4bcaf5a617b23243"
+        },
+        {
+          "path": "templates/digest.py",
+          "sha256": "a868946b6fcb0586b18d9fd6e4fcad5c93f7a35a35d8fa5c51c61cdc0ab4b3e1"
+        },
+        {
+          "path": "templates/donor.py",
+          "sha256": "21734409c86d7c1b6db7cb94679c4dc85a4d725164ec24025d501fab83e32d18"
+        },
+        {
+          "path": "templates/invite.py",
+          "sha256": "c3133357e5e3c63e08dd94f201f707ae2124e7559fd2cfe3992494831364ce43"
+        },
+        {
+          "path": "templates/kit.py",
+          "sha256": "3c45a301855749fc4ec3db7865cb1c77722544007bc6007e5b24236c22a9a709"
+        },
+        {
+          "path": "templates/launch.py",
+          "sha256": "bd207691108f4f6a8384bf7a3a5a51c0d1128395ed1fed13c477c72a520409d6"
+        },
+        {
+          "path": "templates/letter.py",
+          "sha256": "0ab524e8d706de3dc338703ee9f5ea781ecfeb7e69c08fba68ac48f91b886be5"
+        },
+        {
+          "path": "templates/photos/LICENSES.txt",
+          "sha256": "aa714de05d0e84e596fbb2eee7addf71a54816ba5a381b978996452de28d2f34"
+        },
+        {
+          "path": "templates/photos/basket.jpg",
+          "sha256": "1907e46df4a40af058452a54307d2814ceb3aa678395fda519811ba292376d65"
+        },
+        {
+          "path": "templates/photos/clementine.jpg",
+          "sha256": "1e37bc1da07250a29f076f794da5ad7fe09fdb9a5dc0d8fbeef7933ae6f22056"
+        },
+        {
+          "path": "templates/photos/hallabong.jpg",
+          "sha256": "839735168f9cfec067fa74963a3936239c96e06812ab34d45b58c2746cdf4297"
+        },
+        {
+          "path": "templates/photos/tangerine-tree.jpg",
+          "sha256": "9eb2825f7c80b56c482e3cc8094fb27f95697d96b4bfaf376d146f4b8fbc9297"
+        },
+        {
+          "path": "templates/public.py",
+          "sha256": "c877b37e4b0e7b42d7d57a9f017a55d0e41318f46832eba757837667106a2b2b"
+        },
+        {
+          "path": "templates/release.py",
+          "sha256": "4bfc535e66d712de758b2181b5a5ce0964807501a7b3450e546fac60100ea288"
+        },
+        {
+          "path": "templates/shop.py",
+          "sha256": "9ab9c9b1c8074b9ebae191cf28b8cac4060f9f62df6e66e0409b1321f19a8784"
+        },
+        {
+          "path": "templates/staff.py",
+          "sha256": "7b6b4d0b9c8fb9b083a7c8c1f4e26e4e680f3fb2a54f8ca45d49bd7ce119e860"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants an enterprise newsletter, internal briefing email, or capability catalog validated and rendered to HTML, and bound to its recipients before sending. To actually send the email use resend-email.",
-        "ko": "기업 뉴스레터, 사내 브리핑 메일, 능력 카탈로그를 검증하고 HTML로 렌더링해 발송 전에 수신자와 묶을 때 사용합니다. 실제 메일 발송은 resend-email을 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "enterprise-newsletter",
-        "version": "0.3.0"
+        "en": "Use when the user wants an email newsletter written and designed: staff news, CEO letter, executive briefing, customer or shop mail, launch, event invitation, research digest, release notes, or donor update. To send it use resend-email.",
+        "ko": "직원 소식지, 대표 편지, 경영진 브리핑, 고객·매장 메일, 출시 안내, 행사 초대, 리서치 다이제스트, 업데이트 소식, 후원자 소식 같은 이메일 뉴스레터를 쓰고 디자인할 때 사용합니다. 실제 발송은 resend-email을 사용합니다."
       }
     },
     {
@@ -2685,7 +2845,7 @@
     {
       "id": "resend-email",
       "type": "skill",
-      "version": "0.1.13",
+      "version": "0.2.0",
       "description": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
       "path": "skills/resend-email",
       "compatibility": {
@@ -2698,11 +2858,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5d5e90899cba0d0bdacfb8a02136cfb560d4190d23cb821e8f8482176bf77a41"
+          "sha256": "6c08da15b7dd6328e2d48dd9386d965b721fd1b85799d58297e37c4d7bf3f9fc"
         },
         {
           "path": "references/compose.md",
-          "sha256": "f42de92c0ac1a640e591387baa119f3d62253b5d28dbb3c51f00a7a9eb01b186"
+          "sha256": "20bb847ebf2855e75433acca9526a6387b33a90b10c8f9665962d8a56a338e5f"
         },
         {
           "path": "templates/transactional-ko.html",
@@ -2719,7 +2879,7 @@
       },
       "linkedHarness": {
         "id": "resend-email",
-        "version": "0.1.13"
+        "version": "0.2.0"
       }
     },
     {
@@ -3563,34 +3723,6 @@
       }
     },
     {
-      "id": "enterprise-newsletter",
-      "type": "harness",
-      "version": "0.3.0",
-      "description": "Validate complete bounded newsletter JSON, render brand tokens with computed HTML/text parity, inspect, and release-bind locally without credentials, Gateway calls, or email delivery.",
-      "path": "harnesses/enterprise-newsletter",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "write-safe",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "enterprise_newsletter.py",
-          "sha256": "d7eaaf07128befe0e94b0a4bec82b3aea7b8f5cec3125f8d35bac9e0d4fb5479"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "229c743bfcd5faf4790c563bd9c7f77f2f87ccf496a0ea901b49b1c658e03346"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Validate complete bounded newsletter JSON, render brand tokens with computed HTML/text parity, inspect, and release-bind locally without credentials, Gateway calls, or email delivery.",
-        "ko": "범위가 제한된 완전한 뉴스레터 JSON을 검증하고, HTML·텍스트의 내용 일치를 계산해 브랜드 토큰을 렌더링하며, 로컬에서 조회와 배포 결합을 수행합니다. 자격 증명 사용·Gateway 호출·이메일 발송은 하지 않습니다."
-      }
-    },
-    {
       "id": "github",
       "type": "harness",
       "version": "0.3.9",
@@ -3909,7 +4041,7 @@
     {
       "id": "resend-email",
       "type": "harness",
-      "version": "0.1.13",
+      "version": "0.2.0",
       "description": "Resend email with per-run Gateway memory-secret injection, onboarding, previews, and retry-safe delivery.",
       "path": "harnesses/resend-email",
       "compatibility": {
@@ -3922,23 +4054,23 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "bd7ed653751140d41b0d52a3bc2656360691bfe300b4573139a677028de7b676"
+          "sha256": "ad91e9df49ac1ade38d557b62f8251d9ceadfe1c09f7d3fc200ff0ea8b5eb220"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "9f1a1d3c285320a5a2cd76f86d469d00b346832a9ab1bb28704c8768f2559fc0"
+          "sha256": "68f54c85dd238ac1d27b2cbcc735834998e39a85f380290a2bf41e7c5dbcc7fb"
         },
         {
           "path": "harness.json",
-          "sha256": "fdc9f543dc96830f39f4168a1c8db5b94a93047f10817d690f52361c39249297"
+          "sha256": "35b1b7c5f39ec75ec855d4e7445a1db6bf9ca1593354fda21f4dd0d1cc072aaa"
         },
         {
           "path": "resend_email.py",
-          "sha256": "90e44b7945e509410623b64cf98f221b193b79eb7bfe6a85843d65432fbe0b26"
+          "sha256": "5c6e2b0e2a3e6904216c93af2529d0f2532127ce67d008f5b25b29d8ad2e813f"
         },
         {
           "path": "scripts/generate_manifest.py",
-          "sha256": "10effd1fbaaa1a3cb4e2d77691f613231d7269aa9e89335d432842f115698486"
+          "sha256": "8e1d2fc124d05044f7597d458c64090bd7d9762e8b048982c53c0fddc369b7dd"
         }
       ],
       "descriptionI18n": {
