@@ -46,7 +46,7 @@ def validate(payload,schema=None,command=None,semantic=True):
    try:ZoneInfo(obj['timeZone'])
    except ZoneInfoNotFoundError:raise ValidationError('INVALID_TIME_ZONE',f"unknown IANA time zone: {obj['timeZone']}")
  for rec in body.get('recurrence',[]):
-  if not re.fullmatch(r'(?:RRULE|RDATE|EXDATE):[^\r\n]{1,2048}',rec):raise ValidationError('INVALID_RECURRENCE','invalid recurrence line')
+  if not re.fullmatch(r'(?:RRULE|RDATE|EXDATE)(?:;[^:\r\n]+)?:[^\r\n]{1,2048}',rec):raise ValidationError('INVALID_RECURRENCE','invalid recurrence line')
  notes=[]
  if not command or not semantic:return notes
  if command.startswith('calendar.events.') and body:

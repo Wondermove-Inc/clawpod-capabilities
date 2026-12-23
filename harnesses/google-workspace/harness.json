@@ -4,7 +4,7 @@
   "name": "google-workspace",
   "title": "Google Workspace",
   "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
-  "version": "0.4.10",
+  "version": "0.4.11",
   "entrypoint": "./google_workspace.py",
   "packageRoot": ".",
   "whenToUse": [
@@ -641,7 +641,6 @@
       "inputSchema": {
         "type": "object",
         "required": [
-          "body",
           "transferRoot",
           "account"
         ],
@@ -2985,9 +2984,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -3278,9 +3275,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -4444,9 +4439,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -4737,9 +4730,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -5030,9 +5021,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -5324,9 +5313,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -6199,9 +6186,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -8238,9 +8223,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -8531,9 +8514,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -8824,9 +8805,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -9990,9 +9969,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -10283,9 +10260,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -10868,9 +10843,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -11453,9 +11426,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -12330,9 +12301,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -13205,9 +13174,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -14372,9 +14339,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -15542,9 +15507,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -15838,9 +15801,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -16134,9 +16095,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -17306,9 +17265,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -18482,9 +18439,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -20819,9 +20774,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -21112,9 +21065,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -21405,9 +21356,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -21990,9 +21939,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -22574,9 +22521,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -22867,9 +22812,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -23160,9 +23103,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -24039,9 +23980,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -25206,9 +25145,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -25500,9 +25437,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -25794,9 +25729,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -26088,9 +26021,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -26382,9 +26313,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -26676,9 +26605,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -27263,9 +27190,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -27556,9 +27481,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -28432,9 +28355,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -28726,9 +28647,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -29020,9 +28939,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -29607,9 +29524,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -29900,9 +29815,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -31357,9 +31270,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -31650,9 +31561,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -32826,9 +32735,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -33119,9 +33026,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -33412,9 +33317,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -33705,9 +33608,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -33998,9 +33899,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -35747,9 +35646,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -36041,9 +35938,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -37210,9 +37105,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -37504,9 +37397,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -38673,9 +38564,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -38967,9 +38856,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -40136,9 +40023,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -41302,9 +41187,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -41595,9 +41478,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -43344,9 +43225,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -43638,9 +43517,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -43931,9 +43808,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -44224,9 +44099,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -46708,9 +46581,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -47003,9 +46874,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -47715,9 +47584,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -48010,9 +47877,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -48305,9 +48170,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -49186,9 +49049,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -49481,9 +49342,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -49776,9 +49635,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -50364,9 +50221,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -50659,9 +50514,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -50954,9 +50807,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -51249,9 +51100,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -51837,9 +51686,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -52549,9 +52396,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -52844,9 +52689,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "account": {
             "type": "string"
@@ -53716,7 +53559,7 @@
   },
   "execution": {
     "cwd": ".",
-    "timeoutMs": 10000,
+    "timeoutMs": 60000,
     "requiresJson": true
   }
 }

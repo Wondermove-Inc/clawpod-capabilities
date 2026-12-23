@@ -64,6 +64,19 @@ def idempotency_store(key,command,account,payload,result):
  fp=fingerprint(command,account,payload)
  with locked() as d:d["idempotency"][f"{account}:{key}"]={"fingerprint":fp,"command":command,"result":result,"createdAt":time.time()}
 
+DAY=86400
+def _item(command,account,payload,round_):
+ return "list:"+hashlib.sha256(canonical({"command":command,"account":account,"params":payload.get("params"),"body":payload.get("body"),"round":round_}).encode()).hexdigest()
+def list_done(command,account,payload,round_,before):
+ """What an earlier run (not this one: a list may hold two equal items) did with this item in the last 24 hours. Another idempotencyKey (round_) starts afresh."""
+ with locked() as d:r=d["idempotency"].get(_item(command,account,payload,round_))
+ return r if r and before-DAY<r["createdAt"]<before else None
+def list_mark(command,account,payload,round_,resource,ambiguous):
+ kept={k:resource[k] for k in ("id","threadId","htmlLink","hangoutLink") if isinstance(resource,dict) and k in resource}
+ with locked() as d:
+  now=time.time();d["idempotency"]={k:v for k,v in d["idempotency"].items() if not k.startswith("list:") or v["createdAt"]>now-DAY}
+  d["idempotency"][_item(command,account,payload,round_)]={"result":kept,"ambiguous":ambiguous,"createdAt":now}
+
 def transfer_load(key):
  with locked() as d:return d["transfers"].get(key)
 def transfer_store(key,value):
