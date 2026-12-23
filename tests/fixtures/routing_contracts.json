@@ -431,7 +431,8 @@
     ],
     "adjacent": [
       "clawpod-ocr",
-      "word"
+      "word",
+      "cadcraft"
     ]
   },
   "word": {
@@ -502,7 +503,8 @@
     "adjacent": [
       "frontend-slides",
       "clawpod-image-studio",
-      "powerpoint"
+      "powerpoint",
+      "cadcraft"
     ]
   },
   "coupang": {
@@ -536,6 +538,24 @@
     "adjacent": [
       "clawpod-image-studio",
       "clawpod-video-studio"
+    ]
+  },
+  "cadcraft": {
+    "positive": [
+      "Draw a floor plan of our office with room areas",
+      "사무실 평면도 그려서 DWG랑 PDF로 줘",
+      "Make a single-line diagram with a load table",
+      "Tidy this DWG and tell me what is wrong with it",
+      "Convert this DXF to a scaled A3 PDF"
+    ],
+    "negative": [
+      "Design a 3D-printed enclosure",
+      "Design the app screens in Figma",
+      "Merge these PDF contracts"
+    ],
+    "adjacent": [
+      "figma-design",
+      "pdf"
     ]
   }
 }

@@ -47,6 +47,206 @@
       }
     },
     {
+      "id": "cadcraft",
+      "type": "skill",
+      "version": "0.1.0",
+      "description": "Use when the user wants a floor plan, layout, site plan, wiring or piping diagram, evacuation map, cutting layout or part drawing as DWG, DXF or PDF, or has a DWG/DXF to read, fix or convert. 3D parts and assemblies belong to solidcraft.",
+      "path": "skills/cadcraft",
+      "compatibility": {
+        "openclaw": ">=2026.4.0"
+      },
+      "safety": {
+        "risk": "write-safe",
+        "approvalRequired": false
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "24f9323e4fa2981c670b1f0fff3f5cfc28f08d0c70f138ab50f1e6f87f235bfd"
+        },
+        {
+          "path": "kit/arch.py",
+          "sha256": "cc744bd80969cbd7c5ab22ab42cfe3cebb6916b2c0b3cde228bda89a5cde3108"
+        },
+        {
+          "path": "kit/cadkit.py",
+          "sha256": "1e9048ce355ce6bdfe30cfef814821513c872d0a529e61da37ef32ce8989426d"
+        },
+        {
+          "path": "kit/cadread.py",
+          "sha256": "33a5dc6116eacc5dd2a0daf643dedef0f579dbce9aa32d011199cda49a957be1"
+        },
+        {
+          "path": "kit/canvas.py",
+          "sha256": "56b107231fae8d972b9bb00edf6808f5877c2c77392810ae8500a4af5789ca91"
+        },
+        {
+          "path": "kit/catalogue.py",
+          "sha256": "d965e034795df8e5712dc2b831a57c74337bb2a610640cc64ee6a87818a38005"
+        },
+        {
+          "path": "kit/checks.py",
+          "sha256": "0d09c4fe33e751b54e933d36e693083fa3eee9136c05ef61d75605b20304f3cf"
+        },
+        {
+          "path": "kit/electric.py",
+          "sha256": "359407d5370a2b5622898423c71be639b7d031f5a8d3aee6473e5ea00286dc38"
+        },
+        {
+          "path": "kit/engine.py",
+          "sha256": "88241e18b15c04e33f3011f8210c913862e7b5d64b2fa177770e427fbeeb25c7"
+        },
+        {
+          "path": "kit/fields.py",
+          "sha256": "a41639c0dfdd97036f6f79a29cbef3445d28b67445be3be30f0f0bcd53c25026"
+        },
+        {
+          "path": "kit/labels.py",
+          "sha256": "7e8841bb3441cdcf045b88e89b4fb1e5c067c724d019a5893a1707442fd86e45"
+        },
+        {
+          "path": "kit/samples/cafe.py",
+          "sha256": "e4dc5d907fcc5043693c8319a9f07592a06ebcd0b44e01c907450078bc8eb2ac"
+        },
+        {
+          "path": "kit/samples/electrical_plan.py",
+          "sha256": "3c09964977d6f7094babf77a344ae9016208b6a13a1ec569b4b679133289f94e"
+        },
+        {
+          "path": "kit/samples/evacuation.py",
+          "sha256": "45a7c8ec4b63cc1925aec167d63215e3ac619e7591d7e526affda0c82384ec63"
+        },
+        {
+          "path": "kit/samples/event.py",
+          "sha256": "6965e763bb50f146fc908bdd3cf005f59c2c0d94ce3298afa1fb206cbfacf240"
+        },
+        {
+          "path": "kit/samples/laser_cut.py",
+          "sha256": "51c90c73bcfe203fcdbb809f6503847dd6b75488600248a8a44c10ef2cd0909b"
+        },
+        {
+          "path": "kit/samples/machined_part.py",
+          "sha256": "8955e386e3e26973134ef0c8015b4332137ac4a29dfd728ff41b8abfdc19f242"
+        },
+        {
+          "path": "kit/samples/network_cctv.py",
+          "sha256": "7fd75c9e640ff0e32fbcff71d3e1a62f5ce40db2e9ff071405c753b17f3edee1"
+        },
+        {
+          "path": "kit/samples/office_plan.py",
+          "sha256": "a218cc1cbed1bd9f218f494f41807c2a0b4de625d22efd8fbb18a1a1274b4fa6"
+        },
+        {
+          "path": "kit/samples/pid.py",
+          "sha256": "38a65f1338ceaf29583b6650dbc7417622e7ceb6d3c263870fa5b4122f2b74c9"
+        },
+        {
+          "path": "kit/samples/single_line.py",
+          "sha256": "58f8ff00841a83d7baf7a2c644488cdf36a31ff6b13df5f34fcd4df108903a68"
+        },
+        {
+          "path": "kit/samples/site_plan.py",
+          "sha256": "6bf4321853009d6f91f2af6dfcb05c0249f7ad4600658b69cc84b58914debbc7"
+        },
+        {
+          "path": "kit/sheetmetal.py",
+          "sha256": "88a42f52cdc70e223253bbf9994663af23bdbb5f35b41925300809caa3f86618"
+        },
+        {
+          "path": "kit/symbols.py",
+          "sha256": "726926cbefd254dd3fd3b8b4a50a8f3adcdde502ebd8c2f5a5c82a01394ecb55"
+        },
+        {
+          "path": "references/drafting.md",
+          "sha256": "af37aa0405db1c9be588d5846ccae31ded5e40a2bbd073183658463de6d3ada9"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "62db76782d1581e085eefc596ae404309de0800b33bffd2a3e2a2de01452ce85"
+        },
+        {
+          "path": "references/previews/cafe.jpg",
+          "sha256": "eee6c1510d412e830a6a77cf81356a2cfa99f1658ebff89b842dff966e0b8740"
+        },
+        {
+          "path": "references/previews/electrical_plan.jpg",
+          "sha256": "aef720cc0dfb1851ba5f9468a7d4cde85933f17a6cde71552f90c767b745898c"
+        },
+        {
+          "path": "references/previews/evacuation.jpg",
+          "sha256": "7473f0fb669952bd22d44da5e741d6789f0e405b485c66ebd776b0a42e414d00"
+        },
+        {
+          "path": "references/previews/event.jpg",
+          "sha256": "f2faac45a4364a971d50fe8526c6be21263c6d9eaaf09958c88c598188b1e4e3"
+        },
+        {
+          "path": "references/previews/laser_cut.jpg",
+          "sha256": "f82bf8300843ff56eaa58ea4379a02414d8ddbde692cc5a0ced21d5c6a459405"
+        },
+        {
+          "path": "references/previews/machined_part.jpg",
+          "sha256": "52cac699b304dbf4b601f4747682b13bdc1ebc751432660ef2fceddf2812a9bc"
+        },
+        {
+          "path": "references/previews/network_cctv.jpg",
+          "sha256": "88e30ec02ea73cace6ef36fde5ecf813d51aa80059ce15fa7885579be9c031e8"
+        },
+        {
+          "path": "references/previews/office_plan.jpg",
+          "sha256": "45076986e8cc140283563fa347dad2d1df1f36efc95284f4242ed9cfc77398fd"
+        },
+        {
+          "path": "references/previews/pid.jpg",
+          "sha256": "db13f2d5f6a4249cbcb1ecca1ed297cbfe6b22e06a7eda30d492c67349bd2228"
+        },
+        {
+          "path": "references/previews/single_line.jpg",
+          "sha256": "feac692f8389c3353e5ec41bd7235c80e1f368b8928ff57516dfb151e3c3aefb"
+        },
+        {
+          "path": "references/previews/site_plan.jpg",
+          "sha256": "d0d919d16184b8d3021b686ba3f4638e3ae2e43f25c9fead728ffc6262ce66b1"
+        },
+        {
+          "path": "references/previews/symbols-1.jpg",
+          "sha256": "6729589e3b17cf08edd3f20e029453d10788f8f0b215b733fe511c417488ba58"
+        },
+        {
+          "path": "references/previews/symbols-2.jpg",
+          "sha256": "ec126962c48bbbf1287f0b99656c5a6094cbee6073cc4928f80d44f71bc68704"
+        },
+        {
+          "path": "references/previews/symbols-3.jpg",
+          "sha256": "994ab04731c26cc0f5437803e7314ca07560b60cb52e1c70f1567c885c294cb8"
+        },
+        {
+          "path": "references/previews/symbols-4.jpg",
+          "sha256": "0292efedc1bad034a2a974f2a6a276d2003ae01e5503910cdaff82cc187bfb27"
+        },
+        {
+          "path": "references/previews/symbols-5.jpg",
+          "sha256": "5fb732c25d3a86fb698f5ac96d5eb39e3d567038db237d8920557b8b5bf64b95"
+        },
+        {
+          "path": "references/received.md",
+          "sha256": "31819561fc1d67e95b08a8551bb1de948c197754c0e66449315918c444d1dbbc"
+        },
+        {
+          "path": "references/symbols.md",
+          "sha256": "b3fa2a53f797c4bc7186a0866b45bd1a70a334460bfa76ede76e161ee920a31b"
+        },
+        {
+          "path": "scripts/install.sh",
+          "sha256": "cd23958c522b5c4d3bb51335b210c4d90d3ab038fdd89e38c886eec77da35175"
+        }
+      ],
+      "descriptionI18n": {
+        "en": "Use when the user wants a floor plan, layout, site plan, wiring or piping diagram, evacuation map, cutting layout or part drawing as DWG, DXF or PDF, or has a DWG/DXF to read, fix or convert. 3D parts and assemblies belong to solidcraft.",
+        "ko": "평면도, 배치도, 대지 배치도, 배선·배관 계통도, 피난안내도, 재단 배치도, 부품도를 DWG·DXF·PDF로 원하거나, 받은 DWG·DXF 파일을 읽고 고치고 변환할 때 사용합니다. 3D 부품과 조립품은 solidcraft를 사용합니다."
+      }
+    },
+    {
       "id": "clawpod-capability-registry",
       "type": "skill",
       "version": "0.3.10",
