@@ -3335,6 +3335,146 @@
       }
     },
     {
+      "id": "solidcraft",
+      "type": "skill",
+      "version": "0.1.0",
+      "description": "Use when the user wants a 3D part, enclosure, bracket, sheet metal, frame or assembly designed, 3D-printed, changed from a STEP/STL file, or its manufacturing drawings. For floor plans, wiring and other pure 2D drawings use cadcraft.",
+      "path": "skills/solidcraft",
+      "compatibility": {
+        "openclaw": ">=2026.4.0"
+      },
+      "safety": {
+        "risk": "write-safe",
+        "approvalRequired": false
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "32a4ab147deea70763ac300daf3124304ac44f527df1561b5df531df1ab2ba7b"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "sha256": "4f19fa6751326f53d4deacd14444fa0486ac03e0187a6c6e9ae6c800e54272e1"
+        },
+        {
+          "path": "kit/frame.py",
+          "sha256": "92ce4b80d8b124720e74e22fe2ce5b260d2eed4a7b88307644603b75f2057b1d"
+        },
+        {
+          "path": "kit/photo.py",
+          "sha256": "78831f376df6274f4850e56a75d60444c2bc4b3a0e7d66795927627f8877db44"
+        },
+        {
+          "path": "kit/samples/bearing_block.py",
+          "sha256": "cc8987057e5c5f5adc2b4df57a8801921a3547542ba4f8f3ad2706ad70c30b56"
+        },
+        {
+          "path": "kit/samples/case_tracker.py",
+          "sha256": "5c1e928a7e7ab9d74837347c2d6c9b3d46b3137b3b33b514554182452d29df33"
+        },
+        {
+          "path": "kit/samples/crank_tester.py",
+          "sha256": "1112475e09c3de78bc7f937cca6060055a3ee5df9995fab74aa5c00ed63c92b3"
+        },
+        {
+          "path": "kit/samples/display_stand.py",
+          "sha256": "aa791eb39c4d579fcac9d6e1f25424f42a2ac12fd1bd9072a98d46c918571c76"
+        },
+        {
+          "path": "kit/samples/flange_spool.py",
+          "sha256": "5443bc679acf830e414327f6eca363e088635de7074963fddfc1b7be9d844d66"
+        },
+        {
+          "path": "kit/samples/frame_bench.py",
+          "sha256": "e3dcb7cb57253c04fd4dbe4b7577b443bcd7f1206306516ebce4c7e8347d54a6"
+        },
+        {
+          "path": "kit/samples/print_knob.py",
+          "sha256": "2a8c3f3791542bc97913d606dbd1b90bf3b4c5426c3978407a104fe9ec50ec07"
+        },
+        {
+          "path": "kit/samples/pump-base.step",
+          "sha256": "b31440e19bad041b0f5d596c3bd6f077dc4c5deef7141065b5d1f492cedcf762"
+        },
+        {
+          "path": "kit/samples/sheet_box.py",
+          "sha256": "9c066e2fe80467265b95ffc538c4ccb36cca3c13248541dd5cd0d5e4e4655351"
+        },
+        {
+          "path": "kit/samples/snap_cover.py",
+          "sha256": "a88eb251b4f9ffde62e4a66e7d41a9d7c1ed51be5bda65d3571f977425153940"
+        },
+        {
+          "path": "kit/samples/supplier_edit.py",
+          "sha256": "346ec6a478983f632c5f9b5163c436a8c2d87be4be6166fad0b59b3cd4822bf7"
+        },
+        {
+          "path": "kit/sckit.py",
+          "sha256": "41541f5699f249e60fe860d768735841d7800a5d499a6b3cac6be0cdc5313ec8"
+        },
+        {
+          "path": "kit/sheet.py",
+          "sha256": "a88ebd6cb9f430fa648ed476bb25a860d956e603f362776bbe965ce572c86222"
+        },
+        {
+          "path": "references/design-rules.md",
+          "sha256": "43f12f863ef5d3623a7c6409f6ebb2aea1f32effa903523feb202947e236cb39"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "450096fa21331536c42382bede38f5546542ca74691ea677668c2c03d6056d7f"
+        },
+        {
+          "path": "references/previews/bearing_block.jpg",
+          "sha256": "0cc807e922d13b6e9ea75b138f7eefcb569cfd367760441423fe95ca35dd79de"
+        },
+        {
+          "path": "references/previews/case_tracker.jpg",
+          "sha256": "ed7a6a47801d815e2c1d54ce2c48e7d60f801368f0f72e61ba25eed9d709828c"
+        },
+        {
+          "path": "references/previews/crank_tester.jpg",
+          "sha256": "2bd3bf0dd4b0424a2199c2d06984ed6f002c3172a153beacb4258ee746e0f749"
+        },
+        {
+          "path": "references/previews/display_stand.jpg",
+          "sha256": "8c1e93983a4e72ce1bd9123f2ada5e01cfd4e3f5ef30e482e0806e12b3e4aab1"
+        },
+        {
+          "path": "references/previews/flange_spool.jpg",
+          "sha256": "0304f069492e8106b25077e35aaa911d6c6c04ec4bc23a2125ac8f684222c88d"
+        },
+        {
+          "path": "references/previews/frame_bench.jpg",
+          "sha256": "1daa11902b84dc7687538536f126af4408fe8f164675f1070c2a44efd59486d9"
+        },
+        {
+          "path": "references/previews/print_knob.jpg",
+          "sha256": "86151c1be92f9912065e5476536605d753c8f488a10a012b130216db6fae589c"
+        },
+        {
+          "path": "references/previews/sheet_box.jpg",
+          "sha256": "e73f63005b6b2bebf0f7bd03a598a2f4d1556f959fff2c741fea5bba8495a221"
+        },
+        {
+          "path": "references/previews/snap_cover.jpg",
+          "sha256": "4991b0e9f36aa49acf4efad67e214dddf4ff92f492848bda9b499c279e3ba314"
+        },
+        {
+          "path": "references/previews/supplier_edit.jpg",
+          "sha256": "fd8e67a116a1f6176836bcdcd01705d1975cf0202a063c98eb5289aa3699d2d2"
+        },
+        {
+          "path": "scripts/install.sh",
+          "sha256": "e823a318fca5638f0c63c7b68976fdffa88ca292b5a8a4b355b4b173afe55569"
+        }
+      ],
+      "descriptionI18n": {
+        "en": "Use when the user wants a 3D part, enclosure, bracket, sheet metal, frame or assembly designed, 3D-printed, changed from a STEP/STL file, or its manufacturing drawings. For floor plans, wiring and other pure 2D drawings use cadcraft.",
+        "ko": "3D 부품, 케이스, 브래킷, 판금, 철골 틀, 조립품을 설계하거나 3D 프린트하거나, 받은 STEP·STL 파일을 고치거나, 제작 도면이 필요할 때 사용합니다. 평면도, 배선도처럼 2D 도면만 필요하면 cadcraft를 사용합니다."
+      }
+    },
+    {
       "id": "synology-smb-storage",
       "type": "skill",
       "version": "0.1.11",
