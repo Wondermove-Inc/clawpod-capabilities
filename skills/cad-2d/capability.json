@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.1.1",
+  "description": "Use when the user wants a floor plan, layout, site plan, wiring or piping diagram, evacuation map, cutting layout or part drawing as DWG, DXF or PDF, or has a DWG/DXF to read, fix or convert. 3D parts and assemblies belong to cad-3d.",
+  "descriptionI18n": {
+    "ko": "평면도, 배치도, 대지 배치도, 배선·배관 계통도, 피난안내도, 재단 배치도, 부품도를 DWG·DXF·PDF로 원하거나, 받은 DWG·DXF 파일을 읽고 고치고 변환할 때 사용합니다. 3D 부품과 조립품은 cad-3d를 사용합니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "write-safe",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter"
+}

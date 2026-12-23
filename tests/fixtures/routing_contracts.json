@@ -432,7 +432,7 @@
     "adjacent": [
       "clawpod-ocr",
       "word",
-      "cadcraft"
+      "cad-2d"
     ]
   },
   "word": {
@@ -504,7 +504,7 @@
       "frontend-slides",
       "clawpod-image-studio",
       "powerpoint",
-      "cadcraft"
+      "cad-2d"
     ]
   },
   "coupang": {
@@ -540,7 +540,7 @@
       "clawpod-video-studio"
     ]
   },
-  "cadcraft": {
+  "cad-2d": {
     "positive": [
       "Draw a floor plan of our office with room areas",
       "사무실 평면도 그려서 DWG랑 PDF로 줘",
@@ -556,10 +556,10 @@
     "adjacent": [
       "figma-design",
       "pdf",
-      "solidcraft"
+      "cad-3d"
     ]
   },
-  "solidcraft": {
+  "cad-3d": {
     "positive": [
       "Design a 3D-printed enclosure for this board",
       "브래킷 설계해서 제작 도면이랑 STEP으로 줘",
@@ -573,7 +573,7 @@
       "Make a single-line diagram with a load table"
     ],
     "adjacent": [
-      "cadcraft"
+      "cad-2d"
     ]
   }
 }

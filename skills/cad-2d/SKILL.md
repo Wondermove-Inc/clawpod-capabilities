@@ -1,6 +1,6 @@
 ---
-name: cadcraft
-description: "Use when the user wants a floor plan, layout, site plan, wiring or piping diagram, evacuation map, cutting layout or part drawing as DWG, DXF or PDF, or has a DWG/DXF to read, fix or convert. 3D parts and assemblies belong to solidcraft."
+name: cad-2d
+description: "Use when the user wants a floor plan, layout, site plan, wiring or piping diagram, evacuation map, cutting layout or part drawing as DWG, DXF or PDF, or has a DWG/DXF to read, fix or convert. 3D parts and assemblies belong to cad-3d."
 ---
 
 # CADCraft: 2D drawings
@@ -19,7 +19,7 @@ It prints where the programs are (`/workspace/.local/bin` in a pod); the kit fin
 | A new drawing | The steps below, [references/kit.md](references/kit.md) |
 | To know what a received DWG/DXF/PDF holds: areas, aisles, wrong dimensions; a cleaned copy on a proper sheet; DWG ↔ DXF ↔ PDF, PDF → DWG | `kit/cadread.py`: [references/received.md](references/received.md) |
 | Something added to a received drawing | [references/received.md](references/received.md#changing-a-received-drawing) |
-| A 3D part, assembly, STEP/STL | `solidcraft` |
+| A 3D part, assembly, STEP/STL | `cad-3d` |
 
 ## Making a drawing
 
@@ -45,7 +45,7 @@ It prints where the programs are (`/workspace/.local/bin` in a pod); the kit fin
 4. **Write one script and run it.** A plan is little more than its facts:
 
 ```python
-import sys; sys.path.insert(0, '/abs/path/to/cadcraft/kit')
+import sys; sys.path.insert(0, '/abs/path/to/cad-2d/kit')
 from cadkit import Drawing
 
 d = Drawing('out/반찬가게', project='행복반찬 망원점', company='', author='')

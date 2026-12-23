@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "solidcraft"
+SKILL = ROOT / "skills" / "cad-3d"
 KIT = SKILL / "kit"
 sys.path.insert(0, str(KIT))
 import sckit  # noqa: E402

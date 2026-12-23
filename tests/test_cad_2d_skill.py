@@ -12,7 +12,7 @@ import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "cadcraft"
+SKILL = ROOT / "skills" / "cad-2d"
 KIT = SKILL / "kit"
 sys.dont_write_bytecode = True
 
