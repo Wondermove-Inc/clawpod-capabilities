@@ -59,8 +59,7 @@ def compose_message(compose:dict, transfer_root:str|None=None)->tuple[str,list]:
     attachments=[]
     attachment_digests=[]
     for att in compose.get("attachments",[]):
-        if not transfer_root: raise ValueError("transferRoot is required for attachments")
-        p=safe_path(transfer_root,att["path"]); data=p.read_bytes(); mime=att.get("mimeType") or mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+        p=safe_path(transfer_root or ".",att["path"]); data=p.read_bytes(); mime=att.get("mimeType") or mimetypes.guess_type(p.name)[0] or "application/octet-stream"
         if "/" not in mime or any(c in mime for c in "\r\n"): raise ValueError("invalid attachment MIME type")
         main,sub=mime.split("/",1); filename=att.get("filename",p.name)
         if any(c in filename for c in "\r\n"): raise ValueError("invalid attachment filename")

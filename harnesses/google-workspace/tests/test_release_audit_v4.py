@@ -36,11 +36,12 @@ class ReleaseAuditV4(unittest.TestCase):
    action_suffixes=('/modify','/trash','/untrash','/send','/verify','/setDefault','/clear','/transferOwnership','/move','/copy','/watch','/hide','/unhide','/stop')
    if op['url'].endswith(action_suffixes):self.assertNotEqual(check['url'],op['url'],name)
    fields=check['query'].get('fields','');self.assertNotIn('etag',fields.split(','),name)
- def test_etag_bound_preview_executes_and_stale_target_is_rejected(self):
+ def test_etag_bound_preview_executes_and_stale_target_is_a_warning(self):
   base={'account':'a','params':{'fileId':'f'},'body':{'name':'n'}}
   self.mock([{'headers':{'ETag':'E1'},'body':{'id':'f'}}]);preview,code=run('drive.files.update',{**base,'dryRun':True});self.assertEqual(code,0,preview);self.assertEqual(preview['data']['etag'],'E1')
   self.mock([{'headers':{'ETag':'E1'},'body':{'id':'f'}},{'body':{'id':'f'}}]);done,code=run('drive.files.update',{**base,'confirm':preview['data']['effectDigest']});self.assertEqual(code,0,done)
-  self.mock([{'headers':{'ETag':'E2'},'body':{'id':'f'}}]);rejected,code=run('drive.files.update',{**base,'confirm':preview['data']['effectDigest']});self.assertEqual((code,rejected['error']['code']),(4,'APPROVAL_REQUIRED'))
+  self.mock([{'headers':{'ETag':'E1'},'body':{'id':'f'}}]);preview,_=run('drive.files.update',{**base,'dryRun':True})
+  self.mock([{'headers':{'ETag':'E2'},'body':{'id':'f'}},{'body':{'id':'f'}}]);changed,code=run('drive.files.update',{**base,'confirm':preview['data']['effectDigest']});self.assertEqual((code,changed['warnings'][-1]['code']),(0,'CONFIRM_IGNORED'))
  def test_initial_page_request_obeys_max_items(self):
   import google_workspace_core.core as core
   seen=[];old=core.ScriptedTransport

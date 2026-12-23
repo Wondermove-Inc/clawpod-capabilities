@@ -1713,7 +1713,7 @@
     {
       "id": "google-workspace",
       "type": "skill",
-      "version": "0.4.11",
+      "version": "0.4.12",
       "description": "Use when the user wants Gmail, Google Calendar, Drive, Docs, Sheets, or Slides read or changed, or a Google account connected. For sending transactional email through Resend use resend-email.",
       "path": "skills/google-workspace",
       "compatibility": {
@@ -1726,11 +1726,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "01b4991e961670687fe173e2a06b8e3d2c9ad52194db4dffad83ac3f9543fe2d"
+          "sha256": "9e5c94a4e3c42b75218cebd384eb0e39a8a3ead25d5a832e4e7779ab7b48d90f"
         },
         {
           "path": "references/documents.md",
-          "sha256": "aa34f14759f440bbe0817b5e4961a94c05e084d36435cc952c27df24347c10ac"
+          "sha256": "e398231be85d9051c773f93dc399a0a4799bc48c8c6102f097c84b91411e9615"
         },
         {
           "path": "references/onboarding.md",
@@ -1738,7 +1738,7 @@
         },
         {
           "path": "references/operations.md",
-          "sha256": "d298d997af14148a6937feaef13e43a3b7367bdb7faed4ad9598d3a9374e53eb"
+          "sha256": "8bdb162111259279344ac19b755e286ceee9aaab9cad60337aea98fe92854c80"
         },
         {
           "path": "references/scopes.md",
@@ -1759,7 +1759,7 @@
       },
       "linkedHarness": {
         "id": "google-workspace",
-        "version": "0.4.9"
+        "version": "0.4.10"
       }
     },
     {
@@ -3513,7 +3513,7 @@
     {
       "id": "google-workspace",
       "type": "harness",
-      "version": "0.4.9",
+      "version": "0.4.10",
       "description": "Execute typed Gmail, Calendar, Drive, and agent-desktop OAuth operations with stable JSON and safety controls.",
       "path": "harnesses/google-workspace",
       "compatibility": {
@@ -3539,6 +3539,10 @@
         {
           "path": "CHANGES-v0.4.1.md",
           "sha256": "27a5ba2b133654912c0a4d51dc487f9204fbe8e94c23de53b583749c3261a5fb"
+        },
+        {
+          "path": "CHANGES-v0.4.10.md",
+          "sha256": "d2778d86a0f04a3a3429cb3f291b9a4790cf3fa7d3c3e9adff6b070b69ccc37f"
         },
         {
           "path": "CHANGES-v0.4.8.md",
@@ -3578,7 +3582,7 @@
         },
         {
           "path": "google_workspace_core/core.py",
-          "sha256": "56fa0270e3b33f3f8b665a5cb02c6c6d728e9c5f625da496575db131b166c777"
+          "sha256": "c2bd47237dabb7471cb4d01e440a2e0681fb3a7a0564026059be52445b7d7ea5"
         },
         {
           "path": "google_workspace_core/high_level_reads.py",
@@ -3590,7 +3594,7 @@
         },
         {
           "path": "google_workspace_core/mime.py",
-          "sha256": "180f7ccb144fb27b729155e61ce23cf773c3410fbd03fd239d457f708c71bcd4"
+          "sha256": "bd3a2d131ad6dfc82fc7f030f530e3b592e8263ed493bda05d66f84c8210fe59"
         },
         {
           "path": "google_workspace_core/oauth_desktop.py",
@@ -3598,7 +3602,7 @@
         },
         {
           "path": "google_workspace_core/oauth_jobs.py",
-          "sha256": "dafa6150d62a9aa80f4808b629b7246a234863c9cf0bc21287d6cb1876f76782"
+          "sha256": "b407c4e17af61d0f6f88fb494f4bec0ccaee7b4b00e0728ce3da75482ede36c8"
         },
         {
           "path": "google_workspace_core/scopes.py",
@@ -3606,11 +3610,11 @@
         },
         {
           "path": "google_workspace_core/security.py",
-          "sha256": "bfe81f6630fdd752a0e7071fdcfb0ac6bc1e024fd55a924c88215abe6c05663d"
+          "sha256": "91548b7fbdb6f9ac1779ee046b846d4b879edcbc23f31083cc42a43b385b9674"
         },
         {
           "path": "google_workspace_core/state.py",
-          "sha256": "7f187f95e5efb7914baca11df87a2dc4b9a353cd50d3cd90b2f9157899ebe3ba"
+          "sha256": "6928b7569a50fe87f8693189efb7247f34bd868898f49608e19cbf6e84ea17d3"
         },
         {
           "path": "google_workspace_core/transport.py",
@@ -3618,11 +3622,11 @@
         },
         {
           "path": "google_workspace_core/validation.py",
-          "sha256": "d9ab49c60cc6f34eb04648f8872f08ba6f4ac81cb6727be2a6518f88e3c52b69"
+          "sha256": "a12471e85549f0db829b833d4ee925a9d3e0f5abd1eb36c088d223ca693ee3cf"
         },
         {
           "path": "harness.json",
-          "sha256": "6bb2ba13173bcffe0777e2272827c172d6691d4dd830db49d933d12922c0dfd1"
+          "sha256": "5b5d139c2313a9348c1f95ecaa5284e78080ed1813f225ca5c3e4296aea9298e"
         },
         {
           "path": "scripts/generate_schemas.py",

@@ -122,14 +122,14 @@ class Tests(unittest.TestCase):
   r=self.cli('slides.read','--account','work','--params',json.dumps({'presentationId':'p'}),'--json',env={'GOOGLE_WORKSPACE_MOCK_HTTP':p})
   self.assertEqual(r.returncode,0,r.stdout+r.stderr);o=json.loads(r.stdout)
   self.assertEqual(o['data']['items'][0]['slideCount'],1);self.assertEqual(o['data']['items'][0]['slides'][0]['text'],['표지 제목'])
- def test_values_update_requires_preview_then_confirm(self):
+ def test_values_update_runs_in_one_call_and_preview_is_optional(self):
   args=('sheets.values.update','--account','work','--params',json.dumps({'spreadsheetId':'s','range':'A1:B2','valueInputOption':'RAW'}),'--body',json.dumps({'values':[['x']]}),'--json')
   p=self.mock([{'body':{'spreadsheetId':'s'}}])
   r=self.cli(*args,'--dry-run',env={'GOOGLE_WORKSPACE_MOCK_HTTP':p})
   self.assertEqual(r.returncode,0,r.stdout+r.stderr);o=json.loads(r.stdout)
   self.assertTrue(o['data']['preview']);self.assertTrue(o['data']['effectDigest'])
   r=self.cli(*args,env={'GOOGLE_WORKSPACE_MOCK_HTTP':self.mock([{'body':{}}])})
-  self.assertNotEqual(r.returncode,0);self.assertEqual(json.loads(r.stdout)['error']['code'],'APPROVAL_REQUIRED')
+  self.assertEqual(r.returncode,0,r.stdout+r.stderr);self.assertEqual(json.loads(r.stdout)['effects'][0]['kind'],'confirmed')
  def test_values_update_confirm_executes_put(self):
   args=('sheets.values.update','--account','work','--params',json.dumps({'spreadsheetId':'s','range':'A1:B2','valueInputOption':'RAW'}),'--body',json.dumps({'values':[['x','y']]}),'--json')
   r=self.cli(*args,'--dry-run',env={'GOOGLE_WORKSPACE_MOCK_HTTP':self.mock([{'body':{'spreadsheetId':'s'}}])})

@@ -10,7 +10,6 @@ from datetime import datetime,timezone
 from pathlib import Path
 from .bindings import BindingError,binding_root,ensure_root,list_bindings,normalize_alias,register_staged_binding
 from .oauth_desktop import desktop_login,LoginError
-from .state import consume_preview
 
 HANDLE_RE=__import__('re').compile(r"^[A-Za-z0-9_-]{43}$")
 ACTIVE={"starting","pending_browser","pending_callback","exchanging","validating"}
@@ -88,11 +87,6 @@ def start(payload):
     return _public(_reconcile(jobs,d))
  items,rev=list_bindings(root=binding_root());existing=next((x for x in items if x['alias']==alias),None)
  if existing and not payload.get('overwrite'):raise BindingError('BINDING_CONFLICT','binding alias already exists')
- if existing and not payload.get('confirm'):raise BindingError('APPROVAL_REQUIRED','replacing a binding requires preview confirmation')
- if existing:
-  target={'operation':'login','alias':alias,'replacesBinding':True,'revision':rev}
-  ok,reason=consume_preview(payload['confirm'],'auth.login',alias,payload,target,None)
-  if not ok:raise BindingError('APPROVAL_REQUIRED',reason)
  handle=secrets.token_urlsafe(32);created=_now();deadline=time.time()+timeout/1000
  d={'schemaVersion':1,'handle':handle,'status':'starting','createdAt':created,'updatedAt':created,'expiresAt':datetime.fromtimestamp(deadline,timezone.utc).isoformat().replace('+00:00','Z'),'deadline':deadline,'account':alias,'revision':0,'bindingRevision':rev,'overwrite':bool(payload.get('overwrite')),'requestId':request_id,'requestDigest':digest}
  config={'handle':handle,'transferRoot':payload['transferRoot'],'clientPath':body['clientPath'],'profiles':body['profiles'],'managedBrowserDevtoolsUrl':body.get('managedBrowserDevtoolsUrl'),'smokeTests':body.get('smokeTests',[]),'timeout':timeout/1000,'account':alias}

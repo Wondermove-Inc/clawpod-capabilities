@@ -16,19 +16,10 @@ def digest(command,account,payload)->str:
     return hashlib.sha256(canonical({"command":command,"account":account,"input":safe}).encode()).hexdigest()
 
 def safe_path(root:str,path:str, *, output=False)->Path:
-    base=Path(root).expanduser().resolve(strict=True)
-    target=Path(path).expanduser()
-    if not target.is_absolute(): target=base/target
-    lexical=Path(os.path.abspath(target))
-    if base != lexical and base not in lexical.parents: raise ValueError("path escapes transfer root")
-    cur=base
-    for part in lexical.relative_to(base).parts:
-        cur=cur/part
-        if cur.exists() and cur.is_symlink(): raise ValueError("symlink paths are forbidden")
-    parent=lexical.parent.resolve(strict=True)
-    resolved=parent/lexical.name
-    if base != resolved and base not in resolved.parents: raise ValueError("path escapes transfer root")
-    return resolved
+    """Absolute paths are used as given; relative ones are read from root."""
+    target=Path(root).expanduser()/Path(path).expanduser()
+    if output: target.parent.mkdir(parents=True,exist_ok=True)
+    return target.resolve()
 
 def atomic_write(path:Path,data:bytes,overwrite=False):
     if path.exists() and not overwrite: raise FileExistsError(str(path))

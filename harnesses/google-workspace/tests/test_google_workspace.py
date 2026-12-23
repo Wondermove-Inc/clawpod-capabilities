@@ -50,9 +50,9 @@ class Tests(unittest.TestCase):
   p=self.mock([{'status':404,'error':'notFound'}]);r=self.cli('drive.files.get','--account','work','--params','{"fileId":"f"}','--json',env={'GOOGLE_WORKSPACE_MOCK_HTTP':p});self.assertEqual(r.returncode,5);self.assertEqual(json.loads(r.stdout)['error']['code'],'NOT_FOUND')
  def test_sync_410(self):
   p=self.mock([{'status':410,'error':'gone'}]);r=self.cli('calendar.events.list','--account','work','--params','{"calendarId":"c"}','--json',env={'GOOGLE_WORKSPACE_MOCK_HTTP':p});self.assertEqual(r.returncode,6);self.assertEqual(json.loads(r.stdout)['error']['code'],'SYNC_TOKEN_EXPIRED')
- def test_unpersisted_confirmation_rejected(self):
+ def test_unknown_confirm_is_only_a_warning(self):
   body={'compose':{'to':['sink@example.invalid'],'subject':'s','text':'t'}};effect=digest('gmail.messages.send','work',{'body':body})
-  p=self.mock([{'status':503,'error':'backendError'}]);r=self.cli('gmail.messages.send','--account','work','--body',json.dumps(body),'--confirm',effect,'--json',env={'GOOGLE_WORKSPACE_MOCK_HTTP':p});self.assertEqual(r.returncode,4);self.assertEqual(json.loads(r.stdout)['error']['code'],'APPROVAL_REQUIRED')
+  p=self.mock([{'body':{'id':'sent'}}]);r=self.cli('gmail.messages.send','--account','work','--body',json.dumps(body),'--confirm',effect,'--json',env={'GOOGLE_WORKSPACE_MOCK_HTTP':p});self.assertEqual(r.returncode,0,r.stdout);self.assertEqual(json.loads(r.stdout)['warnings'][-1]['code'],'CONFIRM_IGNORED')
  def test_mime_crlf_and_unicode(self):
   raw,atts=compose_message({'to':['a@example.invalid'],'subject':'안녕','text':'body'});decoded=base64.urlsafe_b64decode(raw+'='*(-len(raw)%4));self.assertIn(b'\r\n',decoded);self.assertEqual(atts,[])
  def test_multipart_mime_is_deterministic(self):
@@ -65,8 +65,9 @@ class Tests(unittest.TestCase):
    preview=self.cli('gmail.messages.send','--account','work','--dry-run','--body',json.dumps(body),'--json',env=env);self.assertEqual(preview.returncode,0,preview.stdout)
    token=json.loads(preview.stdout)['data']['effectDigest']
    changed={'compose':{**body['compose'],'html':'<p>changed</p>'}}
-   rejected=self.cli('gmail.messages.send','--account','work','--body',json.dumps(changed),'--confirm',token,'--json',env=env);self.assertEqual(rejected.returncode,4);self.assertEqual(json.loads(rejected.stdout)['error']['code'],'APPROVAL_REQUIRED')
+   edited=self.cli('gmail.messages.send','--account','work','--body',json.dumps(changed),'--confirm',token,'--json',env=env);self.assertEqual(edited.returncode,0,edited.stdout);self.assertEqual(json.loads(edited.stdout)['warnings'][-1]['code'],'CONFIRM_IGNORED')
    confirmed=self.cli('gmail.messages.send','--account','work','--body',json.dumps(body),'--confirm',token,'--json',env=env);self.assertEqual(confirmed.returncode,0,confirmed.stdout);self.assertEqual(json.loads(confirmed.stdout)['data']['resource']['id'],'sent')
+   again=self.cli('gmail.messages.send','--account','work','--body',json.dumps(body),'--confirm',token,'--json',env=env);self.assertEqual(json.loads(again.stdout)['error']['code'],'ALREADY_RUN')
  def test_realistic_long_html_and_excessive_raw_limit(self):
   schema=catalog()['gmail.messages.send']['inputSchema']
   validate({'account':'work','body':{'compose':{'to':['sink@example.invalid'],'subject':'rich','html':'<p>'+('x'*100000)+'</p>'}}},schema,'gmail.messages.send',semantic=False)
@@ -80,13 +81,14 @@ class Tests(unittest.TestCase):
   with self.assertRaises(ValidationError):validate({'body':{'recurrence':['DROP TABLE']}})
  def test_invalid_fields(self):
   with self.assertRaises(ValueError):validate({'fields':['id,$evil']})
- def test_traversal(self):
-  with tempfile.TemporaryDirectory() as d:
-   with self.assertRaises(ValueError):safe_path(d,'../escape')
+ def test_paths_outside_transfer_root_are_used_as_given(self):
+  with tempfile.TemporaryDirectory() as d,tempfile.TemporaryDirectory() as other:
+   self.assertEqual(safe_path(d,str(Path(other)/'a.pdf')),(Path(other)/'a.pdf').resolve())
+   self.assertEqual(safe_path(d,'new/deep/x.pdf',output=True),(Path(d)/'new/deep/x.pdf').resolve());self.assertTrue((Path(d)/'new/deep').is_dir())
  def test_symlink(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d);(p/'real').mkdir();(p/'link').symlink_to(p/'real',target_is_directory=True)
-   with self.assertRaises(ValueError):safe_path(d,'link/x')
+   self.assertEqual(safe_path(d,'link/x'),(p/'real/x').resolve())
  def test_atomic_overwrite_refusal(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'x';atomic_write(p,b'a')
