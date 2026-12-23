@@ -2093,7 +2093,7 @@
     {
       "id": "pdf",
       "type": "skill",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Use when the user wants a PDF read, extracted from, merged, split, rotated, watermarked, filled in, encrypted, or created. For scanned pages that need OCR use clawpod-ocr.",
       "path": "skills/pdf",
       "compatibility": {
@@ -2110,7 +2110,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "5159cca7121d98fbeec012c619a6ad0e4cb4802327ab4202f765c40aa3384664"
+          "sha256": "c4972c868a8ff0311116eeda7542c74bb3ea229b59d25e3af7267ffb970c8d21"
         },
         {
           "path": "forms.md",
