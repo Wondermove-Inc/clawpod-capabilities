@@ -555,7 +555,25 @@
     ],
     "adjacent": [
       "figma-design",
-      "pdf"
+      "pdf",
+      "solidcraft"
+    ]
+  },
+  "solidcraft": {
+    "positive": [
+      "Design a 3D-printed enclosure for this board",
+      "브래킷 설계해서 제작 도면이랑 STEP으로 줘",
+      "Make a sheet metal box with a flat pattern for laser cutting",
+      "Change the holes in this STEP file and show what changed",
+      "Build a welded frame with a cut list"
+    ],
+    "negative": [
+      "Draw a floor plan of our office with room areas",
+      "Generate a photo-realistic product image",
+      "Make a single-line diagram with a load table"
+    ],
+    "adjacent": [
+      "cadcraft"
     ]
   }
 }
