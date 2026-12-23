@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.4",
-  "description": "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint.",
+  "version": "0.1.5",
+  "description": "Use when the user wants a web or HTML slide deck, browser presentation, or slides with web animation, or wants a PPTX turned into web slides. For a designed deck as PDF or Figma file use figma-design; for an editable .pptx use powerpoint.",
   "descriptionI18n": {
-    "ko": "발표 자료, 슬라이드 덱, 강연·피치용 슬라이드를 원하고 PowerPoint를 지정하지 않았을 때, 또는 PPTX를 웹 슬라이드로 바꾸거나 HTML 덱을 PDF로 내보낼 때 사용합니다. 편집 가능한 .pptx는 powerpoint를 사용합니다."
+    "ko": "웹·HTML 슬라이드, 브라우저 발표, 웹 애니메이션이 있는 슬라이드를 원하거나 PPTX를 웹 슬라이드로 바꿀 때 사용합니다. 디자인 중심의 PDF·Figma 발표 자료는 figma-design, 편집 가능한 .pptx는 powerpoint를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"

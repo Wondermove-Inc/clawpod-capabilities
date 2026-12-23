@@ -388,13 +388,13 @@
       "Build an animated HTML slide deck from my notes",
       "Convert this PPTX into web slides",
       "Show me three style options for my talk deck",
-      "Export the HTML presentation to PDF",
-      "Make a presentation for Friday's team meeting"
+      "Export the HTML presentation to PDF"
     ],
     "negative": [
       "Publish a markdown report as a chat-room artifact",
       "Generate a standalone product photo",
-      "Edit slide 3 of this .pptx file"
+      "Edit slide 3 of this .pptx file",
+      "Make a presentation for Friday's team meeting"
     ],
     "adjacent": [
       "highschool-learning-assessment-analysis",
@@ -471,14 +471,16 @@
       "Create a PowerPoint deck from these notes",
       "Extract the text from this .pptx",
       "Edit slide 3 of this presentation file",
-      "Build the deck from this .potx template"
+      "Build the deck from this .potx template",
+      "Make a presentation for Friday's team meeting"
     ],
     "negative": [
       "Build an animated HTML slide deck",
-      "Make a presentation for Friday's team meeting"
+      "Design a keynote with a strong visual concept in Figma"
     ],
     "adjacent": [
-      "frontend-slides"
+      "frontend-slides",
+      "figma-design"
     ]
   },
   "figma-design": {
@@ -488,15 +490,18 @@
       "Open this .fig file and restyle it",
       "Make a clickable prototype of the checkout flow",
       "Draw an icon set and export it as SVG",
-      "Hand this design over to developers with specs"
+      "Hand this design over to developers with specs",
+      "Design a keynote with a strong visual concept in Figma"
     ],
     "negative": [
       "Build an animated HTML slide deck",
-      "Generate a photo-realistic product image"
+      "Generate a photo-realistic product image",
+      "Edit slide 3 of this .pptx file"
     ],
     "adjacent": [
       "frontend-slides",
-      "clawpod-image-studio"
+      "clawpod-image-studio",
+      "powerpoint"
     ]
   },
   "coupang": {

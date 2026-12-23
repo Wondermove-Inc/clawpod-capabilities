@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.0",
-  "description": "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides.",
+  "version": "0.2.1",
+  "description": "Use when the user wants a presentation or slides without naming a format, a PowerPoint or editable Office deck, or anything with a .pptx or .potx file. For a deck where the design matters most use figma-design; for web slides use frontend-slides.",
   "descriptionI18n": {
-    "ko": ".pptx·.potx 파일을 다루거나 PowerPoint·편집 가능한 Office 덱을 요청할 때 사용합니다: 슬라이드·템플릿·발표자 노트의 생성, 읽기, 편집, 합치기, 나누기. HTML 슬라이드 덱은 frontend-slides를 사용합니다."
+    "ko": "형식을 따로 말하지 않은 발표 자료·슬라이드, PowerPoint나 편집 가능한 Office 발표 자료, .pptx·.potx 파일 작업에 사용합니다. 디자인이 가장 중요한 발표 자료는 figma-design, 웹 슬라이드는 frontend-slides를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"

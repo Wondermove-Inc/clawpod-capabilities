@@ -11,7 +11,7 @@ The second column holds what the example scripts really run (commands, or the la
 | Frames, device presets, sections | `node.create {type: section}` | `03-screens/10` | `frame.create`, `frame.presets` |
 | Shapes, lines, arrows, polygons, stars | `node.create` | `05-graphics/23` | `shape.*` |
 | Auto layout: direction, gap, padding, hug / fill, wrap, absolute | `node.set` layout keys, `layout.suggest` | `03-screens/*`, `09-.../44` | `layout.add` |
-| Grid auto layout, spans | `layout: "grid"`, `columnTracks`, `rowTracks`, `gridAlignV` | `03-screens/16`, `11-enterprise/51` | `gridColumnSpan`, `gridRowSpan`, `layout.setTrack` |
+| Grid auto layout, spans | `layout: "grid"`, `columnTracks`, `rowTracks`, `gridAlignV` | `11-enterprise/51` | `gridColumnSpan`, `gridRowSpan`, `layout.setTrack` |
 | Constraints and resizing | `constraints`, `minWidth` / `maxWidth` | `03-screens/18` |  |
 | Layout grids and guides | `grid.add` | `01-foundations/02` | `guide.add` |
 | Text, rich text ranges, lists, links | `node.create {type: text}` | `05-graphics/27` | `text.style {start, end}`, `text.bulletList`, `text.link` |
@@ -30,7 +30,7 @@ The second column holds what the example scripts really run (commands, or the la
 | Rename, batch rename, find and replace | `object.batchRename`, `edit.findReplace` | `09-.../43` | `object.rename` |
 | Select similar (same fill, font, instance) | `selection.colors` | `09-.../43` | `select.same*`, `select.matching` |
 | Scale tool (scales strokes, effects and text too) |  |  | `transform.scale {ids, factor}` |
-| Pages | `page.add`, `page.select`, `page.rename` | `06-.../31` | `page.move` |
+| Pages | `page.add`, `page.select`, `page.rename` | every kit sample's `.jsonl` | `page.move` |
 
 ## Design systems
 
@@ -104,7 +104,7 @@ The second column holds what the example scripts really run (commands, or the la
 
 | In Figma | Here |
 |---|---|
-| Figma Slides | Slides are 1920 x 1080 frames exported as one PDF: `06-.../31`. For a browser deck use the `frontend-slides` skill. |
+| Figma Slides | The kit's `Deck`: [slides.md](slides.md). 1920 x 1080 frames, PDF, notes, offline HTML. |
 | Figma Buzz (assets in bulk from a template) | `data.fill` with rows and formats: `06-.../30`. |
 | Figma Draw (illustration) | Vectors, brushes, patterns, text on a path: `05-graphics/*`. |
 | Figma Sites (publishing a site) | Not available. `inspect.code {language: "html"}` or `"tailwind"` gives code for a frame; hosting is another skill's job. |

@@ -1,6 +1,6 @@
 ---
 name: powerpoint
-description: "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides."
+description: "Use when the user wants a presentation or slides without naming a format, a PowerPoint or editable Office deck, or anything with a .pptx or .potx file. For a deck where the design matters most use figma-design; for web slides use frontend-slides."
 ---
 
 # PowerPoint decks

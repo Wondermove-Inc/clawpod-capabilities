@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.5",
-  "description": "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides.",
+  "version": "0.2.0",
+  "description": "Use when the user wants UI screens, wireframes, prototypes, a design system, print or social layouts, or a visually designed slide deck as an editable Figma-style file, or names Figma or .fig. For an editable .pptx use powerpoint.",
   "descriptionI18n": {
-    "ko": "UI 화면, 목업, 와이어프레임, 프로토타입, 디자인 시스템, 아이콘, 인쇄·소셜 레이아웃을 편집 가능한 Figma 방식 파일로 원하거나 Figma, FigJam, .fig를 언급할 때 사용합니다. 슬라이드 덱은 frontend-slides를 사용합니다."
+    "ko": "앱·웹 화면, 와이어프레임, 프로토타입, 디자인 시스템, 인쇄·소셜 디자인, 또는 디자인이 중요한 슬라이드 덱을 편집 가능한 Figma 방식 파일로 원하거나 Figma, .fig를 언급할 때 사용합니다. 편집 가능한 .pptx는 powerpoint를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
