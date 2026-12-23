@@ -10,6 +10,8 @@
 
 ## HTML part
 
+A newsletter from the `enterprise-newsletter` skill is sent as it is: pass its `newsletter.html` and `newsletter.txt`. For everything else:
+
 Copy `templates/transactional-ko.html` and replace the text; keep its structure. It is a 600 px table layout with every style inline as hex, so Gmail, Outlook, Naver Mail, and phone clients show the same thing. No `<style>` blocks, external CSS, web fonts, scripts, or background images. Tables for layout, `role="presentation"` on each. Keep `width="600"` plus `style="width:100%;max-width:600px"` on the card so it shrinks on phones.
 
 ## Text part

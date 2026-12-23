@@ -1,0 +1,13 @@
+Sample photos for the shop template, from Wikimedia Commons, cropped and recompressed. All four are CC0 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/), checked on their Commons pages on 2026-12-23.
+
+hallabong.jpg       "Papagan mandarin orange", Fumikas Sagisavas
+                    https://commons.wikimedia.org/wiki/File:Papagan_mandarin_orange.jpg
+tangerine-tree.jpg  "Mandarin plant", GT#4 (Flickr GeorgeTan^4)
+                    https://commons.wikimedia.org/wiki/File:Mandarin_plant_-_Flickr_-_GeorgeTan%5E4_-_Thanks_for_your_support.jpg
+clementine.jpg      "Clementine mandarins", Daderot
+                    https://commons.wikimedia.org/wiki/File:Clementine_mandarins_-_Massachusetts.jpg
+basket.jpg          "Mandarin oranges in woven basket at fruit stall 01", Gkm563
+                    https://commons.wikimedia.org/wiki/File:Mandarin_oranges_(Citrus_reticulata)_in_woven_basket_at_fruit_stall_01.jpg
+
+The drawings in art/ were made for this skill.

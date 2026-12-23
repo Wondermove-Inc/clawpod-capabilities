@@ -2,30 +2,38 @@
 """Resend HTTPS API harness; stdout is always one redacted JSON object. Resend decides what it accepts; the harness only warns."""
 from __future__ import annotations
 
-import argparse, base64, datetime, hashlib, html as htmllib, json, mimetypes, os, re, stat, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import argparse, base64, csv, datetime, hashlib, html as htmllib, http.client, io, json, mimetypes, os, re, socket, stat, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.13"
+VERSION = "0.2.0"
 SCHEMA = "1.0"
 DEFAULT_BASE = "https://api.resend.com"
 SECRET_KEYS = {"authorization", "api_key", "apikey", "token", "secret", "credential"}
 SECRET_RE = re.compile(r"(?i)(bearer\s+\S+|re_[A-Za-z0-9_-]{8,})")
-EMAIL_RE = re.compile(r"^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$")
+EMAIL_RE = re.compile(r"^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$")
 ONBOARDING_STATE_FIELDS = {"provider_accepted", "message_id", "accepted_at", "sender_domain", "test_recipient_sha256"}
 TEST_SENDER_DOMAIN = "resend.dev"
 TEST_SENDER = "onboarding@resend.dev"
 TEST_RECIPIENT = "delivered@resend.dev"
 TEST_MODE_REACH = "the Resend account owner's own email address and resend.dev test addresses (delivered@, bounced@, complained@resend.dev)"
+LISTED = 100             # longer lists report only the people who still need attention
+BULK_SECONDS = 90        # stop starting requests before the 120 s Gateway timeout would drop the report
+KEY_SECONDS = 23*3600    # Resend forgets an idempotency key after 24 hours; an hour of margin
+WAIT_MAX = 30            # longest Retry-After worth waiting for inside one run
+FIELD_RE = re.compile(r"\{\{\s*([^{}|]+?)\s*(?:\|([^{}]*))?\}\}")
+IMG_RE = re.compile(r"""(<img\b(?:[^>"']|"[^"]*"|'[^']*')*?\ssrc\s*=\s*)(?:(["'])(.*?)\2|([^\s"'>]+))""", re.I | re.S)
+OTHER_PICTURES_RE = re.compile(r"""\ssrcset\s*=\s*(?:"([^"]*)"|'([^']*)')|\sbackground\s*=\s*["']?([^"'\s>]+)|url\(([^)]*)\)""", re.I)
 WARNINGS: list[str] = []
 
 def warn(message: str) -> None:
     if message not in WARNINGS: WARNINGS.append(message)
 
 class HarnessError(Exception):
-    def __init__(self, code: str, message: str, *, retryable: bool = False, status: int | None = None, retry_after: float | None = None):
+    def __init__(self, code: str, message: str, *, retryable: bool = False, status: int | None = None, retry_after: float | None = None, unknown: bool = False):
         super().__init__(message); self.code=code; self.retryable=retryable; self.status=status; self.retry_after=retry_after
+        self.unknown=unknown  # Resend may have accepted the mail although no usable answer came back
 
 def redact(value: Any, key: str = "") -> Any:
     if key.lower() in SECRET_KEYS: return "[REDACTED]"
@@ -54,7 +62,11 @@ def emails(raw: str | None, field: str) -> list[str]:
     except json.JSONDecodeError: values=[x.strip() for x in raw.split(",") if x.strip()]
     if isinstance(values,str): values=[values]
     if not isinstance(values,list): raise HarnessError("invalid_input", f"{field} must be an address or a list of addresses")
-    return [email(str(x),field) for x in values]
+    def one(x):
+        name,mark,address=x.rpartition("<")
+        if not mark: return email(x,field)
+        address=email(address.strip().rstrip(">"),field); return f"{name.strip()} <{address}>" if name.strip() else address
+    return [one(str(x)) for x in values]
 
 def api_key() -> str:
     key=os.environ.get("RESEND_API_KEY","")
@@ -64,27 +76,33 @@ def api_key() -> str:
 class Client:
     def __init__(self, base: str, timeout: float, retries: int):
         if not base.startswith("https://"): warn("base URL is not HTTPS; the API key travels unencrypted")
-        self.base=base.rstrip("/"); self.timeout=timeout; self.retries=retries
-    def request(self, method: str, path: str, body: dict | None = None, idem: str | None = None) -> tuple[dict,int,float|None]:
+        self.base=base.rstrip("/"); self.timeout=timeout; self.retries=retries; self.pause=time.sleep; self.deadline=float("inf")
+    def request(self, method: str, path: str, body: dict | list | None = None, idem: str | None = None) -> tuple[dict,int,float|None]:
         payload=None if body is None else json.dumps(body,separators=(",",":")).encode()
         headers={"Authorization":"Bearer "+api_key(),"Content-Type":"application/json","User-Agent":"clawpod-resend-email/"+VERSION}
         if idem: headers["Idempotency-Key"]=idem
+        unknown=False
         for attempt in range(self.retries+1):
+            wait=.25*2**attempt
             try:
                 req=urllib.request.Request(self.base+path,data=payload,headers=headers,method=method)
-                with urllib.request.urlopen(req,timeout=self.timeout) as response:
-                    raw=response.read(); return (json.loads(raw) if raw else {},attempt+1,None)
+                with urllib.request.urlopen(req,timeout=self.timeout) as response: raw=response.read()
+                try: return (json.loads(raw) if raw else {},attempt+1,None)
+                except ValueError: return ({},attempt+1,None)
             except urllib.error.HTTPError as exc:
-                detail=provider_error(exc.read()); retry_after=parse_retry_after(exc.headers.get("Retry-After"))
-                message="Resend API request failed"+(f": {detail}" if detail else "")
-                retryable=exc.code==429 or exc.code>=500
-                if retryable and attempt<self.retries:
-                    time.sleep(min(retry_after if retry_after is not None else .25*(2**attempt),2)); continue
-                code="rate_limited" if exc.code==429 else "unauthorized" if exc.code==401 else "provider_rejected" if 400<=exc.code<500 else "backend_failure"
-                raise HarnessError(code,message,retryable=retryable,status=exc.code,retry_after=retry_after)
-            except (urllib.error.URLError,TimeoutError) as exc:
-                if attempt<self.retries: time.sleep(.1*(2**attempt)); continue
-                raise HarnessError("transport_failure",f"Resend API unavailable: {exc}",retryable=True)
+                try: detail=provider_error(exc.read())
+                except (OSError,http.client.HTTPException): detail=""
+                retry_after=parse_retry_after(exc.headers.get("Retry-After")); quota="quota_exceeded" in detail; busy="concurrent_idempotent_requests" in detail
+                if exc.code>=500 or busy: unknown=True
+                if exc.code==429 or busy: wait=max(1,retry_after or 0)
+                code="rate_limited" if exc.code==429 else "unauthorized" if exc.code==401 else "already_used" if "invalid_idempotent_request" in detail else "provider_rejected" if 400<=exc.code<500 and not busy else "backend_failure"
+                error=HarnessError(code,"Resend API request failed"+(f": {detail}" if detail else ""),retryable=exc.code==429 and not quota or exc.code>=500 or busy,status=exc.code,retry_after=retry_after,unknown=unknown and exc.code not in {400,422})
+            except (OSError,http.client.HTTPException) as exc:
+                # Refused or unresolved means nothing was sent; any other break may have come after Resend took the mail.
+                unknown=unknown or not isinstance(getattr(exc,"reason",exc),(ConnectionRefusedError,socket.gaierror))
+                error=HarnessError("transport_failure",f"Resend API unavailable: {exc}",retryable=True,unknown=unknown)
+            if not error.retryable or attempt==self.retries or wait>WAIT_MAX or time.monotonic()+wait>self.deadline: raise error
+            self.pause(wait)
         raise AssertionError
 
 def provider_error(raw: bytes) -> str:
@@ -99,10 +117,49 @@ def parse_retry_after(value: str | None) -> float | None:
     try: return max(0.0,float(value))
     except ValueError: return None
 
-def attachment(path: str) -> dict:
-    p=Path(path)
-    if not p.is_file(): raise HarnessError("invalid_input",f"attachment {path} is not an existing file")
-    return {"filename":p.name,"content":base64.b64encode(p.read_bytes()).decode(),"content_type":mimetypes.guess_type(p.name)[0] or "application/octet-stream"}
+def attachment(item: str | dict) -> dict:
+    """A local path, a hosted https URL (Resend fetches it), or {path, filename, contentId, contentType}; contentId makes it an inline picture (cid:)."""
+    spec={"path":item} if isinstance(item,str) else {re.sub("([A-Z])",r"_\1",str(k)).lower():v for k,v in item.items()} if isinstance(item,dict) else {}
+    path=spec.get("path")
+    if not isinstance(path,str) or not path: raise HarnessError("invalid_input","each attachment needs a path (local file or https URL)")
+    if re.match(r"(?i)https?://",path):
+        out={"filename":spec.get("filename") or urllib.parse.unquote(path.split("?")[0].rstrip("/").rsplit("/",1)[-1]) or "attachment","path":path}
+    else:
+        p=Path(path)
+        if not p.is_file(): raise HarnessError("invalid_input",f"attachment {path} is not an existing file")
+        out={"filename":spec.get("filename") or p.name,"content":base64.b64encode(p.read_bytes()).decode(),"content_type":mimetypes.guess_type(p.name)[0] or "application/octet-stream"}
+    if spec.get("content_type"): out["content_type"]=spec["content_type"]
+    if spec.get("content_id"): out["content_id"]=str(spec["content_id"])
+    return out
+
+def json_arg(raw: str, field: str) -> Any:
+    try: return json.loads(raw)
+    except json.JSONDecodeError as exc: raise HarnessError("invalid_input",f"{field} is not valid JSON: {exc}") from None
+
+def message_headers(raw: str | None) -> dict:
+    if not raw: return {}
+    value=json_arg(raw,"headers")
+    if not isinstance(value,dict): raise HarnessError("invalid_input",'headers must be an object such as {"List-Unsubscribe":"<https://example.com/u>"}')
+    return {str(k):re.sub(r"[\r\n]+"," ",str(v)) for k,v in value.items() if v is not None}
+
+def embed_images(html: str, folder: Path | None) -> tuple[str,list[dict]]:
+    """Pictures an HTML file refers to by relative path travel inside the mail: src becomes cid: and the file an inline attachment."""
+    found: dict[str,dict]={}
+    def swap(m):
+        ref=htmllib.unescape(m[3] if m[3] is not None else m[4]).strip()
+        if ref.lower().startswith("data:"): warn("data: pictures are not shown by Gmail and Outlook; use picture files or https links")
+        if not ref or re.match(r"(?i)[a-z][a-z0-9+.-]*:|//|#",ref): return m[0]
+        p=folder/urllib.parse.unquote(ref.split("?")[0]) if folder else None
+        kind=mimetypes.guess_type(ref.split("?")[0])[0] or ""
+        if not p or not kind.startswith("image/") or not p.is_file(): warn(f"picture {ref} was not found and will look broken"); return m[0]
+        key=str(p)
+        if key not in found: found[key]=attachment({"path":key,"contentId":f"img{len(found)+1:02d}-"+re.sub(r"[^A-Za-z0-9._-]+","-",p.name)[-80:]})
+        return f"{m[1]}\"cid:{found[key]['content_id']}\""
+    for groups in OTHER_PICTURES_RE.findall(html):
+        for ref in (x.split()[0] for x in "".join(groups[:2]).split(",") if x.strip()) if "".join(groups[:2]) else groups[2:]:
+            ref=htmllib.unescape(ref).strip("\"' ")
+            if ref and not re.match(r"(?i)[a-z][a-z0-9+.-]*:|//|#",ref): warn(f"picture {ref} in srcset, background or CSS url() stays out of the mail; use <img src> or an https address")
+    return IMG_RE.sub(swap,html),list(found.values())
 
 def body_part(a, kind: str) -> str | None:
     inline=getattr(a,kind,None); path=getattr(a,kind+"_file",None)
@@ -119,6 +176,10 @@ def message_from_args(a, recipient: str | None = None) -> dict:
     text=body_part(a,"text"); html=body_part(a,"html")
     msg={"from":a.from_address,"to":to,"subject":a.subject}
     email(a.from_address.rsplit("<",1)[-1].rstrip(">"),"from")
+    pictures=[]
+    if html:
+        source=getattr(a,"html_file",None)
+        html,pictures=embed_images(html,Path(source).absolute().parent if source else None)
     if text: msg["text"]=text
     if html: msg["html"]=html
     cc=emails(getattr(a,"cc",None),"cc"); bcc=emails(getattr(a,"bcc",None),"bcc"); reply=emails(a.reply_to,"reply_to")
@@ -126,9 +187,139 @@ def message_from_args(a, recipient: str | None = None) -> dict:
     if cc: msg["cc"]=cc
     if bcc: msg["bcc"]=bcc
     if reply: msg["reply_to"]=reply
-    items=[attachment(x) for x in a.attachment or []]
+    headers=message_headers(getattr(a,"headers",None))
+    if headers: msg["headers"]=headers
+    more=json_arg(a.attachments,"attachments") if getattr(a,"attachments",None) else []
+    items=[attachment(x) for x in [*(a.attachment or []),*(more if isinstance(more,list) else [more])]]+pictures
     if items: msg["attachments"]=items
+    missing=set(re.findall(r"""src\s*=\s*["']cid:([^"']+)""",html or "",re.I))-{x.get("content_id") for x in items}
+    if missing: warn("the HTML shows cid: pictures that are not attached: "+", ".join(sorted(missing)))
     return msg
+
+def read_rows(path: str) -> list:
+    """Recipients from CSV (header row; Excel's Korean encoding is fine), JSON, or one address per line."""
+    p=Path(path)
+    if not p.is_file(): raise HarnessError("invalid_input",f"--recipients-file {path} is not an existing file")
+    raw=p.read_bytes()
+    if raw[:4]==b"PK\x03\x04": raise HarnessError("invalid_input",f"{p.name} is an Excel workbook; save the sheet as CSV")
+    if raw[:2] in {b"\xff\xfe",b"\xfe\xff"}: text=raw.decode("utf-16","replace")
+    elif b"\0" in raw[:200]: text=raw.decode("utf-16-le" if raw[1::2].count(0)>raw[::2].count(0) else "utf-16-be","replace")
+    else:
+        try: text=raw.decode("utf-8-sig")
+        except UnicodeDecodeError: text=raw.decode("cp949","replace")
+    if p.suffix.lower()==".json":
+        value=json_arg(text,"recipients file")
+        return value if isinstance(value,list) else [value]
+    lines=text.strip().splitlines()
+    if not lines: return []
+    separator=lambda line: max("\t;,",key=line.count)
+    try:
+        if "@" in lines[0]:     # no header row: columns are {{1}}, {{2}}…; a line of nothing but addresses is that many people
+            rows=[[c.strip() for c in next(csv.reader([x],delimiter=separator(x),skipinitialspace=True))] for x in lines if x.strip()]
+            return [y for row in rows for y in ([c for c in row if c] if all(address_of(c) for c in row if c) and len([c for c in row if c])>1 else [{str(n):c for n,c in enumerate(row,1)}])]
+        return [{(k or "").strip():(v or "").strip() for k,v in row.items() if isinstance(v,str)} for row in csv.DictReader(io.StringIO(text.strip()),delimiter=separator(lines[0]))]
+    except csv.Error as exc: raise HarnessError("invalid_input",f"{p.name} cannot be read as CSV: {exc}") from None
+
+def address_of(text: str) -> str:
+    address=text.rsplit("<",1)[-1].rstrip("> ").strip().lower()
+    return address if EMAIL_RE.fullmatch(address) else ""
+
+def recipients_from_args(a) -> list[tuple[str,dict]]:
+    """Unique addresses with their merge values. With a recipients file, `to` selects rows of it (a test, a retry)."""
+    rows=read_rows(a.recipients_file) if getattr(a,"recipients_file",None) else []
+    try: listed=json.loads(a.to) if a.to else []
+    except json.JSONDecodeError: listed=[x.strip() for x in re.split(r"[,;\n]",a.to) if x.strip()]
+    listed=listed if isinstance(listed,list) else [listed]
+    bad=[]; repeated=0
+    def parse(items):
+        nonlocal repeated
+        out={}
+        for x in items:
+            values={str(k).strip():"" if v is None else str(v) for k,v in x.items()} if isinstance(x,dict) else {}
+            named=next((v for k,v in values.items() if k.casefold() in {"email","e-mail","email address","이메일","메일","이메일 주소","이메일주소"} and v),None)
+            raw=named or next((v for v in values.values() if address_of(v)),"") if values else str(x)
+            address=address_of(raw)
+            if address in out: repeated+=1
+            elif address: out[address]=values
+            elif any(values.values()) or not values: bad.append(raw or json.dumps(x,ensure_ascii=False))
+        return out
+    known=parse(rows); picked=parse(listed)
+    result=[(k,v or known.get(k,{})) for k,v in picked.items()] if picked else list(known.items()) if not listed else []
+    if bad: warn(f"skipped {len(bad)} entries without a valid address: "+", ".join(bad[:10]))
+    if repeated: warn(f"{repeated} repeated addresses get one mail each")
+    strangers=[k for k,v in picked.items() if rows and not v and k not in known]
+    if strangers: warn(f"{len(strangers)} addresses in to are not in the recipients file and have no merge values: "+", ".join(strangers[:10]))
+    if not result: raise HarnessError("invalid_input","at least one recipient with a valid email address is required")
+    return result
+
+def merge(base: dict, address: str, values: dict, known: set[str]) -> dict:
+    """The message for one recipient: {{name}} or {{name|default}} in subject, bodies and headers."""
+    data={k.casefold():v for k,v in values.items()}; data["email"]=address
+    def fill(text: str, html: bool=False, line: bool=False) -> str:
+        out=""; end=0
+        for m in FIELD_RE.finditer(text):
+            out+=text[end:m.start()]; end=m.end(); key=m[1].casefold(); value=data.get(key,"")
+            if key not in known and m[2] is None: out+=m[0]; continue
+            if not value: out+=m[2] or ""; continue
+            if line: value=re.sub(r"[\r\n]+"," ",value)
+            url=re.search(r"""(?i)(?:https?://|mailto:)[^\s"'<>]+$""",out[-2000:])      # inside an address, not the start of one
+            if url: value=urllib.parse.quote(value,safe=("" if re.search("[?#]",url[0]) else "/")+("%" if re.search("%[0-9A-Fa-f]{2}",value) else ""))
+            out+=htmllib.escape(value,quote=True) if html else value
+        return out+text[end:]
+    msg={**base,"to":[address],"subject":fill(base["subject"],line=True)}
+    if "text" in base: msg["text"]=fill(base["text"])
+    if "html" in base: msg["html"]=fill(base["html"],html=True)
+    if "headers" in base:
+        # A header with a hole in it (List-Unsubscribe: <>) is worse than none.
+        msg["headers"]={k:fill(v,line=True) for k,v in base["headers"].items() if all(m[2] or data.get(m[1].casefold()) for m in FIELD_RE.finditer(v))}
+        if not any(k.casefold()=="list-unsubscribe" for k in msg["headers"]): msg["headers"]={k:v for k,v in msg["headers"].items() if k.casefold()!="list-unsubscribe-post"}
+        if not msg["headers"]: del msg["headers"]
+    return msg
+
+def merge_fields(msg: dict, headers: bool = True) -> dict[str,bool]:
+    """Placeholder name -> does every use have a default."""
+    out: dict[str,bool]={}
+    for part in (msg["subject"],msg.get("text",""),msg.get("html",""),*(msg.get("headers",{}).values() if headers else ())):
+        for m in FIELD_RE.finditer(part): out[m[1]]=out.get(m[1],True) and m[2] is not None
+    return out
+
+class Pacer:
+    """Spaces request starts so that all threads together stay under ratePerSecond."""
+    def __init__(self, rate: float): self.gap=1/rate if rate>0 else 0; self.next=0.0; self.lock=threading.Lock()
+    def wait(self) -> None:
+        with self.lock: start=max(self.next,time.monotonic()); self.next=start+self.gap
+        time.sleep(max(0,start-time.monotonic()))
+    def pause(self, seconds: float) -> None:
+        """Resend asked to slow down: hold every thread, then take the next turn."""
+        with self.lock: self.next=max(self.next,time.monotonic()+seconds)
+        self.wait()
+
+class SendLog:
+    """Who already got this mailing, on disk, so that a repeat after a crash, an edited list or more than 24 hours reaches nobody twice. Holds address hashes, never addresses or content."""
+    def __init__(self, base_key: str):
+        self.salt=base_key; self.lock=threading.Lock(); self.sent: dict[str,dict]={}; self.open: dict[str,float]={}; self.path: Path | None=None
+        try:
+            folder=Path(os.environ.get("XDG_STATE_HOME") or Path.home()/".local/state")/"clawpod/resend-email"
+            folder.mkdir(parents=True,exist_ok=True,mode=0o700); path=folder/(hashlib.sha256(base_key.encode()).hexdigest()+".jsonl")
+            for line in path.read_text(encoding="utf-8",errors="replace").splitlines() if path.is_file() else []:
+                try: x=json.loads(line); who,what,at=x["who"],x["what"],float(x["at"])
+                except (ValueError,KeyError,TypeError): continue     # a line cut off by a crash or damaged; the others still count
+                if what=="try": self.open.setdefault(who,at)
+                else: self.open.pop(who,None)
+                if what=="sent": self.sent[who]=x
+            self.path=path
+        except (OSError,RuntimeError,UnicodeError) as exc: self.lost(exc)
+    def lost(self, exc: Exception) -> None:
+        self.path=None; warn(f"the send log is not available ({exc}); a repeated run is protected by Resend's keys for 24 hours only")
+    def who(self, address: str) -> str: return hashlib.sha256(f"{self.salt}:{address}".encode()).hexdigest()
+    def write(self, address: str, what: str, **more) -> None:
+        with self.lock:
+            if not self.path: return
+            try:
+                fd=os.open(self.path,os.O_WRONLY|os.O_APPEND|os.O_CREAT,0o600)
+                try: os.write(fd,("\n"+json.dumps({"who":self.who(address),"what":what,"at":time.time(),**more},separators=(",",":"))).encode()); os.fsync(fd)
+                finally: os.close(fd)
+            except OSError as exc: self.lost(exc)
 
 def domain_of(address: str) -> str: return address.rsplit("@",1)[1].rstrip(">").lower()
 
@@ -178,7 +369,7 @@ def onboarding_status(state_path: str | None) -> dict:
 
 def preview_data(msg: dict, count: int) -> dict:
     safe={k:v for k,v in msg.items() if k not in {"text","html","attachments"}}
-    safe["content"]={"text_bytes":len(msg.get("text","").encode()),"html_bytes":len(msg.get("html","").encode()),"attachment_count":len(msg.get("attachments",[]))}
+    safe["content"]={"text_bytes":len(msg.get("text","").encode()),"html_bytes":len(msg.get("html","").encode()),"attachment_count":len(msg.get("attachments",[])),"inline_picture_count":sum("content_id" in x for x in msg.get("attachments",[]))}
     return {"authorized":True,"recipient_count":count,"message":safe,"intent_digest":digest(msg)}
 
 def write_preview(msg: dict, directory: str) -> str:
@@ -196,10 +387,12 @@ def write_preview(msg: dict, directory: str) -> str:
         page=re.sub(r"(?i)</body>",lambda _:tail+"</body>",page,count=1) if re.search(r"(?i)</body>",page) else page+tail
     else:
         page=f'<!doctype html><html lang="ko"><head><meta charset="utf-8"></head><body style="margin:0">{head}{tail}</body></html>'
+    for x in msg.get("attachments",[]):
+        if x.get("content_id"): page=page.replace("cid:"+x["content_id"],x.get("path") or f"data:{x['content_type']};base64,{x['content']}")
     out=d/"preview.html"; out.write_text(page,encoding="utf-8"); return str(out)
 
 def explain_test_rejection(exc: HarnessError, msg: dict) -> HarnessError:
-    if exc.code=="provider_rejected" and sender_mode(msg["from"])=="test":
+    if exc.code=="provider_rejected" and sender_mode(msg["from"])=="test" and "testing email" in str(exc).lower():
         return HarnessError("test_recipient_restricted",f"{TEST_SENDER} can only reach {TEST_MODE_REACH}; verify a sending domain in Resend to email anyone else ({exc})",status=exc.status)
     return exc
 
@@ -252,39 +445,76 @@ def command(a) -> dict:
         write_onboarding_state(a.state,state)
         return output(a.command,True,data={**state,"sender_mode":sender_mode(sender),"idempotent":False,"delivery_confirmed":False,"meaning":"Resend accepted the test message for submission; inbox delivery is not confirmed."},effects="email_submitted",retry={"attempts":readiness_attempts+attempts,"retryable":False,"retry_after_seconds":None})
     if a.command in {"preview","send"}:
-        msg=message_from_args(a); preview=preview_data(msg,len(msg["to"]))
+        msg=message_from_args(a)
+        if merge_fields(msg): warn("merge fields are filled in by bulk.send only; they go out as written: "+", ".join("{{%s}}"%x for x in merge_fields(msg)))
+        preview=preview_data(msg,len(msg["to"]))
         if getattr(a,"preview_dir",None): preview["preview_html"]=write_preview(msg,a.preview_dir)
         if a.command=="preview" or a.dry_run: return output(a.command,True,data={"dry_run":True,"preview":preview})
         readiness_attempts=0
         key=a.idempotency_key or preview["intent_digest"]
-        result,attempts=post_email(client,msg,key)
+        log=SendLog("send:"+key); before=log.sent.get(log.who("mail"))
+        if before and time.time()-float(before["at"])<24*3600: warn(f"this exact mail already went out {datetime.datetime.fromtimestamp(float(before['at']),datetime.timezone.utc).isoformat(timespec='seconds')}; Resend sends no second copy within 24 hours. To send it again on purpose, give a new idempotencyKey")
+        try: result,attempts=post_email(client,msg,key)
+        except HarnessError as exc:
+            if exc.unknown: exc.args=(f"{exc}; the mail may have been accepted, so run the same command again within 24 hours: idempotency key {key} prevents a second copy",)
+            raise
+        if not before or time.time()-float(before["at"])>=24*3600: log.write("mail","sent",id=result.get("id"))
         mode=sender_mode(msg["from"])
         return output(a.command,True,data={"id":result.get("id"),"idempotency_key":key,"preview":preview,"sender_mode":mode},effects="email_submitted",retry={"attempts":readiness_attempts+attempts,"retryable":False,"retry_after_seconds":None})
     if a.command=="bulk.send":
-        recipients=list(dict.fromkeys(emails(a.to,"to")))
-        if not recipients: raise HarnessError("invalid_input","at least one recipient is required")
-        sample=message_from_args(a,recipients[0])
-        base_key=a.idempotency_key or digest({"recipients":recipients,"message":sample})
-        if a.dry_run: return output(a.command,True,data={"dry_run":True,"deduplicated_count":len(recipients),"preview":preview_data(sample,len(recipients)),"idempotency_key":base_key})
-        def deliver(index_address):
-            index,address=index_address; msg=message_from_args(a,address); key=f"{base_key}:{digest(address)[:16]}"
+        started=time.monotonic(); people=recipients_from_args(a); recipients=[x for x,_ in people]
+        base=message_from_args(a,recipients[0]); fields=merge_fields(base)
+        known={k.casefold() for _,v in people for k in v}|{"email"}
+        for name,has_default in merge_fields(base,headers=False).items():
+            key=name.casefold()
+            if key not in known and not has_default: warn("{{%s}} matches no column and goes out as written"%name); continue
+            empty=0 if has_default or key=="email" else sum(not next((x for k,x in v.items() if k.casefold()==key),"") for _,v in people)
+            if empty: warn("{{%s}} is empty for %d of %d recipients; {{%s|default}} fills the gap"%(name,empty,len(people),name))
+        if fields and "headers" in base:
+            slim={**base,"text":"","html":""}; kept=[merge(slim,*x,known).get("headers",{}) for x in people]
+            for name in base["headers"]:
+                gone=sum(name not in x for x in kept)
+                if gone: warn(f"header {name} is left out for {gone} of {len(people)} recipients, its merge field is empty; {{{{field|default}}}} fills the gap")
+        def message(i): return merge(base,*people[i],known) if fields else {**base,"to":[recipients[i]]}
+        sample=message(0)
+        # The key names the message, the suffix the person: editing the list changes nobody else's key.
+        base_key=a.idempotency_key or digest({k:v for k,v in base.items() if k!="to"}); log=SendLog(base_key)
+        preview=preview_data(sample,len(recipients))
+        if getattr(a,"preview_dir",None): preview["preview_html"]=write_preview(sample,a.preview_dir)
+        if a.dry_run: return output(a.command,True,data={"dry_run":True,"deduplicated_count":len(recipients),"already_sent":sum(log.who(x) in log.sent for x in recipients),"preview":preview,"idempotency_key":base_key})
+        pacer=Pacer(a.rate_per_second); client.pause=pacer.pause; client.deadline=started+BULK_SECONDS; halt: list[str]=[]
+        def slot():
+            for pause in (pacer.wait,lambda:None):
+                if halt: raise HarnessError("not_attempted",f"not tried: {halt[0]}",retryable=True)
+                if time.monotonic()>started+BULK_SECONDS: raise HarnessError("not_attempted","the time of one run was up",retryable=True)
+                pause()
+        # shortcut: one request per person (about 700 a run) instead of /emails/batch, whose key covers 100 people and cannot be replayed once the list changes; batches when lists of many thousands matter.
+        def deliver(i):
+            address=recipients[i]; who=log.who(address); key=f"{base_key}:{digest(address)[:16]}"; result={"recipient":address,"idempotency_key":key}
+            before=log.sent.get(who)
+            if before: return {**result,"ok":True,"status":"already_sent","id":before.get("id"),"sent_at":datetime.datetime.fromtimestamp(float(before["at"]),datetime.timezone.utc).isoformat(timespec="seconds")}
+            tried=log.open.get(who)
+            if tried and time.time()-tried>KEY_SECONDS:
+                return {**result,"ok":False,"status":"unknown","retry_safe":False,"error":{"code":"unknown_expired","message":"an attempt more than a day ago got no answer and Resend no longer remembers its key; look this address up under Emails in Resend, and if nothing went out send to it with a new idempotencyKey","http_status":None}}
             try:
-                result,attempts=post_email(client,msg,key); return {"recipient":address,"ok":True,"id":result.get("id"),"idempotency_key":key,"attempts":attempts}
+                slot(); log.write(address,"try")
+                sent,attempts=post_email(client,message(i),key); log.write(address,"sent",id=sent.get("id"))
+                return {**result,"ok":True,"status":"submitted","id":sent.get("id"),"attempts":attempts}
             except HarnessError as exc:
-                return {"recipient":address,"ok":False,"error":{"code":exc.code,"message":str(exc),"http_status":exc.status},"idempotency_key":key,"retry_safe":bool(exc.retryable),"retry_after_seconds":exc.retry_after}
-        results=[]
-        try:
-            for start in range(0,len(recipients),a.batch_size):
-                with ThreadPoolExecutor(max_workers=a.concurrency) as pool:
-                    futures=[pool.submit(deliver,x) for x in enumerate(recipients[start:start+a.batch_size],start)]
-                    results.extend(f.result() for f in as_completed(futures))
-                if a.rate_per_second>0 and start+a.batch_size<len(recipients): time.sleep(a.batch_size/a.rate_per_second)
-        except BaseException:
-            # Unknown completion state: surface failure and rely on stable idempotency keys.
-            raise
-        results.sort(key=lambda x:recipients.index(x["recipient"])); failed=[x for x in results if not x["ok"]]
-        data={"sender_mode":sender_mode(sample["from"]),"submitted":len(results)-len(failed),"failed":len(failed),"partial_failure":bool(failed) and len(failed)<len(results),"retry_safe":all(x.get("retry_safe",True) for x in failed),"idempotency_key":base_key,"results":results}
-        return output(a.command,not failed,data=data,effects="partial_email_submission" if failed else "emails_submitted")
+                if exc.code=="already_used":
+                    log.write(address,"sent",id=None); warn("some people already got this mail with other merge values within the last 24 hours; it was not sent again")
+                    return {**result,"ok":True,"status":"already_sent","id":None}
+                status="not_attempted" if exc.code=="not_attempted" else "unknown" if exc.unknown or tried and exc.status not in {400,422} else "failed"
+                if status=="failed": log.write(address,"no")
+                if exc.code=="unauthorized" or "quota_exceeded" in str(exc): halt.append(str(exc))
+                return {**result,"ok":False,"status":status,"error":{"code":exc.code,"message":str(exc),"http_status":exc.status},"retry_safe":bool(exc.retryable or status=="unknown"),"retry_after_seconds":exc.retry_after}
+        with ThreadPoolExecutor(max_workers=a.concurrency) as pool: results=list(pool.map(deliver,range(len(recipients))))
+        count={k:sum(x["status"]==k for x in results) for k in ("submitted","already_sent","failed","unknown","not_attempted")}; open_=[x for x in results if not x["ok"]]
+        data={"sender_mode":sender_mode(base["from"]),**count,"partial_failure":bool(open_) and len(open_)<len(results),"retry_safe":all(x["retry_safe"] for x in open_),"idempotency_key":base_key,"results":results if len(results)<=LISTED else [x for x in open_ if x["status"]!="not_attempted"]}
+        if len(results)>LISTED: data["results_scope"]="failed_and_unknown_only"
+        if any(x["retry_safe"] for x in open_): data["next"]="run the same command again; people already reached are skipped and nobody gets a second copy"
+        if count["already_sent"]: warn(f"{count['already_sent']} of {len(results)} people already have this mailing and were skipped; a new idempotencyKey sends it to them again")
+        return output(a.command,not open_,data=data,effects="partial_email_submission" if (count["submitted"] or count["unknown"]) and open_ else "emails_submitted" if count["submitted"] else "none")
     raise HarnessError("invalid_input","unknown command")
 
 class JsonParser(argparse.ArgumentParser):
@@ -293,8 +523,8 @@ class JsonParser(argparse.ArgumentParser):
 def parser() -> argparse.ArgumentParser:
     p=JsonParser(); p.add_argument("command",choices=["onboarding","status","verify","domains.list","readiness","sender.readiness","onboarding.test","preview","send","bulk.send"])
     p.add_argument("--base-url",default=DEFAULT_BASE); p.add_argument("--timeout",type=float,default=10); p.add_argument("--retries",type=int,default=2)
-    p.add_argument("--from",dest="from_address"); p.add_argument("--to"); p.add_argument("--subject"); p.add_argument("--text"); p.add_argument("--html"); p.add_argument("--text-file"); p.add_argument("--html-file"); p.add_argument("--preview-dir"); p.add_argument("--reply-to"); p.add_argument("--cc"); p.add_argument("--bcc"); p.add_argument("--attachment",action="append")
-    p.add_argument("--dry-run",action="store_true"); p.add_argument("--idempotency-key"); p.add_argument("--batch-size",type=int,default=100); p.add_argument("--concurrency",type=int,default=4); p.add_argument("--rate-per-second",type=float,default=2)
+    p.add_argument("--from",dest="from_address"); p.add_argument("--to"); p.add_argument("--subject"); p.add_argument("--text"); p.add_argument("--html"); p.add_argument("--text-file"); p.add_argument("--html-file"); p.add_argument("--preview-dir"); p.add_argument("--reply-to"); p.add_argument("--cc"); p.add_argument("--bcc"); p.add_argument("--attachment",action="append"); p.add_argument("--attachments"); p.add_argument("--headers"); p.add_argument("--recipients-file")
+    p.add_argument("--dry-run",action="store_true"); p.add_argument("--idempotency-key"); p.add_argument("--batch-size",type=int,default=100,help="accepted for older callers, no effect"); p.add_argument("--concurrency",type=int,default=4); p.add_argument("--rate-per-second",type=float,default=8)
     p.add_argument("--state")
     return p
 

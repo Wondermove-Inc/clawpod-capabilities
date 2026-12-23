@@ -19,7 +19,6 @@ SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?"
 RUNTIME_CONSTANTS = {
     "clawpod-ocr": ("clawpod_ocr.py", "VERSION"),
     "cloudflare-quick-tunnel-preview": ("cloudflare_quick_tunnel_preview.py", "VERSION"),
-    "enterprise-newsletter": ("enterprise_newsletter.py", "VERSION"),
     "memory-graph": ("memory_graph.py", "CONTRACT_VERSION"),
     "resend-email": ("resend_email.py", "VERSION"),
     "youtube-evidence-analysis": ("youtube_evidence_analysis.py", "VERSION"),
@@ -44,7 +43,6 @@ SELF_REPORTS = {
     "clawpod-cloud-webhooks": ("system.version", []),
     "clawpod-ocr": ("system.version", []),
     "cloudflare-quick-tunnel-preview": ("status", ["--state-root", "{state_root}"]),
-    "enterprise-newsletter": ("status", []),
     "resend-email": ("status", []),
     "youtube-evidence-analysis": ("status", []),
 }
