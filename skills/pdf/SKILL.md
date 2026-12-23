@@ -68,7 +68,7 @@ If the PDF has more pages than sections, a page was too full: lower a chart's `"
 **Fonts.** The kit's fonts embed as ordinary CID TrueType. The installed Noto CJK (CFF `.ttc`) goes in as Type 3: it looks fine and the text is selectable, but the file is larger and some printing houses reject it.
 
 **Office file → PDF**
-- Excel: `python3 <excel skill>/scripts/xlsx_to_pdf.py in.xlsx out.pdf` (all sheets, correct Korean). `gridcraft-cli convert` prints Korean as empty boxes and only the first sheet.
+- Excel: `python3 <excel skill>/scripts/xlsx_to_pdf.py in.xlsx out.pdf` (correct Korean; report sheets only when the excel kit made the workbook, `--all` for every sheet). `gridcraft-cli convert` prints Korean as empty boxes and only the first sheet.
 - Word: `python3 <word skill>/scripts/preview.py report.docx` writes `report.pdf`, which is the one to deliver.
 - PowerPoint: 맑은 고딕 is not on this image and loses its bold, so convert a copy with an installed font: the preview file if the powerpoint skill's kit made the deck, otherwise `deckcraft-cli run --in deck.pptx --cmd 'font.replace={"from":"Malgun Gothic","to":"Noto Sans CJK KR"}' --save preview.pptx`; then `deckcraft-cli convert preview.pptx deck.pdf`.
 

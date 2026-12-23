@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Use when the user wants a PDF read, extracted from, merged, split, rotated, watermarked, filled in, encrypted, or created. For scanned pages that need OCR use clawpod-ocr.",
   "descriptionI18n": {
     "ko": "PDF를 읽거나 내용 추출, 병합, 분할, 회전, 워터마크, 양식 채우기, 암호화, 새로 만들기가 필요할 때 사용합니다. OCR이 필요한 스캔 페이지는 clawpod-ocr를 사용합니다."
