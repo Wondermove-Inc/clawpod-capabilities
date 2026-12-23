@@ -64,4 +64,4 @@ To let the user watch or take over, open the file in the app on the desktop: `fi
 
 ## Related skills
 
-HTML slide decks: `frontend-slides`. The claude.ai/design canvas: `claude-design`. Generated or edited raster images: `clawpod-image-studio`. A page in the chat room: `artifact-design`.
+HTML slide decks: `frontend-slides`. Generated or edited raster images: `clawpod-image-studio`. A page in the chat room: `artifact-design`.

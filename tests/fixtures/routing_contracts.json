@@ -14,33 +14,6 @@
       "notion"
     ]
   },
-  "claude-design": {
-    "positive": [
-      "Create a presentation deck in Claude Design",
-      "Refine this UI wireframe",
-      "Check slide layout and fix overflowing or misaligned slides",
-      "Hand over the deck as a Claude Design link so the user exports it themselves",
-      "Export and verify the design system"
-    ],
-    "negative": [
-      "Edit ordinary Claude Design web controls with Desktop instead of Browser",
-      "Use Desktop instead of the Claude Design Harness for export planning and file verification",
-      "Use Desktop instead of nodes to inspect an already paired remote screen",
-      "Generate a standalone product photo instead of using Image Studio",
-      "Render a localized video",
-      "Publish a designed report as a chat-room artifact",
-      "Export PPTX and PDF files by default when the user only asked for a deck",
-      "Hand over a deck that failed the layout quality gate without reporting the defects",
-      "Make slides for my talk without naming a tool"
-    ],
-    "adjacent": [
-      "clawpod-image-studio",
-      "clawpod-video-studio",
-      "frontend-slides",
-      "powerpoint",
-      "figma-design"
-    ]
-  },
   "clawpod-capability-registry": {
     "positive": [
       "Find a capability for this task",
@@ -81,7 +54,6 @@
       "Publish a designed one-pager as a chat-room artifact"
     ],
     "adjacent": [
-      "claude-design",
       "clawpod-video-studio",
       "figma-design",
       "clawpod-higgsfield"
@@ -140,7 +112,6 @@
     ],
     "adjacent": [
       "clawpod-image-studio",
-      "claude-design",
       "clawpod-higgsfield"
     ]
   },
@@ -421,13 +392,11 @@
       "Make a presentation for Friday's team meeting"
     ],
     "negative": [
-      "Edit the deck on the claude.ai/design canvas",
       "Publish a markdown report as a chat-room artifact",
       "Generate a standalone product photo",
       "Edit slide 3 of this .pptx file"
     ],
     "adjacent": [
-      "claude-design",
       "highschool-learning-assessment-analysis",
       "powerpoint",
       "figma-design"
@@ -506,12 +475,10 @@
     ],
     "negative": [
       "Build an animated HTML slide deck",
-      "Edit the deck on the claude.ai/design canvas",
       "Make a presentation for Friday's team meeting"
     ],
     "adjacent": [
-      "frontend-slides",
-      "claude-design"
+      "frontend-slides"
     ]
   },
   "figma-design": {
@@ -525,11 +492,9 @@
     ],
     "negative": [
       "Build an animated HTML slide deck",
-      "Generate a photo-realistic product image",
-      "Edit the deck on the claude.ai/design canvas"
+      "Generate a photo-realistic product image"
     ],
     "adjacent": [
-      "claude-design",
       "frontend-slides",
       "clawpod-image-studio"
     ]

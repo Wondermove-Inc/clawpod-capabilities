@@ -17,7 +17,6 @@ SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?"
 # list to API, schema, protocol, dependency, workflow-policy, or semantic-
 # contract versions merely because their names or values contain "version".
 RUNTIME_CONSTANTS = {
-    "claude-design": ("claude_design.py", "VERSION"),
     "clawpod-ocr": ("clawpod_ocr.py", "VERSION"),
     "cloudflare-quick-tunnel-preview": ("cloudflare_quick_tunnel_preview.py", "VERSION"),
     "enterprise-newsletter": ("enterprise_newsletter.py", "VERSION"),
@@ -42,7 +41,6 @@ GENERATORS = {
     "youtube-evidence-analysis": "scripts/generate_schemas.py",
 }
 SELF_REPORTS = {
-    "claude-design": ("system.version", []),
     "clawpod-cloud-webhooks": ("system.version", []),
     "clawpod-ocr": ("system.version", []),
     "cloudflare-quick-tunnel-preview": ("status", ["--state-root", "{state_root}"]),

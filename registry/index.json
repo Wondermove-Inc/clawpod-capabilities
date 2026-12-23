@@ -47,50 +47,6 @@
       }
     },
     {
-      "id": "claude-design",
-      "type": "skill",
-      "version": "0.4.8",
-      "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
-      "path": "skills/claude-design",
-      "compatibility": {
-        "openclaw": ">=2026.4.11"
-      },
-      "safety": {
-        "risk": "credential-related",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "741145d03f2603584145c9306b1197751ef60c9590fd4ccac3192a13a3fa4623"
-        },
-        {
-          "path": "references/link-handoff.md",
-          "sha256": "79e3fc5b1cdb724a2d7857befb927d2484c3d427de052e774009d0604f40d5ab"
-        },
-        {
-          "path": "references/native-export.md",
-          "sha256": "6bea9645a8bd2adc5d260a083efff14eb66db0705c61cf9076d47703484eaf5b"
-        },
-        {
-          "path": "references/operations.md",
-          "sha256": "fc0983b5b9b26d4a942beeaeddfcef92290002ec2c8f23d3d3c1720280f09dbd"
-        },
-        {
-          "path": "references/quality-gates.md",
-          "sha256": "c34906cb7f6fba4f992d6fc282e26f6b83520b6832767ac41c544dd843d86bad"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
-        "ko": "Claude Design(claude.ai/design)에서 슬라이드, 와이어프레임, 디자인을 만들거나 고치거나 품질 검사하고 프로젝트 링크로 전달하거나 PPTX·PDF로 내보낼 때 사용합니다. Claude Design 밖의 HTML 덱은 frontend-slides를 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "claude-design",
-        "version": "0.4.7"
-      }
-    },
-    {
       "id": "clawpod-capability-registry",
       "type": "skill",
       "version": "0.3.10",
@@ -625,7 +581,7 @@
     {
       "id": "figma-design",
       "type": "skill",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "description": "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides.",
       "path": "skills/figma-design",
       "compatibility": {
@@ -638,7 +594,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "e51505dc3217906b7a4dd5a74895d4d880be3126ef0ce2f19fa284f349a6dd81"
+          "sha256": "0034d7ac95175dbbb9d87f5a9afaf6e906f9a63175bc15e3d1a90499e35aaf09"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -3180,50 +3136,6 @@
       "descriptionI18n": {
         "en": "Execute typed Jira Cloud and Confluence Cloud operations with stable JSON, retries, and one-call mutations.",
         "ko": "안정적인 JSON 출력, 재시도, 한 번에 실행되는 변경을 갖춘 명세 기반 Jira Cloud·Confluence Cloud 작업을 실행합니다."
-      }
-    },
-    {
-      "id": "claude-design",
-      "type": "harness",
-      "version": "0.4.7",
-      "description": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
-      "path": "harnesses/claude-design",
-      "compatibility": {
-        "openclaw": ">=2026.4.11"
-      },
-      "safety": {
-        "risk": "credential-related",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "README.md",
-          "sha256": "8a9a46d95ef2e38701e455bba1059e0eb31643f96adb0f90bb156e9ef7f9ec1d"
-        },
-        {
-          "path": "TEST.md",
-          "sha256": "a7c94724c9083233f6bab0f73a346c3374b22231f64d3718f2950242bcd1c3ae"
-        },
-        {
-          "path": "claude_design.py",
-          "sha256": "c3594d1b72b38ae39545f251843fb90fa4f69924638b0afd4994f1821b89e1ae"
-        },
-        {
-          "path": "command_contracts.json",
-          "sha256": "6730323002cffef1e943eee759ff12f692773fdef582bf9a890e43e8bf02c00a"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "29971ebd2c811abbebcb9c1f97839bd378d5875f308378ec9e58a13c563336fe"
-        },
-        {
-          "path": "scripts/capture_layout.py",
-          "sha256": "1ae2284c197159285ed311381ed2c6f944dfc7308d3cc46dfda8eea04cb63016"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Use when the user wants a deck, wireframe, or design created, edited, or quality-checked in Claude Design (claude.ai/design) and handed over as a project link or exported to PPTX/PDF. For HTML decks outside Claude Design use frontend-slides.",
-        "ko": "Claude Design(claude.ai/design)에서 슬라이드, 와이어프레임, 디자인을 만들거나 고치거나 품질 검사하고 프로젝트 링크로 전달하거나 PPTX·PDF로 내보낼 때 사용합니다. Claude Design 밖의 HTML 덱은 frontend-slides를 사용합니다."
       }
     },
     {
