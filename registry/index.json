@@ -521,7 +521,7 @@
     {
       "id": "excel",
       "type": "skill",
-      "version": "0.1.4",
+      "version": "0.2.0",
       "description": "Use when a spreadsheet file is the input or output: create, read, edit, clean, or convert .xlsx, .xlsm, .csv, or .tsv files, including formulas, formatting, and charts. For Google Sheets use google-workspace.",
       "path": "skills/excel",
       "compatibility": {
@@ -538,211 +538,83 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "db179dbc7f9e8d9735ebed1092535410cd7189562dbad66b63673594ba94144c"
+          "sha256": "84954363a7e27d92378b977f02e7e6be2d8425822dc4c6af57b5f999f0c7393c"
         },
         {
-          "path": "references/korean.md",
-          "sha256": "f9c102ac076462c68cf2a9b0cfbe1f51834499711f1ccd61de3a5813e248343e"
+          "path": "references/design.md",
+          "sha256": "f26ed1d4a389cdda4d7d6a1b3aa0bad1542a76e8090be8ed256942ebc6da4bdb"
         },
         {
-          "path": "scripts/example_kpi_ko.py",
-          "sha256": "e50fa38e125f682ab7df41ebbafc13354a101c1db5b50e76b82f2078dfb93c63"
+          "path": "references/editing.md",
+          "sha256": "2f7b3267afaf302e6ef78beaa1a9579030b5e3302c58dc7ee12eebc8979da792"
         },
         {
-          "path": "scripts/office/helpers/__init__.py",
-          "sha256": "678e42456d9e10923c8b9a93691cdd993de3433448a184fa72a0c31f4ae086d5"
+          "path": "references/kit.md",
+          "sha256": "aad2160dc9603c33d27bfdac16a94bd77f5e5d6573702eaa31f0808ffdbf1bee"
         },
         {
-          "path": "scripts/office/helpers/pptx_chart.py",
-          "sha256": "47ac266f7d39d11ede6bb0d1f3a19d801394fd2964636f1b48beb701f1832964"
+          "path": "references/previews/sample_cleaning.jpg",
+          "sha256": "ecfd4139c30680e0e30afa626bd18e4b59cf8ebf8c8e95995dbf338e65720492"
         },
         {
-          "path": "scripts/office/helpers/pptx_slide.py",
-          "sha256": "7b9f69b4a5bd6a2d9eabf9e0e3e796d7a421373145f6a8cd11f60b7ba2d6a5d0"
+          "path": "references/previews/sample_dashboard.jpg",
+          "sha256": "66b8b738388ee2fd898422ab0673cc1717bf9985fad94f0e2c86e1d258e5f8a2"
         },
         {
-          "path": "scripts/office/helpers/pptx_theme.py",
-          "sha256": "ebb54c56e9c13807f5f98f0cae22d47cdd0162da8525eaa664e3f2c8c8d6bb03"
+          "path": "references/previews/sample_live.jpg",
+          "sha256": "380aa1d808fa0d8312143280320421452c235e9305614658095a6e968de421a1"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-chart.xsd",
-          "sha256": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354"
+          "path": "references/previews/sample_model.jpg",
+          "sha256": "74374db0adfe98b319d1a188c1d30d8edbb5161880ee2cd103c9967dba5601ef"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-chartDrawing.xsd",
-          "sha256": "3fd0586f2637b98bb9886f0e0b67d89e1cc987c2d158cc7deb5f5b9890ced412"
+          "path": "references/previews/sample_monthly.jpg",
+          "sha256": "0a33bc58a7aa72184d4257c356621f0f2e5c236befb334a905e5be410e6d11b7"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-diagram.xsd",
-          "sha256": "29b254ee0d10414a8504b5a08149c7baec35a60d5ff607d6b3f492aa36815f40"
+          "path": "references/previews/sample_quote.jpg",
+          "sha256": "de076a3fc9857dd96ff105244a7eeda7942cc8ec8b7d06c618bd4cd56904cb88"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-lockedCanvas.xsd",
-          "sha256": "5cb76dabd8b97d1e9308a1700b90c20139be4d50792d21a7f09789f5cccd6026"
+          "path": "references/previews/sample_wbs.jpg",
+          "sha256": "4720aa7b92f9eeeb66542d47d5e124d6192e66f37c754784f801dca53eb074f3"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd",
-          "sha256": "5375417f0f5394b8dd1a7035b9679151f19a6b65df309dec10cfb4a420cb00e9"
+          "path": "scripts/sample_cleaning.py",
+          "sha256": "020cbaddd6fd022f1710e044de3282ed0c27927029138cd74415363b638ada7c"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-picture.xsd",
-          "sha256": "5d389d42befbebd91945d620242347caecd3367f9a3a7cf8d97949507ae1f53c"
+          "path": "scripts/sample_dashboard.py",
+          "sha256": "7ee5004c049876a845a6b691d84fc167a779cc461b8b442c044a2252191f6bad"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-spreadsheetDrawing.xsd",
-          "sha256": "b4532b6d258832953fbb3ee4c711f4fe25d3faf46a10644b2505f17010d01e88"
+          "path": "scripts/sample_live.py",
+          "sha256": "cdc9ed3a72ee8a685190afdc20fdb9582b1c30289d66a7111b3cee1287970bfc"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-wordprocessingDrawing.xsd",
-          "sha256": "bdad416b096b61d37b71603b2c949484f9070c830bdaeba93bf35e15c8900614"
+          "path": "scripts/sample_model.py",
+          "sha256": "87d21bf2374bb9989dd9cbc924096725f39f18dc73a0650eb3b43169134eb448"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/pml.xsd",
-          "sha256": "d173c3e5d61e42e2e3a97226c632fd2ab7cc481fc4e492365b87024ab546daff"
+          "path": "scripts/sample_monthly.py",
+          "sha256": "1c7ad913985a11f0a18f25cd2f0c16b268ef68593f2da19c1d7e3830d6e23141"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-additionalCharacteristics.xsd",
-          "sha256": "3c6709101c6aaa82888df5d8795c33f9e857196790eb320d9194e64be2b6bdd8"
+          "path": "scripts/sample_quote.py",
+          "sha256": "d18d5be7309be257cc755828922c77364d42c364b9d806c80467e9fffe8000e5"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-bibliography.xsd",
-          "sha256": "0b364451dc36a48dd6dae0f3b6ada05fd9b71e5208211f8ee5537d7e51a587e2"
+          "path": "scripts/sample_wbs.py",
+          "sha256": "d43ff379c3e4e4ce0d5b09ba2304ae8e5a34e51c8ac8137be95281e70805c962"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-commonSimpleTypes.xsd",
-          "sha256": "e2abacbb9a55ce1365f8961bc1b1395bbc811e512b111000d8c333f98458dece"
+          "path": "scripts/xlkit.py",
+          "sha256": "41248af83504746991376c017ad693d58cad8ad94efd89158e292604b1df2b7e"
         },
         {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-customXmlDataProperties.xsd",
-          "sha256": "0ef4bb354ff44b923564c4ddbdda5987919d220225129ec94614a618ceafc281"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-customXmlSchemaProperties.xsd",
-          "sha256": "0d103b99a4a8652f8871552a69d42d2a3760ac6a5e3ef02d979c4273257ff6a4"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesCustom.xsd",
-          "sha256": "9c085407751b9061c1f996f6c39ce58451be22a8d334f09175f0e89e42736285"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesExtended.xsd",
-          "sha256": "bc92e36ccd233722d4c5869bec71ddc7b12e2df56059942cce5a39065cc9c368"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesVariantTypes.xsd",
-          "sha256": "7b5b7413e2c895b1e148e82e292a117d53c7ec65b0696c992edca57b61b4a74b"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-math.xsd",
-          "sha256": "3213ef1631606250f5010b42cad7ef716f7c59426367798e33c374c0ec391d3a"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-relationshipReference.xsd",
-          "sha256": "12264f3c03d738311cd9237d212f1c07479e70f0cbe1ae725d29b36539aef637"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/sml.xsd",
-          "sha256": "beffeed56945c22a77440122c8bdc426f3fcbe7f3b12ea0976c770d1f8d54578"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-main.xsd",
-          "sha256": "f5ee623b08b6a66935e5aced2f5d8ad0fc71bf9e8e833cd490150c0fa94b8763"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-officeDrawing.xsd",
-          "sha256": "585bedc1313b40888dcc544cb74cd939a105ee674f3b1d3aa1cc6d34f70ff155"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-presentationDrawing.xsd",
-          "sha256": "133c9f64a5c5d573b78d0a474122b22506d8eadb5e063f67cdbbb8fa2f161d0e"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-spreadsheetDrawing.xsd",
-          "sha256": "6bdeb169c3717eb01108853bd9fc5a3750fb1fa5b82abbdd854d49855a40f519"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-wordprocessingDrawing.xsd",
-          "sha256": "475dcae1e7d1ea46232db6f8481040c15e53a52a3c256831d3df204212b0e831"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/wml.xsd",
-          "sha256": "c2dd9f61f892deae6acd8d20771ea79b12018af25f3bf8d06639c8542d218cfd"
-        },
-        {
-          "path": "scripts/office/schemas/ISO-IEC29500-4_2016/xml.xsd",
-          "sha256": "a539aa2fb154fa50e0f5cc97e6ad7cbc66f8ec3e3746f61ec6a8b0d5d15ecdf2"
-        },
-        {
-          "path": "scripts/office/schemas/ecma/fouth-edition/opc-contentTypes.xsd",
-          "sha256": "9e0b7209fc69ab11987900404540969976000c5ebe4d4f58c43dc3842886bf3a"
-        },
-        {
-          "path": "scripts/office/schemas/ecma/fouth-edition/opc-coreProperties.xsd",
-          "sha256": "451958454e8588dfc7cd945981ada142ca06ff3307937f5700df059c2b307fa8"
-        },
-        {
-          "path": "scripts/office/schemas/ecma/fouth-edition/opc-digSig.xsd",
-          "sha256": "6de111e11403f7cd49027400755bae0ea1cabef2815f09bd40a24f0017613b24"
-        },
-        {
-          "path": "scripts/office/schemas/ecma/fouth-edition/opc-relationships.xsd",
-          "sha256": "f565adfef5a502044abc3a9153e157edc25af78304d335994afb958874b15e26"
-        },
-        {
-          "path": "scripts/office/schemas/mce/mc.xsd",
-          "sha256": "3a37e461ecf5a8670fdec34029703401f8728ab9c96ec1739a6ae58d55212413"
-        },
-        {
-          "path": "scripts/office/schemas/microsoft/wml-2010.xsd",
-          "sha256": "568b26ee156cb9549aa439ca2158965f77b7c1602b7e0316f40ac6cf586e35f2"
-        },
-        {
-          "path": "scripts/office/schemas/microsoft/wml-2012.xsd",
-          "sha256": "0fa75578a000439a7988ba0c59fdc69f774bbd416cbacc14d07125b3f686cb74"
-        },
-        {
-          "path": "scripts/office/schemas/microsoft/wml-2018.xsd",
-          "sha256": "be0ff793a22dd31384650c3a4da14c2fa8062751c2e97b0e5ee852bda13c60ad"
-        },
-        {
-          "path": "scripts/office/schemas/microsoft/wml-cex-2018.xsd",
-          "sha256": "fddc2b880cabb9005aebbc7e783e53c19fec1c03df7d0e2f2076a33a0fdfd081"
-        },
-        {
-          "path": "scripts/office/schemas/microsoft/wml-cid-2016.xsd",
-          "sha256": "127ca209fa73d7cb708449cb355c871867948a96e4a74f7bf5811ef62d17991d"
-        },
-        {
-          "path": "scripts/office/schemas/microsoft/wml-sdtdatahash-2020.xsd",
-          "sha256": "842e7163409c8d74f4d7088a8bc99500d80bc75332681a0980055b08f374a604"
-        },
-        {
-          "path": "scripts/office/schemas/microsoft/wml-symex-2015.xsd",
-          "sha256": "16f6f8072249f431370723c2cd8974672e0d9c897e00e97dd918079df934871b"
-        },
-        {
-          "path": "scripts/office/validate.py",
-          "sha256": "6870b1dd9c17362963cd5475bf1426ba32942d3946b4132a21abd21604b83a21"
-        },
-        {
-          "path": "scripts/office/validators/__init__.py",
-          "sha256": "83e0f035c5abea238d3f2c3968afbd511ed022b527b7c9cb60a9434cc34ff987"
-        },
-        {
-          "path": "scripts/office/validators/base.py",
-          "sha256": "f818ea28c793ba42960fa4498265e2632a62c86f7b5d6aff6fa89dacc02d59ea"
-        },
-        {
-          "path": "scripts/office/validators/docx.py",
-          "sha256": "93d3444c0ef3f043d21a2285c46d2cda478426b930dc33dcf3b11265935517b5"
-        },
-        {
-          "path": "scripts/office/validators/pptx.py",
-          "sha256": "17eadad2b7a8374ccbe4cda45693bcd6a36f9d61a7d60f9c9ceef9464dec8299"
-        },
-        {
-          "path": "scripts/office/validators/redlining.py",
-          "sha256": "ed50d0885eee4b9c387f546b059bcaed64086815880a5167336244f93e305123"
+          "path": "scripts/xlsx_to_pdf.py",
+          "sha256": "533fd16758b4efbcd85f5d9b9bf9c17aa93c03e91870f06e909bf729d13c894d"
         }
       ],
       "descriptionI18n": {
