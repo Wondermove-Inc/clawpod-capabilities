@@ -1833,7 +1833,7 @@
     {
       "id": "hwp",
       "type": "skill",
-      "version": "0.1.6",
+      "version": "0.2.0",
       "description": "Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr.",
       "path": "skills/hwp",
       "compatibility": {
@@ -1846,39 +1846,95 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d34be61886ff86650d24d9c73c4ab4b3e0668885e1794c35ee5bb731ec5ffe90"
+          "sha256": "91241efced1914aeefb5eacf4626b017828102e10a62b45c904d0af40d648c12"
         },
         {
           "path": "THIRD_PARTY.md",
-          "sha256": "e0487a19762a021644b1b73be7ad6c3a4fe78e1e7840c70dc4d27eaea1892e8d"
+          "sha256": "21e9bc56ae6be34fa194a0d989e2971ccfd412b02e41c20a56a8ea0349cd853e"
+        },
+        {
+          "path": "references/craft.md",
+          "sha256": "fe3228f9a0ac6941ed9d04d04a826bc8563efe3971fc14cfcfab29897e351b85"
         },
         {
           "path": "references/hop-gui.md",
-          "sha256": "d6c2f75dafbe320f6ef7a9cf6a3df4246253c3cade737b0fa00b9af514e9c7aa"
+          "sha256": "89a4f7d5a12d252337c837640c409c691c9a071623db93bc11cad3aef2d6cabe"
         },
         {
-          "path": "references/korean-document-style.md",
-          "sha256": "484a87a06ec03c6c69f5265c0ebc83e30b6a12060580b049418cb6b00e2d006e"
+          "path": "references/kit.md",
+          "sha256": "7d4def17fe2df1f51cab326e8e7eb7178736b3784d8e7e4363a3640b783459a8"
         },
         {
-          "path": "scripts/example_gongmun.py",
-          "sha256": "c671a523b6d6b1f1cff7abf9e12de9f91e906f7e45455f785f11bcf16c857f7e"
+          "path": "references/previews/analysis_report.jpg",
+          "sha256": "38f4a04f6105f8a6d641f99700b78274e6d7cbc75979a6074d759728bb16cc12"
         },
         {
-          "path": "scripts/example_report.py",
-          "sha256": "c8eb1f3ab4fe8153b3c55be0ad2d0b6d23e53407ed0feb2b5940cc1fc467c013"
+          "path": "references/previews/business_plan.jpg",
+          "sha256": "ac529a87b34cc0b191cb1022a6b81b2561e674e28a8fdad1ca4cea840227316a"
         },
         {
-          "path": "scripts/make_template.py",
-          "sha256": "72b0507c5fb151268a2bfc5232617a087111927fa662bd323cafb12a6514eb1b"
+          "path": "references/previews/covers.jpg",
+          "sha256": "0c6459e893d4fdbe0c4c2d17f05adb6f319074f688b003f265c84eca1e6b4297"
         },
         {
-          "path": "scripts/render.py",
-          "sha256": "8392d6cca69538afe5dc877879c0d6135a0b41bd4c414439df6ab37fb55cb5bf"
+          "path": "references/previews/hop-menu.jpg",
+          "sha256": "c69cf70dc209b1aeae9cb88aa2ec8e3e3050413b4b46e8f725ac257f85c0511b"
         },
         {
-          "path": "templates/report.hwpx",
-          "sha256": "99930f9bc7aa5126d92305d6edac9e2d1ed2932929d93b22c1fdec0a4f84013e"
+          "path": "references/previews/letter_press_form.jpg",
+          "sha256": "a659a7eeffbcc9a311b51a0d83f62625a6f3e32b1800fad5443affa945659f9a"
+        },
+        {
+          "path": "references/previews/reports.jpg",
+          "sha256": "71650fe5d0bc4d70a4b4763e614756c569764deb20fff8ada99c49f50fb64526"
+        },
+        {
+          "path": "scripts/edit.py",
+          "sha256": "d6ec6258dfae83cc50c37ea7f6040d5c19f659ecd6a01d21422849767d5f352a"
+        },
+        {
+          "path": "scripts/examples/analysis_report.py",
+          "sha256": "0b0adc727a18215cd1d8d9fac45583c2c6224bfbc89eda9267f6c139bae68d4f"
+        },
+        {
+          "path": "scripts/examples/application_form.py",
+          "sha256": "35618a7d69234f453564d2124d7b63597b31c56beb05093ca31c7acc41189b56"
+        },
+        {
+          "path": "scripts/examples/business_plan.py",
+          "sha256": "25c4bc8274450142fa26c8e8951c5784252beaecd298d21250dc517732a848a1"
+        },
+        {
+          "path": "scripts/examples/minutes.py",
+          "sha256": "bce68ba58475ab2e51380236cccf386528c5ea2157f793847c50d9f3ae472da2"
+        },
+        {
+          "path": "scripts/examples/official_letter.py",
+          "sha256": "e8e00f0ce42ce36476893e387499ddef5d36c09dc0924671199e0742c611d2db"
+        },
+        {
+          "path": "scripts/examples/press_release.py",
+          "sha256": "8369046a0b9493ac111f4edb3ac707526cc6ccc531a6a46460de78dadaca1d2d"
+        },
+        {
+          "path": "scripts/examples/summary_report.py",
+          "sha256": "1553808b4ccb5ebe13e3db42ca147c09d5fb1c3e75af18673edaf26099d5c2e2"
+        },
+        {
+          "path": "scripts/install_hop.sh",
+          "sha256": "694673452ac202d8a54ef01816c856201dba9ccc9d1c895082578e421dcf5628"
+        },
+        {
+          "path": "scripts/kit/hwpcharts.py",
+          "sha256": "01cd7a4ea93a6a42bc1ae1ec710bcaefdf4546446e274561fe8fbd8a7a450c9c"
+        },
+        {
+          "path": "scripts/kit/hwpkit.py",
+          "sha256": "ce690b52dc23dfc617598dbaa684b2cab443740a6c4687b6f56b556481b0afe0"
+        },
+        {
+          "path": "scripts/render.mjs",
+          "sha256": "c5b26dac19bf46e97813ca22d71e7ffde38a22ffad034f77217742eede4b108e"
         }
       ],
       "descriptionI18n": {

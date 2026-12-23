@@ -3,51 +3,111 @@ name: "hwp"
 description: "Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr."
 ---
 
-# HWP
+# HWP·HWPX(한글) 문서
 
-HWP·HWPX 문서를 만들고 고치고 PDF·PNG·텍스트로 바꾼다. 기본은 창 없이 하는 헤드리스 경로다. HOP 데스크톱 앱(Compute `computer` 도구)은 HWP 바이너리(.hwp)로 저장하거나 헤드리스 API에 없는 편집을 할 때만 쓴다. HOP을 한컴 공식 제품으로 표현하지 않는다. 경로는 이 스킬 디렉터리 기준이다.
-
-| 할 일 | 경로 |
+| 할 일 | 방법 |
 |---|---|
-| HWP/HWPX 미리보기·PDF·PNG·텍스트 | `python3 scripts/render.py in.hwpx out/` (rhwp-python) |
-| HWP → HWPX 변환 | `render.py`가 `out/<이름>.hwpx`도 쓴다 |
-| 새 HWPX 문서 | `templates/report.hwpx` + python-hwpx. 보고서는 `scripts/example_report.py`, 공문은 `scripts/example_gongmun.py`를 복사해 내용만 바꾼다 |
-| 기존 HWPX 편집 | python-hwpx `HwpxDocument.open(path)` |
-| .hwp로 저장, 헤드리스로 안 되는 편집 | HOP GUI: [references/hop-gui.md](references/hop-gui.md) |
+| **새 문서** 만들기 | 아래 키트: `scripts/kit/hwpkit.py` (표지, 결재란, 목차, 표, 예산, 일정, 차트, 공문, 보도자료, 신청서) |
+| **받은 양식 채우기·고치기**, 내용 읽기 | `scripts/edit.py show` → `apply` ([아래](#받은-문서-읽기채우기고치기)) |
+| **PDF·PNG·텍스트** | `node scripts/render.mjs 문서.hwpx out/` (.hwp도 된다) |
+| **.hwp ↔ .hwpx** | `python3 scripts/edit.py convert 문서.hwpx 문서.hwp` (창 없이) |
+| 화면으로 보면서 고치기 | HOP 편집기: [references/hop-gui.md](references/hop-gui.md) |
 | 스캔·사진 글자 인식 | `clawpod-ocr` |
 
-## 설치 (세션마다, 있으면 건너뜀)
+경로는 이 스킬 폴더 기준이다. 스크립트를 만들 때는 절대 경로를 쓴다. 예전 `skills/hwp-desktop` 폴더가 남아 있으면 쓰지 말고 이 스킬을 쓴다.
+
+## 설치 직후
+
+묻지 않고 바로 실행한다. HOP 편집기와 라이브러리 두 개(python-hwpx, @rhwp/core)를 받으며, 몇 초면 끝나고 다시 실행해도 된다.
 
 ```bash
-python3 -c "import hwpx" 2>/dev/null || pip install -q python-hwpx
-pip show -q rhwp-python 2>/dev/null || pip install -q rhwp-python
+bash scripts/install_hop.sh
+setsid /workspace/application/hop/hop >/dev/null 2>&1 & sleep 6; pgrep -x hop-desktop && pkill -x hop-desktop     # 창이 뜨는지 한 번 확인하고 닫는다
 ```
 
-`render.py`는 rhwp가 요구하는 FreeType을 알아서 맞춘다. rhwp를 직접 부를 때는 명령 앞에 `LD_PRELOAD=$(ldconfig -p | awk '/libfreetype.so.6 /{print $NF; exit}')`를 붙인다(없으면 `undefined symbol: FT_Palette_Data_Get`). rhwp 패키지 안의 `rhwp_python.libs/libfreetype*`를 preload하면 셸 명령이 모두 깨지니 쓰지 않는다.
+그다음 사용자에게 준비가 끝났다고 알리고, 이제 부탁할 수 있는 일을 짧게 적는다: 사업계획서·보고서·공문·보도자료·회의록·신청서를 한글 파일로 만들기, 보내 준 한글 양식 채우기, 한글 문서를 PDF로 바꾸기, .hwp와 .hwpx 서로 바꾸기. 바탕 화면의 "HOP (한글 문서)" 아이콘으로 직접 열어 볼 수도 있다고 알린다.
 
-## 순서
+HOP을 받지 못해도 나머지는 모두 된다. **처음 쓸 때** `/workspace/application/hop/hop`이나 라이브러리가 없으면 위 스크립트를 먼저 실행한다.
 
-1. 원본은 그대로 두고 새 출력 경로에 쓴다(사용자가 덮어쓰기를 요청한 경우만 예외).
-2. 새 문서는 템플릿 스타일(제목, 개요 1·2, 개조식 1·2·3, 표 머리글·본문·숫자, 캡션; 공문은 기관명, 수신, 공문 제목)로 쓰고 문단마다 글꼴·크기를 박지 않는다. 내용은 [references/korean-document-style.md](references/korean-document-style.md)를 따른다.
-3. `python3 scripts/render.py out.hwpx review/`로 PDF·PNG를 만든다. `review/<이름>-N.png`를 훑어보는 것은 선택이다(아래 확인).
-4. 눈에 띄는 문제가 있으면 생성 스크립트를 고쳐 한 번 다시 만든다. .hwp로 내야 하면 HWPX를 HOP에서 열어 HWP로 저장한다.
-5. 납품: .hwpx(또는 .hwp)와 `render.py`가 만든 PDF. Room 업로드가 원본 .hwp를 HTTP 415로 거부하면 .hwp 하나만 든 ZIP으로 보내고 PDF는 그대로 보낸다.
+## 새 문서 만들기
 
-## 확인 (선택, 참고용)
+1. **먼저 정한다.** 누가 읽고 무엇을 결정하는가? 그 답을 첫 쪽에 둔다. 쓰는 법과 배치 규칙은 [references/craft.md](references/craft.md).
+2. **가장 가까운 견본을 본다.** `references/previews/`의 그림을 보고 `scripts/examples/`의 스크립트를 읽는다.
 
-어느 것도 납품을 막지 않는다. 눈에 띄는 실제 문제만 고치고 납품한다.
+| 견본 | 그림 | 들어 있는 것 |
+|---|---|---|
+| `business_plan.py` 정부·공공 사업계획서 | `business_plan.jpg` | 표지, 결재란, 목차, 병합 표, 예산, 연차 일정, 가로 붙임 |
+| `analysis_report.py` 기업 분석 보고서 | `analysis_report.jpg` | 숫자가 있는 표지, 폭포·꺾은선 차트, 투자안 비교 |
+| `summary_report.py` 요약 보고(개조식 2쪽) | `reports.jpg` | 결재란, □ ○ -, 대안 표 |
+| `minutes.py` 회의록 | `reports.jpg` | 결정 먼저, 할 일 표 |
+| `official_letter.py` 공문(시행문) | `letter_press_form.jpg` | 두문·본문·결문, 수신자 목록 |
+| `press_release.py` 보도자료 | `letter_press_form.jpg` | 제목·부제, 차트, 담당자 표 |
+| `application_form.py` 신청서 양식 | `letter_press_form.jpg` | 병합 칸, □ 선택, 서명 |
 
-- 빈 네모(tofu)·사라진 글자·겹친 글자, 쪽 밖으로 넘친 표와 글이 있으면 고친다.
-- 줄바꿈: 템플릿 스타일의 문단 모양은 어절 단위(`header.xml`의 `breakNonLatinWord="KEEP_WORD"`)다. rhwp PNG는 이 설정과 상관없이 단어 중간에서 끊기도 하는데, 미리보기의 한계이니 수동 줄바꿈이나 공백을 넣지 않는다. 본문용 스타일은 모두 이 값이고, 머리말·차례·쪽 번호 같은 기본 스타일만 `BREAK_WORD`다.
-- 글꼴: rhwp PDF는 이 기계에 없는 글꼴(맑은 고딕 등)의 글자를 빼먹으므로, `render.py`는 HWPX의 PDF를 그 글꼴만 Noto CJK KR로 바꾼 사본에서 만든다. 납품 HWPX의 글꼴 지정은 그대로다. PNG는 rhwp가 글꼴을 대체해 그린다. PDF에 한글이 하나도 없으면 `render.py`가 WARNING을 찍으니 `pdffonts`로 원인을 본다.
-- .hwp 입력은 PDF와 PNG를 비교한다. PNG에 있는 글자가 PDF에 없으면 `render.py`가 쓴 `.hwpx` 사본으로 다시 돌리거나(번호·배치가 조금 달라질 수 있다) HOP에서 PDF로 내보낸다.
+   견본은 구성과 밀도를 보는 용도다. 제목과 장은 사용자의 내용에 맞게 새로 짠다.
+3. **테마와 표지는 이 문서에 맞춰 따로 고른다.** 견본의 색을 그대로 가져오지 않는다. `references/previews/covers.jpg`에 조합이 있다.
 
-## python-hwpx 요점
+| 문서와 독자 | 테마 | 어울리는 표지 |
+|---|---|---|
+| 정부·공공 계획서와 보고 | `navy` (함초롬바탕) | `official` |
+| 공문, 신청서, 규정 | `mono` (함초롬바탕, 흑백) | `official`, 없음 |
+| 경영진 보고, 분석 | `pine` | `editorial`, `side` |
+| 제안서, 영업, 신사업 | `ember` | `block`, `editorial` |
+| 재무, 감사, 인사, 회의록 | `wine` | `side`, `editorial` |
+| 교육, 문화, 복지, 지역 행사 | `ochre` | `block`, `editorial` |
+| 업무 안내, IT, 보도자료 | `cobalt` | `side`, `block` |
 
-- `d = HwpxDocument.open("templates/report.hwpx")`, 첫 문단이 제목이다: `d.paragraphs[0].text = "…"`.
-- `d.add_heading("요약", level=1)`은 "1. 요약"처럼 자동 번호를 단다. 글머리는 `d.add_paragraph("□ …", style="개조식 1")`(○는 2, -는 3).
-- 표: `d.add_table(rows, cols, header_rows=1, treat_as_char=False, height=rows * 2000, in_margins=CellMargins(...))`, `set_column_widths([...])`, `set_shading("A1:F1", color="#DCE6F1")`. 셀 문단에 스타일을 거는 법은 `example_report.py`의 `table()`.
-- 스타일 바꾸기: `d.styles.set_style_format("바탕글", size=11, font="맑은 고딕", line_spacing=160)`. 새 모양은 `styles.ensure_run`·`ensure_paragraph_format`·`ensure_style`, 글꼴 일괄 교체는 `styles.replace_font(a, b)`. 템플릿 다시 만들기: `python3 scripts/make_template.py templates/report.hwpx`.
-- 그 밖의 API(찾아 바꾸기, 머리말, 그림, 각주 등)는 `python3 -c "from hwpx import HwpxDocument; help(HwpxDocument)"`.
+   기관이나 회사의 색을 알면 그 색이 먼저다(kit.md). 글꼴은 한글 사용자가 가진 함초롬바탕·함초롬돋움·맑은 고딕만 쓴다.
+4. **스크립트 하나로 쓴다.** 구성 요소와 옵션은 [references/kit.md](references/kit.md).
 
-라이선스: [THIRD_PARTY.md](THIRD_PARTY.md).
+```python
+import sys; sys.path.insert(0, '/abs/path/to/hwp/scripts/kit')
+from hwpkit import Kit
+k = Kit('cobalt', title='고객 문의 분석', org='고객지원팀')
+k.cover('side', kind='분석 보고', title='고객 문의\n분석', subtitle='결론 한 문장', meta=[('기준', '2026. 1. ~ 11.')], date='2026. 12.')
+k.toc()
+k.summary('문의의 절반은 배송 조회다', [('근거', '48,200건 가운데 24,100건')], ask='1월에 배송 알림을 시작한다')
+k.h1('문의의 절반은 배송 조회다')
+k.p('본문은 **강조**와 각주[^1]를 쓸 수 있다.', notes={1: '각주 내용'})
+k.figure(k.bar(['배송', '환불', '기타'], [24100, 13500, 10600], highlight=0), title='배송 문의가 가장 많다', unit='건', height=40, source='상담 기록, 2026. 1. ~ 11.')
+k.table(['유형', '건수'], [['배송', 24100], ['환불', 13500], ['기타', 10600], ['합계', 48200]], title='유형별 건수', unit='건', total=True)
+k.save('문의분석.hwpx')        # '문의분석.hwp'로 적으면 두 형식을 모두 만든다
+```
+
+5. **한 번 렌더해서 본다.** `node scripts/render.mjs 문의분석.hwpx out/`이 `out/문의분석.pdf`와 모든 쪽을 모은 `out/문의분석-pages.png`를 만든다. PNG는 그 PDF에서 뽑으므로 보이는 것이 곧 납품할 PDF다. 쪽의 4분의 1 넘게 빈 곳, 한 단어만 넘어간 줄, 요점이 안 보이는 차트를 고친다.
+6. **보낸다.** 기본은 `.hwpx`와 PDF다. 한글 2014 이후 버전은 .hwpx를 열고 저장한다. 사용자나 제출처가 .hwp를 원하면 .hwp도 만든다. Room이 .hwp 올리기를 거부하면(HTTP 415) ZIP에 넣어 보낸다.
+
+## 받은 문서 읽기·채우기·고치기
+
+.hwp와 .hwpx를 똑같이 다룬다. 원본은 그대로 두고 새 이름으로 저장한다.
+
+```bash
+python3 scripts/edit.py show 양식.hwp        # 문단 id, 표:행:열과 내용, 누름틀, 체크박스, 그림 번호
+cat > 채움.json <<'JSON'
+{"labels":   {"성명": "김도윤", "아래:품목": "노트북"},
+ "cells":    {"0:3:2": "(우 12345) 한빛시 중앙로 100"},
+ "fields":   {"신청일": "2026. 12. 18."},
+ "check":    ["음식점", "동의함"],
+ "replace":  {"2025년": "2026년"},
+ "pictures": {"0": "새로고.png"},
+ "rows":     [{"table": 2, "after": 3, "values": [["추가 품목", "2", "1,500,000"]]}]}
+JSON
+python3 scripts/edit.py apply 양식.hwp 양식_작성.hwp 채움.json
+node scripts/render.mjs 양식_작성.hwp out/     # 채운 결과를 눈으로 본다
+```
+
+- `labels`는 이름표 칸의 오른쪽(또는 `아래:`) 칸을 채운다. 같은 이름표가 여럿이면 주소를 알려 주므로 `cells`로 적는다. `check`는 □를 ■로 바꾸고 `"mark": "√"`로 표시를 바꿀 수 있다. 본문 문단은 `"text": {"s0p4": "…"}`로 바꾼다.
+- 글자 모양, 칸 크기, 테두리는 그대로 남는다. 새 행은 `after` 행의 모양을 따른다. 바꾼 것은 `옛 글 -> 새 글`로, 찾지 못한 것은 끝의 `NOT DONE`에 나온다. 사용자가 주지 않은 칸은 비워 두고 무엇이 비었는지 전달할 때 알린다.
+- 새 행에는 합계가 다시 계산되지 않는다. 합계 칸도 `cells`로 고친다.
+- `WARNING: not carried over …`는 .hwp에서 옮기지 못한 항목이다. 원본과 렌더를 나란히 보고, 눈에 띄면 HOP에서 원본을 직접 고친다.
+- 그 밖의 편집(문단 추가, 병합, 메모, 변경 내용 추적)은 python-hwpx로 한다: `from hwpx import HwpxDocument; d = HwpxDocument.open('양식.hwp')`. 이름은 `python3 -m hwpx.capabilities --find "행 추가"`로 찾는다. 저장은 `hwpkit.write(d, '새파일.hwp')`.
+- 암호가 걸린 .hwpx는 `HwpxDocument.open(path, password='…')`(`pip install "python-hwpx[crypto]"`)로 연다. 암호나 배포용 .hwp는 열리지 않으니 풀린 파일을 받는다.
+
+## 알아 둘 것
+
+- **.hwp 저장**은 python-hwpx의 실험 기능이다. 견본 전부와 실제 공공 문서에서 쪽 수·글·표·그림이 같게 다시 열렸지만 한글에서 직접 열어 보지는 못했다. 그래서 .hwp를 낼 때도 .hwpx를 함께 보낸다. 담을 수 없는 내용이 있으면 이유를 알리고 .hwpx만 만든다.
+- **PDF 글꼴**: 이 기계에 없는 한글 글꼴은 Noto Sans/Serif CJK KR로 그린다. 문서 파일의 글꼴 지정은 그대로다. 줄과 쪽이 나뉘는 곳은 한글과 거의 같다.
+- **차트**는 300dpi 그림이다. 한글에서 숫자를 고칠 수 없으니 바꿀 때는 스크립트를 고쳐 다시 만든다. 사용자가 한글 차트를 꼭 원하면 `k.doc.shapes.add_chart(ChartML)`이 있지만 여기서는 모양을 확인할 수 없다.
+- **목차** 쪽 번호는 저장할 때 채워진다. 사용자가 한글에서 글을 고쳤다면 목차에서 마우스 오른쪽 단추 → 차례 새로 고침을 하라고 알린다.
+- **어절 줄바꿈**은 문단 모양의 `breakNonLatinWord="BREAK_WORD"`다. 이름과 반대로 `KEEP_WORD`가 단어를 자른다.
+- HOP은 한컴 제품이 아니다. 라이선스: [THIRD_PARTY.md](THIRD_PARTY.md).
