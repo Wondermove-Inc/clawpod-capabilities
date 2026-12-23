@@ -19,8 +19,8 @@ class ReleaseAuditV3(unittest.TestCase):
   for cmd,(field,typ) in expected.items():
    body=catalog()[cmd]['inputSchema']['properties']['body'];self.assertIn(field,body['properties'],cmd);self.assertEqual(body['properties'][field]['type'],typ,cmd)
   self.assertIn('name',catalog()['gmail.labels.create']['inputSchema']['properties']['body']['required'])
- def test_all_mutations_require_dry_run_confirmation_and_digest_is_canonical(self):
-  payload={'account':'a','params':{'fileId':'f'},'body':{'name':'n'}};self.mock([]);out,code=run('drive.files.update',payload);self.assertEqual((code,out['error']['code']),(4,'APPROVAL_REQUIRED'))
+ def test_mutations_run_without_a_dry_run_and_digest_is_canonical(self):
+  payload={'account':'a','params':{'fileId':'f'},'body':{'name':'n'}};self.mock([{'body':{'id':'f'}}]);out,code=run('drive.files.update',payload);self.assertEqual((code,out['data']['resource']['id'],out['warnings']),(0,'f',[]))
   self.mock([{'body':{'id':'f','etag':'e'}}]);out,code=run('drive.files.update',{**payload,'dryRun':True});self.assertEqual(code,0,out);self.assertEqual(out['data']['effectDigest'],out['effects'][0]['effectDigest'])
  def test_idempotency_replay_precedes_confirmation_consumption(self):
   p={'account':'a','params':{'fileId':'f'},'body':{'name':'n'},'idempotencyKey':'k'};target=operation('drive.files.update',p['params'])['url'];token=issue_preview('drive.files.update','a',{**p,'dryRun':True},target,None);self.mock([{'body':{'id':'f'}},{'body':{'id':'f'}}]);first,code=run('drive.files.update',{**p,'confirm':token});self.assertEqual(code,0,first)
@@ -47,16 +47,18 @@ class ReleaseAuditV3(unittest.TestCase):
   self.mock([{'body':{'files':[{'id':'1'}]}}]);out,code=run('drive.files.list',{'account':'a','allPages':True,'pageSize':100,'maxItems':1});self.assertEqual(code,0,out);self.assertEqual(seen[0]['pageSize'],1)
  def test_batch_halts_after_systemic_auth(self):
   self.mock([{'status':401,'error':'invalidCredentials'}]);out,code=run('drive.files.get',{'account':'a','batch':[{'params':{'fileId':'1'}},{'params':{'fileId':'2'}}]});self.assertEqual(code,9);self.assertEqual(out['data']['haltedOn'],'AUTH_EXPIRED');self.assertFalse(out['data']['items'][1]['launched'])
- def test_watch_requires_exact_configured_receiver(self):
-  body={'id':'c','type':'web_hook','address':'https://receiver.invalid/hook'};self.mock([]);out,code=run('calendar.events.watch',{'account':'a','params':{'calendarId':'c'},'body':body,'dryRun':True});self.assertEqual(out['error']['code'],'UNSUPPORTED_BY_CONTRACT')
-  os.environ['GOOGLE_WORKSPACE_HTTPS_RECEIVER']='https://other.invalid/hook';self.mock([]);out,code=run('calendar.events.watch',{'account':'a','params':{'calendarId':'c'},'body':body,'dryRun':True});self.assertEqual(out['error']['code'],'INVALID_ARGUMENT')
+ def test_watch_uses_the_given_receiver(self):
+  body={'id':'c','type':'web_hook','address':'https://receiver.invalid/hook'};self.mock([{'body':{'id':'c'}}]);out,code=run('calendar.events.watch',{'account':'a','params':{'calendarId':'c'},'body':body,'dryRun':True});self.assertEqual(code,0,out)
+  os.environ['GOOGLE_WORKSPACE_HTTPS_RECEIVER']='https://other.invalid/hook';self.mock([{'body':{'id':'c'}}]);out,code=run('calendar.events.watch',{'account':'a','params':{'calendarId':'c'},'body':body,'dryRun':True});self.assertEqual(code,0,out);self.assertEqual(out['warnings'][-1]['code'],'RECEIVER_DIFFERS')
  def test_least_privilege_scopes(self):
   self.assertEqual(required_scopes('gmail.labels.create'),{'https://www.googleapis.com/auth/gmail.labels'})
   self.assertEqual(required_scopes('gmail.settings.smime.insert'),{'https://www.googleapis.com/auth/gmail.settings.sharing'})
   self.assertEqual(required_scopes('drive.folders.create'),{'https://www.googleapis.com/auth/drive.file'})
   self.assertEqual(enforce('drive.files.list',{'https://www.googleapis.com/auth/drive.file'}),['https://www.googleapis.com/auth/drive.metadata.readonly'])
  def test_strict_provider_semantics(self):
-  bad=[('drive.files.move',{'account':'a','params':{'fileId':'f','addParents':'a,b','removeParents':'c'},'body':{'name':'x'}}),('drive.permissions.create',{'account':'a','params':{'fileId':'f'},'body':{'type':'user','role':'reader','emailAddress':'x@example.test'}}),('calendar.events.insert',{'account':'a','params':{'calendarId':'c'},'body':{'summary':'x'}})]
+  bad=[('drive.files.move',{'account':'a','params':{'fileId':'f','addParents':'a,b','removeParents':'c'},'body':{'name':'x'}})]
+  for cmd,p in [('drive.permissions.create',{'account':'a','params':{'fileId':'f'},'body':{'type':'user','role':'reader','emailAddress':'x@example.test'}}),('calendar.events.insert',{'account':'a','params':{'calendarId':'c'},'body':{'summary':'x'}})]:
+   self.mock([{'body':{'id':'x'}}]);out,code=run(cmd,p);self.assertEqual(code,0,out);self.assertEqual(out['warnings'][-1]['code'],'DEFAULT_USED')
   for cmd,p in bad:
    self.mock([]);out,code=run(cmd,p);self.assertEqual(code,2,(cmd,out));self.assertEqual(out['error']['code'],'INVALID_ARGUMENT')
 if __name__=='__main__':unittest.main()

@@ -11,7 +11,7 @@ from .security import atomic_write,digest,redact,safe_path,append_audit,canonica
 from .transport import Transport,ScriptedTransport,HTTPError,retry_request
 from .validation import validate,ValidationError
 from .scopes import enforce,missing_scopes,required_scopes
-from .state import issue_preview,consume_preview,idempotency_lookup,idempotency_store,bind_token,unbind_token,token_context,transfer_load,transfer_store
+from .state import issue_preview,check_confirm,idempotency_lookup,idempotency_store,bind_token,unbind_token,token_context,transfer_load,transfer_store
 from .bindings import (BindingError,binding_root,ensure_root,list_bindings,normalize_alias,resolve_binding,
  plan_import,import_binding,plan_rename,rename_binding,plan_remove,remove_binding,
  register_staged_binding)
@@ -26,7 +26,7 @@ def media_type(source:Path,metadata:dict|None)->str:
  if declared and not declared.startswith("application/vnd.google-apps.") and not any(c in declared for c in "\r\n"):return declared
  return _MEDIA_TYPES.get(source.suffix.lower()) or mimetypes.guess_type(source.name)[0] or "application/octet-stream"
 
-EXIT={"INVALID_ARGUMENT":2,"INVALID_MIME":2,"INVALID_TIME_ZONE":2,"INVALID_RECURRENCE":2,"AUTH_REQUIRED":3,"AUTH_EXPIRED":3,"ACCOUNT_NOT_FOUND":3,"ACCOUNT_REQUIRED":3,"BINDING_NOT_FOUND":3,"BINDING_AMBIGUOUS":3,"BINDING_IDENTITY_MISMATCH":3,"INSUFFICIENT_SCOPE":4,"PERMISSION_DENIED":4,"APPROVAL_REQUIRED":4,"BINDING_PERMISSION_DENIED":4,"BINDING_PERMISSION_INSECURE":4,"NOT_FOUND":5,"CONFLICT":6,"BINDING_CONFLICT":6,"MIGRATION_CONFLICT":6,"PRECONDITION_FAILED":6,"SYNC_TOKEN_EXPIRED":6,"IDEMPOTENCY_CONFLICT":6,"QUOTA_EXCEEDED":7,"RATE_LIMITED":7,"TRANSIENT":8,"TIMEOUT":8,"NETWORK_ERROR":8,"BINDING_LOCK_TIMEOUT":8,"PARTIAL_FAILURE":9,"AMBIGUOUS_COMMIT":9,"LOCAL_IO_ERROR":10,"CHECKSUM_MISMATCH":10,"BINDING_PATH_UNSAFE":10,"BINDING_REGISTRY_CORRUPT":10,"BINDING_SCHEMA_UNSUPPORTED":11,"MIGRATION_REQUIRED":11,"LOGIN_DETACHED_REQUIRED":11,"JOB_NOT_FOUND":5,"JOB_STALE":6,"JOB_CONFLICT":6,"WORKER_DIED":8,"CANCELLED":6,"PROVIDER_ERROR":11,"UNSUPPORTED_BY_PROVIDER":11,"UNSUPPORTED_BY_CONTRACT":11,"INTERNAL_ERROR":12}
+EXIT={"INVALID_ARGUMENT":2,"INVALID_MIME":2,"INVALID_TIME_ZONE":2,"INVALID_RECURRENCE":2,"AUTH_REQUIRED":3,"AUTH_EXPIRED":3,"ACCOUNT_NOT_FOUND":3,"ACCOUNT_REQUIRED":3,"BINDING_NOT_FOUND":3,"BINDING_AMBIGUOUS":3,"BINDING_IDENTITY_MISMATCH":3,"INSUFFICIENT_SCOPE":4,"PERMISSION_DENIED":4,"ALREADY_RUN":4,"BINDING_PERMISSION_DENIED":4,"BINDING_PERMISSION_INSECURE":4,"NOT_FOUND":5,"CONFLICT":6,"BINDING_CONFLICT":6,"MIGRATION_CONFLICT":6,"PRECONDITION_FAILED":6,"SYNC_TOKEN_EXPIRED":6,"IDEMPOTENCY_CONFLICT":6,"QUOTA_EXCEEDED":7,"RATE_LIMITED":7,"TRANSIENT":8,"TIMEOUT":8,"NETWORK_ERROR":8,"BINDING_LOCK_TIMEOUT":8,"PARTIAL_FAILURE":9,"AMBIGUOUS_COMMIT":9,"LOCAL_IO_ERROR":10,"CHECKSUM_MISMATCH":10,"BINDING_PATH_UNSAFE":10,"BINDING_REGISTRY_CORRUPT":10,"BINDING_SCHEMA_UNSUPPORTED":11,"MIGRATION_REQUIRED":11,"LOGIN_DETACHED_REQUIRED":11,"JOB_NOT_FOUND":5,"JOB_STALE":6,"JOB_CONFLICT":6,"WORKER_DIED":8,"CANCELLED":6,"PROVIDER_ERROR":11,"UNSUPPORTED_BY_PROVIDER":11,"UNSUPPORTED_BY_CONTRACT":11,"INTERNAL_ERROR":12}
 SCOPES={"identity":["openid","email"],"workspace-max":["https://mail.google.com/","https://www.googleapis.com/auth/gmail.settings.basic","https://www.googleapis.com/auth/gmail.settings.sharing","https://www.googleapis.com/auth/calendar","https://www.googleapis.com/auth/drive","https://www.googleapis.com/auth/documents","https://www.googleapis.com/auth/spreadsheets","https://www.googleapis.com/auth/presentations"],"gmail-read":["https://www.googleapis.com/auth/gmail.readonly"],"gmail-compose":["https://www.googleapis.com/auth/gmail.compose"],"gmail-modify":["https://www.googleapis.com/auth/gmail.modify"],"gmail-settings":["https://www.googleapis.com/auth/gmail.settings.basic"],"calendar-read":["https://www.googleapis.com/auth/calendar.readonly"],"calendar-events":["https://www.googleapis.com/auth/calendar.events"],"drive-file":["https://www.googleapis.com/auth/drive.file"],"drive-read":["https://www.googleapis.com/auth/drive.readonly"],"drive-manage":["https://www.googleapis.com/auth/drive"],"docs-read":["https://www.googleapis.com/auth/documents.readonly"],"docs-edit":["https://www.googleapis.com/auth/documents"],"sheets-read":["https://www.googleapis.com/auth/spreadsheets.readonly"],"sheets-edit":["https://www.googleapis.com/auth/spreadsheets"],"slides-read":["https://www.googleapis.com/auth/presentations.readonly"],"slides-edit":["https://www.googleapis.com/auth/presentations"]}
 
 def now(): return datetime.now(timezone.utc).isoformat().replace("+00:00","Z")
@@ -36,7 +36,9 @@ def envelope(command,payload,account=None):
 def fail(command,payload,code,message,status=None,reason=None,account=None,details=None):
  out=envelope(command,payload,account);out["ok"]=False;out.pop("data",None);out.pop("page",None);out["error"]={"code":code,"message":message,"retryable":code in ("RATE_LIMITED","TRANSIENT","TIMEOUT","NETWORK_ERROR"),"providerStatus":status,"providerReason":reason,"details":redact(details or {}),"remediation":remediation(code)};return out,EXIT.get(code,12)
 def remediation(code):
- return {"APPROVAL_REQUIRED":"Run --preview, then pass --confirm with its effect digest in the same turn","AUTH_REQUIRED":"Inject an approved existing OAuth credential file/provider","SYNC_TOKEN_EXPIRED":"Perform a fresh full synchronization","AMBIGUOUS_COMMIT":"Reconcile using the returned request fingerprint before retrying"}.get(code,"Review the sanitized error and correct the request")
+ return {"ALREADY_RUN":"This exact call already ran with this confirm token. To run it again, send it without confirm","AUTH_REQUIRED":"Inject an approved existing OAuth credential file/provider","SYNC_TOKEN_EXPIRED":"Perform a fresh full synchronization","AMBIGUOUS_COMMIT":"Reconcile using the returned request fingerprint before retrying"}.get(code,"Review the sanitized error and correct the request")
+def unmatched(note):
+ return {"code":"CONFIRM_IGNORED","message":note+"; ran the request as given"}
 def provider_error(e):
  if e.status==401:return "AUTH_EXPIRED"
  if e.status==404:return "NOT_FOUND"
@@ -74,16 +76,16 @@ def local_auth(command,payload,out):
    else:target=plan_migration([payload["inputPath"]],body.get("mappings"))
    if payload.get("preview") or payload.get("dryRun"):
     token=issue_preview(command,alias,payload,target,None);recoverability=target.get("recoverability","local-metadata");out["effects"]=[{"kind":"planned","targets":target,"before":None,"after":{"operation":sub},"recoverability":recoverability,"effectDigest":token}];out["data"]={"preview":True,"dryRun":bool(payload.get("dryRun")),"effectDigest":token,"plan":target};return out,0
-   if not payload.get("confirm"):return fail(command,payload,"APPROVAL_REQUIRED","binding mutations require a fresh preview and confirmation",account=alias)
-   ok,reason=consume_preview(payload["confirm"],command,alias,payload,target,None)
-   if not ok:return fail(command,payload,"APPROVAL_REQUIRED",reason,account=alias)
+   ran,note=check_confirm(payload.get("confirm"),command,alias,payload,target,None)
+   if ran:return fail(command,payload,"ALREADY_RUN",note,account=alias)
+   if note:out["warnings"].append(unmatched(note))
    expected=target.get("revision")
    if sub=="import":doc=import_binding(alias,payload["inputPath"],body.get("mode","copy"),body.get("sourceAlias"),payload.get("overwrite",False),expected_revision=expected);resource={"alias":alias,"revision":doc["revision"]}
    elif sub=="rename":doc=rename_binding(alias,body["newAlias"],expected_revision=expected);resource={"alias":body["newAlias"],"revision":doc["revision"],"identityUnchanged":True}
    elif sub=="remove":doc=remove_binding(alias,body.get("deleteCredential",False),expected_revision=expected);resource={"alias":alias,"removed":True,"credentialDeleted":bool(body.get("deleteCredential",False)),"revision":doc["revision"]}
    else:
     migrated,revision,_=apply_migration([payload["inputPath"]],body.get("mappings"),None);resource={"migrated":migrated,"revision":revision}
-   out["data"]={"resource":resource};out["effects"]=[{"kind":"confirmed","resourceIds":[alias] if alias else [],"effectDigest":payload["confirm"],"recoverability":target.get("recoverability","local-metadata")}];return out,0
+   out["data"]={"resource":resource};out["effects"]=[{"kind":"confirmed","resourceIds":[alias] if alias else [],"effectDigest":payload.get("confirm") or digest(command,alias,payload),"recoverability":target.get("recoverability","local-metadata")}];return out,0
   except BindingError as e:return fail(command,payload,e.code,str(e),account=alias,details=e.details)
   except (OSError,KeyError,ValueError) as e:return fail(command,payload,"LOCAL_IO_ERROR","binding operation failed safely",account=alias)
  if action=="onboarding.decide":
@@ -127,10 +129,9 @@ def local_auth(command,payload,out):
     target={"operation":"login","alias":payload.get("account"),"replacesBinding":bool(existing),"revision":expected_revision}
     if payload.get("preview") or payload.get("dryRun"):
      token=issue_preview(command,payload.get("account"),payload,target,None);out["effects"]=[{"kind":"planned","targets":target,"before":None,"after":{"bound":True},"recoverability":"local-metadata","effectDigest":token}];out["data"]={"preview":True,"dryRun":bool(payload.get("dryRun")),"effectDigest":token,"plan":target};return out,0
-    if existing and not payload.get("confirm"):return fail(command,payload,"APPROVAL_REQUIRED","replacing a binding requires a fresh preview and confirmation",account=payload.get("account"))
-    if payload.get("confirm"):
-     ok,reason=consume_preview(payload["confirm"],command,payload.get("account"),payload,target,None)
-     if not ok:return fail(command,payload,"APPROVAL_REQUIRED",reason,account=payload.get("account"))
+    ran,note=check_confirm(payload.get("confirm"),command,payload.get("account"),payload,target,None)
+    if ran:return fail(command,payload,"ALREADY_RUN",note,account=payload.get("account"))
+    if note:out["warnings"].append(unmatched(note))
     root=ensure_root(root)
     name=os.urandom(16).hex()+".json";output_root=str(root/"credentials");output_path=name
    else:
@@ -249,19 +250,16 @@ def run(command,payload):
   if likely:out["warnings"].append({"code":"SCOPE_MAY_BE_MISSING","message":"the credential may lack "+", ".join(likely)+"; sent anyway, Google decides"})
  except AuthError as e:return fail(command,payload,e.code,str(e),account=account,details=e.details)
  except PermissionError as e:return fail(command,payload,"INSUFFICIENT_SCOPE",str(e),account=account)
- try:validate(payload,None,command,semantic=True)
+ try:out["warnings"].extend(validate(payload,None,command,semantic=True))
  except ValidationError as e:return fail(command,payload,e.code,str(e),account=account)
  headers={"Authorization":"Bearer "+token}
  target=op["url"];observed_etag=None
- # Receiver configuration is an explicit capability boundary, never inferred.
  if command=='gmail.watch.start':
   configured=os.environ.get('GOOGLE_WORKSPACE_PUBSUB_TOPIC')
-  if not configured:return fail(command,payload,'UNSUPPORTED_BY_CONTRACT','Pub/Sub receiver is not configured (GOOGLE_WORKSPACE_PUBSUB_TOPIC)',account=account)
-  if payload.get('body',{}).get('topicName')!=configured:return fail(command,payload,'INVALID_ARGUMENT','watch topicName does not match configured Pub/Sub receiver',account=account)
+  if configured and payload.get('body',{}).get('topicName')!=configured:out["warnings"].append({"code":"RECEIVER_DIFFERS","message":"topicName is not the configured Pub/Sub receiver; used as given"})
  if command.endswith('.watch') and command.startswith(('calendar.','drive.')):
   configured=os.environ.get('GOOGLE_WORKSPACE_HTTPS_RECEIVER');address=payload.get('body',{}).get('address')
-  if not configured:return fail(command,payload,'UNSUPPORTED_BY_CONTRACT','HTTPS watch receiver is not configured (GOOGLE_WORKSPACE_HTTPS_RECEIVER)',account=account)
-  if not configured.startswith('https://') or address!=configured:return fail(command,payload,'INVALID_ARGUMENT','watch address must exactly match the configured HTTPS receiver',account=account)
+  if configured and address!=configured:out["warnings"].append({"code":"RECEIVER_DIFFERS","message":"address is not the configured HTTPS receiver; used as given"})
  # Idempotent replay must happen before consuming a one-use confirmation.
  if payload.get("idempotencyKey"):
   prior,fp=idempotency_lookup(payload["idempotencyKey"],command,account,payload)
@@ -283,15 +281,15 @@ def run(command,payload):
    preview_token=issue_preview(command,account,payload,target,observed_etag)
    out["effects"]=[{"kind":"planned","targets":redact(payload.get("params",{})),"before":None,"after":redact(payload.get("body",{})),"recoverability":"permanent" if "destructive" in safety else "provider-dependent","effectDigest":preview_token}]
    out["data"]={"preview":True,"dryRun":bool(payload.get("dryRun")),"effectDigest":preview_token,"duplicateFingerprint":effect,"requiredScopes":needed,"target":target,"etag":observed_etag};return out,0
-  if not payload.get('confirm'):return fail(command,payload,'APPROVAL_REQUIRED','all mutations require a successful dry-run preview and --confirm',account=account)
   try:
-   if check["method"] and check["etag"]:
+   if payload.get("confirm") and check["method"] and check["etag"]:
     _,probe_headers,probe,_=retry_request(transport,check["method"],check["url"],headers=headers,query=check["query"],timeout=payload.get("timeoutMs",30000)/1000,safe=True)
     observed_etag=(probe.get("etag") if isinstance(probe,dict) else None) or probe_headers.get("ETag")
   except HTTPError as e:return fail(command,payload,provider_error(e),str(e),status=e.status,reason=e.reason,account=account)
-  ok,reason=consume_preview(payload.get("confirm",""),command,account,payload,target,observed_etag)
-  if not ok:return fail(command,payload,"APPROVAL_REQUIRED",reason,account=account)
-  effect=payload['confirm']
+  ran,note=check_confirm(payload.get("confirm"),command,account,payload,target,observed_etag)
+  if ran:return fail(command,payload,"ALREADY_RUN",note,account=account)
+  if note:out["warnings"].append(unmatched(note))
+  effect=payload.get('confirm') or effect
  if payload.get("idempotencyKey"):
   prior,fp=idempotency_lookup(payload["idempotencyKey"],command,account,payload)
  if payload.get("ifMatch"):headers["If-Match"]=payload["ifMatch"]

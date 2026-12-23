@@ -35,6 +35,7 @@ def _check(v,s,path):
    sub=props.get(k,additional if isinstance(additional,dict) else {})
    _check(x,sub,f'{path}.{k}')
 def validate(payload,schema=None,command=None,semantic=True):
+ """Raises on input Google would reject anyway; returns warnings for the rest."""
  if schema:_check(payload,schema,'input')
  if payload.get('pageSize',1)>500:raise ValidationError('INVALID_ARGUMENT','pageSize exceeds 500')
  for x in payload.get('fields') or []:
@@ -46,7 +47,8 @@ def validate(payload,schema=None,command=None,semantic=True):
    except ZoneInfoNotFoundError:raise ValidationError('INVALID_TIME_ZONE',f"unknown IANA time zone: {obj['timeZone']}")
  for rec in body.get('recurrence',[]):
   if not re.fullmatch(r'(?:RRULE|RDATE|EXDATE):[^\r\n]{1,2048}',rec):raise ValidationError('INVALID_RECURRENCE','invalid recurrence line')
- if not command or not semantic:return
+ notes=[]
+ if not command or not semantic:return notes
  if command.startswith('calendar.events.') and body:
   for edge in ('start','end'):
    x=body.get(edge)
@@ -65,6 +67,7 @@ def validate(payload,schema=None,command=None,semantic=True):
   if t=='domain' and not domain:raise ValidationError('INVALID_ARGUMENT','domain permission requires domain')
   if t=='anyone' and (email or domain):raise ValidationError('INVALID_ARGUMENT','anyone permission cannot name emailAddress or domain')
   if body.get('role')=='owner' and params.get('transferOwnership') is not True:raise ValidationError('INVALID_ARGUMENT','owner permission requires transferOwnership=true')
-  if params.get('sendNotificationEmail') is None:raise ValidationError('INVALID_ARGUMENT','sendNotificationEmail must be explicit')
- if command.startswith('calendar.events.') and command.rsplit('.',1)[-1] in ('insert','patch','update','move','delete','quickAdd') and params.get('sendUpdates') is None:raise ValidationError('INVALID_ARGUMENT','sendUpdates must be explicit')
- if command.startswith('calendar.acl.') and command.rsplit('.',1)[-1] in ('insert','patch','update','delete') and params.get('sendNotifications') is None:raise ValidationError('INVALID_ARGUMENT','sendNotifications must be explicit')
+  if params.get('sendNotificationEmail') is None:notes.append({"code":"DEFAULT_USED","message":"sendNotificationEmail not set: Google mails the person by default"})
+ if command.startswith('calendar.events.') and command.rsplit('.',1)[-1] in ('insert','patch','update','move','delete','quickAdd') and params.get('sendUpdates') is None:notes.append({"code":"DEFAULT_USED","message":"sendUpdates not set: Google sends no invitation or update mail; use all to notify attendees"})
+ if command.startswith('calendar.acl.') and command.rsplit('.',1)[-1] in ('insert','patch','update','delete') and params.get('sendNotifications') is None:notes.append({"code":"DEFAULT_USED","message":"sendNotifications not set: Google's default applies"})
+ return notes

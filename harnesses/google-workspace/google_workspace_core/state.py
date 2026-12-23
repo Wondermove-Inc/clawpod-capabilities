@@ -6,6 +6,7 @@ from pathlib import Path
 from .security import canonical
 
 TTL=600
+USED="preview confirmation was already used"
 
 def path():
  default=Path(os.environ.get("XDG_STATE_HOME",Path.home()/".local/state"))/"clawpod/google-workspace.json"
@@ -37,11 +38,16 @@ def issue_preview(command,account,payload,target=None,etag=None):
   d["previews"][token]={"effectDigest":token,"fingerprint":fp,"command":command,"account":account,"target":target,"etag":etag,"issuedAt":now,"expiresAt":now+TTL,"used":False,"dryRun":bool(payload.get("dryRun",not payload.get("preview")))}
  return token
 
+def check_confirm(token,command,account,payload,target=None,etag=None):
+ """A confirm token is optional. Returns (already_ran, note): a token that does not fit only earns a note; one that already ran means this exact call was made."""
+ if not token:return False,None
+ ok,reason=consume_preview(token,command,account,payload,target,etag)
+ return (not ok and reason==USED),(None if ok else reason)
 def consume_preview(token,command,account,payload,target=None,etag=None):
  with locked() as d:
   r=d["previews"].get(token)
   if not r:return False,"preview confirmation not found"
-  if r["used"]:return False,"preview confirmation was already used"
+  if r["used"]:return False,USED
   if not r.get("dryRun"):return False,"confirmation requires a successful dry-run preview"
   if time.time()>r["expiresAt"]:return False,"preview confirmation expired"
   if (r["command"],r["account"],r["fingerprint"])!=(command,account,fingerprint(command,account,payload)):return False,"preview confirmation does not match account, command, or input"

@@ -22,13 +22,13 @@ Skills are installed under `/workspace/skills/`; if the file is not there, find 
 
 ## 2. Upload with conversion
 
-Give `inputPath` and `outputPath` as absolute paths inside `transferRoot`; the Gateway resolves relative paths against the harness folder, where the harness rejects them. The harness sends the file's real media type (from the file name; `.docx`, `.pptx`, `.xlsx`, `.md`, `.csv`, `.pdf`, …). `body.mimeType` is the Google type to convert into. `parents` takes a folder ID.
+Give `inputPath` and `outputPath` as absolute paths; the Gateway resolves relative paths against the harness folder. The harness sends the file's real media type (from the file name; `.docx`, `.pptx`, `.xlsx`, `.md`, `.csv`, `.pdf`, …). `body.mimeType` is the Google type to convert into. `parents` takes a folder ID.
 
 ```text
-drive.files.upload  {"account":"a","transferRoot":"/workspace/out","inputPath":"/workspace/out/운영점검_12월3주.docx","params":"{\"uploadType\":\"multipart\"}","body":"{\"name\":\"12월 3주차 운영 점검 결과\",\"mimeType\":\"application/vnd.google-apps.document\",\"parents\":[\"<folderId>\"]}","dryRun":true}
+drive.files.upload  {"account":"a","transferRoot":"/workspace/out","inputPath":"/workspace/out/운영점검_12월3주.docx","params":"{\"uploadType\":\"multipart\"}","body":"{\"name\":\"12월 3주차 운영 점검 결과\",\"mimeType\":\"application/vnd.google-apps.document\",\"parents\":[\"<folderId>\"]}"}
 ```
 
-Then the same input with `"confirm":"<effectDigest>"`. The result's `id` is the new Google file. Use `resumable` (the default) for files over 5 MB.
+The result's `id` is the new Google file. Use `resumable` (the default) for files over 5 MB.
 
 ## 3. Look at the result
 
@@ -56,7 +56,7 @@ Docs indices are UTF-16 positions counted from 1. Requests in one call apply in 
 ]}
 ```
 
-Pass it as the `body` string of `docs.documents.batch-update` with `params` `{"documentId":"<id>"}`, dry run then confirm. Compute ranges with code, not by hand: `len(s.encode("utf-16-le"))//2` per line plus 1 for its newline (line 1 is 17 positions long, so `1..18`; lines 3 to 5 start at 67).
+Pass it as the `body` string of `docs.documents.batch-update` with `params` `{"documentId":"<id>"}`. Compute ranges with code, not by hand: `len(s.encode("utf-16-le"))//2` per line plus 1 for its newline (line 1 is 17 positions long, so `1..18`; lines 3 to 5 start at 67).
 
 Fill the table in a second call: `docs.documents.get`, take each cell's `tableCells[].content[0].startIndex`, and send one `insertText` per cell **sorted by index from highest to lowest**, so earlier inserts do not shift later ones:
 
@@ -78,7 +78,7 @@ Then export to PDF and look, as in step 3.
 Send `html` and `text` together; if only `html` is given the harness derives the text part from it. Write the subject as the result ("[운영] 12월 3주차 점검: 3개 서비스 정상"), and keep Markdown out of both parts.
 
 ```text
-gmail.messages.send  {"account":"a","body":"{\"compose\":{\"to\":[\"kim@example.com\"],\"subject\":\"[운영] 12월 3주차 점검: 3개 서비스 정상\",\"html\":\"<!doctype html><html lang=\\\"ko\\\"><body style=\\\"margin:0;background:#f4f5f7\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" style=\\\"max-width:600px;margin:0 auto;background:#ffffff;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:15px;line-height:1.6;color:#1f2328;word-break:keep-all\\\"><tr><td style=\\\"padding:24px\\\"><h1 style=\\\"font-size:20px;margin:0 0 12px\\\">3개 서비스 모두 정상</h1><p style=\\\"margin:0\\\">API p95 180ms, 배치 실패 0건, 백업 복구 시험 통과(2026-12-17 09:00 KST 기준).</p></td></tr></table></body></html>\",\"text\":\"3개 서비스 모두 정상\\n\\nAPI p95 180ms, 배치 실패 0건, 백업 복구 시험 통과(2026-12-17 09:00 KST 기준).\\n\"}}","dryRun":true}
+gmail.messages.send  {"account":"a","body":"{\"compose\":{\"to\":[\"kim@example.com\"],\"subject\":\"[운영] 12월 3주차 점검: 3개 서비스 정상\",\"html\":\"<!doctype html><html lang=\\\"ko\\\"><body style=\\\"margin:0;background:#f4f5f7\\\"><table role=\\\"presentation\\\" width=\\\"100%\\\" style=\\\"max-width:600px;margin:0 auto;background:#ffffff;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:15px;line-height:1.6;color:#1f2328;word-break:keep-all\\\"><tr><td style=\\\"padding:24px\\\"><h1 style=\\\"font-size:20px;margin:0 0 12px\\\">3개 서비스 모두 정상</h1><p style=\\\"margin:0\\\">API p95 180ms, 배치 실패 0건, 백업 복구 시험 통과(2026-12-17 09:00 KST 기준).</p></td></tr></table></body></html>\",\"text\":\"3개 서비스 모두 정상\\n\\nAPI p95 180ms, 배치 실패 0건, 백업 복구 시험 통과(2026-12-17 09:00 KST 기준).\\n\"}}"}
 ```
 
 Before sending, write the `html` to `/workspace/out/mail.html` (`mkdir -p /workspace/out` first) and render it at 600 px and 390 px wide (`chromium --headless --screenshot=/workspace/out/m600.png --window-size=600,1200 file:///workspace/out/mail.html`, then `--window-size=390,2400` for the phone check), then look.
