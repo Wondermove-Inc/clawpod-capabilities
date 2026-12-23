@@ -1,9 +1,10 @@
 # Third-party material in this skill
 
-The example scripts in `examples/01-*` to `examples/09-*` and `examples/11-enterprise/*`, `examples/check_layout.py`, `examples/verify.sh` and the documents in `references/` were written for this skill. `examples/assets/sample-scene.jpg` is a render of `examples/05-graphics/24-vector-illustration-gradients-blur-mask.jsonl`, also made for this skill. The material below comes from other projects and keeps its own licence.
+`kit/*.py`, the drawings in it, `kit/samples/*.py`, the previews, the example scripts in `examples/01-*` to `examples/09-*` and `examples/11-enterprise/*`, `examples/check_layout.py`, `examples/verify.sh` and the documents in `references/` were written for this skill. `examples/assets/sample-scene.jpg` is a render of `examples/05-graphics/24-vector-illustration-gradients-blur-mask.jsonl`, also made for this skill. The material below comes from other projects and keeps its own licence.
 
 | Material | Where | Source | Licence |
 |---|---|---|---|
+| 13 photographs | `kit/samples/photos/*.jpg` and in the previews | StockSnap, found through the Openverse search; page of each photo in `kit/samples/photos/CREDITS.txt` | CC0 1.0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/). Changed here: resized. |
 | Five reference designs | `examples/files/*.figcraft` | storytold/figcraft `examples/` at commit 24613d3fa6 | MIT or Apache-2.0, at your option. Copyright (c) 2026 ArtCraft Team and the FigCraft contributors. MIT text: `examples/files/LICENSE-MIT`. |
 | 98 icons | `examples/icons/*.svg`; the same paths as vector data inside example scripts | lucide-icons/lucide at commit 55782beff3 | ISC, with the Feather-derived icons under MIT. Text: `examples/icons/LICENSE`. |
 | Radix Colors values | `examples/10-token-sets/45-radix-colors-light-and-dark.jsonl` | radix-ui/colors `src/light.ts`, `src/dark.ts` | MIT. Copyright (c) 2021-2022 Modulz; Copyright (c) 2022-Present WorkOS. |
@@ -17,6 +18,8 @@ The example scripts in `examples/01-*` to `examples/09-*` and `examples/11-enter
 | IBM Carbon Design Kit v11, White theme | `examples/enterprise/carbon-v11-white.sketch` (unchanged) | carbon-design-system/carbon-design-kit `Carbon Design Kit - v11.0.0` at commit ac236dce37 | Apache-2.0. Text: `examples/enterprise/LICENSE-CARBON.txt`. IBM and Carbon are trademarks of IBM; the licence grants no trademark rights. |
 | IBM Plex Sans, Serif and Mono (six font files embedded in the Carbon kit by its publisher) | inside `examples/enterprise/carbon-v11-white.sketch`, under `fonts/` | IBM/plex | SIL Open Font License 1.1. Copyright 2017 IBM Corp. with Reserved Font Name "Plex". Text: `examples/enterprise/LICENSE-IBM-PLEX-OFL.txt` |
 | GitLab Pajamas design tokens | `examples/enterprise/pajamas-design-tokens.fig` (unchanged) | gitlab-org/gitlab-services/design.gitlab.com `ui-kit/Design tokens.fig` at commit f5a975eff0 | MIT, Copyright GitLab Inc. Text: `examples/enterprise/LICENSE-PAJAMAS.txt`. The GitLab name and logo are trademarks of GitLab. |
+
+The kit downloads display fonts at run time from google/fonts (Jua, Black Han Sans, Do Hyeon, Song Myung, Gowun Batang, Gothic A1, Hahmlet, Gaegu, IBM Plex Sans KR, Bagel Fat One, Nanum Myeongjo; all SIL Open Font License 1.1). No font file ships in this skill.
 
 Command and behaviour descriptions in `references/` draw on the FigCraft documentation (`docs/cli.md`, `docs/mcp.md`; MIT or Apache-2.0) and on running the commands on ClawPod.
 

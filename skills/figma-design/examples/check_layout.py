@@ -5,7 +5,8 @@
   - text boxes shorter than one line of their text
   - text that runs past its screen or a clipping frame
   - a frame or instance that an auto-layout parent cuts off (content pushed out of a screen)
-  - two text layers of one frame that overlap each other
+  - on a slide, poster or other free canvas: words over words, a block that covers words, anything that reaches a slide's footer
+    (each line names the frame, the words and their x, y)
   - top-level frames (200 px or more on each side) that overlap each other on a page
 
 Hidden layers are skipped, and so are rotated or flipped layers and anything inside a scrolling frame.
@@ -165,15 +166,74 @@ def scan(nodes: dict) -> list[str]:
                 found.append(f"text runs outside '{frame.get('name')}': {label(node_id)}")
                 break
 
-    for parent_id, parent in nodes.items():
-        texts = [i for i in parent.get("children") or [] if i in nodes and nodes[i].get("type") == "text" and not hidden(i) and not rotated(i)]
-        boxes = {i: (*origin(i), nodes[i]["width"], nodes[i]["height"]) for i in texts}
-        for n, a in enumerate(texts):
-            for b in texts[n + 1:]:
-                ax, ay, aw, ah = boxes[a]
-                bx, by, bw, bh = boxes[b]
-                if min(ax + aw, bx + bw) - max(ax, bx) > 2 and min(ay + ah, by + bh) - max(ay, by) > 2:
-                    found.append(f"text layers overlap in '{parent.get('name')}': '{nodes[a].get('name')}' and '{nodes[b].get('name')}'")
+    def ink(node_id: int) -> list[tuple[float, float, float, float]]:
+        """Where the letters of a text layer are, one x0, y0, x1, y1 per line: its box is often much wider than the words, and a line is taller than its letters."""
+        node = nodes[node_id]
+        x, y = origin(node_id)
+        w, h = node["width"], node["height"]
+        size = (node.get("style") or {}).get("font_size") or 12
+        lines = str(node.get("characters") or "").split("\n")
+        needs = [sum(0.92 if c > "\u1100" else 0.3 if c in " .,:;|!'()" else 0.56 for c in line) * size for line in lines]
+        if not any(needs) or max(needs) > w + 2:
+            return [(x, y + size * 0.2, x + w, y + h - size * 0.2)]        # unknown or wrapped: the box
+        step, align, out = h / len(lines), node.get("align_h") or "left", []
+        for i, need in enumerate(needs):
+            left = x + ((w - need) / 2 if align == "center" else w - need if align == "right" else 0)
+            pad = max(0.0, (step - size * 0.82) / 2)
+            out.append((left, y + i * step + pad, left + need, y + (i + 1) * step - pad))
+        return out
+
+    def say(node_id: int) -> str:
+        x, y = origin(node_id)
+        top = list(ancestors(node_id))
+        fx, fy = origin(top[-1]) if top else (0, 0)
+        words = str(nodes[node_id].get("characters") or nodes[node_id].get("text") or nodes[node_id].get("name")).replace("\n", " ")
+        return f"'{words[:24]}' at {x - fx:.0f}, {y - fy:.0f}"
+
+    def screen(node_id: int) -> str:
+        return nodes[[node_id, *ancestors(node_id)][-1]].get("name", "?")
+
+    def touch(ps: list, qs: list) -> bool:
+        return any(min(p[2], q[2]) - max(p[0], q[0]) > 3 and min(p[3], q[3]) - max(p[1], q[1]) > 3 for p in ps for q in qs)
+
+    def leaves(node_id: int):
+        node = nodes[node_id]
+        if hidden(node_id) or rotated(node_id):
+            return
+        if node.get("type") == "text":
+            yield node_id
+        for child in node.get("children") or []:
+            if child in nodes:
+                yield from leaves(child)
+
+    def solid(node: dict) -> bool:
+        return node.get("type") in (*BOXES, "rectangle") and any(f.get("visible") is not False for f in node.get("fills") or [])
+
+    # Layers placed freely (no auto layout): words over words, and a block drawn over words. Words drawn on top of a plain shape are a composition, not a defect,
+    # except for the footer of a slide, which nothing should reach.
+    for frame_id, frame in nodes.items():
+        kids = [i for i in frame.get("children") or [] if i in nodes and not hidden(i) and not rotated(i)]
+        if frame.get("type") not in BOXES or (frame.get("layout") or {}).get("mode") in ("horizontal", "vertical", "grid") or len(kids) > 400:
+            continue
+        words = {i: list(leaves(i)) for i in kids}
+        seen = set()
+        for n, a in enumerate(kids):
+            for b in kids[n + 1:]:                                     # b is drawn over a
+                for t in words[a]:
+                    for u in words[b]:
+                        if touch(ink(t), ink(u)):
+                            found.append(f"words overlap in '{screen(frame_id)}': {say(t)} and {say(u)}")
+                whole = [(*origin(b), origin(b)[0] + nodes[b]["width"], origin(b)[1] + nodes[b]["height"])]
+                if solid(nodes[b]):
+                    for t in words[a]:
+                        if touch(ink(t), whole) and (b, t) not in seen:
+                            seen.add((b, t))
+                            found.append(f"covered in '{screen(frame_id)}': '{nodes[b].get('name')}' lies over {say(t)}")
+                if "바닥글" in str(nodes[b].get("name")) and solid(nodes[a]) and frame.get("width", 0) >= 600:
+                    box = (*origin(a), origin(a)[0] + nodes[a]["width"], origin(a)[1] + nodes[a]["height"])
+                    for t in words[b]:
+                        if touch(ink(t), [box]) and box[3] < origin(frame_id)[1] + frame["height"] - 2:      # a ground that runs to the edge is a ground
+                            found.append(f"footer in '{screen(frame_id)}': '{nodes[a].get('name')}' reaches {say(t)}")
 
     for page in (n for n in nodes.values() if n.get("type") == "page"):
         # Screens and sheets only: small top-level frames (stamps on a board, stickers) overlap things on purpose.

@@ -1,5 +1,7 @@
 # Driving FigCraft with scripts
 
+For new screens, pages, posters and slides use the kit ([kit.md](kit.md)); it writes these scripts for you. Read this page when you change an existing file or need a feature the kit has no function for. Even then, **generate the JSON lines with a small Python script** (a helper that appends `{command, params, as}` and `json.dumps` with `ensure_ascii=False`): loops, shared colours and names are far easier there than in hand-written JSON, and a kit script can be extended by running a second script with `--in app.figcraft`.
+
 Everything here was run on ClawPod. The installed app is still the authority: `figcraft-cli commands --filter <word>` prints the parameters a command takes today.
 
 ## The command line
@@ -44,7 +46,9 @@ Errors are precise: an unknown parameter lists the ones the command takes, a bad
 {"command": "node.get", "params": {"id": 12, "fields": ["name", "width", "height", "fills"]}}
 ```
 
-`node.find` matches `name` and `text` as case-insensitive **substrings**, in document order, parents first. "Home" also matches "Home indicator", and a layer in an earlier frame wins. Give screens and components names nothing else contains, or search inside a `root`. `type` is exact: `FRAME`, `TEXT`, `INSTANCE`, `COMPONENT`, `COMPONENT_SET`, `RECTANGLE`, `VECTOR`.
+`node.find` matches `name` and `text` as case-insensitive **substrings**, in document order, parents first. "Home" also matches "Home indicator", and a layer in an earlier frame wins. Give screens and components names nothing else contains, or search inside a `root`. `type` is exact: `FRAME`, `TEXT`, `INSTANCE`, `COMPONENT`, `COMPONENT_SET`, `RECTANGLE`, `ELLIPSE`, `LINE`, `VECTOR`.
+
+**No match is not an error.** `node.find` then returns an empty `ids`, and the *next* step fails with a message about a missing field or id (`ids/0`). When a `node.set` fails right after a `node.find`, check the search first: read its line in the output, drop the `type`, or look at the names with `node.get {id, outline: true}`.
 
 ## Layers and properties
 
@@ -139,6 +143,7 @@ Triggers: onClick, onHover, onPress, onDrag, mouseEnter, mouseLeave, mouseDown, 
 - `object.mask {ids}`: the **bottom** layer becomes the mask. Use `node.reorder {id, index: 0}` first if it was created last.
 - An image is a paint. `image.place {path, target: <shape id>, mode: "fill"}` puts it in a shape (the shape is the crop); without `target` it makes a layer. Relative paths resolve from the folder you run in.
 - Icons: draw the path in a 24 x 24 frame with `constraints` set to scale, then resize the frame; or `file.import {path: "icons/search.svg"}`.
+- An imported SVG is a frame of native shapes: a circle becomes an ELLIPSE, a rect a RECTANGLE, a line a LINE, and only paths are VECTOR. To recolour it, take every layer under the frame and set the stroke: `node.find {root: <frame>, limit: 50}` without a `type`, then `node.set {ids: [{"$ref": "hit", "field": "ids/0"}, {"$ref": "hit", "field": "ids/1"}], props: {stroke: {"$var": "brand/fill"}}}`. One path per icon avoids this: join the shapes into a single `path` string, as the kit's `k.icon` does.
 
 ## Boards
 
@@ -150,14 +155,14 @@ Whiteboard commands (`board.sticky`, `board.shape`, `board.connector`, `board.mi
 # export covers one page (the first by default): loop over the pages the file actually has
 figcraft-cli info app.figcraft --json | python3 -c 'import json,sys;[print(p["name"]) for p in json.load(sys.stdin)["pages"]]' | while IFS= read -r page; do figcraft-cli export app.figcraft -o "out/$page/" --page "$page" --scale 2; done
 figcraft-cli render app.figcraft -o out/page.png --scale 2    # the whole page: sections, loose layers, boards
-python3 examples/check_layout.py app.figcraft                 # optional, advisory: unsized frames, text too short or outside its frame, cut-off children, overlapping frames
+python3 examples/check_layout.py app.figcraft                 # optional, advisory: unsized frames, text too short or outside its frame, cut-off children, overlapping frames, blocks that run into text
 ```
 
 - `export -o dir/` writes top-level **frames** only. Components kept in a section are not top-level frames, and on a board every shape and stamp is one, so a folder export gives no components and a file per sticky: use `render` (or `export --node NAME`) for those.
 - Look at images at a size where 12 px text is readable. A 393 x 3000 page or a row of ten slides shrunk to one image hides clipped text: export frames separately, or crop tall ones into pieces before viewing.
 - `check_layout.py` reads the file, so it sees what a small image hides: frames left at 100 x 100, text shorter than its line or outside its screen, a frame cut off by its auto-layout parent, top-level frames that overlap. It reads layers inside instances through the app (`node.get`), so screens built from components are checked too. It names each layer to look at and always exits 0 (advice, not a gate); `NOT CHECKED` means the installed version's file layout changed, so look by eye.
-- A `.fig` export can lose overrides of an instance nested in another instance (a status badge switched to another variant shows the main's label). `python3 examples/check_fig_export.py app.figcraft app.fig` writes the `.fig`, opens it again, renders its pages to `app.fig-pages/` and compares every frame's text with the `.figcraft`; where text was lost it writes the `.fig` from a copy with those outer instances detached and compares again. It exits 0 whenever the `.fig` was written; tell the user which frames lost their component links.
-- `WORD BREAK <frame / layer>` (advisory): the `.fig` cannot carry keep-all, and that Korean layer wraps beyond its written lines, so Figma breaks it mid-word. Put manual line breaks (`\n`) at word boundaries in the named layers, or tell the user. A `note:` about layers that do not wrap needs no action.
+- For Figma, write the file with `python3 examples/check_fig_export.py app.figcraft app.fig` instead of a plain export. The copy gets Korean line breaks written into every wrapping layer (Figma has no keep-all and would cut words), the font names Figma knows (Noto Sans KR, Noto Serif KR), and, where an instance nested in another instance lost its text, the outer instance detached. It opens the result again, compares every frame's text and draws the pages to `app.fig-pages/` (a grid per page, one PNG per frame). Advice only: it exits 0 whenever the `.fig` was written.
+- `WORD BREAK <frame / layer>`: a layer that still wraps. Put a `\n` in it, or tell the user. `PICTURES …`: the `.fig` holds fewer pictures than the `.figcraft`; compare the two.
 - For numbers rather than pixels: `node.get {id, fields: ["width", "height", "x", "y"]}`, or `figcraft-cli convert app.figcraft app.json`.
 
 ## Mistakes that cost the most time
@@ -169,5 +174,7 @@ python3 examples/check_layout.py app.figcraft                 # optional, adviso
 - Searching for a name that is a substring of another layer's name.
 - Leaving main components on the same page as screens, so they appear in the PDF. Put them in a section beside the screens or on their own page (`page.add`, then `page.select {index: 0}` to return).
 - Reading a successful run as a correct design. A script can pass and still clip, overlap or misalign; the rendered image tells you.
+- Changing a layer of a main component (its text, a bound variable) after its instances exist drops the pictures and fills those instances had of their own. Finish the main first, then place instances; or set the instances' `fills` again afterwards and compare with `figcraft-cli diff before.figcraft after.figcraft`.
+- `node.create` takes `children: [...]`, a whole tree in one step; the result mirrors it, so a layer deep inside is `{"$ref": "card", "field": "children/1/children/0/id"}`. Instances can not be in that tree: add them with `instance.create {parent}`.
 - After `branch.create`, later steps run on the branch until `branch.merge`.
 - A library must be saved to a file before another file can `library.add` it.

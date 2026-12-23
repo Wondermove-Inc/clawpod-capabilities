@@ -581,8 +581,8 @@
     {
       "id": "figma-design",
       "type": "skill",
-      "version": "0.1.5",
-      "description": "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides.",
+      "version": "0.2.0",
+      "description": "Use when the user wants UI screens, wireframes, prototypes, a design system, print or social layouts, or a visually designed slide deck as an editable Figma-style file, or names Figma or .fig. For an editable .pptx use powerpoint.",
       "path": "skills/figma-design",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -594,11 +594,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "0034d7ac95175dbbb9d87f5a9afaf6e906f9a63175bc15e3d1a90499e35aaf09"
+          "sha256": "07aac9d7bdcb25d83a99e0334191ae4e40b5da0f205b3742b5a445fe32c4f2f9"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
-          "sha256": "3104b2a6fa69b765e108f2e4d143176731686b0d24917661613e4cd1353dd214"
+          "sha256": "825b13b499f46d866dfceb65a727c3f0a5cf7ac0c93a07f48b0222fdd7bdec19"
         },
         {
           "path": "examples/01-foundations/01-color-tokens-light-dark.jsonl",
@@ -639,34 +639,6 @@
         {
           "path": "examples/03-screens/10-mobile-app-flow-with-components.jsonl",
           "sha256": "577fab0b9359015165f01bbc7d4222721433439fcaaab79d9fd16144779c6711"
-        },
-        {
-          "path": "examples/03-screens/11-mobile-commerce-korean.jsonl",
-          "sha256": "1762fc485daeeca1edf8fe5c59c75a895d00db0078289f8360b6b9a62871d700"
-        },
-        {
-          "path": "examples/03-screens/12-web-dashboard-with-charts-and-table.jsonl",
-          "sha256": "274ad2554da9aca638f46ea9b3268dde715f6e56b3d35f07e9e9c5cd748458d1"
-        },
-        {
-          "path": "examples/03-screens/13-landing-page-desktop-and-phone.jsonl",
-          "sha256": "215076cd3f34d8ff9342b1eb2146100ff6b881e15f85f88e75c64814b33d5f4a"
-        },
-        {
-          "path": "examples/03-screens/14-settings-form-web.jsonl",
-          "sha256": "929201e03739847a9bd818ec838e7513eb6def8691db012d9e425b44c8eef925"
-        },
-        {
-          "path": "examples/03-screens/15-screen-states-loading-empty-error-success.jsonl",
-          "sha256": "60fb49665713e4c74e1f34203946a0e5ff62859153e3a6bf61a154a9a222c473"
-        },
-        {
-          "path": "examples/03-screens/16-data-table-with-toolbar-and-selection.jsonl",
-          "sha256": "74406e34c87a9150141791f4f5455d62c8e64a05c0d8f48ee6a869d977e6dfbe"
-        },
-        {
-          "path": "examples/03-screens/17-low-fidelity-wireframe-flow.jsonl",
-          "sha256": "e42ce696cf2c9659a9e23e1024f7938d9c3efa11386ab60d94765a86c28ea7ad"
         },
         {
           "path": "examples/03-screens/18-responsive-layout-constraints-and-grid.jsonl",
@@ -721,16 +693,8 @@
           "sha256": "635a8584ebc507092ddf7561d21a3e4c2ed0d4faefa830a59859340cb3c89eec"
         },
         {
-          "path": "examples/06-marketing-and-print/31-presentation-slides-16x9.jsonl",
-          "sha256": "6a00e54994e211eb0914a229c291d0f3997bf0dd1eca9ef695219c0533abca4f"
-        },
-        {
           "path": "examples/06-marketing-and-print/32-print-poster-and-business-card-with-bleed.jsonl",
           "sha256": "d41cb8c795e9d8e3c3ee099162703a603bc66ec20f074635046c3990f81df7a2"
-        },
-        {
-          "path": "examples/06-marketing-and-print/33-open-graph-image-and-ad-banners.jsonl",
-          "sha256": "c5a43a8313d02b772665b1ff50e4eb7afc773098bf99659ed21e8d635907aea8"
         },
         {
           "path": "examples/07-boards/34-board-retrospective-with-sections-and-stamps.jsonl",
@@ -826,7 +790,7 @@
         },
         {
           "path": "examples/README.md",
-          "sha256": "101acf51da2c9e14142f0e75f2f3002292ff71ab0e617ef73d840ba6f638ed45"
+          "sha256": "ea9a1d0d1d4c8c40c7180701574b2ae054d72aa4b1de6d7d2f60a8861a2f2b0d"
         },
         {
           "path": "examples/assets/sample-scene.jpg",
@@ -834,11 +798,11 @@
         },
         {
           "path": "examples/check_fig_export.py",
-          "sha256": "3bb738266ee2841d2beabc4e6d0196b38faf7146e4e11e39479efc5920a42683"
+          "sha256": "c16b4240fedd48805a4649474022122a31c826fa705f788dcb98e2425061a2ee"
         },
         {
           "path": "examples/check_layout.py",
-          "sha256": "2f354b1248d95a4792f75385f5855ad635a65d470a0a92f97e2b587744c3a18b"
+          "sha256": "022514863de4670a95a1e4ee0752d6623e616abc8abf8a6ddc801478bfa131df"
         },
         {
           "path": "examples/enterprise/LICENSE-CARBON.txt",
@@ -1302,31 +1266,191 @@
         },
         {
           "path": "examples/verify.sh",
-          "sha256": "799ce00e38bb3f9dbd11227af4ecacdbca7cdc18cd88c167045a195a20b6e3c1"
+          "sha256": "b656360c7f0979687d408870f8d54f954bd50ce72f169be9d6a232e5beb3a559"
+        },
+        {
+          "path": "kit/art.py",
+          "sha256": "865c97c11398bcb0f5f6e7a929b5ce9e5a115448fec0046609272d6275404aa9"
+        },
+        {
+          "path": "kit/core.py",
+          "sha256": "ec3140f72e0d156caeae0578a92e84740d5d573752de9fbf7abe23316c0425ad"
+        },
+        {
+          "path": "kit/deck.py",
+          "sha256": "256b73d26cb278ddb234ba811648d79b4b481717fcb596dc6a9867b97acdc1f1"
+        },
+        {
+          "path": "kit/figkit.py",
+          "sha256": "b4715775511e2b139804d5ef9a28634d448aff2e89fa52cb8071af2e356fe445"
+        },
+        {
+          "path": "kit/parts.py",
+          "sha256": "12b437c2d39540da6c9efc832eb6bf7790723625b213f1fcb4529bcfaf45bd42"
+        },
+        {
+          "path": "kit/samples/app_bakery.py",
+          "sha256": "ca1733e2061fb94a3039c114f0889a34dde40d14b1ec5345600d8db561d39484"
+        },
+        {
+          "path": "kit/samples/brand_festival.py",
+          "sha256": "863a6cd31b4a1cc78b219d679f1a1b87022112e6c2bff8872f39af35d6c7b462"
+        },
+        {
+          "path": "kit/samples/deck_brand.py",
+          "sha256": "5eb119a7a8db5b4b313b945fd0bd46b05976e44d909f49b6a57ecd6dc3687e93"
+        },
+        {
+          "path": "kit/samples/deck_launch.py",
+          "sha256": "82557c7af6be7792fb4fc089f5311a569ccfaf3f401684ec8ccdd8945529d099"
+        },
+        {
+          "path": "kit/samples/deck_pitch.py",
+          "sha256": "ff95d3332060cc19def1fcbecb8dd2a03cfd05611b1f48b2ae16c5ea62e7cfcd"
+        },
+        {
+          "path": "kit/samples/photos/CREDITS.txt",
+          "sha256": "f31595ace05ae4214c6b549ac67f3ed6be00344a6e7f7208999e879b7b6320ce"
+        },
+        {
+          "path": "kit/samples/photos/baguettes.jpg",
+          "sha256": "7d723f53211efc43953bb1f72bc849fe6aeaa55f57176a50cd649a5f0433af01"
+        },
+        {
+          "path": "kit/samples/photos/bakery-counter.jpg",
+          "sha256": "4475a859c605e95e997c5810cd9c5ebe3d6d95d187fbcc6f6d2eb1f050b295a8"
+        },
+        {
+          "path": "kit/samples/photos/bakery-room.jpg",
+          "sha256": "63f30a5b28160a68f72ab2e9987551ca4cc94ff8d24325dc59619a88ccd8bd07"
+        },
+        {
+          "path": "kit/samples/photos/braided.jpg",
+          "sha256": "b310e5790f11da39a50d68371504afed58f7a4a3b722254d2fa55250c1bf1c8b"
+        },
+        {
+          "path": "kit/samples/photos/breakfast.jpg",
+          "sha256": "c486d09dc2ae9196da35d43805b5d5d06585616a6fb1916c32421b4e4dcfd7cb"
+        },
+        {
+          "path": "kit/samples/photos/campagne.jpg",
+          "sha256": "81e5c7dec1bd6af172cba236bbfe0077a0e2f7f71dad77b2f620c94459741510"
+        },
+        {
+          "path": "kit/samples/photos/cliff.jpg",
+          "sha256": "e15a4bbcd31fe17967a5bdbe85bac7236686cfd66bb70dab0e17af2f68d326d5"
+        },
+        {
+          "path": "kit/samples/photos/croissant.jpg",
+          "sha256": "ef3847497a57f31709e6a23c0703f1785019174f6e8ee078f4e2ac77c4b5951e"
+        },
+        {
+          "path": "kit/samples/photos/loaf.jpg",
+          "sha256": "6ab0d8b562c042a4cdad9fa4701bec8fc634f39148f5778bd1013715d54148f6"
+        },
+        {
+          "path": "kit/samples/photos/room-concrete.jpg",
+          "sha256": "75eb667fe69607b6e6dc5fbb924327a620720716ec42f9c30921532b44907ad2"
+        },
+        {
+          "path": "kit/samples/photos/room-window.jpg",
+          "sha256": "0dcbb0ff825835dbfedfae157931a9237ec76a7daedde07625f00efc4a9405a6"
+        },
+        {
+          "path": "kit/samples/photos/sea-calm.jpg",
+          "sha256": "eb9a9af44f444b7ca3440839fd4063aefa11dfaca9d1b2c96341328fc3a360d5"
+        },
+        {
+          "path": "kit/samples/photos/sea-rocks.jpg",
+          "sha256": "2a9f138a9b5860edc79dbc0ece9e25b7f4a2ec54fe22694de85b49bc6da0b027"
+        },
+        {
+          "path": "kit/samples/web_admin.py",
+          "sha256": "6f88fb12413d07101b58f25f594f693072b6846c32641feb0f1a05b717f3cb3f"
+        },
+        {
+          "path": "kit/samples/web_landing.py",
+          "sha256": "6bfc4f1bf86926a70543cc2348e3df8cdcfdd4923998a63ebc0465cee0ca4f4d"
+        },
+        {
+          "path": "kit/samples/wireframe.py",
+          "sha256": "1cf5308efca4a1a81cea5a7e77c83f9ef1a105a977462c1fca086bb0d7411428"
         },
         {
           "path": "references/design-craft.md",
-          "sha256": "ed96b6cdb58cb96bac71574d25a9833d238634dba9e735a75f14748f1bd79a42"
+          "sha256": "f8afded82f88f5d267daa625be21aea2e4197d258b7b56211b0e8186b8562e60"
         },
         {
           "path": "references/figma-map.md",
-          "sha256": "1d80b44884a7412875ab52b4a8259c2c066937df25a9045e75b598dfb6a4a855"
+          "sha256": "a312669bed06b3a8730fd4099f7fb5343f1eae4144b2c9616a235a08f5da7079"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "1f006f4266c299f411e3db2a1a3e15552776d8ab574f0174a96355e6a6cdd084"
+        },
+        {
+          "path": "references/previews/app_bakery.jpg",
+          "sha256": "0cf124504bf27c8459bff230f1b92a9f8f2c2bd70cda9f42de2f919cd7fc252c"
+        },
+        {
+          "path": "references/previews/art.jpg",
+          "sha256": "629ac3798227ce93bf747170bc16a89af2078b7f5f0beaf87e863d23e83782f0"
+        },
+        {
+          "path": "references/previews/brand_festival.jpg",
+          "sha256": "307613767a60ec8938715db8d8915af98e2146e124807fa1974a4d217df1518b"
+        },
+        {
+          "path": "references/previews/deck_brand.jpg",
+          "sha256": "07277fffd0a1f876fe8f7f985e68ae99b58413e42f4fdc7e907bf9ec505faf08"
+        },
+        {
+          "path": "references/previews/deck_launch.jpg",
+          "sha256": "d13f7791b41abce414d1e8b9686aeef807a81d4659d65f9a4e68aa8482edbc5a"
+        },
+        {
+          "path": "references/previews/deck_pitch.jpg",
+          "sha256": "054857332a5b032155d5a969b9e9036d32105b0eef596358e32cf03ff9601cba"
+        },
+        {
+          "path": "references/previews/examples.jpg",
+          "sha256": "d4d73d4e8c84994e107a0e75f9bf138cb0ba8b11c0cee578196c7ec410bc408b"
+        },
+        {
+          "path": "references/previews/themes.jpg",
+          "sha256": "cc76974b1d30f14224c99d83c9c37da0b848f4c3706279f5b42762c632e4b436"
+        },
+        {
+          "path": "references/previews/web_admin.jpg",
+          "sha256": "315675ec47f6bbf366209a126c8eea82da04e8c16b9a17ecbc108a176ddac128"
+        },
+        {
+          "path": "references/previews/web_landing.jpg",
+          "sha256": "77569dc021803871e9f6ad6c59f771ccbc55f7ace3d90b37ec8fc3d5210414f7"
+        },
+        {
+          "path": "references/previews/wireframe.jpg",
+          "sha256": "f1e50d02fdb960126fc62d77555e24dab0a2c1259167891cc24cc13ee6a963d8"
         },
         {
           "path": "references/scripting.md",
-          "sha256": "3d82f6e6ac8311cebb6e481753c82b28b8bc284dfda829477cbb69379f438985"
+          "sha256": "383a568414bbcb3fbfba8ae3c869607068f215f1ae1304e4955df44c95c5149a"
+        },
+        {
+          "path": "references/slides.md",
+          "sha256": "9031273c1835e40860c92175ecd4ae9c94944808cb31e887b71da352a13bb4b9"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides.",
-        "ko": "UI 화면, 목업, 와이어프레임, 프로토타입, 디자인 시스템, 아이콘, 인쇄·소셜 레이아웃을 편집 가능한 Figma 방식 파일로 원하거나 Figma, FigJam, .fig를 언급할 때 사용합니다. 슬라이드 덱은 frontend-slides를 사용합니다."
+        "en": "Use when the user wants UI screens, wireframes, prototypes, a design system, print or social layouts, or a visually designed slide deck as an editable Figma-style file, or names Figma or .fig. For an editable .pptx use powerpoint.",
+        "ko": "앱·웹 화면, 와이어프레임, 프로토타입, 디자인 시스템, 인쇄·소셜 디자인, 또는 디자인이 중요한 슬라이드 덱을 편집 가능한 Figma 방식 파일로 원하거나 Figma, .fig를 언급할 때 사용합니다. 편집 가능한 .pptx는 powerpoint를 사용합니다."
       }
     },
     {
       "id": "frontend-slides",
       "type": "skill",
-      "version": "0.1.4",
-      "description": "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint.",
+      "version": "0.1.5",
+      "description": "Use when the user wants a web or HTML slide deck, browser presentation, or slides with web animation, or wants a PPTX turned into web slides. For a designed deck as PDF or Figma file use figma-design; for an editable .pptx use powerpoint.",
       "path": "skills/frontend-slides",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -1342,7 +1466,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "6da441d9a87350d4c48fe393b8c1178cdda87c49c4475d29c7df8dbf1f0c1a19"
+          "sha256": "934b13be13f5c544dcb0abe91857af0c8080b22345cc17c3f4326814d9f2f4e7"
         },
         {
           "path": "assets/viewport-base.css",
@@ -1666,8 +1790,8 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint.",
-        "ko": "발표 자료, 슬라이드 덱, 강연·피치용 슬라이드를 원하고 PowerPoint를 지정하지 않았을 때, 또는 PPTX를 웹 슬라이드로 바꾸거나 HTML 덱을 PDF로 내보낼 때 사용합니다. 편집 가능한 .pptx는 powerpoint를 사용합니다."
+        "en": "Use when the user wants a web or HTML slide deck, browser presentation, or slides with web animation, or wants a PPTX turned into web slides. For a designed deck as PDF or Figma file use figma-design; for an editable .pptx use powerpoint.",
+        "ko": "웹·HTML 슬라이드, 브라우저 발표, 웹 애니메이션이 있는 슬라이드를 원하거나 PPTX를 웹 슬라이드로 바꿀 때 사용합니다. 디자인 중심의 PDF·Figma 발표 자료는 figma-design, 편집 가능한 .pptx는 powerpoint를 사용합니다."
       }
     },
     {
@@ -2269,8 +2393,8 @@
     {
       "id": "powerpoint",
       "type": "skill",
-      "version": "0.2.0",
-      "description": "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides.",
+      "version": "0.2.1",
+      "description": "Use when the user wants a presentation or slides without naming a format, a PowerPoint or editable Office deck, or anything with a .pptx or .potx file. For a deck where the design matters most use figma-design; for web slides use frontend-slides.",
       "path": "skills/powerpoint",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -2286,7 +2410,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "8895a27ec4d6210ffc7dadad57dcea605f3e6e461a2a4236c183e2cc3a9dbca5"
+          "sha256": "29a2c41ab303c3c6dcfa7c80102c5790f41e7da9ee458b693922bc1a5b07685d"
         },
         {
           "path": "references/craft.md",
@@ -2554,8 +2678,8 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when a .pptx or .potx file is involved or the user asks for a PowerPoint or editable Office deck: create, read, edit, merge, or split slides, templates, and speaker notes. For HTML slide decks use frontend-slides.",
-        "ko": ".pptx·.potx 파일을 다루거나 PowerPoint·편집 가능한 Office 덱을 요청할 때 사용합니다: 슬라이드·템플릿·발표자 노트의 생성, 읽기, 편집, 합치기, 나누기. HTML 슬라이드 덱은 frontend-slides를 사용합니다."
+        "en": "Use when the user wants a presentation or slides without naming a format, a PowerPoint or editable Office deck, or anything with a .pptx or .potx file. For a deck where the design matters most use figma-design; for web slides use frontend-slides.",
+        "ko": "형식을 따로 말하지 않은 발표 자료·슬라이드, PowerPoint나 편집 가능한 Office 발표 자료, .pptx·.potx 파일 작업에 사용합니다. 디자인이 가장 중요한 발표 자료는 figma-design, 웹 슬라이드는 frontend-slides를 사용합니다."
       }
     },
     {

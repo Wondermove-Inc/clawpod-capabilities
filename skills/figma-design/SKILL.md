@@ -1,67 +1,69 @@
 ---
 name: figma-design
-description: "Use when the user wants UI screens, mockups, wireframes, prototypes, design systems, icons, or print and social layouts as an editable Figma-style file, or mentions Figma, FigJam, or .fig. For slide decks use frontend-slides."
+description: "Use when the user wants UI screens, wireframes, prototypes, a design system, print or social layouts, or a visually designed slide deck as an editable Figma-style file, or names Figma or .fig. For an editable .pptx use powerpoint."
 ---
 
 # Figma Design
 
-ClawPod agents have **FigCraft**: a design app that does what Figma does (Applications → Graphics → FigCraft) and `figcraft-cli`, which runs the same app without a window. Every menu action is a command. You design by writing a script of commands, running it, rendering the result, **looking at it**, and fixing what you see.
+ClawPod agents have **FigCraft**: a design app that does what Figma does (Applications → Graphics → FigCraft) and `figcraft-cli`, the same app without a window. New work goes through the kit in this folder: you write a short Python script, the kit writes the file with variables, text styles, components, auto layout and prototype links.
 
-```bash
-figcraft-cli run screen.jsonl --out app.figcraft        # build
-figcraft-cli info app.figcraft --json | python3 -c 'import json,sys;[print(p["name"]) for p in json.load(sys.stdin)["pages"]]' | while IFS= read -r page; do figcraft-cli export app.figcraft -o "out/$page/" --page "$page" --scale 2; done   # one PNG per frame, every page (export covers one page at a time)
-python3 <this skill>/examples/check_layout.py app.figcraft   # optional, advisory: unsized frames, clipped text, overlaps; always exits 0
-# then glance at the PNGs
+## Pick the route
+
+| The user wants | Do |
+|---|---|
+| App or web screens, wireframes, a landing page, posters, posts, a logo | The kit: steps below, [references/kit.md](references/kit.md) |
+| **Slides**: a designed deck for a pitch, launch, talk or strategy meeting | The kit's `Deck`: [references/slides.md](references/slides.md), and "Placing things freely" in kit.md |
+| Their own `.fig` or `.figcraft` changed, a library, dev handoff, a board, advanced prototyping | [references/scripting.md](references/scripting.md) and the nearest script in [examples/README.md](examples/README.md) |
+| A design system at enterprise scale | `examples/11-enterprise/` and [examples/enterprise/README.md](examples/enterprise/README.md) |
+
+Decks: a `.pptx` colleagues will edit in PowerPoint is `powerpoint`; a deck that lives in the browser with web animation is `frontend-slides`. FigCraft has no .pptx export. When someone wants this look and a .pptx, say so and offer the two honest ways: rebuild it with the `powerpoint` skill in the same colours and pictures (editable), or put the slide PNGs on blank slides (looks the same, text not editable).
+
+## Making something new
+
+1. **Find the idea before the look.** Read [references/design-craft.md](references/design-craft.md) once. Write one sentence: which picture, taken from this subject, will the design be built on? An oven window for a bakery, a truck that fills up for a freight service, the tide for a house by the sea. It decides crops, charts, page marks and the words on the first screen.
+2. **Look at the level to reach.** Open the preview nearest to the job, then read that script.
+
+| Sample (`kit/samples/`) | Preview (`references/previews/`) | What it shows |
+|---|---|---|
+| `app_bakery.py` consumer app, 9 screens | `app_bakery.jpg` | onboarding, home, map, detail with photo, time picker, checkout, ticket, error, empty |
+| `web_admin.py` B2B product, 5 frames | `web_admin.jpg` | home with priorities, table with detail panel, ticked rows with bulk actions and an open select, empty, loading and offline states, form with error |
+| `web_landing.py` landing page, 1440 and 390 | `web_landing.jpg` | one script for both widths, photos, a chart instead of feature cards |
+| `wireframe.py` low fidelity, 5 screens and a flow map | `wireframe.jpg` | grey for undecided, blue numbered notes for the meeting |
+| `brand_festival.py` logo, poster, posts, ticket, banners | `brand_festival.jpg` | one drawing carried through print (bleed, CMYK), social posts and the common ad sizes |
+| `deck_pitch.py`, `deck_launch.py`, `deck_brand.py` | `deck_*.jpg` | three decks with nothing in common but their finish |
+
+3. **Choose the personality as its own step**, by audience, not by copying the sample: `references/previews/themes.jpg` shows the eight themes. The user's brand colour and pictures come first (`Kit('civic', brand='#C8102E')`).
+4. **Get pictures.** In this order: the user's own; made with `clawpod-image-studio` when it has a key; openly licensed photos, `python3 <this skill>/kit/figkit.py photos "ceramic workshop" out/photos`; drawn ones (`references/previews/art.jpg`). Never a grey box with an icon.
+5. **Write one script and run it.**
+
+```python
+import sys; sys.path.insert(0, '/abs/path/to/figma-design/kit')
+from figkit import Kit
+k = Kit('forest', name='숲길')                       # theme, brand=, accent=, mode='dark', platform='ios' | 'android' | 'web'
+k.tabs([('산책', 'map-pin', '01 홈'), ('기록', 'book-open')])
+
+@k.component('길')                                   # the first call draws the main component, the next ones are instances
+def trail(name, sub, photo):
+    return k.row(k.photo(photo, w=72, h=72, radius='md', pad=0), k.col(k.text(name, 'strong', lines=1), k.text(sub, 'label', 'ink2'), gap=2), gap=14)
+
+k.screen('01 홈', k.landscape(353, 200, 'forest', 'day', radius=20), k.text('비 온 뒤가\n가장 좋은 길', 'h1'), trail('전나무 숲길', '4.2km · 쉬움', None),
+         header=k.appbar('숲길', big=True, right='search'), tab='산책', footer=None)
+k.save('out/app.figcraft')
 ```
 
-Read before you start, in this order:
+   `save` writes `app.figcraft`, `app.fig` for Figma, `app.jsonl` (the raw script), one PNG per frame in `app/`, and one overview per page (`app-1-….png`), with pages for foundations and components added by itself.
+6. **Look at the PNGs once at reading size** and fix what is clearly off: a line that ends on one word, a tired crop, an empty lower half, two things shouting. The printed notes are advice; nothing stops the file from being delivered.
+7. **For developers**, call `k.handoff({screen: notes})` before `save`: annotations, ready-for-dev, a notes page and `app-tokens.css`.
+8. **Deliver** the `.fig` (for Figma), the `.figcraft`, the PNGs or PDF. Say which pictures are stand-ins, what each photo's licence is, and what you left out.
 
-| File | Read it when |
-|---|---|
-| [references/scripting.md](references/scripting.md) | Always, once. How scripts, references, layout, components and export work, and the mistakes that cost the most time. |
-| [references/design-craft.md](references/design-craft.md) | Always, once. The standards an expert holds and a short reference list for reviewing a render. |
-| [examples/README.md](examples/README.md) | Every task. Pick the scripts closest to the job and read them in full. |
-| [examples/enterprise/README.md](examples/enterprise/README.md) | A design system, an admin or back-office product, a government or regulated service, or any brief that says "enterprise". Real systems from USWDS, CFPB, IBM Carbon and GitLab, and how to study them. |
-| [references/figma-map.md](references/figma-map.md) | When the task names a Figma feature and you need its commands. |
+## The .fig
 
-## How to work
-
-1. **Pin the brief.** What is being made, for whom, at what size, in which language, with which brand colours and fonts. Ask only for what you cannot decide; a missing brand is yours to design.
-2. **Study before drawing.** Read the nearest examples. Render a reference design from `examples/files/`, a page of a real system from `examples/enterprise/`, or a built-in template to see the level expected.
-3. **Foundations first.** Colour variables (with Light and Dark when the product has both), a type scale as text styles, elevation as effect styles. Nothing later uses a raw hex or an unstyled font size.
-4. **Components for anything that repeats**, with every state as a variant and content as properties.
-5. **Screens from instances and auto layout.** No hand-placed x/y inside a screen except deliberate overlays.
-6. **Run, render, look.** Export the frames and open the images at a size where small text is readable (crop tall pages; `render` shows what `export` skips, such as sections and boards). Optionally run `examples/check_layout.py` once; it is advisory. Fix what is clearly wrong, then deliver.
-7. **Deliver** the `.figcraft` file, PNG or PDF exports, and a `.fig` copy when the user works in Figma, written with `python3 examples/check_fig_export.py app.figcraft app.fig` (it re-opens the `.fig` and reports any frame whose text differs; advisory, see scripting.md). Say what is in the file and what you left out.
-
-## What makes the result expert
-
-- **Real content.** Real names, prices, dates and sentences at realistic lengths, including one that is too long. Never lorem ipsum or "Title".
-- **One system.** Spacing from a 4 / 8 scale, one radius family, two typefaces at most, a neutral ramp plus one brand hue and status colours.
-- **Hierarchy you can see with your eyes half closed.** One focal point per screen; size, weight and colour step down from it.
-- **Every state.** Default, hover, focus, disabled, loading, empty, error. The happy path is a quarter of the work.
-- **Text contrast of 4.5 : 1** or better (3 : 1 for large text and for the shapes of controls), targets of 44 px or more, and no meaning carried by colour alone.
-- **A file someone else can use.** Layers named for what they are, components instead of copies, variables instead of values, pages for foundations, components and screens.
-- **At enterprise scale, the system is the deliverable.** Tokens in three tiers (palette, roles, component) with a mode per theme; components with the full state and size matrix and typed properties; screens that hold up at high density; a specification with keyboard notes and contrast figures per theme, a changelog and a published library version that product files consume. `examples/11-enterprise/` builds all of this on IBM Carbon's real token values.
+Figma opens it with real variables, styles, components and links. The kit writes Korean line breaks into the copy, because Figma has no word-by-word wrapping for Korean, and names the fonts as Figma does (Noto Sans KR, Noto Serif KR and the Google Fonts of the themes). Prototype device settings and Dev Mode notes stay in the `.figcraft`. For a file made without the kit: `python3 examples/check_fig_export.py design.figcraft design.fig`.
 
 ## The installed app is the reference
 
-FigCraft updates often, and this skill does not assume a version. When a command or parameter here does not match:
+FigCraft updates often. When a command or parameter does not match, the error names the parameter and the values it takes; `figcraft-cli commands --filter <word>` lists commands with their parameters, and `bash examples/verify.sh` runs every example and sample on the installed version.
 
-```bash
-figcraft-cli commands --filter variable      # every command whose id, label or parameters mention "variable"
-figcraft-cli help export                     # a subcommand's options
-bash examples/verify.sh                      # run every example on the installed version (in a temporary copy)
-```
+To let the user watch or take over: `figcraft app.figcraft`.
 
-A failing step names the parameter it rejected and the values it accepts. Read the error, check `commands --filter`, and adapt. The examples are verified scripts, not a frozen specification.
-
-## Working with the user's files
-
-`figcraft-cli info design.fig` and every other subcommand read `.fig`, `.figcraft`, `.penpot`, `.sketch`, `.svg` and images directly. `info` lists pages and frames and reports anything it could not import. To change a file, run a script with `--in design.fig --out design.figcraft`; export a `.fig` again with `examples/check_fig_export.py design.figcraft design.fig`. Read `examples/09-working-with-existing-files/` first: look at the structure and the colours in use before editing.
-
-To let the user watch or take over, open the file in the app on the desktop: `figcraft app.figcraft`.
-
-## Related skills
-
-HTML slide decks: `frontend-slides`. Generated or edited raster images: `clawpod-image-studio`. A page in the chat room: `artifact-design`.
+_Modified by Wondermove. Third-party material: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)._

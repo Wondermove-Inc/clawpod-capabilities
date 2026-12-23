@@ -1,6 +1,6 @@
 ---
 name: frontend-slides
-description: "Use when the user wants a presentation, slide deck, or slides for a talk or pitch and has not asked for PowerPoint, or wants a PPTX turned into web slides or an HTML deck exported to PDF. For an editable .pptx use powerpoint."
+description: "Use when the user wants a web or HTML slide deck, browser presentation, or slides with web animation, or wants a PPTX turned into web slides. For a designed deck as PDF or Figma file use figma-design; for an editable .pptx use powerpoint."
 ---
 
 # Frontend Slides

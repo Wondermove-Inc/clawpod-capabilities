@@ -1,20 +1,20 @@
 # Examples
 
-Every script here runs as written on a new document unless its row names an input. They are the reference for how to write commands: read the one closest to your task before you start, and copy its structure, not its content.
+New screens, pages, posters and slides start from the kit (`../kit/samples/`, previews in `../references/previews/`). The scripts here are raw FigCraft commands for the things the kit does not cover: prototype logic, libraries, dev handoff, boards, existing files, token sets, enterprise systems. `../references/previews/examples.jpg` shows a dozen of them. Find the row, read that one script, copy its structure, not its content. Each runs as written on a new document unless its row names an input.
 
 ```bash
 cd <this folder>
-figcraft-cli run 03-screens/12-web-dashboard-with-charts-and-table.jsonl --out out/dashboard.figcraft
-figcraft-cli export out/dashboard.figcraft -o out/ --scale 2     # one PNG per top-level frame
+figcraft-cli run 04-prototyping/19-prototype-navigation-overlays-and-transitions.jsonl --out out/flow.figcraft
+figcraft-cli export out/flow.figcraft -o out/ --scale 2     # one PNG per top-level frame
 ```
 
 A row whose Input names another script works on that script's output: run the named script first, then pass its file with `--in`, for example `figcraft-cli run 11-enterprise/52-enterprise-admin-console-access-management.jsonl --in out/51-enterprise-component-library-on-carbon-tokens.figcraft --out out/52.figcraft` (script 51 in turn takes the output of 48). An Input that names a file in this folder is passed the same way.
 
 Run the commands from this folder: scripts read `assets/` and `out/` by relative path and write to `out/`. If the skill folder is read-only, copy `examples/` to your working directory first (`verify.sh` makes its own copy).
 
-`bash verify.sh` copies this folder to a temporary one, runs every script there against the installed FigCraft, renders each result (token sets have no layers, so their render is empty), prints `check_layout.py` findings for it and prints where the results are. Run it after FigCraft is updated: a script that fails names the step and the reason, and `figcraft-cli commands --filter <command>` shows what that command takes now.
+`bash verify.sh` copies this folder to a temporary one, runs every script there and every kit sample against the installed FigCraft, renders each result (token sets have no layers, so their render is empty), prints `check_layout.py` findings for it and prints where the results are. Run it after FigCraft is updated: a script that fails names the step and the reason, and `figcraft-cli commands --filter <command>` shows what that command takes now.
 
-`python3 check_layout.py out/dashboard.figcraft` lists what a small render hides: frames left at 100 x 100, text shorter than its line or outside its screen, content cut off by its parent, top-level frames that overlap. It is advisory and always exits 0; `verify.sh` prints its findings and fails only when an example script itself fails. `python3 check_fig_export.py out/app.figcraft out/app.fig` writes a `.fig`, opens it again and compares every frame's text with the source.
+`python3 check_layout.py out/flow.figcraft` lists what a small render hides: frames left at 100 x 100, text shorter than its line or outside its screen, content cut off by its parent, top-level frames that overlap. It is advisory and always exits 0; `verify.sh` prints its findings and fails only when an example script itself fails. `python3 check_fig_export.py out/app.figcraft out/app.fig` writes a `.fig` that looks right in Figma (Korean line breaks, font names), opens it again and compares every frame's text with the source.
 
 ## Foundations: tokens and styles
 
@@ -40,13 +40,6 @@ Run the commands from this folder: scripts read `assets/` and `out/` by relative
 | Script | What it builds | What it shows | Input |
 |---|---|---|---|
 | `03-screens/10-mobile-app-flow-with-components.jsonl` | Mobile app: four screens built from components, wired as a prototype | a Components section with a button set, a list row and a tab bar set; screens assembled from instances with auto layout only; absolute layers over artwork; a spacer that pins the footer; navigate / back interactions and a flow start | new document |
-| `03-screens/11-mobile-commerce-korean.jsonl` | Korean mobile commerce: 홈, 상품 상세, 장바구니 | CJK typography (Noto Sans CJK KR, looser line height, slight negative tracking), a two-column product grid with wrap, price / discount hierarchy, a purchase bar pinned to the bottom of the screen, a quantity stepper, an order summary | new document |
-| `03-screens/12-web-dashboard-with-charts-and-table.jsonl` | Web dashboard: sidebar, figures, charts drawn from vectors, a table | a 1440 px app shell with a fixed sidebar and a fluid content column, KPI cards with trend badges, cards of equal height in a row, a line chart with a y scale and a comparison series, a bar chart, a donut from ellipse arcs, a table with status badges and right-aligned numbers | new document |
-| `03-screens/13-landing-page-desktop-and-phone.jsonl` | Marketing landing page at 1440 and 390 | a page as stacked full-width sections, a centred max-width container, a hero with a balanced headline (wrapStyle) and a product shot built from frames, a three-up feature grid, pricing with a highlighted plan, the same content re-flowed for a phone | new document |
-| `03-screens/14-settings-form-web.jsonl` | Settings page: a long form in sections | label-left form rows on a two-column grid, section headings with supporting text, helper and error messages, a save bar that closes the form, the destructive action kept apart | new document |
-| `03-screens/15-screen-states-loading-empty-error-success.jsonl` | One screen, four states: loading, empty, error, loaded | designing the unhappy paths next to the happy one, a skeleton that mirrors the loaded layout, an empty state with a single action, an error that says what happened and how to recover | new document |
-| `03-screens/16-data-table-with-toolbar-and-selection.jsonl` | Data table: toolbar, filters, selection, pagination | a table whose rows are one-row grids with fixed and fr column tracks (a 1fr row track is what lets cells centre vertically), a selected row and a bulk-action bar, sortable headers, numbers right-aligned in tabular figures, a footer with pagination | new document |
-| `03-screens/17-low-fidelity-wireframe-flow.jsonl` | Low-fidelity wireframes: a checkout flow in grey boxes | greyscale only, two text weights, image placeholders marked with a cross, text as grey bars, notes beside the frames, arrows between screens; the structure is decided before any colour | new document |
 | `03-screens/18-responsive-layout-constraints-and-grid.jsonl` | Responsive behaviour: constraints, min / max sizes, wrap and grid tracks | one card grid built once, then duplicated and resized to 768 and 390 (the layout does the work), fill children with min and max widths, a header row that wraps, a grid with fr tracks, constraints on a frame without auto layout | new document |
 
 ## Prototyping
@@ -75,9 +68,7 @@ Run the commands from this folder: scripts read `assets/` and `out/` by relative
 | Script | What it builds | What it shows | Input |
 |---|---|---|---|
 | `06-marketing-and-print/30-social-carousel-from-one-template-with-data-fill.jsonl` | Social carousel: one template, many slides, three sizes | a post template whose layer names are the data keys, data.fill making one copy per row, text fitted to its box per slide, a layer hidden per row, every slide also produced as story and square by resizing the auto layout, and the story copies given the margins the story interface needs | new document |
-| `06-marketing-and-print/31-presentation-slides-16x9.jsonl` | Presentation slides at 1920 x 1080 | a deck as frames in reading order, one idea per slide, type no smaller than 28 px on a 1920 px slide, content that fills the slide, a footer component with a page number property on its own page, a chart with axis values, exporting the frames to one PDF | new document |
 | `06-marketing-and-print/32-print-poster-and-business-card-with-bleed.jsonl` | Print: an A3 poster and a business card, exported with bleed and crop marks | page sizes in points (A3 = 842 x 1191, card = 90 x 55 mm), background art that runs past the trim edge, a safe margin for text, export settings that write a CMYK PDF with 3 mm bleed and crop marks | new document |
-| `06-marketing-and-print/33-open-graph-image-and-ad-banners.jsonl` | Link preview image and display ad sizes from one design | the standard sizes (1200 x 630, 300 x 250, 728 x 90, 160 x 600, 320 x 50), one message re-set for each ratio rather than scaled (stacked for tall sizes, a single row for strips), export settings per frame | new document |
 
 ## Boards (whiteboarding)
 
