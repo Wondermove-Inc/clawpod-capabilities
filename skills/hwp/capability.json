@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.6",
+  "version": "0.2.0",
   "description": "Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr.",
   "descriptionI18n": {
     "ko": "HWP·HWPX(한글) 문서를 열고 만들고 편집·저장하거나 PDF·이미지로 변환할 때 사용합니다. 스캔 페이지 OCR은 clawpod-ocr를 사용합니다."
