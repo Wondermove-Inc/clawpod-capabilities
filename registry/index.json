@@ -205,65 +205,89 @@
     {
       "id": "clawpod-ocr",
       "type": "skill",
-      "version": "0.5.0",
-      "description": "Use when the user wants text extracted from a scanned PDF, photo, or screenshot in Korean or English, or OCR results exported as text, a searchable PDF, or a comparison DOCX. For PDFs that already contain text use pdf.",
+      "version": "0.6.0",
+      "description": "Use when the user wants text, tables or fields read from a scan, photo or screenshot in Korean or English: receipts to an expense sheet, a contract scan to Word, tables to Excel, searchable PDF. For PDFs that already contain text use pdf.",
       "path": "skills/clawpod-ocr",
       "compatibility": {
         "openclaw": ">=2026.4.0"
       },
       "safety": {
-        "risk": "credential-related",
+        "risk": "write-safe",
         "approvalRequired": false
       },
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "4ad2df72999dcb2981ccd10fab22f19393271ee835811d8046e5bf126f557f0b"
+          "sha256": "9068fb4ddb3f863ab483a0140728836d47dbc0e146e42e5a1b00aa7fa4f3ff21"
         },
         {
           "path": "examples/budget-merged-header.json",
           "sha256": "18bddf9f83537527fff0a59bbd9a908fa95445187ca958c0ed2462d710b42bb1"
         },
         {
-          "path": "references/errors-and-recovery.md",
-          "sha256": "194886a322558f538a1ef079dab3c9d73e70987923cfd46ac3dab5ef297b5e51"
+          "path": "references/documents.md",
+          "sha256": "4e11c4d339cb0e78ebcdaeecbb60b807122b538dff893d175e54db2512729a75"
         },
         {
-          "path": "references/onboarding.md",
-          "sha256": "83fb4ddc9cf5fcfe513e134c07af7e4014e19cd752557b0040ea8b7462f01f03"
+          "path": "references/previews/contract.jpg",
+          "sha256": "a7d114d259adb2f3ed03e2e1a000bda0b26fd3eb6fca04b0e7bfd7f1f95b912b"
         },
         {
-          "path": "references/operations.md",
-          "sha256": "f84cc90807dc435bbefe1c44378279755c204e5912b6239a647716a22565399d"
+          "path": "references/previews/expense.jpg",
+          "sha256": "e3635c5d3a4c60e98e3ebd8f6cee3bfcb3077149df8266e2ce3ed8edec8ba2f7"
         },
         {
-          "path": "references/safety-and-privacy.md",
-          "sha256": "935ab9d9e87fa1ff1b388d40618adfdb68c9ac13506e9a902ccb70f481ae1c85"
+          "path": "references/previews/ledger.jpg",
+          "sha256": "b463ada37d60174c4de140dd5e8e23bc69a48d7d70a7c5fdeb77d5cd21e7488a"
         },
         {
-          "path": "references/table-to-word.md",
-          "sha256": "f03c32f218507565c16abfa138896ed02b692ac51f2fc359f677c3f1fcf9538d"
+          "path": "references/previews/review.jpg",
+          "sha256": "c3919a524f3ea18de4d65ad0b27124e683a0d4928a1beb053367cfb1f6ae3724"
         },
         {
-          "path": "scripts/preview_font.py",
-          "sha256": "9f2aa6f00f4e4c32f42ab9d8ec2f262bed6eae36a573d59d02122a5220a42fc4"
+          "path": "references/result.md",
+          "sha256": "11be1dfb264d8f3b8471c3fd235fff96fc432afda621950a4660bb3e4211f21f"
         },
         {
-          "path": "scripts/table_cells_opencv.py",
-          "sha256": "a13dd9f8168e0c2920c4539f41647fec2ec61bea973ca9888e8d5090e0f817b7"
+          "path": "references/table.md",
+          "sha256": "c8dcaa62d4becc1ae7f47cb6cf53a3ce6b35d561b5948b9899a658ecf60faf1e"
+        },
+        {
+          "path": "scripts/expense.py",
+          "sha256": "7cc071ec54da721113e83f6a68869cf8b0f58da2c670a3d9b28cc00763494017"
+        },
+        {
+          "path": "scripts/ocr.py",
+          "sha256": "a2f2dac9032460ee04c5ebf2ff4d3c7bf4f2c4ea2b89eee05b9b85720bcb054e"
+        },
+        {
+          "path": "scripts/reading.py",
+          "sha256": "218db12a55337bfea83bd008d2b125229792af95b8746dc01025217cafb2240a"
+        },
+        {
+          "path": "scripts/searchpdf.py",
+          "sha256": "5fb909b4ec7ec4b5dc7d6690b3af25d44e6dcd2f7588e2bb756a51615a6bae19"
+        },
+        {
+          "path": "scripts/setup.sh",
+          "sha256": "43830c03222f7b3734b6afb76d1a9f546f079230b963f69938af935e13930397"
+        },
+        {
+          "path": "scripts/sheets.py",
+          "sha256": "0f3d97bb522d66e173344231b20d8a2af6fd162d7a630ecf144aa5d1bd339035"
         },
         {
           "path": "scripts/table_to_docx.py",
-          "sha256": "7029061d932c88b39aa00824d72d3e981a1f863f8862a1e6badb3a1c173b10b2"
+          "sha256": "bd1defa007fa6c19c20e0c4cb1df1a3d6a44b3793ea8f9d19c58047fd67d0a72"
+        },
+        {
+          "path": "scripts/word.js",
+          "sha256": "30885f5cc1297f14986a7c9d73d2a1461adba5d5bed8d1c0d7ef4ec6437fc7c7"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants text extracted from a scanned PDF, photo, or screenshot in Korean or English, or OCR results exported as text, a searchable PDF, or a comparison DOCX. For PDFs that already contain text use pdf.",
-        "ko": "스캔한 PDF, 사진, 스크린샷에서 한국어·영어 텍스트를 추출하거나 OCR 결과를 텍스트, 검색 가능한 PDF, 비교 DOCX로 내보낼 때 사용합니다. 이미 텍스트가 들어 있는 PDF는 pdf를 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "clawpod-ocr",
-        "version": "0.5.0"
+        "en": "Use when the user wants text, tables or fields read from a scan, photo or screenshot in Korean or English: receipts to an expense sheet, a contract scan to Word, tables to Excel, searchable PDF. For PDFs that already contain text use pdf.",
+        "ko": "스캔, 사진, 스크린샷에서 한국어·영어 글, 표, 항목을 읽을 때 사용합니다. 영수증은 경비 정산 엑셀로, 계약서 스캔은 Word로, 표는 엑셀로 만들고 검색 가능한 PDF도 만듭니다. 이미 텍스트가 들어 있는 PDF는 pdf를 사용합니다."
       }
     },
     {
@@ -3840,50 +3864,6 @@
       "descriptionI18n": {
         "en": "Use when the user wants a Linux, macOS, or Windows computer connected to ClawPod: Tailscale sign-in, ClawPod Node install, Gateway values, device pairing, desktop permissions, recovery, or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
         "ko": "Linux·macOS·Windows 컴퓨터를 ClawPod에 연결할 때 사용합니다: Tailscale 로그인, ClawPod Node 설치, Gateway 연결 값, 기기 페어링, 데스크톱 권한, 복구·제거. 이미 설정된 노드가 연결이나 페어링에 실패하면 사용 가능한 경우 node-connect를 사용합니다."
-      }
-    },
-    {
-      "id": "clawpod-ocr",
-      "type": "harness",
-      "version": "0.5.0",
-      "description": "Local Korean and English OCR with enterprise comparison DOCX reports and optional Ollama correction.",
-      "path": "harnesses/clawpod-ocr",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "credential-related",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "README.md",
-          "sha256": "7bdc34195f1bcc49238547b17e638b34264fb16055db683d2313e0ab8c00d374"
-        },
-        {
-          "path": "TEST.md",
-          "sha256": "16d61b22b6f6e3e6f53eef926d59e9088455c921e59824a9abe2cc5169c65fce"
-        },
-        {
-          "path": "clawpod_ocr.py",
-          "sha256": "64fa8bfec75758b4dedd5b923c791fecef4c9f5d8388d6b7b3fdda1a7c0d2b9b"
-        },
-        {
-          "path": "command_contracts.json",
-          "sha256": "f94410e44a2dc66900844405a58ef96366d63750a6c94fb65f716184f43a5fd9"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "15d880ce3af39a26cef3432da0ab92e84457d5e3d07711bd6e3474bf892bc80e"
-        },
-        {
-          "path": "test_clawpod_ocr.py",
-          "sha256": "ebd66d1bada7d367c413c177299d90ac1bb2e0963c9c0732f3c3b3fffeb009cd"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Local Korean and English OCR with enterprise comparison DOCX reports and optional Ollama correction.",
-        "ko": "로컬 한국어·영어 OCR, 기업용 비교 DOCX 보고서, 선택적인 Ollama 교정을 제공합니다."
       }
     },
     {
