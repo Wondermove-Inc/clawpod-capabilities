@@ -72,7 +72,7 @@
     ],
     "adjacent": [
       "verified-research",
-      "hwp-desktop",
+      "hwp",
       "vulnerability-assessment-report",
       "pdf"
     ]
@@ -312,7 +312,7 @@
       "ops-troubleshooting"
     ]
   },
-  "hwp-desktop": {
+  "hwp": {
     "positive": [
       "Open and edit an HWP document on Linux with HOP through the Compute tool",
       "Save an HWPX working copy in HOP through the Compute tool while preserving the original",
@@ -448,7 +448,7 @@
     "adjacent": [
       "pdf",
       "vulnerability-assessment-report",
-      "hwp-desktop"
+      "hwp"
     ]
   },
   "excel": {

@@ -1,6 +1,6 @@
 ---
 name: word
-description: "Use when the user wants a Word document (.docx or .dotx) created, read, or edited: reports, memos, letters, tables of contents, tracked changes, comments, or images. For HWP or HWPX documents use hwp-desktop."
+description: "Use when the user wants a Word document (.docx or .dotx) created, read, or edited: reports, memos, letters, tables of contents, tracked changes, comments, or images. For HWP or HWPX documents use hwp."
 ---
 
 # Word documents

@@ -1,9 +1,9 @@
 ---
-name: "hwp-desktop"
+name: "hwp"
 description: "Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr."
 ---
 
-# HWP Desktop
+# HWP
 
 HWP·HWPX 문서를 만들고 고치고 PDF·PNG·텍스트로 바꾼다. 기본은 창 없이 하는 헤드리스 경로다. HOP 데스크톱 앱(Compute `computer` 도구)은 HWP 바이너리(.hwp)로 저장하거나 헤드리스 API에 없는 편집을 할 때만 쓴다. HOP을 한컴 공식 제품으로 표현하지 않는다. 경로는 이 스킬 디렉터리 기준이다.
 

@@ -6,26 +6,26 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "hwp-desktop" / "SKILL.md"
+SKILL = ROOT / "skills" / "hwp" / "SKILL.md"
 DESCRIPTION = 'Use when the user wants an HWP or HWPX (Hancom) document opened, created, edited, saved, or converted to PDF or images. For OCR of scans use clawpod-ocr.'
 
 
 
-class HwpDesktopSkillTests(unittest.TestCase):
+class HwpSkillTests(unittest.TestCase):
     def test_description_and_skill_only_surface_are_exact(self) -> None:
         text = SKILL.read_text(encoding="utf-8")
         metadata = json.loads((SKILL.parent / "capability.json").read_text(encoding="utf-8"))
         registry = json.loads((ROOT / "registry" / "index.json").read_text(encoding="utf-8"))
-        entry = next(item for item in registry["capabilities"] if item["id"] == "hwp-desktop")
+        entry = next(item for item in registry["capabilities"] if item["id"] == "hwp")
         self.assertIn(f'description: "{DESCRIPTION}"', text)
         self.assertTrue(metadata["description"] == entry["description"] == DESCRIPTION)
         self.assertTrue(len(DESCRIPTION.encode("utf-8")) <= 160)
         self.assertNotIn("Hancom Docs", text)
-        self.assertTrue(not (ROOT / "harnesses" / "hwp-desktop").exists())
+        self.assertTrue(not (ROOT / "harnesses" / "hwp").exists())
 
     def test_routing_composes_desktop_without_colliding_with_ocr_or_web_office(self) -> None:
         contracts = json.loads((ROOT / "tests" / "fixtures" / "routing_contracts.json").read_text(encoding="utf-8"))
-        contract = contracts["hwp-desktop"]
+        contract = contracts["hwp"]
         self.assertTrue({"clawpod-ocr"} <= set(contract["adjacent"]))
         positives = " ".join(contract["positive"])
         self.assertTrue(all(phrase in positives for phrase in ("HOP", "Compute", "HWP", "HWPX", "PDF")))
@@ -87,10 +87,10 @@ class HwpDesktopSkillTests(unittest.TestCase):
         self.assertTrue("rhwp-python" in licences and "MIT" in licences and "python-hwpx" in licences and "Apache-2.0" in licences)
 
     def test_hwp_refinement_does_not_add_duplicate_skill_or_harness(self) -> None:
-        self.assertTrue([path.parent.name for path in (ROOT / "skills").glob("hwp-desktop/SKILL.md")] == ["hwp-desktop"])
-        self.assertTrue(not (ROOT / "harnesses" / "hwp-desktop").exists())
+        self.assertTrue([path.parent.name for path in (ROOT / "skills").glob("hwp/SKILL.md")] == ["hwp"])
+        self.assertTrue(not (ROOT / "harnesses" / "hwp").exists())
         registry = json.loads((ROOT / "registry" / "index.json").read_text(encoding="utf-8"))["capabilities"]
-        entries = [entry for entry in registry if entry["id"] == "hwp-desktop"]
+        entries = [entry for entry in registry if entry["id"] == "hwp"]
         self.assertTrue(len(entries) == 1)
         self.assertTrue(entries[0]["type"] == "skill")
 
