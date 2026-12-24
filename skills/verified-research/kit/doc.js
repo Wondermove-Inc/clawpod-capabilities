@@ -124,7 +124,7 @@ module.exports = function kit(opt = {}) {
   const heading = (n) => (text, { newPage = false, number = opt.numbered ?? (n < 3 && T.h1 !== 'compact') } = {}) => {
     if (n === 1) { under = number ? 'headings' : null; if (/^부\s*칙/.test(text)) articles++; }
     const ref = number && (n === 1 ? 'headings' : under);
-    return Object.assign(new d.Paragraph({ heading: `Heading${n}`, pageBreakBefore: newPage, spacing: newPage ? { before: 0 } : undefined, numbering: ref ? { reference: ref, level: n - 1 } : undefined, children: runs(text) }), { newPage });
+    return Object.assign(new d.Paragraph({ heading: `Heading${n}`, pageBreakBefore: newPage || undefined, spacing: newPage ? { before: 0 } : undefined, numbering: ref ? { reference: ref, level: n - 1 } : undefined, children: runs(text) }), { newPage });
   };
   const [h1, h2, h3] = [1, 2, 3].map(heading);
   const appendix = (text) => { under = opt.numbered === false ? null : 'appendix'; return Object.assign(new d.Paragraph({ heading: 'Heading1', pageBreakBefore: true, spacing: { before: 0 }, numbering: { reference: 'appendix', level: 0 }, children: runs(text) }), { newPage: true }); };

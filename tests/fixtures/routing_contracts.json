@@ -251,7 +251,7 @@
       "Import this supplied YouTube transcript"
     ],
     "adjacent": [
-      "youtube-evidence-analysis",
+      "youtube-notes",
       "clawpod-ocr",
       "memory-graph",
       "enterprise-newsletter",
@@ -261,14 +261,16 @@
       "coupang"
     ]
   },
-  "youtube-evidence-analysis": {
+  "youtube-notes": {
     "positive": [
-      "Normalize this YouTube URL",
-      "Import the supplied video transcript",
-      "Validate these timestamp citations"
+      "이 유튜브 영상 요약해줘",
+      "Turn this lecture video into notes with the slides",
+      "Compare what these three videos say",
+      "Find quotable passages with timestamps in this video",
+      "영어 영상을 한국어로 정리해줘"
     ],
     "negative": [
-      "Download captions from YouTube",
+      "Edit this video and add subtitles",
       "Cross-check external factual claims"
     ],
     "adjacent": [

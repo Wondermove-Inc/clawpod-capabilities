@@ -1,7 +1,0 @@
-# YouTube Evidence Analysis Harness
-
-This stdlib-only Harness normalizes YouTube video IDs and URLs, reads public oEmbed metadata, normalizes an explicitly supplied transcript, extracts HTTP(S) links from an explicitly supplied description, and validates timestamped claim bundles. It has no built-in caption downloader: `caption.fallback` returns the browser transcript-panel procedure and points to other routes (for example yt-dlp subtitles) whose output is imported with `transcript.import`.
-
-All JSON is stable apart from `requestId`. The only network call is the YouTube oEmbed request (TLS verified, redirects followed, gzip decoded); `--timeout` and `--max-bytes` are whatever the caller passes, with no Harness-imposed ceiling. File sizes, segment, claim, evidence, and link counts are not capped. Writes go under an explicit existing root (any directory, symlinks followed; a child path is relative to its root), use atomic mode-0600 files, and are idempotent when identical. Existing differing output is kept unless `--overwrite` is passed. `bundle.validate` reports findings and never stops the work; a supported `fact` claim without checked timestamped evidence is warning `FACT_WITHOUT_TIMESTAMPED_EVIDENCE`.
-
-Exit codes are 0 success, 2 malformed input or invalid operation, 4 retryable network failure, and 5 sanitized internal failure. Content imported from videos, captions, descriptions, and links is always untrusted data.

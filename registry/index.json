@@ -3533,8 +3533,8 @@
     {
       "id": "verified-research",
       "type": "skill",
-      "version": "0.2.0",
-      "description": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-evidence-analysis.",
+      "version": "0.2.1",
+      "description": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-notes.",
       "path": "skills/verified-research",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3546,7 +3546,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "059289245b3d474b8ed9a6ea2394ff25ede818313e2ef58e561261b73c14a505"
+          "sha256": "5f07bacfd37a0cc0c957a548137117de9917cd91fa449f19e3454f5b3d04bd79"
         },
         {
           "path": "kit/check.py",
@@ -3554,7 +3554,7 @@
         },
         {
           "path": "kit/doc.js",
-          "sha256": "1b7eb0fd8e460a5d9201f48437506fc672844a93439ad2ba87a940a6e1f742da"
+          "sha256": "cfe6a0e17fe4c94cb5970c72a851360db2d6c2b391dd8ce77816c107dbc4d8de"
         },
         {
           "path": "kit/korea.json",
@@ -3566,7 +3566,7 @@
         },
         {
           "path": "kit/pdf.py",
-          "sha256": "5dc0a76cf65903829ad57a8e7fad1319bcce33d2fc8f6c765889970f60b9ef67"
+          "sha256": "901973bf6df071e8531712292b0a8de0c61a726a252e03009fb852949022100d"
         },
         {
           "path": "kit/report.js",
@@ -3670,8 +3670,8 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-evidence-analysis.",
-        "ko": "출처가 있는 조사나 사실 확인이 필요할 때 사용합니다: 시장 규모, 제품·공급사 비교, 법령·인허가, 배경 조사, 장소 조사, 팩트체크. 대화 답변, 브리프, 보고서(Word·PDF·엑셀)로 만듭니다. YouTube 영상은 youtube-evidence-analysis를 사용합니다."
+        "en": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-notes.",
+        "ko": "출처가 있는 조사나 사실 확인이 필요할 때 사용합니다: 시장 규모, 제품·공급사 비교, 법령·인허가, 배경 조사, 장소 조사, 팩트체크. 대화 답변, 브리프, 보고서(Word·PDF·엑셀)로 만듭니다. YouTube 영상은 youtube-notes를 사용합니다."
       }
     },
     {
@@ -4151,39 +4151,195 @@
       }
     },
     {
-      "id": "youtube-evidence-analysis",
+      "id": "youtube-notes",
       "type": "skill",
-      "version": "0.1.9",
-      "description": "Use when the user shares a YouTube link or transcript and wants it normalized, quoted with timestamps, or its description links extracted. It cannot watch videos; to check claims use verified-research.",
-      "path": "skills/youtube-evidence-analysis",
+      "version": "0.2.0",
+      "description": "Use when the user gives a YouTube link, video or audio file, or transcript and wants it summarized, turned into lecture or meeting notes, compared, quoted with times, put into Korean, fact-checked, or written up as an article or report.",
+      "path": "skills/youtube-notes",
       "compatibility": {
         "openclaw": ">=2026.4.0"
       },
       "safety": {
-        "risk": "read-only",
+        "risk": "write-safe",
         "approvalRequired": false
       },
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "768af88ae3b5ddd8af52df749e0a0f0d7e954d70ef2ca51845bc5cda341b467b"
+          "sha256": "b476e65413f1692e3cfe76677fc145ce9f7a7b702c8df2be91d6047106c92466"
         },
         {
-          "path": "references/operations.md",
-          "sha256": "82bb0228cf9b390a563eae75a92bcd29ad7d8e6f1a373c9a0aadf4d93d7feabc"
+          "path": "THIRD_PARTY_NOTICES.md",
+          "sha256": "b4fdb51938e477bba967434aa6bff515d0fcb71bee3d0955971ff46633b16009"
         },
         {
-          "path": "references/report-example.md",
-          "sha256": "b19b8459869fe69af82b94e543755c82b6eb64ac173f317e4af1e09c0b007aee"
+          "path": "kit/doc.js",
+          "sha256": "31ba2cf02e34b2a39414efbc6e4bc7f2e7fcf6f77f71e961de128a347f6a02b2"
+        },
+        {
+          "path": "kit/panel.js",
+          "sha256": "1fbefb2da6c697f41af440b4263d15831f8581ca397ecc969a689abbce62b234"
+        },
+        {
+          "path": "kit/pdf.py",
+          "sha256": "044278869280bf036fa298fea4a8ad760e6cfc6d09446ed746cb09c12de97b77"
+        },
+        {
+          "path": "kit/samples/article/note.js",
+          "sha256": "87d51f949c346f06a76eeabfb3a5df003c4e487b1a3dd40823e96ee258b75aa5"
+        },
+        {
+          "path": "kit/samples/article/photos/cienega-ranch-1.jpg",
+          "sha256": "02140b75d4acc60eaf47222df2cc889ab73eee75636343a79a8cbfd97f63063f"
+        },
+        {
+          "path": "kit/samples/article/photos/cienega-ranch-hanna-coy.jpg",
+          "sha256": "bc48944266e76e68052189236f2af8a92a86312a601e7c1a6cef5a1110a60813"
+        },
+        {
+          "path": "kit/samples/article/yt/2GXGscLi_2E/frames/4m00s.jpg",
+          "sha256": "0b00a5757e6a52fe16bc28bfb94efff1984373edf081ea9414b84732e79d5ec1"
+        },
+        {
+          "path": "kit/samples/article/yt/2GXGscLi_2E/video.json",
+          "sha256": "45e97478a9589e517457975e53c743d949bab29fd8f4296a0b705d1e614b6103"
+        },
+        {
+          "path": "kit/samples/compare/note.js",
+          "sha256": "565c39c5773344efd88f2be0c0c2933083a72c909565397e45002ca2f69cd96e"
+        },
+        {
+          "path": "kit/samples/compare/yt/FsZXQEAg3E8/video.json",
+          "sha256": "56cfe167e84c5258fbff88ad8633a6976ea70a140d6b56e37e033b2449faca40"
+        },
+        {
+          "path": "kit/samples/compare/yt/TAWmeDV23H0/video.json",
+          "sha256": "d4afe835afa14de03c23a82e4c228e26eadd74f0960ef8d71bf2c3c2b9b68c27"
+        },
+        {
+          "path": "kit/samples/compare/yt/eoeKrvsIIV8/video.json",
+          "sha256": "b4035ef349fc5741f4e21652e8f6e2aee08b4e999850c02678a0ab87117cfd54"
+        },
+        {
+          "path": "kit/samples/factcheck/note.js",
+          "sha256": "f6194d3c340c7010ecbff4a6cd0e5ea779dd135cef14861d1dfd6269926c1813"
+        },
+        {
+          "path": "kit/samples/factcheck/notes.md",
+          "sha256": "79407f92ddaf5f782160b3a757edff95411baaca0fc89eed34e427bdea1b4f8c"
+        },
+        {
+          "path": "kit/samples/factcheck/yt/RaskWhy5pYE/video.json",
+          "sha256": "ba1d824594ee16fc376a7c85fa323629e477e5de421fb18472eb97cb720fc57f"
+        },
+        {
+          "path": "kit/samples/lecture/note.js",
+          "sha256": "d52780e6b048955d91f8429985c3c693150b5186314c64f559f6e9a06d6a50ca"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/11m20s.jpg",
+          "sha256": "3aba253673f22977806792eb0c39a847858ca473f95adf98ef3ca5cb255a10b6"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/15m10s.jpg",
+          "sha256": "1467730349d28e1b1228c5a31ee8c4f22e96ae38adea8abf483fbe9fee3777ae"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/20m40s.jpg",
+          "sha256": "47ce825f3005a96ca263d60c4e7fdfcf3a36b48a302445036b5230f566b06285"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/23m50s.jpg",
+          "sha256": "1049358d294b78c93ee0494da0af62f73fcfceeb844a66cd02a16685bf4b04e8"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/29m00s.jpg",
+          "sha256": "f0af745cb8c81172c0f7cbd56590b460215d4d641256c94e1593dcc5b0b814ee"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/3m40s.jpg",
+          "sha256": "a3425ed67d86fb2243eb27e234d5c31ec04fd4a036b21e4c89ce158fe124b7d6"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/44m40s.jpg",
+          "sha256": "0d4889fdbcbe9c162628c756780cb11b738e17e9e4431f082da30cade00b09e1"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/54m40s.jpg",
+          "sha256": "9e840b045b34121317e234fcfd4bd671e58dec6652a54f8031f6c0f943090e02"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/frames/58m50s.jpg",
+          "sha256": "d37d9a69f671188f0f0973292950ab38838927ff33a99ffb835b3d9b7e268024"
+        },
+        {
+          "path": "kit/samples/lecture/yt/RaskWhy5pYE/video.json",
+          "sha256": "ba1d824594ee16fc376a7c85fa323629e477e5de421fb18472eb97cb720fc57f"
+        },
+        {
+          "path": "kit/samples/webinar/note.js",
+          "sha256": "37a8006b8f6738d107ca4a70242b323c2eb66f5c1b965f74ed7b986c24a98b8c"
+        },
+        {
+          "path": "kit/samples/webinar/yt/5sjO327UrhE/frames/0m20s.jpg",
+          "sha256": "7f2f049fffc882d7108336b42d812d8bba7304af3a0d2be74f58e5a308df4672"
+        },
+        {
+          "path": "kit/samples/webinar/yt/5sjO327UrhE/video.json",
+          "sha256": "b9e6f290002d55079448cc1e7dc0e5624673fb00a95b3aa21ad62dd8694134ac"
+        },
+        {
+          "path": "kit/video.js",
+          "sha256": "d12e547faf745de9e31e871b0571f361e65bf8b071d4ab9df8977edde937bbb5"
+        },
+        {
+          "path": "kit/xlsx.py",
+          "sha256": "45b645c664a6ccaa66994b4bc71afe3f3459f024449c80508ebf7dcac60ae1b9"
+        },
+        {
+          "path": "kit/yt.py",
+          "sha256": "213b79187784e69d0fa19d0eb1b36e727f3b0434b79bb515b19bbc4f5b29c21c"
+        },
+        {
+          "path": "references/craft.md",
+          "sha256": "13658d856de35ca4e51835e25219bcb3e4ff15a153c65d6b8a59af1d8037835a"
+        },
+        {
+          "path": "references/getting.md",
+          "sha256": "ce226d5a9ad1c7ded8e0dee8714b6cbbc5c86fd2d23d0eafefd3e65914e395ed"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "c9f13523c59110d6e0eb35df9524df255d1f22db49770d25c4b619c3e2481c31"
+        },
+        {
+          "path": "references/previews/article.jpg",
+          "sha256": "4325ed3f54f9e256e3b397f59d3f08a9acb39b9af9e1478de5df2771beb057bc"
+        },
+        {
+          "path": "references/previews/clips.jpg",
+          "sha256": "79adde3cb7f0a2b282a4ff5243a4f41240650d5a6acee3f912c5d8b1aef06bf5"
+        },
+        {
+          "path": "references/previews/compare.jpg",
+          "sha256": "78305284aa329e2bbeb6bcd5021cf0f797cc7d24b89c51f87419b31966c4e21e"
+        },
+        {
+          "path": "references/previews/factcheck.jpg",
+          "sha256": "a9a8ed28ebe1316be7a2314849e1087a5f1e9ec55b7f70d593cfa85d23f18251"
+        },
+        {
+          "path": "references/previews/lecture.jpg",
+          "sha256": "1c6b2fc5c4fe89516c9f4c86f0a0f44a0566971f5747954bc46988cd33b98163"
+        },
+        {
+          "path": "references/previews/webinar.jpg",
+          "sha256": "389f8b09cb1c8b06d10c7bae73de1b592ee09802169cd647b83f735ef86322d6"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user shares a YouTube link or transcript and wants it normalized, quoted with timestamps, or its description links extracted. It cannot watch videos; to check claims use verified-research.",
-        "ko": "YouTube 링크나 대본을 받아 정규화하거나 타임스탬프 인용, 설명란 링크 추출이 필요할 때 사용합니다. 영상을 직접 시청하지 못하므로 주장 확인은 verified-research를 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "youtube-evidence-analysis",
-        "version": "0.1.9"
+        "en": "Use when the user gives a YouTube link, video or audio file, or transcript and wants it summarized, turned into lecture or meeting notes, compared, quoted with times, put into Korean, fact-checked, or written up as an article or report.",
+        "ko": "YouTube 링크나 영상·음성 파일, 대본을 주고 요약, 강의·회의 노트, 여러 영상 비교, 시간이 붙은 인용 찾기, 한국어 정리, 내용 확인, 기사·보고서 작성을 부탁할 때 사용합니다."
       }
     },
     {
@@ -4768,50 +4924,6 @@
       "descriptionI18n": {
         "en": "SMB credentials, discovery, mount lifecycle and recovery, status, layout, and WORKFLOW policy operations for Synology NAS storage.",
         "ko": "Synology NAS 스토리지용 SMB 3.1.1 자격 증명 보호, 탐색, 마운트 수명주기·복구, 상태, 배치, WORKFLOW 정책 작업을 수행합니다."
-      }
-    },
-    {
-      "id": "youtube-evidence-analysis",
-      "type": "harness",
-      "version": "0.1.9",
-      "description": "Normalize YouTube references, import explicit transcripts, extract links, and validate timestamped evidence deterministically.",
-      "path": "harnesses/youtube-evidence-analysis",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "write-safe",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "README.md",
-          "sha256": "f06f814639991994cc1a02cf9758bcd3778ed32fd6ce449be160fdb637451177"
-        },
-        {
-          "path": "TEST.md",
-          "sha256": "4edbfab9f3d9e3b0bac961fcd89d3c786fbe63c4165bc354a57e552cc0a6fc03"
-        },
-        {
-          "path": "command_contracts.json",
-          "sha256": "c518e8a8c1a9b67d1793e65a0008e66ba0d0009fde1ae778f0b2e9a71ba9c431"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "bfee9ed851355b63b25365581573dda766d7799552bdf1d53d7c8c22fe2d36e6"
-        },
-        {
-          "path": "scripts/generate_schemas.py",
-          "sha256": "ef7e7cb925e0a67aad07c5d4a5e106f15bd350ba888b9c592008f33ee0d0c445"
-        },
-        {
-          "path": "youtube_evidence_analysis.py",
-          "sha256": "2dd9208a57e696f2eadf337791efd2b8986429d385836da1dc9cef8e17d1d56d"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Normalize YouTube references, import explicit transcripts, extract links, and validate timestamped evidence deterministically.",
-        "ko": "YouTube 참조 정규화, 명시적으로 제공된 대본 가져오기, 링크 추출, 타임스탬프가 있는 근거 검증을 재현 가능한 방식으로 수행합니다."
       }
     }
   ]

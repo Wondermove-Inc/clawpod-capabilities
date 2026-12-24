@@ -19,7 +19,6 @@ SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?"
 RUNTIME_CONSTANTS = {
     "memory-graph": ("memory_graph.py", "CONTRACT_VERSION"),
     "resend-email": ("resend_email.py", "VERSION"),
-    "youtube-evidence-analysis": ("youtube_evidence_analysis.py", "VERSION"),
 }
 RUNTIME_LITERALS = {
 }
@@ -33,12 +32,10 @@ GENERATORS = {
     "atlassian": "scripts/generate_schemas.py",
     "github": "scripts/generate_schemas.py",
     "resend-email": "scripts/generate_manifest.py",
-    "youtube-evidence-analysis": "scripts/generate_schemas.py",
 }
 SELF_REPORTS = {
     "clawpod-cloud-webhooks": ("system.version", []),
     "resend-email": ("status", []),
-    "youtube-evidence-analysis": ("status", []),
 }
 
 

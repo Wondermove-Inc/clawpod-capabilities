@@ -65,6 +65,18 @@ def move(docx: Path, caption):
     return False
 
 
+def readable(raw: Path, qdf: Path, pdf: Path):
+    """Take the word joiners out of the text layer; only then can the ends of the pages be read."""
+    subprocess.run(["qpdf", "--qdf", "--object-streams=disable", raw, qdf], check=True)
+    data = re.sub(rb"(<[0-9A-Fa-f]{4}>) <2060>\n", rb"\1 <>\n", qdf.read_bytes())          # character map
+    data = re.sub(rb"<feff(?:[0-9A-Fa-f]{4})*>", lambda m: b"<feff" + b"".join(             # bookmarks, replacement text
+        x for x in re.findall(rb"[0-9A-Fa-f]{4}", m.group()[5:]) if x != b"2060") + b">", data)
+    data = re.sub(rb"\n *\/Suspects false(?=\n)", b"", data)                                    # the default value; Poppler reports it as an error
+    qdf.write_bytes(data)
+    qdf.write_bytes(subprocess.run(["fix-qdf", qdf], check=True, stdout=subprocess.PIPE).stdout)  # new lengths and offsets
+    subprocess.run(["qpdf", "--object-streams=generate", qdf, pdf], check=True)
+
+
 def main(src: Path, pdf: Path):
     with tempfile.TemporaryDirectory() as tmp:
         copy, raw, qdf = Path(tmp, "copy.docx"), Path(tmp, "raw.pdf"), Path(tmp, "q.pdf")
@@ -80,16 +92,9 @@ def main(src: Path, pdf: Path):
                 zout.writestr(item.filename, data)
         for _ in range(12):  # Word keeps a caption with its table; the renderer may leave it behind, so the break is set by hand in the copy
             subprocess.run(["wordcraft-cli", "convert", copy, raw], check=True, stdout=subprocess.DEVNULL)
-            if not (left := stranded(raw)) or not move(copy, left):
+            readable(raw, qdf, pdf)
+            if not (left := stranded(pdf)) or not move(copy, left):
                 break
-        subprocess.run(["qpdf", "--qdf", "--object-streams=disable", raw, qdf], check=True)
-        data = re.sub(rb"(<[0-9A-Fa-f]{4}>) <2060>\n", rb"\1 <>\n", qdf.read_bytes())          # character map
-        data = re.sub(rb"<feff(?:[0-9A-Fa-f]{4})*>", lambda m: b"<feff" + b"".join(             # bookmarks, replacement text
-            x for x in re.findall(rb"[0-9A-Fa-f]{4}", m.group()[5:]) if x != b"2060") + b">", data)
-        data = re.sub(rb"\n *\/Suspects false(?=\n)", b"", data)                                    # the default value; Poppler reports it as an error
-        qdf.write_bytes(data)
-        qdf.write_bytes(subprocess.run(["fix-qdf", qdf], check=True, stdout=subprocess.PIPE).stdout)  # new lengths and offsets
-        subprocess.run(["qpdf", "--object-streams=generate", qdf, pdf], check=True)
         subprocess.run(["pdftoppm", "-png", "-r", "75", pdf, Path(tmp, "p")], check=True)
         pages = sorted(Path(tmp).glob("p-*.png"))
         for n, page in enumerate(pages[:-1], 1):
