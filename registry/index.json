@@ -3557,8 +3557,8 @@
     {
       "id": "vulnerability-assessment-report",
       "type": "skill",
-      "version": "0.3.1",
-      "description": "Use when the user wants a vulnerability assessment result report written or checked using the standard Korean DOCX report and 16:9 PPTX deck templates. To verify CVE or factual claims use verified-research.",
+      "version": "0.4.0",
+      "description": "Use when the user wants a vulnerability assessment, penetration test, infrastructure security check or re-test result written up or checked as a Korean report, closing deck and remediation tracker. To verify CVE claims use verified-research.",
       "path": "skills/vulnerability-assessment-report",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3570,36 +3570,148 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a0751f144e6a1ae98319a9bdc29400702463c50f5d4bb8f05ca191b97a771797"
+          "sha256": "da81394bf186a4e9a8edd2b2933be136b366a93a013219f9bd1981de11b12ebc"
         },
         {
-          "path": "examples/sample-report.json",
-          "sha256": "1496d04ff454d9e0b5129437f3f18717aadc3c036fc619259a4cfb3810378307"
+          "path": "THIRD_PARTY_NOTICES.md",
+          "sha256": "7f83f2a99b74dd66a5e7c8fa19fa9fda7e3dea05ad905cf2089c77086554353d"
+        },
+        {
+          "path": "examples/evidence/infra-telnet.png",
+          "sha256": "a9640611da365d9721835182c9f37dd3abc2fa57e10f4b970f502cfb565115b7"
+        },
+        {
+          "path": "examples/evidence/mob-otp.png",
+          "sha256": "e4e36150f198c719cc85a854cc76dd49f9e4fce3359e68be27bc55e738200e6d"
+        },
+        {
+          "path": "examples/evidence/mob-push.png",
+          "sha256": "73ff940324dce767fe0fb7b16d9d529b01e00d68f3e391f6b3348bff686c3b4d"
+        },
+        {
+          "path": "examples/evidence/retest-after.png",
+          "sha256": "1f8cd253c67990ac2f467680d70c2a0b2088208314edfb7a75b1723d3a5ba1ed"
+        },
+        {
+          "path": "examples/evidence/retest-before.png",
+          "sha256": "09af404e62abbc1e7b7413978a76142efca5904608db2ed775d85831f572283e"
+        },
+        {
+          "path": "examples/evidence/web-admin.png",
+          "sha256": "c1c2687eb1b3562cc3da9da6734794984082baa8c32ca8f749d7082c2a184576"
+        },
+        {
+          "path": "examples/evidence/web-idor.png",
+          "sha256": "9d14deb43eb7da342752cbbe27fd809d43da343fcdeadfcc4675208147d419f7"
+        },
+        {
+          "path": "examples/evidence/web-sqli.png",
+          "sha256": "67a099a7b6e5018e18fb56b2a078d77214a8b3cd86366e84ddffe302f0e6f8b6"
+        },
+        {
+          "path": "examples/from-notes.md",
+          "sha256": "760d0c3900f2f4bb5b198ea3fc983991fc949fde20907152fe80a52fd5241ba8"
+        },
+        {
+          "path": "examples/infra-check.json",
+          "sha256": "a340a16c227befb257a62c1b03d5dcc666fb219e35cad4ff2ebe3cc24c5fea53"
+        },
+        {
+          "path": "examples/mobile-app.json",
+          "sha256": "832a39ba7059bff70dede5c722a8d1b2077927a736b677bd98362fb499ade63f"
+        },
+        {
+          "path": "examples/retest.json",
+          "sha256": "8eecb0aadbd34713fb50ee402dac00f99f2599aafa03f075398aea84a4cf155a"
+        },
+        {
+          "path": "examples/web-pentest.json",
+          "sha256": "4a48938929f8cbfade8a3ab69bbc4804b71aa624416394dd4c76dfb467be4c28"
+        },
+        {
+          "path": "references/craft.md",
+          "sha256": "38207697f471af97e9617d92a9f85242251b01fb8e1dd416fb499e5d5a55ea7f"
+        },
+        {
+          "path": "references/kisa-ciip-2026.tsv",
+          "sha256": "ae88b9bf817c51a42ead77d82b4867124478b6c15b4585f2cf335c2693293b4b"
+        },
+        {
+          "path": "references/previews/infra-check.jpg",
+          "sha256": "c37448bb8e86e8d43b98c10ceba44e43921e101e8880a48b411bf1660eac9585"
+        },
+        {
+          "path": "references/previews/mobile-app.jpg",
+          "sha256": "11c03a64752cad69c02a0ed2e8d8cd98a5515b34bd560f85ccdd6d7be103acf0"
+        },
+        {
+          "path": "references/previews/retest.jpg",
+          "sha256": "859ac8795bc7e7d4ba41440afd81072e77e5a907e7eebdda73e86a8000896a89"
+        },
+        {
+          "path": "references/previews/tracker.jpg",
+          "sha256": "8e8b0a18538afe61412533734ac8caa35155ec2c3f8164f7839d368df8fef174"
+        },
+        {
+          "path": "references/previews/web-pentest.jpg",
+          "sha256": "e78c58ade4123034e1db657674db1d86bd0b71d8a6da0a1c12acd321c52d754e"
         },
         {
           "path": "references/report-schema.md",
-          "sha256": "032f52e731d64e62ec9cb310a61395ea47209ed91aeeece099e9ebb15a6c5995"
+          "sha256": "b7ebbffc27ae0ddad45513e3b9910bc84df9773b8d7ceb8f5fdf7d4833b8b616"
         },
         {
           "path": "scripts/build_report.py",
-          "sha256": "09c235a060a17c1313ba9ff977c3eac9aff5523a758cf00ec46e3f2ac21434c9"
+          "sha256": "0e9e2a07ff71001e5c4ad8836b17f4facd63bf088d1aa9f6133ac33ed3edaddf"
         },
         {
-          "path": "templates/usage-guide.md",
-          "sha256": "306b8bf94e7bf74dcd7a2cffff3d3fcb901d99cead6703bbafbbcd9e95b33c33"
+          "path": "scripts/cvss.py",
+          "sha256": "719999547b4eaab433be13551c19d5e39a5e6435af7628ad5dc3a4972898a031"
         },
         {
-          "path": "templates/va-report-template-16x9.pptx",
-          "sha256": "05541de293a65972afe0636e1d0aa7cb06d000338c48b4cd6946b42b5088a37c"
+          "path": "scripts/import_findings.py",
+          "sha256": "82efed621cf7d2723b93966925e3d44ad0294d1c18371432334dd151d971c4ad"
         },
         {
-          "path": "templates/va-report-template.docx",
-          "sha256": "b65ec87e62156f232d451db91417d1c67f8c9646174571476befb1f83ccddd40"
+          "path": "scripts/kit/deck.js",
+          "sha256": "32f675ab1735b29c3aa9a36ac55fae217354b10be000c865aefd7a18b43313af"
+        },
+        {
+          "path": "scripts/kit/word.js",
+          "sha256": "1fd0d22c515afe6493e1e3c4aca4b869e22e52cdffc00fc01356c66e2f195202"
+        },
+        {
+          "path": "scripts/kit/xlkit.py",
+          "sha256": "eb2045324e5556530a6c948f710aad5f175f43ef541ee952a6078ebd899f0a83"
+        },
+        {
+          "path": "scripts/looks.js",
+          "sha256": "d8cb5b4dd35d33c77d7f42e0d15b73aa5701a6065e08a7e925c13ac2b25d7ea4"
+        },
+        {
+          "path": "scripts/model.py",
+          "sha256": "75eb0dd42895e5645cba92b4f32e0fc4bce9bcd749b0f84c65eeee5f41645483"
+        },
+        {
+          "path": "scripts/preview.py",
+          "sha256": "b3bbe7ca19002f38a6f756f593c85e0c0c9cce16050a9edd6723018feb047938"
+        },
+        {
+          "path": "scripts/report.js",
+          "sha256": "0227780cf3c609b65a95f047ebf4fc79f90e851a2087784b809b9c83535202ed"
+        },
+        {
+          "path": "scripts/slides.js",
+          "sha256": "a2d74332c1653eec2708fb8d3c74bd0b2310d367f840327fcf936813dda34a4c"
+        },
+        {
+          "path": "scripts/tracker.py",
+          "sha256": "aff8589c93f80ba97e30e4bce90dc85aa15f8402084c09d927e6b26f50fa4e57"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants a vulnerability assessment result report written or checked using the standard Korean DOCX report and 16:9 PPTX deck templates. To verify CVE or factual claims use verified-research.",
-        "ko": "표준 한국어 DOCX 보고서와 16:9 PPTX 덱 템플릿으로 취약점 진단 결과 보고서를 작성하거나 점검할 때 사용합니다. CVE나 사실 주장 검증은 verified-research를 사용합니다."
+        "en": "Use when the user wants a vulnerability assessment, penetration test, infrastructure security check or re-test result written up or checked as a Korean report, closing deck and remediation tracker. To verify CVE claims use verified-research.",
+        "ko": "취약점 진단, 모의해킹, 인프라 보안 점검, 이행점검 결과를 보고서(DOCX·PDF), 종료 발표 자료, 조치관리 표로 쓰거나 점검할 때 사용합니다. CVE 주장 확인은 verified-research를 사용합니다."
       }
     },
     {
