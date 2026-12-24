@@ -2823,78 +2823,6 @@
       }
     },
     {
-      "id": "ops-troubleshooting",
-      "type": "skill",
-      "version": "0.1.7",
-      "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
-      "path": "skills/ops-troubleshooting",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "destructive",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "534a085ab010d84819add6c20580f23c355a53e2f20f03e8932d3757b25b4173"
-        },
-        {
-          "path": "references/incident-messages-ko.md",
-          "sha256": "ff0981f7ae0f5b3fc2d44d7333965491319bbf37869d5a36477f149afa20ca17"
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "f24863c3d223d6d992e2576ad26dee36fc49cbb6af87724d814b018391543b9f"
-        },
-        {
-          "path": "references/playbook-change-and-config.md",
-          "sha256": "e9a7147aa627e76a27c03c1fb7420f0d7270149c0f52a294922346c62e931727"
-        },
-        {
-          "path": "references/playbook-host.md",
-          "sha256": "eb02d610b9ed50d5a08ad574057abb07a2b4e15e5fad17e1b8ea5c4af7cd8aa9"
-        },
-        {
-          "path": "references/playbook-kubernetes.md",
-          "sha256": "be65998f5d5a0afe9dda163a0015ff4d6b1c5830d6d45b4c06d4762c06e9d1f5"
-        },
-        {
-          "path": "references/playbook-network.md",
-          "sha256": "cac14009b84a40ed22b83be5c57a1f9a64a30c9d5997378b86382aa03e7d5afc"
-        },
-        {
-          "path": "references/playbook-security-hygiene.md",
-          "sha256": "6022700157872128b99910bbfb1903197a33dca8aa43fc00de63ebb8a89e9f0d"
-        },
-        {
-          "path": "references/remediation-boundary.md",
-          "sha256": "1ff7591727034a159c5045c42f9cca33d75d24efafb1ebe2832171247206a0d9"
-        },
-        {
-          "path": "references/report-example-ko.md",
-          "sha256": "b7fe6e4b9aca3b73b653d19c74e90f9b82390009f199772082cf385ca5b3d3c2"
-        },
-        {
-          "path": "references/reporting.md",
-          "sha256": "a2561c410a411128a9d2495bd0876218e82455e7bcb2cd41cd9064a7e64ffc84"
-        },
-        {
-          "path": "references/running-on-node.md",
-          "sha256": "89f2e32b798cef072b344abbfeae8eeb2a9b6b0234b3f82ab7621958429609e4"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
-        "ko": "Linux 호스트, 네트워크, Kubernetes 워크로드에 문제(느림, 디스크 가득 참, 서비스 실패, Pod 재시작, DNS, 인증서, 포트)가 있어 진단하고 서비스·롤아웃을 재시작해야 할 때 사용합니다. 보안 경보 연관 분석은 soc-event-correlation을 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "ops-troubleshooting",
-        "version": "0.1.6"
-      }
-    },
-    {
       "id": "pdf",
       "type": "skill",
       "version": "0.2.1",
@@ -3393,8 +3321,8 @@
     {
       "id": "soc-event-correlation",
       "type": "skill",
-      "version": "0.2.3",
-      "description": "Use when security alerts or logs from several devices need triage and correlation into one incident with an attack story (MITRE ATT&CK) and response steps. For host or service outages use ops-troubleshooting.",
+      "version": "0.2.4",
+      "description": "Use when security alerts or logs from several devices need triage and correlation into one incident with an attack story (MITRE ATT&CK) and response steps.",
       "path": "skills/soc-event-correlation",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3406,7 +3334,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "e8f236ed2f18ec933dac1671c7bc1ff5830620837605eeaa175c215accea94db"
+          "sha256": "d870f86ab92a58814f794f731b32632e4f82d37ad55b6abc90db118f9a0bf7f9"
         },
         {
           "path": "references/data-access.md",
@@ -3422,8 +3350,8 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when security alerts or logs from several devices need triage and correlation into one incident with an attack story (MITRE ATT&CK) and response steps. For host or service outages use ops-troubleshooting.",
-        "ko": "여러 기기의 보안 경보나 로그를 분류하고 하나의 사고로 연관 분석해 공격 흐름(MITRE ATT&CK)과 대응 단계를 정리할 때 사용합니다. 호스트·서비스 장애는 ops-troubleshooting을 사용합니다."
+        "en": "Use when security alerts or logs from several devices need triage and correlation into one incident with an attack story (MITRE ATT&CK) and response steps.",
+        "ko": "여러 기기의 보안 경보나 로그를 분류하고 하나의 사고로 연관 분석해 공격 흐름(MITRE ATT&CK)과 대응 단계를 정리할 때 사용합니다."
       }
     },
     {
@@ -4464,46 +4392,6 @@
       "descriptionI18n": {
         "en": "Execute typed Notion REST operations in one call with protected-secret onboarding, optional previews, verification, and stable JSON.",
         "ko": "보호된 비밀 정보 기반 초기 연결, 미리보기, 검증, 안정적인 JSON 출력을 갖춘 명세 기반 Notion REST 작업을 실행합니다."
-      }
-    },
-    {
-      "id": "ops-troubleshooting",
-      "type": "harness",
-      "version": "0.1.6",
-      "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
-      "path": "harnesses/ops-troubleshooting",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "destructive",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "README.md",
-          "sha256": "f8919e745c91a29f2ffeaea1443ae70a91fcca951c5e706d0815a941d8c93c11"
-        },
-        {
-          "path": "TEST.md",
-          "sha256": "1b202482bbef8608f2b0d27837b20c25c2417e6ebe294aa871c03ff0b6a23602"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "79914a670be863485fbc5d379c9ff0ed1d9d8708cbd0ef6c941eb7a45a2119a0"
-        },
-        {
-          "path": "ops_troubleshooting.py",
-          "sha256": "0423320e38c6cc36b3a754a8c0c6c13ec8eb6e125a800d5bfe59853ed0128e87"
-        },
-        {
-          "path": "scripts/generate_manifest.py",
-          "sha256": "c1aa4af6df50a797a36c325bb4ef20b097d6a94466e98233ef82445df49f07b7"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
-        "ko": "Linux 호스트, 네트워크, Kubernetes 워크로드에 문제(느림, 디스크 가득 참, 서비스 실패, Pod 재시작, DNS, 인증서, 포트)가 있어 진단하고 서비스·롤아웃을 재시작해야 할 때 사용합니다. 보안 경보 연관 분석은 soc-event-correlation을 사용합니다."
       }
     },
     {
