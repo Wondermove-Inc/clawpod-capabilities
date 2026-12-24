@@ -31,6 +31,38 @@ def keep_words(xml: str) -> str:
     return re.sub(r"<w:p[ >](?:(?!<w:p[ >]).)*?</w:p>", paragraph, xml, flags=re.S)
 
 
+def stranded(pdf: Path):
+    """The caption ('표 3') that ends a page while its table or chart is on the next one."""
+    pages = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout.replace(WJ, "").split("\f")
+    for page in pages:
+        lines = [x.strip() for x in page.splitlines() if x.strip()]
+        for x in lines[-2:]:  # the very last line is the page number, unless the page has none
+            if m := re.match(r"(표|그림) (\d+)  ?\S", x):
+                return m[1], m[2]
+
+
+def move(docx: Path, caption):
+    """Start the page at that caption, or at the heading that belongs to it."""
+    with zipfile.ZipFile(docx) as z:
+        parts = {i.filename: z.read(i) for i in z.infolist()}
+    xml = parts["word/document.xml"].decode("utf-8")
+    for m in re.finditer(r'<w:p>(?:(?!</w:p>).)*?<w:pStyle w:val="Caption"/>.*?</w:p>', xml, re.S):
+        if re.match(rf"{caption[0]}\s*{caption[1]}(?!\d)", "".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>", m[0])).replace(WJ, "")):
+            at = m.start()
+            while head := re.search(r'<w:p>(?:(?!<w:p[ >]).)*?<w:pStyle w:val="(?:Heading\d|Lead)"/>(?:(?!<w:p[ >]).)*?</w:p>\Z', xml[:at], re.S):
+                at = head.start()
+            if "<w:pageBreakBefore/>" in xml[at:xml.find("</w:pPr>", at)]:
+                return False
+            # schema order: pStyle, keepNext, keepLines, pageBreakBefore
+            new = re.sub(r'(<w:pStyle w:val="\w+"/>(?:<w:keepNext/>)?(?:<w:keepLines/>)?)', r"\1<w:pageBreakBefore/>", xml[at:], count=1)
+            parts["word/document.xml"] = (xml[:at] + new).encode("utf-8")
+            with zipfile.ZipFile(docx, "w", zipfile.ZIP_DEFLATED) as z:
+                for name, data in parts.items():
+                    z.writestr(name, data)
+            return True
+    return False
+
+
 def main(src: Path, pdf: Path):
     with tempfile.TemporaryDirectory() as tmp:
         copy, raw, qdf = Path(tmp, "copy.docx"), Path(tmp, "raw.pdf"), Path(tmp, "q.pdf")
@@ -44,7 +76,10 @@ def main(src: Path, pdf: Path):
                         text = keep_words(text)
                     data = text.encode("utf-8")
                 zout.writestr(item.filename, data)
-        subprocess.run(["wordcraft-cli", "convert", copy, raw], check=True, stdout=subprocess.DEVNULL)
+        for _ in range(12):  # Word keeps a caption with its table; the renderer may leave it behind, so the break is set by hand in the copy
+            subprocess.run(["wordcraft-cli", "convert", copy, raw], check=True, stdout=subprocess.DEVNULL)
+            if not (left := stranded(raw)) or not move(copy, left):
+                break
         subprocess.run(["qpdf", "--qdf", "--object-streams=disable", raw, qdf], check=True)
         data = re.sub(rb"(<[0-9A-Fa-f]{4}>) <2060>\n", rb"\1 <>\n", qdf.read_bytes())          # character map
         data = re.sub(rb"<feff(?:[0-9A-Fa-f]{4})*>", lambda m: b"<feff" + b"".join(             # bookmarks, replacement text

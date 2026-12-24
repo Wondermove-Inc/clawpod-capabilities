@@ -110,7 +110,8 @@ module.exports = function kit(opt = {}) {
 
   // ---------------------------------------------------------------- text
   const notesUsed = new Set();
-  const runs = (text, o = {}) => String(text).split(/(\*\*(?!\s)[^*]*[^*\s]\*\*|\[\^\d+\]|\n)/).filter(Boolean).map((s) => {
+  // **bold** opens after a space or an opening mark, or inside a word when it holds no space (총**3건**). Masked values such as 1111-****-**11 and 김**, 이** stay text.
+  const runs = (text, o = {}) => String(text).split(/((?<![^\s([{<"'“‘「『:])\*\*(?![\s,.)])[^*]*[^*\s]\*\*(?!\*)|(?<=[^\s*-])\*\*[\p{L}\p{N}](?:[^*\s]*[^*\s(])?\*\*(?!\*)|\[\^\d+\]|\n)/u).filter(Boolean).map((s) => {
     const note = s.match(/^\[\^(\d+)\]$/);
     if (note) { notesUsed.add(note[1]); return new d.FootnoteReferenceRun(+note[1]); }
     if (s === '\n') return new d.TextRun({ ...o, break: 1 });
@@ -342,7 +343,7 @@ module.exports = function kit(opt = {}) {
     const pad = (v) => [...v, ...Array(room).fill(null)], names = pad(cats).map((c) => c ?? ' '), lit = (t) => `"${t.replace(/["%]/g, '')} "`; // a % in a label format would turn the value into a percentage
     const single = (at, v) => names.map((_, i) => i === at ? v : null);
     // One-point series carry the marker and the label: Word and WordCraft both draw them; labels of single points only Word does.
-    const helpers = labelled.flatMap((s) => { const v = s.values[s.last], lab = { dataLabels: { value: true, position: 'right', numberFormat: sections(fmt).map((x) => lit(s.name) + x).join(';'), font: cfont({ size: s.dark ? 10.5 : 9, bold: s.dark, color: s.dark || s.target ? s.tone : T.sub }) } };
+    const helpers = labelled.flatMap((s) => { const v = s.values[s.last], lab = { dataLabels: { value: true, position: 'right', numberFormat: sections(v < 0 ? signed(fmt) : fmt).map((x) => lit(s.name) + x).join(';'), font: cfont({ size: s.dark ? 10.5 : 9, bold: s.dark, color: s.dark || s.target ? s.tone : T.sub }) } };
       const mark = { at: s.last, v, s, name: `${s.name} (끝 표시)`, o: { color: s.tone, markers: { size: s.dark ? 8 : 4 } } };
       return s.at === s.last ? [{ ...mark, o: { ...mark.o, ...lab } }] : [{ ...mark, o: { ...mark.o, dataLabels: false } }, { at: s.at, v, s, name: `${s.name} (이름 표시)`, o: { color: s.tone, markers: false, ...lab } }]; });
     const sheet = [['', ...all.map((s) => s.name), ...helpers.map((x) => x.name)], ...names.map((c, r) => [c, ...all.map((s) => s.values[r] ?? null), ...helpers.map((x) => r === x.at ? F(`${colName(x.s.i)}${x.s.last + 2}`, x.v) : null)])];
