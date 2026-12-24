@@ -631,58 +631,6 @@
       }
     },
     {
-      "id": "clawpod-org-operations",
-      "type": "skill",
-      "version": "0.1.6",
-      "description": "Use when the agent must write or answer an organizational message: delegation, handoff, status report, review or approval request, escalation, incident update, follow-up, or closure. For installing capabilities use clawpod-capability-registry.",
-      "path": "skills/clawpod-org-operations",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "read-only",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "95a7c56d9a506825490de2b4df0b1d4fc638235d5097a048dcac1fc5b0b3fce1"
-        },
-        {
-          "path": "references/common-templates.md",
-          "sha256": "667d42e3e386d7c27130022c025480437268174de56fedf6bcd6ceae385287d8"
-        },
-        {
-          "path": "references/engineering.md",
-          "sha256": "400181fc290fe7bb635ec08574bbe362e6d51e73e6ab14426cc6f22c5106a5e2"
-        },
-        {
-          "path": "references/evidence-boundaries.md",
-          "sha256": "9d8969b6e50f0e48c0ba93e0402c6f7f90517dd6c496fbdf4dbe9ff4b2b95824"
-        },
-        {
-          "path": "references/examples.md",
-          "sha256": "9871308af2146301d65e312a2b2f68e4c26b4573fd6898721c014be78ef2b9ba"
-        },
-        {
-          "path": "references/responding.md",
-          "sha256": "600c3b95c8915fc0517dd2c92bcb311c453e78bda51b4fa9fa36f96a0a39baa5"
-        },
-        {
-          "path": "references/soc-csirt.md",
-          "sha256": "c85a98df9542e5d28a14524f41608e213869a1def1abbafe7959690284b8e87d"
-        },
-        {
-          "path": "references/sre-incident.md",
-          "sha256": "eea3cec3f3b2fcbf6cb61f0f3c69a67ca4c7d85202d6989d040bff2015b5fe65"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Use when the agent must write or answer an organizational message: delegation, handoff, status report, review or approval request, escalation, incident update, follow-up, or closure. For installing capabilities use clawpod-capability-registry.",
-        "ko": "위임, 인수인계, 상태 보고, 검토·결재 요청, 상위 이관, 사고 업데이트, 후속 조치, 종료 같은 조직 업무 메시지를 작성하거나 응답할 때 사용합니다. 능력 설치는 clawpod-capability-registry를 사용합니다."
-      }
-    },
-    {
       "id": "clawpod-video-studio",
       "type": "skill",
       "version": "1.0.0",
@@ -2877,7 +2825,7 @@
     {
       "id": "ops-troubleshooting",
       "type": "skill",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "description": "Use when a Linux host, network, or Kubernetes workload misbehaves (slow, full disk, failing service, pod restarts, DNS, certificates, ports) and needs diagnosis and a service or rollout restart. For security alert correlation use soc-event-correlation.",
       "path": "skills/ops-troubleshooting",
       "compatibility": {
@@ -2890,7 +2838,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "16fcb90afcc166c4a8663ca648a214af0032f66d5e6f5e07523451555e30c64c"
+          "sha256": "534a085ab010d84819add6c20580f23c355a53e2f20f03e8932d3757b25b4173"
+        },
+        {
+          "path": "references/incident-messages-ko.md",
+          "sha256": "ff0981f7ae0f5b3fc2d44d7333965491319bbf37869d5a36477f149afa20ca17"
         },
         {
           "path": "references/method.md",
@@ -2914,7 +2866,7 @@
         },
         {
           "path": "references/playbook-security-hygiene.md",
-          "sha256": "be4363839d1bdb583c7e768a0cc95c61b6f6eddb53d2a7edfb1d647ede7d85ed"
+          "sha256": "6022700157872128b99910bbfb1903197a33dca8aa43fc00de63ebb8a89e9f0d"
         },
         {
           "path": "references/remediation-boundary.md",
@@ -2926,7 +2878,7 @@
         },
         {
           "path": "references/reporting.md",
-          "sha256": "2e08297535024fdfb8fd52dec713c6845af73b4ad93a441e5403e61bef0fc677"
+          "sha256": "a2561c410a411128a9d2495bd0876218e82455e7bcb2cd41cd9064a7e64ffc84"
         },
         {
           "path": "references/running-on-node.md",
