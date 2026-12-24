@@ -25,7 +25,7 @@
       "Draft the delegation request for this task"
     ],
     "adjacent": [
-      "clawpod-org-operations"
+      "clawpod-node-host"
     ]
   },
   "clawpod-cloud-webhooks": {
@@ -76,29 +76,6 @@
       "hwp",
       "vulnerability-assessment-report",
       "pdf"
-    ]
-  },
-  "clawpod-org-operations": {
-    "positive": [
-      "Draft a delegation request with explicit acceptance criteria and acknowledgement",
-      "Prepare an Engineering review request with tests, risk, review focus, and rollback",
-      "Write a SOC escalation with evidence custody, affected assets, and backup contacts",
-      "Create an SRE incident handoff with customer impact, role transfer, and next update",
-      "Follow up on an unanswered approval request with a new deadline and escalation path",
-      "Use the shared task service designated by this organization's WORKFLOW.md",
-      "Resolve a different organization WORKFLOW.md without carrying over the prior task service"
-    ],
-    "negative": [
-      "Install a capability from the registry",
-      "Use Workboard as the shared board for independent peer agents",
-      "Send this email through Resend",
-      "Correlate raw security alerts into one incident and recommend response",
-      "Find out why the pod keeps restarting"
-    ],
-    "adjacent": [
-      "soc-event-correlation",
-      "ops-troubleshooting",
-      "clawpod-capability-registry"
     ]
   },
   "clawpod-video-studio": {
@@ -212,7 +189,8 @@
       "Diagnose disk, memory, or failed services on an existing host"
     ],
     "adjacent": [
-      "ops-troubleshooting"
+      "ops-troubleshooting",
+      "clawpod-capability-registry"
     ]
   },
   "notion": {
@@ -309,7 +287,6 @@
     ],
     "adjacent": [
       "verified-research",
-      "clawpod-org-operations",
       "ops-troubleshooting"
     ]
   },
@@ -340,13 +317,11 @@
     ],
     "negative": [
       "Correlate these security alerts into one attack story",
-      "Write the incident status update for stakeholders",
       "Connect this Mac to ClawPod as a new node",
       "Edit the nginx config and apply it now without a plan"
     ],
     "adjacent": [
       "soc-event-correlation",
-      "clawpod-org-operations",
       "clawpod-node-host"
     ]
   },

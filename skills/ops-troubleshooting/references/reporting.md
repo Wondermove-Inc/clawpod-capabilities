@@ -14,7 +14,7 @@ Every troubleshooting turn ends with a report, even when nothing was changed. Ke
 
 ## Routing
 
-- Handoff, escalation, incident update, or closure to other agents or roles → use `clawpod-org-operations` (SRE pack for reliability, SOC/CSIRT pack for security).
+- Handoff, escalation, incident update, or closure to other agents or roles → [incident-messages-ko.md](incident-messages-ko.md).
 - Security analysis needed → `soc-event-correlation` with the evidence records attached.
 - A durable document the room will reopen (postmortem, runbook, capacity review) → publish through `artifact-design` as a markdown artifact (`triage.*` sections map cleanly to headings and tables).
 

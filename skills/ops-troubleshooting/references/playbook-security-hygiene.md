@@ -1,6 +1,6 @@
 # Playbook — security hygiene
 
-This playbook covers *hygiene and misconfiguration*. The moment evidence points to an intrusion, capture the Harness outputs first (they contain command records and timestamps), then continue and give the analysis to `soc-event-correlation`; coordinate through `clawpod-org-operations` SOC/CSIRT templates.
+This playbook covers *hygiene and misconfiguration*. The moment evidence points to an intrusion, capture the Harness outputs first (they contain command records and timestamps), then continue and give the analysis to `soc-event-correlation`; word updates and handoffs as in [incident-messages-ko.md](incident-messages-ko.md).
 
 | Finding / symptom | Confirm with | Hygiene cause | Action | Compromise signal → hand off |
 |---|---|---|---|---|
