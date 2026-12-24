@@ -23,7 +23,6 @@ RUNTIME_CONSTANTS = {
     "youtube-evidence-analysis": ("youtube_evidence_analysis.py", "VERSION"),
 }
 RUNTIME_LITERALS = {
-    "verified-research": ("verified_research.py", r"'provenance':\{'tool':'verified-research','version':'(" + SEMVER + r")'"),
 }
 PACKAGE_VERSION_SURFACES = {
     "clawpod-cloud-webhooks": (
@@ -35,7 +34,6 @@ GENERATORS = {
     "atlassian": "scripts/generate_schemas.py",
     "github": "scripts/generate_schemas.py",
     "resend-email": "scripts/generate_manifest.py",
-    "verified-research": "scripts/generate_schemas.py",
     "youtube-evidence-analysis": "scripts/generate_schemas.py",
 }
 SELF_REPORTS = {

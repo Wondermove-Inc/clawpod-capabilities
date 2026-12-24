@@ -3413,49 +3413,145 @@
     {
       "id": "verified-research",
       "type": "skill",
-      "version": "0.1.13",
-      "description": "Use when factual claims need sources, citations, cross-checking, or contradiction handling, or a research answer must be evidence-backed. For YouTube videos use youtube-evidence-analysis.",
+      "version": "0.2.0",
+      "description": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-evidence-analysis.",
       "path": "skills/verified-research",
       "compatibility": {
         "openclaw": ">=2026.4.0"
       },
       "safety": {
-        "risk": "read-only",
+        "risk": "write-safe",
         "approvalRequired": false
       },
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "2dc061abaf86a168aa53e13d36bc62130ae22b36bcd2790fad3c2cc8a95e86e4"
+          "sha256": "059289245b3d474b8ed9a6ea2394ff25ede818313e2ef58e561261b73c14a505"
         },
         {
-          "path": "references/harness-operations.md",
-          "sha256": "0261b14b1635e07c4403064479e7084956964eb5f3563d99601d1ae76fe0a91f"
+          "path": "kit/check.py",
+          "sha256": "2585ac813876538527614157790f2e57b384c207f3895e091048109f4f53dd3b"
         },
         {
-          "path": "references/onboarding.md",
-          "sha256": "77fbf80d8eaf748e51a280e9e7fda64fe03c1e937001518673b926dc8007b019"
+          "path": "kit/doc.js",
+          "sha256": "1b7eb0fd8e460a5d9201f48437506fc672844a93439ad2ba87a940a6e1f742da"
         },
         {
-          "path": "references/report-template.md",
-          "sha256": "08531286352a8d9f173db3f0045486031b016dcb88ea41039ac690be2cad25ba"
+          "path": "kit/korea.json",
+          "sha256": "63f1aba936203998dcfc47e17c4732733e5b60594120e6e760a66977129fd459"
         },
         {
-          "path": "references/research-policy.md",
-          "sha256": "c35e6a19fad1818225ee7e692315ff75a37290b1c693ff7eb7cd2fa452861114"
+          "path": "kit/kosis.py",
+          "sha256": "132d11d5a6f1c99a24ed8d9aa22a7761640c7704f677639ededb1f695f2e0811"
         },
         {
-          "path": "references/tavily-mcp.md",
-          "sha256": "6acd1be4d99e7f2df224f80f0e8070afd3d9bf51e5cad3b367a367c0f3a68008"
+          "path": "kit/pdf.py",
+          "sha256": "5dc0a76cf65903829ad57a8e7fad1319bcce33d2fc8f6c765889970f60b9ef67"
+        },
+        {
+          "path": "kit/report.js",
+          "sha256": "0723d1d75e65aa0d21fd1c59f78da2ae846a96fda508a6aa672f807bddefef5b"
+        },
+        {
+          "path": "kit/samples/cctv/notes.md",
+          "sha256": "f85701a3f34f913f20a195d5e8345f6fb3c8b0b09f0825a677e5aa902378ab23"
+        },
+        {
+          "path": "kit/samples/cctv/report.js",
+          "sha256": "e7ce14e942aa0d5032c1279543d5d744eaffd040f1fc9efb154d6d70331141d9"
+        },
+        {
+          "path": "kit/samples/hours/notes.md",
+          "sha256": "0d99b5c86c8e238350afbe1f01ff9e5b02189797aa18abc60ed91ce7f18d7bf4"
+        },
+        {
+          "path": "kit/samples/hours/report.js",
+          "sha256": "d899199efc1ae0e17c692763d677e7c56f98f103f774491cd97b90536a28c541"
+        },
+        {
+          "path": "kit/samples/market/notes.md",
+          "sha256": "67c30dc0b5c707e61ee086b33714723db816f1dfd8f45e13e8a6c69263a58ebf"
+        },
+        {
+          "path": "kit/samples/market/report.js",
+          "sha256": "ab463c3f2d9c7aa7b145c4d54204fa3b532133b8bf6cd2bcf2d1ebae59e66490"
+        },
+        {
+          "path": "kit/samples/suite/notes.md",
+          "sha256": "6fb03a0e5d6844d03ce2c1fc6de294d5eceff9c956ca117be3a9f9d5942c11d7"
+        },
+        {
+          "path": "kit/samples/suite/report.js",
+          "sha256": "62f5bb42f7963dc4962e9ea1f0a1721ed5b4a54c5975f198b7e134fdecc2be9c"
+        },
+        {
+          "path": "kit/samples/truck/notes.md",
+          "sha256": "b8d2de5d3c5f0d3e881993b8baa294f29ac271d3527c6720e428f49de1c632c4"
+        },
+        {
+          "path": "kit/samples/truck/report.js",
+          "sha256": "6090fd48374d8f164e14ff78354aa3d1534f05a83d0ff96a6a8b30d55d267ec9"
+        },
+        {
+          "path": "kit/samples/venue/notes.md",
+          "sha256": "5c19e644e18e922b09f2ecc0c186b2079b7e9d67700683b2c3f5cb434b69cf5f"
+        },
+        {
+          "path": "kit/samples/venue/report.js",
+          "sha256": "aadbcb40e643575cf194afabf503bbdbc53d1aae1686666651d81d5a17795184"
+        },
+        {
+          "path": "kit/xlsx.py",
+          "sha256": "5ba919d0ba668a8c4c5542395d2bd9de6b541356a8ec5c4573071827c99d0bb3"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "3d03590cfe15ff9cd364339159e7d3c67f3fe50e2bea9b3d53862f2da45fb983"
+        },
+        {
+          "path": "references/previews/cctv.jpg",
+          "sha256": "71e5aa928876d86cb8f1c5d0d16b9589adf506ee9d4bdbb7e57e171981ab9c26"
+        },
+        {
+          "path": "references/previews/hours.jpg",
+          "sha256": "a4018fc0b67788dae0b95709a1dd911c714b21f3445c3a1f0eeb713ce77ab22f"
+        },
+        {
+          "path": "references/previews/market.jpg",
+          "sha256": "83831de9d9ce46b63d8c6e03d3fbc1b14dff92a7ab05aee16abde5c1d91df256"
+        },
+        {
+          "path": "references/previews/suite.jpg",
+          "sha256": "7615598ea1ffaeb5b75f38209e4fb6988a78c157d4d4b502bf7881914cde38a7"
+        },
+        {
+          "path": "references/previews/truck.jpg",
+          "sha256": "2505c07844549793168429b997c055fabc1250e69cce04835a4bf9aad51df1a0"
+        },
+        {
+          "path": "references/previews/venue.jpg",
+          "sha256": "2ba5c1463d4c02aa3a2074f0b857e4ac6af1fd9fa6f571b323841a88beb209b1"
+        },
+        {
+          "path": "references/research.md",
+          "sha256": "32b8d9801aabaf0373f7b106c7009c3a7789949692698873cf288684fbd5af9b"
+        },
+        {
+          "path": "references/sources-kr.md",
+          "sha256": "ed8e72f93fda470d04f07624fea252613f10d9e28568212f2e0463a92a09c34a"
+        },
+        {
+          "path": "references/sources-world.md",
+          "sha256": "0a2f4d425deb9c378e6d6a06be3cd8a1e5a4a9d4c3ddd6d73ba8767ce107a7cf"
+        },
+        {
+          "path": "references/tavily.md",
+          "sha256": "fca3229eddd7724f16a3458b226029953501e94f45b695b184fea6a7f4b5508f"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when factual claims need sources, citations, cross-checking, or contradiction handling, or a research answer must be evidence-backed. For YouTube videos use youtube-evidence-analysis.",
-        "ko": "사실 주장에 출처, 인용, 교차 검증, 상충 정보 처리가 필요하거나 조사 답변을 근거로 뒷받침해야 할 때 사용합니다. YouTube 영상은 youtube-evidence-analysis를 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "verified-research",
-        "version": "0.1.12"
+        "en": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-evidence-analysis.",
+        "ko": "출처가 있는 조사나 사실 확인이 필요할 때 사용합니다: 시장 규모, 제품·공급사 비교, 법령·인허가, 배경 조사, 장소 조사, 팩트체크. 대화 답변, 브리프, 보고서(Word·PDF·엑셀)로 만듭니다. YouTube 영상은 youtube-evidence-analysis를 사용합니다."
       }
     },
     {
@@ -4468,50 +4564,6 @@
       "descriptionI18n": {
         "en": "SMB credentials, discovery, mount lifecycle and recovery, status, layout, and WORKFLOW policy operations for Synology NAS storage.",
         "ko": "Synology NAS 스토리지용 SMB 3.1.1 자격 증명 보호, 탐색, 마운트 수명주기·복구, 상태, 배치, WORKFLOW 정책 작업을 수행합니다."
-      }
-    },
-    {
-      "id": "verified-research",
-      "type": "harness",
-      "version": "0.1.12",
-      "description": "Capture, normalize, hash, bundle, inspect, and validate research evidence deterministically.",
-      "path": "harnesses/verified-research",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "write-safe",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "README.md",
-          "sha256": "b2b0edc05e9e8ceed0f6328df7b96e59b9a8b2c759bdc59c49247a5952831c14"
-        },
-        {
-          "path": "TEST.md",
-          "sha256": "112ec9e6bf0ebc257a10a07391e5ec594c00f81eff554f5b2e482dce7daa75f2"
-        },
-        {
-          "path": "command_contracts.json",
-          "sha256": "a6a1ec9ee7e50576985477513762db77e819a7d33728662d15172ece6002a879"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "89bd525ff61ebb087a861bd9d188f53ee4ca83ae25016143a48d45db95464305"
-        },
-        {
-          "path": "scripts/generate_schemas.py",
-          "sha256": "e0bb6a933a81e9160be5b7ff18815e0392b30eee49b14c93f251f00e6cc6eacf"
-        },
-        {
-          "path": "verified_research.py",
-          "sha256": "a2e244a4b551543785cd7fd47c041efa1e7b169e24c74b1bb1fbee48737892fb"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Capture, normalize, hash, bundle, inspect, and validate research evidence deterministically.",
-        "ko": "리서치 근거를 재현 가능한 방식으로 수집·정규화·해시 생성·묶음 구성·조회·검증합니다."
       }
     },
     {
