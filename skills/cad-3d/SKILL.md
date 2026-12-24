@@ -1,6 +1,6 @@
 ---
-name: solidcraft
-description: "Use when the user wants a 3D part, enclosure, bracket, sheet metal, frame or assembly designed, 3D-printed, changed from a STEP/STL file, or its manufacturing drawings. For floor plans, wiring and other pure 2D drawings use cadcraft."
+name: cad-3d
+description: "Use when the user wants a 3D part, enclosure, bracket, sheet metal, frame or assembly designed, 3D-printed, changed from a STEP/STL file, or its manufacturing drawings. For floor plans, wiring and other pure 2D drawings use cad-2d."
 ---
 
 # SolidCraft
@@ -30,7 +30,7 @@ Parametric 3D design with **SolidCraft** (`solidcraft-cli`). You write one short
 3. **Write one script and run it** (seconds for models and drawings, 10-40 s for each picture).
 
 ```python
-import sys; sys.path.insert(0, '/abs/path/to/solidcraft/kit')
+import sys; sys.path.insert(0, '/abs/path/to/cad-3d/kit')
 from sckit import Design, rect, slot
 d = Design('배터리 거치대', org='한빛정공', by='김도윤', no='HB-12', out='out')
 L, T = d.param('길이', 120), d.param('두께', 12)         # stay live in the .sc: L/2 - 10 is kept as a formula
