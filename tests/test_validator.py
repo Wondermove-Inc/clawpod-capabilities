@@ -76,9 +76,9 @@ class ValidatorTests(unittest.TestCase):
     def test_harness_command_unknown_fields_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             copy = self.copy_repository(directory)
-            manifest = copy / "harnesses" / "verified-research" / "harness.json"
+            manifest = copy / "harnesses" / "resend-email" / "harness.json"
             data = json.loads(manifest.read_text(encoding="utf-8"))
-            data["commands"]["source.fetch"]["retryPolicy"] = {"mode": "none", "maxAttempts": 1}
+            data["commands"]["onboarding"]["retryPolicy"] = {"mode": "none", "maxAttempts": 1}
             manifest.write_text(json.dumps(data), encoding="utf-8")
 
             result = self.run_validator(copy)

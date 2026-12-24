@@ -1,21 +1,17 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.13",
-  "description": "Apply source hierarchy, cross-checking, contradiction handling, confidence, and no-fabrication rules to evidence-backed research.",
+  "version": "0.2.0",
+  "description": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-evidence-analysis.",
   "descriptionI18n": {
-    "ko": "사실 주장에 출처, 인용, 교차 검증, 상충 정보 처리가 필요하거나 조사 답변을 근거로 뒷받침해야 할 때 사용합니다. YouTube 영상은 youtube-evidence-analysis를 사용합니다."
+    "ko": "출처가 있는 조사나 사실 확인이 필요할 때 사용합니다: 시장 규모, 제품·공급사 비교, 법령·인허가, 배경 조사, 장소 조사, 팩트체크. 대화 답변, 브리프, 보고서(Word·PDF·엑셀)로 만듭니다. YouTube 영상은 youtube-evidence-analysis를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
   },
   "safety": {
-    "risk": "read-only",
+    "risk": "write-safe",
     "approvalRequired": false
-  },
-  "linkedHarness": {
-    "id": "verified-research",
-    "version": "0.1.12"
   },
   "descriptionSource": "skill-frontmatter"
 }
