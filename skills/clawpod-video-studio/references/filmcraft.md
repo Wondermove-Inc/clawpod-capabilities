@@ -20,6 +20,18 @@ Each line prints its result. The run stops at the first line that fails and says
 
 Each row of the edit order in `project.md` is one `timeline.place` line: `시작` → `seconds`, the clip with its chosen letter → `item`, `클립 안 시작` plus the chosen second → `sourceIn`, `길이` → `duration`. `화면 글자` becomes a `graphics.newText` at that time, a voice file goes on `A2` where its shot starts. A finished script made this way: `examples/tumbler-ad/edit/edit.jsonl`.
 
+## From a paper edit
+
+Footage cut with `own-footage.md`: small copies here, the originals on the user's computer.
+
+```bash
+python3 <skill folder>/scripts/cut.py film paper.md out --no-film --media "C:/Users/me/Videos/talk"
+```
+
+When the copy is smaller, a column `크기` in the file table holds the original's size (`3840x2160`). The folder there looks like the film's folder here: `raw/`, `sound/`, `grade/`, and `captions.srt` beside them. Run `out/edit.jsonl`: the same cut, frame, sound, colours, titles and captions, in a project the user can go on with.
+
+For Final Cut Pro or Premiere Pro put `{"id":"file.exportFcpxml","params":{"path":"…/film.fcpxml"}}` or `file.exportFcp7Xml` (`film.xml`) before the last line and open that file there. Cuts, sizes and levels come along; names, titles and colours do not: write the titles again, put the `.cube` files on the clips (`light-and-color.md`), import `captions.srt`.
+
 ## A complete film
 
 A script has one command per line, with full paths (on Windows `C:/Users/me/Videos/launch/cut1.mp4`).
@@ -90,7 +102,7 @@ One look for all shots, and a faster shot (picture and sound together):
 {"id":"clip.speedDuration","params":{"clips":[20,21],"speed":120}}
 ```
 
-`lumetri.presets` lists the looks. A logo is a transparent PNG placed on `V3`, sized with `scale` and moved with `position`.
+`lumetri.presets` lists the looks. Clips from different models or cameras are matched first, with `.cube` files: `light-and-color.md`. A logo is a transparent PNG placed on `V3`, sized with `scale` and moved with `position`.
 
 ## Look at one frame
 

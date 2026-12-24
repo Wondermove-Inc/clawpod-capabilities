@@ -47,7 +47,8 @@
       "Generate a standalone campaign image",
       "Put our product photo in a new scene and add a Korean title",
       "Remove the background and give me a transparent PNG",
-      "Make reference sheets of our character for the film"
+      "Make reference sheets of our character for the film",
+      "이 매장 사진 어두운데 밝게 보정해줘"
     ],
     "negative": [
       "Build a presentation deck",
@@ -86,7 +87,9 @@
       "Make a 20-second vertical ad with voice-over and music",
       "신제품 광고 만들어줘",
       "숏드라마 한 편 만들어줘",
-      "Storyboard this chase scene with exact camera moves"
+      "Storyboard this chase scene with exact camera moves",
+      "이 강의 영상에서 쇼츠 세 개 뽑아줘",
+      "Cut this customer interview down to one minute with captions"
     ],
     "negative": [
       "Generate one standalone still image",

@@ -1,0 +1,75 @@
+{"id": "file.newSequence", "params": {"name": "paper", "width": 1920, "height": 1080, "fps": 30, "video": 3, "audio": 3}}
+{"id": "file.import", "params": {"paths": ["/Users/me/Movies/koch/raw/koch.mp4", "/Users/me/Movies/koch/raw/koch.mp4", "/Users/me/Movies/koch/raw/koch.mp4", "/Users/me/Movies/koch/raw/koch.mp4"]}}
+{"id": "timeline.place", "params": {"item": 8, "track": "V1", "seconds": 0.0, "audio": false, "sourceIn": {"seconds": 84.88}, "duration": {"seconds": 3.5}}}
+{"id": "effects.setParam", "params": {"clip": 12, "effect": "motion", "param": "scale", "value": 100.0}}
+{"id": "effects.setParam", "params": {"clip": 12, "effect": "motion", "param": "position", "value": [960, 540]}}
+{"id": "timeline.place", "params": {"item": 8, "track": "V1", "seconds": 3.5, "audio": false, "sourceIn": {"seconds": 92.57}, "duration": {"seconds": 7.6}}}
+{"id": "effects.setParam", "params": {"clip": 13, "effect": "motion", "param": "scale", "value": 114.0}}
+{"id": "effects.setParam", "params": {"clip": 13, "effect": "motion", "param": "position", "value": [1004, 616]}}
+{"id": "timeline.place", "params": {"item": 11, "track": "V1", "seconds": 11.1, "audio": false, "sourceIn": {"seconds": 446.0}, "duration": {"seconds": 5.0}}}
+{"id": "effects.setParam", "params": {"clip": 14, "effect": "motion", "param": "scale", "value": 100.0}}
+{"id": "effects.setParam", "params": {"clip": 14, "effect": "motion", "param": "position", "value": [960, 540]}}
+{"id": "timeline.place", "params": {"item": 8, "track": "V1", "seconds": 16.1, "audio": false, "sourceIn": {"seconds": 73.79}, "duration": {"seconds": 4.9667}}}
+{"id": "effects.setParam", "params": {"clip": 15, "effect": "motion", "param": "scale", "value": 100.0}}
+{"id": "effects.setParam", "params": {"clip": 15, "effect": "motion", "param": "position", "value": [960, 540]}}
+{"id": "timeline.place", "params": {"item": 9, "track": "V1", "seconds": 21.0667, "audio": false, "sourceIn": {"seconds": 26.0}, "duration": {"seconds": 3.8333}}}
+{"id": "effects.setParam", "params": {"clip": 16, "effect": "motion", "param": "scale", "value": 100.0}}
+{"id": "effects.setParam", "params": {"clip": 16, "effect": "motion", "param": "position", "value": [960, 540]}}
+{"id": "timeline.place", "params": {"item": 9, "track": "V1", "seconds": 24.9, "audio": false, "sourceIn": {"seconds": 29.8333}, "duration": {"seconds": 1.2667}}}
+{"id": "effects.setParam", "params": {"clip": 17, "effect": "motion", "param": "scale", "value": 100.0}}
+{"id": "effects.setParam", "params": {"clip": 17, "effect": "motion", "param": "position", "value": [960, 540]}}
+{"id": "timeline.place", "params": {"item": 10, "track": "V1", "seconds": 26.1667, "audio": false, "sourceIn": {"seconds": 192.0}, "duration": {"seconds": 5.3}}}
+{"id": "effects.setParam", "params": {"clip": 18, "effect": "motion", "param": "scale", "value": 100.0}}
+{"id": "effects.setParam", "params": {"clip": 18, "effect": "motion", "param": "position", "value": [960, 540]}}
+{"id": "timeline.place", "params": {"item": 8, "track": "V1", "seconds": 31.4667, "audio": false, "sourceIn": {"seconds": 78.65}, "duration": {"seconds": 6.1}}}
+{"id": "effects.setParam", "params": {"clip": 19, "effect": "motion", "param": "scale", "value": 100.0}}
+{"id": "effects.setParam", "params": {"clip": 19, "effect": "motion", "param": "position", "value": [960, 540]}}
+{"id": "timeline.place", "params": {"item": 11, "track": "V1", "seconds": 37.5667, "audio": false, "sourceIn": {"seconds": 6.0}, "duration": {"seconds": 4.0}}}
+{"id": "effects.setParam", "params": {"clip": 20, "effect": "motion", "param": "scale", "value": 100.0}}
+{"id": "effects.setParam", "params": {"clip": 20, "effect": "motion", "param": "position", "value": [960, 540]}}
+{"id": "timeline.place", "params": {"item": 8, "track": "A1", "seconds": 0.0, "video": false, "sourceIn": {"seconds": 84.88}, "duration": {"seconds": 3.5}}}
+{"id": "clip.audioGain", "params": {"clips": [21], "mode": "set", "db": 9.6}}
+{"id": "timeline.place", "params": {"item": 8, "track": "A1", "seconds": 3.5, "video": false, "sourceIn": {"seconds": 92.57}, "duration": {"seconds": 7.6}}}
+{"id": "clip.audioGain", "params": {"clips": [22], "mode": "set", "db": 9.6}}
+{"id": "timeline.place", "params": {"item": 8, "track": "A1", "seconds": 11.1, "video": false, "sourceIn": {"seconds": 68.79}, "duration": {"seconds": 9.9667}}}
+{"id": "clip.audioGain", "params": {"clips": [23], "mode": "set", "db": 9.6}}
+{"id": "timeline.place", "params": {"item": 8, "track": "A1", "seconds": 21.0667, "video": false, "sourceIn": {"seconds": 108.59}, "duration": {"seconds": 3.8333}}}
+{"id": "clip.audioGain", "params": {"clips": [24], "mode": "set", "db": 9.6}}
+{"id": "timeline.place", "params": {"item": 8, "track": "A1", "seconds": 24.9, "video": false, "sourceIn": {"seconds": 113.52}, "duration": {"seconds": 1.2667}}}
+{"id": "clip.audioGain", "params": {"clips": [25], "mode": "set", "db": 9.6}}
+{"id": "timeline.place", "params": {"item": 8, "track": "A1", "seconds": 26.1667, "video": false, "sourceIn": {"seconds": 121.47}, "duration": {"seconds": 5.3}}}
+{"id": "clip.audioGain", "params": {"clips": [26], "mode": "set", "db": 9.6}}
+{"id": "timeline.place", "params": {"item": 8, "track": "A1", "seconds": 31.4667, "video": false, "sourceIn": {"seconds": 78.65}, "duration": {"seconds": 6.1}}}
+{"id": "clip.audioGain", "params": {"clips": [27], "mode": "set", "db": 9.6}}
+{"id": "timeline.place", "params": {"item": 11, "track": "A1", "seconds": 37.5667, "video": false, "sourceIn": {"seconds": 6.0}, "duration": {"seconds": 4.0}}}
+{"id": "clip.audioGain", "params": {"clips": [28], "mode": "set", "db": 5.9}}
+{"id": "mixer.addInsert", "params": {"strip": "Mix", "effect": "hard_limiter"}}
+{"id": "mixer.setInsert", "params": {"strip": "Mix", "slot": 0, "params": {"max": -2.5}}}
+{"id": "sequence.applyAudioTransition", "params": {"clip": 21, "effect": "constant_power", "frames": 2, "edge": "out"}}
+{"id": "sequence.applyAudioTransition", "params": {"clip": 22, "effect": "constant_power", "frames": 2, "edge": "out"}}
+{"id": "sequence.applyAudioTransition", "params": {"clip": 23, "effect": "constant_power", "frames": 2, "edge": "out"}}
+{"id": "sequence.applyAudioTransition", "params": {"clip": 24, "effect": "constant_power", "frames": 2, "edge": "out"}}
+{"id": "sequence.applyAudioTransition", "params": {"clip": 25, "effect": "constant_power", "frames": 2, "edge": "out"}}
+{"id": "sequence.applyAudioTransition", "params": {"clip": 26, "effect": "constant_power", "frames": 2, "edge": "out"}}
+{"id": "sequence.applyAudioTransition", "params": {"clip": 27, "effect": "constant_power", "frames": 2, "edge": "out"}}
+{"id": "lumetri.setInputLut", "params": {"clip": 16, "path": "/Users/me/Movies/koch/grade/koch-30.cube"}}
+{"id": "lumetri.setInputLut", "params": {"clip": 17, "path": "/Users/me/Movies/koch/grade/koch-30.cube"}}
+{"id": "lumetri.setInputLut", "params": {"clip": 18, "path": "/Users/me/Movies/koch/grade/koch-195.cube"}}
+{"id": "playhead.set", "params": {"seconds": 4.0}}
+{"id": "graphics.newText", "params": {"text": "크리스티나 코크", "position": [84, 834], "size": 58, "seconds": 4.5, "track": 1, "newClip": true, "font": "Apple SD Gothic Neo", "fontStyle": "Bold"}}
+{"id": "graphics.set", "params": {"props": {"align": "left", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 70, "shadow_blur": 24}}}
+{"id": "graphics.newText", "params": {"text": "NASA 우주비행사 · 아르테미스 II 임무 전문가", "position": [84, 888], "size": 36, "seconds": 4.5, "track": 2, "newClip": true, "font": "Apple SD Gothic Neo", "fontStyle": "Bold"}}
+{"id": "graphics.set", "params": {"props": {"align": "left", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 70, "shadow_blur": 24}}}
+{"id": "playhead.set", "params": {"seconds": 37.717}}
+{"id": "graphics.newText", "params": {"text": "달에 가기로 한 사람", "position": [960, 540], "size": 96, "seconds": 3.75, "track": 1, "newClip": true, "font": "Apple SD Gothic Neo", "fontStyle": "Bold"}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 70, "shadow_blur": 24}}}
+{"id": "graphics.newText", "params": {"text": "2023년 4월, 승무원 발표 때의 인터뷰", "position": [960, 611], "size": 42, "seconds": 3.75, "track": 2, "newClip": true, "font": "Apple SD Gothic Neo", "fontStyle": "Bold"}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 70, "shadow_blur": 24}}}
+{"id": "markers.addChapter", "params": {"time": 0, "name": "늘 우주비행사가 되고 싶었다"}}
+{"id": "markers.addChapter", "params": {"time": 2819577600000, "name": "배정 소식"}}
+{"id": "markers.addChapter", "params": {"time": 5351270400000, "name": "서로를 채우는 팀"}}
+{"id": "markers.addChapter", "params": {"time": 7993036800000, "name": "준비됐다"}}
+{"id": "captions.import", "params": {"path": "/Users/me/Movies/koch/captions.srt"}}
+{"id": "captions.setStyle", "params": {"track": "C1", "font": "Apple SD Gothic Neo", "fontStyle": "Bold", "size": 54.0, "background": false, "outline": 5.0, "outlineColor": "#141414", "margin": 0.059}}
+{"id": "file.saveAs", "params": {"path": "/Users/me/Movies/koch/film.fcproj"}}
+{"id": "file.exportMedia", "params": {"path": "/Users/me/Movies/koch/film-filmcraft.mp4", "preset": "YouTube 1080p Full HD", "burnCaptions": true, "loudnessLufs": -14}}

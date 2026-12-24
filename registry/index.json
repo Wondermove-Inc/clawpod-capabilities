@@ -477,7 +477,7 @@
     {
       "id": "clawpod-image-studio",
       "type": "skill",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Use when the user wants an image made or edited: photos, illustrations, ads, thumbnails, posters, retouching, background removal, compositing, titles, layered PSD, or reference pictures for a film. For video use clawpod-video-studio.",
       "path": "skills/clawpod-image-studio",
       "compatibility": {
@@ -490,23 +490,67 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "8b374f73d67fed83dd435a9d532b9c51933b4f9869969f583078073e24d5321c"
+          "sha256": "b4b5b094fc38ddb80b2c40ebf4e26ee706c186f7bdfd07d8724178f3ac49ee76"
+        },
+        {
+          "path": "references/aim.md",
+          "sha256": "624c15f57cf292cb8fbd151c1625dfec3b7c3219960e1852ad945e6219a3b293"
+        },
+        {
+          "path": "references/choose-and-match.md",
+          "sha256": "79800397261417c97495e3450d21ccb5200ccb704f56cc8880aa89285d3f6a96"
         },
         {
           "path": "references/film-art.md",
           "sha256": "2a2cd98f07b6be7eb2d6e5d216ccd1eab5fa0d25c0d1581d259a56d6e716d05e"
         },
         {
+          "path": "references/food-and-products.md",
+          "sha256": "1f7ac152bc436402318ff3d7681c0fec876dcfa2c4de23cd1c7454e6586460bc"
+        },
+        {
           "path": "references/imagemagick.md",
           "sha256": "e16a9deb1ea0caf0ed64b2f0319623b0387d1eb8dd11bb3a53a515db38a3fdde"
         },
         {
+          "path": "references/light.md",
+          "sha256": "f03004082c9c6da2168f0935ade311e995195545e4ebcbaf8d4703c5a3d6520d"
+        },
+        {
+          "path": "references/people-and-places.md",
+          "sha256": "5fa6ad851f381c9916ddfe483745831bf8820bd8deb389139eab2afc0f6451fc"
+        },
+        {
           "path": "references/photocraft.md",
-          "sha256": "846ec6b32b95688c0524516ee3889b61cba3f76833fee2df6616fddcfe323c92"
+          "sha256": "da4f70530baf41531b2d954f1f3a97c56fd8fb41fcd20f1947b5fe0fb33cf5cb"
+        },
+        {
+          "path": "references/previews/SOURCES.md",
+          "sha256": "359ee0fe3821fefc35d547faaf1df449a26f70b982636680a7fdd9cfe8ff3439"
+        },
+        {
+          "path": "references/previews/one-set.jpg",
+          "sha256": "93cda0b61cd4e27409520e60275cf592c251ecfb9cb333d03c398e7bce298c6f"
+        },
+        {
+          "path": "references/previews/prompts.jpg",
+          "sha256": "e508416402a3a636fa5359a9802671df73fecc2e95b83bfd38ebd10b8d9cee5a"
+        },
+        {
+          "path": "references/previews/real-photos.jpg",
+          "sha256": "d831b29aa4bd30761e446bf2de9da8308734222911dac880e9bd75900d777122"
         },
         {
           "path": "references/prompting.md",
-          "sha256": "f9ac5b54c93e310bdecf32ad1ed0945e7f736f73c8b2c55aaf0bc276d40648d6"
+          "sha256": "818629ac6fbe9d6836b81dcc86e2fefdcda592861d09e5944a8398e93e4c558a"
+        },
+        {
+          "path": "references/real-photos.md",
+          "sha256": "ff9577bf4d648d000f8b7fd28e9e7f06714bbb5b2df0a5f64eefbfd616769e9b"
+        },
+        {
+          "path": "scripts/develop.py",
+          "sha256": "7c0d1c12430281b1e28ee3da06ca6f84333c69efaa045b132bb31453fe6d479f"
         }
       ],
       "descriptionI18n": {
@@ -641,8 +685,8 @@
     {
       "id": "clawpod-video-studio",
       "type": "skill",
-      "version": "1.1.0",
-      "description": "Use when the user wants an ad, short drama, short, promo or explainer made, or footage edited in Final Cut Pro, Premiere or FilmCraft. Plans story, storyboard, 3D camera previs, shots, cut, voice. For one image use clawpod-image-studio.",
+      "version": "1.2.0",
+      "description": "Use when the user wants an ad, short drama, promo or explainer made, or footage (interview, lecture, event) cut, captioned or turned into shorts, also in Final Cut Pro, Premiere or FilmCraft. For one image use clawpod-image-studio.",
       "path": "skills/clawpod-video-studio",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -654,7 +698,35 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5980f588bd0ebfd6704a90df314b07db097601666d8ea609d422b1cd83be2471"
+          "sha256": "5f9a47534357f8ee392322969157f7cf6aaec484c0a084c12f92bad07fe360ce"
+        },
+        {
+          "path": "examples/koch-interview/captions.srt",
+          "sha256": "e59fcf5cb2b850d01c191c5752ab681b342175591c53e0372009541d05c93661"
+        },
+        {
+          "path": "examples/koch-interview/chapters.txt",
+          "sha256": "9fb730d2e06492b261007e4d9d4e7b66de007b824690f900fb111ae2d665ebf3"
+        },
+        {
+          "path": "examples/koch-interview/edit.jsonl",
+          "sha256": "6e6c3c1949070976003a7b5aa78c46469ef577a3c72e4339fe2d234d3b7ede6f"
+        },
+        {
+          "path": "examples/koch-interview/frames.jpg",
+          "sha256": "5628e6b1f41d5e0ba8c3d4713e550fd4e75d45ced652213eba42f295ab5ef1ed"
+        },
+        {
+          "path": "examples/koch-interview/paper.md",
+          "sha256": "a99c7ded96f51741241e1836afc80095ed6713f1e2663a724502b46f199955ae"
+        },
+        {
+          "path": "examples/koch-interview/words/koch.json",
+          "sha256": "3e774fa6bc800150e2814f4e4240f3ae9f9cfb679a5201aacb0c64c75f1a2fd8"
+        },
+        {
+          "path": "examples/koch-interview/words/koch.md",
+          "sha256": "aff36ee4520d48d37bf7cf18b2bbfb250ee02dd08cf0f474d4b0ce394a8c98e3"
         },
         {
           "path": "examples/left-umbrella/edit/captions.srt",
@@ -734,15 +806,23 @@
         },
         {
           "path": "references/filmcraft.md",
-          "sha256": "b08ab8b9f7f4fcf69245c8c058cab2c619dae3d01c2f290cb68ea058cc2ba7d1"
+          "sha256": "073b27e7fc0d67ac62c410dee57d06b6533e8367ab76a34a79e5a45a11baedf6"
         },
         {
           "path": "references/final-cut-pro.md",
           "sha256": "4d5b1b3d5b4450d6af6ce5e21769e43eeb896d45673dd7835cdd72bf93a9ebd5"
         },
         {
+          "path": "references/light-and-color.md",
+          "sha256": "c42eea45ed3cc3b68a39c900535caea3ef02818781d9783f390a837f62179fa7"
+        },
+        {
+          "path": "references/own-footage.md",
+          "sha256": "090f1c6661454a7a3feb4266229bb6f96d8481cb4def8f71b49b910f32475335"
+        },
+        {
           "path": "references/pacing-and-motion.md",
-          "sha256": "d8a58efc23344672ed3568099861d9ca311e3beaf913707672cbfeb1662e8abf"
+          "sha256": "14e14b9683701466443980c0b3d1fcf19b0a83d77d366226b2bf84d7ea5ca31c"
         },
         {
           "path": "references/places.md",
@@ -762,15 +842,27 @@
         },
         {
           "path": "references/shots.md",
-          "sha256": "4ed078f513142cc0f4f24af05265c8c750dbcb0d5541dcdd0aa462faf4a2b915"
+          "sha256": "5eeedd0ccf1bfcf1f6c8a698933fb7433270ca423998e2a7ac31e1a0cb286c1c"
+        },
+        {
+          "path": "references/sound.md",
+          "sha256": "1617a451ce288ff7570e58cd1c79b02753c0103db0dbabdd933e08401901e8e3"
         },
         {
           "path": "scripts/compare_takes.sh",
           "sha256": "1b25157eb8199891e33b2ddbde9d77580116a6e26213a85933db3c6d772d0318"
         },
         {
+          "path": "scripts/cut.py",
+          "sha256": "89d2e96e9e5ea9a4988bdbecb0e11e9464091eb23c62405f93bb33ebf00ef725"
+        },
+        {
           "path": "scripts/filmcraft_app_run.mjs",
           "sha256": "a615cb77c4601c157ef762750b8606ab8bb537f2f8dbafa7166a6aca996b2ecc"
+        },
+        {
+          "path": "scripts/grade.py",
+          "sha256": "41e42b3bbfc026a24147e3b2949634796757cfb3fdf57ec8a505eda49d222cb7"
         },
         {
           "path": "scripts/motion_qa.sh",
@@ -782,8 +874,8 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants an ad, short drama, short, promo or explainer made, or footage edited in Final Cut Pro, Premiere or FilmCraft. Plans story, storyboard, 3D camera previs, shots, cut, voice. For one image use clawpod-image-studio.",
-        "ko": "광고, 숏드라마, 쇼츠, 홍보·설명 영상을 만들거나, 찍어 둔 영상을 Final Cut Pro·Premiere·FilmCraft로 편집할 때 사용합니다. 이야기, 스토리보드, 3D 카메라 프리비즈, 샷, 컷 편집, 음성까지 계획하고 만듭니다. 이미지 한 장은 clawpod-image-studio를 사용합니다."
+        "en": "Use when the user wants an ad, short drama, promo or explainer made, or footage (interview, lecture, event) cut, captioned or turned into shorts, also in Final Cut Pro, Premiere or FilmCraft. For one image use clawpod-image-studio.",
+        "ko": "광고, 숏드라마, 쇼츠, 홍보·설명 영상을 만들거나, 찍어 둔 인터뷰·강의·행사 영상을 자르고 자막을 넣고 쇼츠로 뽑을 때 사용합니다. 이야기, 스토리보드, 3D 카메라 프리비즈, 샷, 컷 편집, 색, 소리까지 계획하고 만들며 Final Cut Pro·Premiere·FilmCraft로 편집합니다. 이미지 한 장은 clawpod-image-studio를 사용합니다."
       }
     },
     {
