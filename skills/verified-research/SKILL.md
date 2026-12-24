@@ -1,6 +1,6 @@
 ---
 name: "verified-research"
-description: "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-evidence-analysis."
+description: "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-notes."
 ---
 
 # Verified Research

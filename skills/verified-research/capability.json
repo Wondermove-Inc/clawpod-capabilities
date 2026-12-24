@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.0",
-  "description": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-evidence-analysis.",
+  "version": "0.2.1",
+  "description": "Use when facts must be researched, cited or checked: market size, product or vendor comparison, laws and permits, background, venues, fact checks; as a chat answer, brief or full report. For YouTube videos use youtube-notes.",
   "descriptionI18n": {
-    "ko": "출처가 있는 조사나 사실 확인이 필요할 때 사용합니다: 시장 규모, 제품·공급사 비교, 법령·인허가, 배경 조사, 장소 조사, 팩트체크. 대화 답변, 브리프, 보고서(Word·PDF·엑셀)로 만듭니다. YouTube 영상은 youtube-evidence-analysis를 사용합니다."
+    "ko": "출처가 있는 조사나 사실 확인이 필요할 때 사용합니다: 시장 규모, 제품·공급사 비교, 법령·인허가, 배경 조사, 장소 조사, 팩트체크. 대화 답변, 브리프, 보고서(Word·PDF·엑셀)로 만듭니다. YouTube 영상은 youtube-notes를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"

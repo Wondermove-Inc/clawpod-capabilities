@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.2.0",
+  "description": "Use when the user gives a YouTube link, video or audio file, or transcript and wants it summarized, turned into lecture or meeting notes, compared, quoted with times, put into Korean, fact-checked, or written up as an article or report.",
+  "descriptionI18n": {
+    "ko": "YouTube 링크나 영상·음성 파일, 대본을 주고 요약, 강의·회의 노트, 여러 영상 비교, 시간이 붙은 인용 찾기, 한국어 정리, 내용 확인, 기사·보고서 작성을 부탁할 때 사용합니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "write-safe",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter"
+}
