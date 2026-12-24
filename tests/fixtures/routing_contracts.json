@@ -189,7 +189,6 @@
       "Diagnose disk, memory, or failed services on an existing host"
     ],
     "adjacent": [
-      "ops-troubleshooting",
       "clawpod-capability-registry"
     ]
   },
@@ -286,8 +285,7 @@
       "Diagnose why the server is out of disk and restart the failing service"
     ],
     "adjacent": [
-      "verified-research",
-      "ops-troubleshooting"
+      "verified-research"
     ]
   },
   "hwp": {
@@ -305,24 +303,6 @@
     "adjacent": [
       "clawpod-ocr",
       "word"
-    ]
-  },
-  "ops-troubleshooting": {
-    "positive": [
-      "Diagnose why this server is slow or out of disk",
-      "Find out why the pod keeps restarting",
-      "Check the certificate, DNS, and port reachability for this service",
-      "Review recent logins, failed auth attempts, and pending security updates",
-      "Plan and immediately restart the failing service or rollout"
-    ],
-    "negative": [
-      "Correlate these security alerts into one attack story",
-      "Connect this Mac to ClawPod as a new node",
-      "Edit the nginx config and apply it now without a plan"
-    ],
-    "adjacent": [
-      "soc-event-correlation",
-      "clawpod-node-host"
     ]
   },
   "typesafe-ai": {

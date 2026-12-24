@@ -1,6 +1,6 @@
 ---
 name: soc-event-correlation
-description: "Use when security alerts or logs from several devices need triage and correlation into one incident with an attack story (MITRE ATT&CK) and response steps. For host or service outages use ops-troubleshooting."
+description: "Use when security alerts or logs from several devices need triage and correlation into one incident with an attack story (MITRE ATT&CK) and response steps."
 ---
 
 # SOC Event Correlation
