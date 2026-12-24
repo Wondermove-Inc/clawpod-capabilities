@@ -3717,7 +3717,7 @@
     {
       "id": "word",
       "type": "skill",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Use when the user wants a Word document (.docx or .dotx) created, read, or edited: reports, memos, letters, tables of contents, tracked changes, comments, or images. For HWP or HWPX documents use hwp.",
       "path": "skills/word",
       "compatibility": {
@@ -3798,7 +3798,7 @@
         },
         {
           "path": "scripts/kit/kit.js",
-          "sha256": "ceddad70f5fc6e0314b27414cbb475a872e15e543afe1485f3999d6b6c5741dd"
+          "sha256": "4bafc2f3afcee31b81758bea58069cab2570f95b825ee375cde9a3331346f074"
         },
         {
           "path": "scripts/merge_runs.py",
@@ -4002,7 +4002,7 @@
         },
         {
           "path": "scripts/preview.py",
-          "sha256": "7822e8d2e095dad9fe97710315a641095a336c3b06061a51f8902b5bcc6e95ed"
+          "sha256": "b692237248717d052ffcc54ce80ce632a173fcd266108dc8f0197a2daa770f1c"
         },
         {
           "path": "scripts/templates/comments.xml",
