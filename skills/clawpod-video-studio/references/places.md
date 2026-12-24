@@ -1,0 +1,20 @@
+# Common places from plain solids
+
+Take the block that fits into `places`, change the sizes, and give it `words` and a `ref`. The camera column is a framing that works there. Rooms: x runs west to east, y south to north, the middle is `[0, 0]`; a wall between the camera and the scene disappears by itself.
+
+| Place | Block | Room to move, camera |
+|---|---|---|
+| Alley | `{"kind": "room", "size": [3, 40, 7], "open": ["south"], "light": "night", "items": [{"kind": "box", "at": [-1.1, -8], "size": [0.7, 0.5, 0.8]}, {"kind": "box", "at": [1.1, 3], "size": [0.8, 0.5, 1.0]}, {"kind": "post", "at": [1.3, 10]}]}` | run north along x −0.6 to 0.6; `from: "south"` or `"north"`, 28–35 mm, follow; boxes every 8 m show the speed |
+| Corridor | `{"kind": "room", "size": [2.2, 24, 2.6], "openings": [{"wall": "west", "kind": "door", "x": -6}, {"wall": "east", "kind": "door", "x": 0}, {"wall": "west", "kind": "door", "x": 6}]}` | 24–28 mm from one end, height 1.2 m, dolly along the middle |
+| Stairs | `{"kind": "room", "size": [4, 9, 6], "items": [{"kind": "platform", "name": "아래 단", "at": [0, -1.5], "size": [3, 1.5, 0.6]}, {"kind": "platform", "name": "가운데 단", "at": [0, 0], "size": [3, 1.5, 1.2]}, {"kind": "platform", "name": "위 단", "at": [0, 2.2], "size": [3, 3, 1.8]}]}` | `"path": [[0, -3.5, 0], [0, -1.5, 0.6], [0, 0, 1.2], [0, 1.6, 1.8]]`; from below 24 mm, `"angle": 12`, watch |
+| Rooftop | `{"kind": "open", "light": "dusk", "items": [{"kind": "wall", "at": [0, 5], "turn": 90, "size": [0.2, 14, 1.1]}, {"kind": "wall", "at": [7, 0], "size": [0.2, 10, 1.1]}, {"kind": "box", "at": [-4.5, 2], "size": [2.5, 2.5, 2.6]}, {"kind": "building", "at": [6, 26]}, {"kind": "building", "at": [-7, 30]}]}` | people near the low wall; 35 mm from the south, crane up at the end shows the city |
+| Car interior | `{"kind": "street", "items": [{"kind": "car", "name": "차", "at": [0, -2]}]}` | `"in": "차", "seat": "driver"`; `"from": "front-left"`, 50 mm, `"mount": "car"`; the roof is left off so the people can be seen, say "inside the moving car, seen through the windscreen" |
+| Elevator | `{"kind": "room", "size": [1.7, 1.6, 2.4], "openings": [{"wall": "south", "kind": "door", "size": [1.0, 2.1]}]}` | two people 0.6 m apart; `"angle": "high"` from a corner at 24 mm, or both frontal at 28 mm |
+| Office | `{"kind": "room", "size": [9, 7, 2.7], "openings": [{"wall": "north", "kind": "window", "size": [6, 1.5]}], "items": [{"kind": "desk", "name": "책상", "at": [-2, 0.5], "turn": -90}, {"kind": "chair", "name": "의자", "at": [-2, 1.2]}, {"kind": "desk", "at": [1, 0.5], "turn": -90}, {"kind": "shelf", "at": [4.2, 0]}]}` | window behind or beside the face, never behind the camera only; 40–50 mm |
+| Shop or cafe | `{"kind": "room", "size": [8, 6, 2.8], "openings": [{"wall": "east", "kind": "door", "x": 1.2}, {"wall": "north", "kind": "window", "x": -1.6, "size": [3, 1.6]}], "items": [{"kind": "counter", "name": "카운터", "at": [1.6, -1.7], "turn": 90}, {"kind": "round table", "name": "탁자", "at": [-1.6, 1.3]}, {"kind": "chair", "name": "의자", "at": [-2.5, 1.3]}]}` | wide 21–24 mm from a corner, then 50 mm at the counter |
+| Stage | `{"kind": "open", "light": "night", "items": [{"kind": "platform", "name": "무대", "at": [0, 3], "size": [8, 5, 0.9]}, {"kind": "screen", "at": [0, 5.2, 0.9], "turn": -90, "size": [0.1, 6, 3]}, {"kind": "bench", "at": [0, -3], "turn": 90, "size": [0.5, 8, 0.45]}]}` | speaker `"at": [0, 2.5, 0.9]`; from the audience 85 mm at `"height": 1.2`; arc 25° behind the shoulder |
+| Studio | `{"kind": "open", "items": [{"kind": "wall", "at": [0, 1.6], "turn": 90, "size": [0.1, 9, 3]}, {"kind": "post", "at": [-1.2, 1.3], "size": [0.1, 0.1, 2.6]}]}` | the post makes a camera move visible; product on a `table` at 85 mm |
+
+**Moving camera, empty ground:** put two or three posts or boxes behind the people. Without something to pass by, neither the user nor the model sees that the camera moves.
+
+**Narrow place, camera too close:** choose a wider lens rather than a camera outside the wall, unless the shot stands still.

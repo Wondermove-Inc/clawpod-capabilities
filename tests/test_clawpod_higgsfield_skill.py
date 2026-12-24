@@ -15,7 +15,10 @@ class HiggsfieldSkillTests(unittest.TestCase):
         description = re.search(r'^description: "(.*)"$', SKILL, re.M)[1]
         for job in ("UGC", "short dramas", "dubbing", "Kling", "Higgsfield"):
             self.assertIn(job, description)
-        self.assertIn("For one plain picture or clip use image_generate or video_generate", description)
+        self.assertIn("Plain picture or clip: image_generate, video_generate", description)
+        self.assertIn("Ads, short dramas, films: clawpod-video-studio", description)
+        first = SKILL.split("|---|---|\n")[1].split("\n")[0]
+        self.assertTrue("숏드라마 만들어줘" in first and "start in `clawpod-video-studio`" in first and "Not installed" in first)
 
     def test_command_blocks_are_valid_shell(self) -> None:
         blocks = re.findall(r"```bash\n(.*?)```", SKILL, re.S)

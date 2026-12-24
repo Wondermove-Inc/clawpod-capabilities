@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "1.0.0",
-  "description": "Use when the user wants a video produced or edited on their connected computer in Final Cut Pro, Premiere Pro, or FilmCraft: promos, ads, shorts, explainers, titles, captions, narration, music. Needs a ClawPod Node. For images use clawpod-image-studio.",
+  "version": "1.1.0",
+  "description": "Use when the user wants an ad, short drama, short, promo or explainer made, or footage edited in Final Cut Pro, Premiere or FilmCraft. Plans story, storyboard, 3D camera previs, shots, cut, voice. For one image use clawpod-image-studio.",
   "descriptionI18n": {
-    "ko": "연결된 사용자 컴퓨터의 Final Cut Pro, Premiere Pro, FilmCraft로 영상을 만들거나 편집할 때 사용합니다: 홍보, 광고, 쇼츠, 설명 영상, 제목, 자막, 내레이션, 음악. ClawPod Node로 연결된 컴퓨터가 필요합니다. 이미지는 clawpod-image-studio를 사용합니다."
+    "ko": "광고, 숏드라마, 쇼츠, 홍보·설명 영상을 만들거나, 찍어 둔 영상을 Final Cut Pro·Premiere·FilmCraft로 편집할 때 사용합니다. 이야기, 스토리보드, 3D 카메라 프리비즈, 샷, 컷 편집, 음성까지 계획하고 만듭니다. 이미지 한 장은 clawpod-image-studio를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"

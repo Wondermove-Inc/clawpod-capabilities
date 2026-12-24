@@ -36,7 +36,7 @@ Size the move to the shot length so it is visible:
 
 Vary the move from shot to shot: push, pan left, pull out, pan right, static detail. A punch-in on the beat suits dynamic edits.
 
-Prompt words for generated video clips: dynamic: "fast dolly in", "whip pan", "handheld tracking shot", "quick push-in", "snap zoom", "subject moves toward camera", "high shutter, crisp motion". Standard: "smooth dolly", "slow orbit", "steady tracking". Calm: "locked-off", "gentle drift", "slow crane". Always name the subject's own action ("pours", "turns", "runs"), not only the camera.
+For generated clips take the camera from `camera.md`, one move per shot, and always name the subject's own action ("pours", "turns", "runs"), not only the camera.
 
 ## 4. Check the render
 

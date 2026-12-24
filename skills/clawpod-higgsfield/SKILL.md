@@ -1,6 +1,6 @@
 ---
 name: "clawpod-higgsfield"
-description: "Use when the user wants a finished video or ad made with a professional recipe: UGC and product review ads, short dramas, anime, presenter shorts, faceless explainers, dubbing, voice change, sound effects, relighting and color looks, one trained face across pictures, Kling clips, or a virality score. Runs on their Higgsfield account and credits. For one plain picture or clip use image_generate or video_generate."
+description: "Use when the user wants Higgsfield, Kling, a UGC clip, dubbing, voice change, sound effects, color look, trained face, virality score. Ads, short dramas, films: clawpod-video-studio. Plain picture or clip: image_generate, video_generate."
 ---
 
 # ClawPod Higgsfield
@@ -11,8 +11,8 @@ Higgsfield makes images, video, voices, and websites on the user's own account a
 
 | The user wants | Use |
 |---|---|
-| An ad with a person using or reviewing the product, an unboxing, a try-on, a set of ad versions | this skill |
-| A story: short drama, anime, picture story, narrated explainer, short with one presenter | this skill |
+| A whole film of several shots: "광고 만들어줘", "숏드라마 만들어줘", a promo, a brand film | start in `clawpod-video-studio`: it plans and edits, you shoot its clips, see "Shots of a film". Not installed: the recipe below that fits |
+| One recipe job: a creator's review, an unboxing, a try-on, a set of ad versions, one presenter, a faceless explainer | this skill |
 | A finished video changed: dubbed, another voice, sound effects, new lighting or color look, virality score | this skill |
 | The same real person or character in many pictures and shots | this skill |
 | Higgsfield or Kling by name, or a model your own tools do not have | this skill |
@@ -21,9 +21,9 @@ Higgsfield makes images, video, voices, and websites on the user's own account a
 
 ## Right after installation
 
-Say that ClawPod Higgsfield is installed but not connected yet, and start the sign-in below in the same message. Tell the user:
+When the user has just installed this, say that ClawPod Higgsfield is installed but not connected yet, and start the sign-in below in the same message. At any other time start it only for a request that needs Higgsfield; a film goes on with your own tools meanwhile. Tell the user:
 
-- what they can ask for now: review ads, short dramas, explainers, dubbing, new lighting and color, Kling clips
+- what they can ask for now: review clips, faceless explainers, dubbing, sound effects, new lighting and color, Kling clips
 - that they need a Higgsfield account; https://higgsfield.ai makes one for free, and Kling, trained faces, and virality scores need a paid plan
 - the sign-in link and its steps
 
@@ -135,6 +135,49 @@ A single clip or picture with a model the user named needs no recipe: look the m
 
    Each tool names its inputs its own way, so read its arguments first. For a prompt with an apostrophe, write the JSON to a file and pass `--args "$(cat args.json)"`. An accepted job is paid for: when something breaks off, ask `job_status` again; `show_generations` with `only_completed` false lists the jobs.
 4. **Look at the result and deliver the file**, in a room as a chat card with the `a2ui-chat-cards` skill, with the credits used (`transactions`) and left (`balance`).
+
+## Shots of a film
+
+You are the camera and sound unit: clips that follow the storyboard and the previs, the same faces in all of them, dubbing, effects, light and colour. How to hand over a previs clip, which model, prices and what to repeat: `references/film-shots.md`.
+
+## The film's project folder
+
+A film of more than one shot lives in one folder, `films/<name>/` in the workspace. `clawpod-video-studio` directs and edits, `clawpod-image-studio` makes the pictures, `clawpod-higgsfield` shoots and makes sound. Each of them can start the folder, or pick it up where it was left.
+
+| Path | What is in it |
+|---|---|
+| `project.md` | purpose, format, look, cast and props with their fixed words, shot and clip tables, decisions, next step |
+| `refs/` | reference pictures: `minjae-face.png`, `minjae-body.png`, `tumbler-front.png`, `cafe.png`, `style.png` |
+| `previs/` | `scene.json`, and in `previs/out/` the storyboard, `clips/`, `frames/`, `prompts.md` |
+| `frames/` | finished first and last pictures of a clip: `08-first.png`, `08-last.png` |
+| `clips/` | what a model made, every try kept: `08-a.mp4`, `08-b.mp4`; shots 4 and 5 in one: `04-05-a.mp4` |
+| `sound/` | `line-08.mp3`, `music.mp3`, `sfx-08.mp3` |
+| `edit/` | editor project, titles, captions, `final.mp4` |
+
+No `project.md` yet: write it with these parts, in the user's language.
+
+```markdown
+# 제목
+**상태:** 무엇까지 됐는지 → 다음: 할 일 하나
+## 브리프      목적, 보는 사람, 한 문장, 형식(16:9, 46초), 진짜여야 하는 것, 크레딧
+## 룩          모든 프롬프트에 그대로 들어가는 영어 한두 문장
+## 사람 · 제품 · 장소
+| 이름 | 프롬프트 이름 | 프리비즈 색 | 그대로 쓰는 말 | 참조 그림 |
+## 샷
+| 샷 | 시작 | 길이 | 그림 | 카메라 | 화면 글자 | 대사 | 소리 | 클립 |
+## 클립
+| 클립 | 샷 | 길이 | 프리비즈 | 붙인 그림 | 모델 | 만든 것 | 고른 것 | 크레딧 | 상태 |
+## 편집 순서
+| 시작 | 샷 | 클립 | 클립 안 시작 | 길이 | 화면 글자 | 대사 | 소리 |
+## 결정        날짜, 누가, 무엇을
+```
+
+1. Open `project.md` first. Do your part, then write down what was made, with which model, for how many credits, which try was chosen, and the next step.
+2. Copy the fixed words for the look, a person, a product or a place letter for letter into every prompt.
+3. "2번 컷만 바꿔줘": change that shot only, save the next letter, leave everything else.
+4. The next step belongs to another of the three: open that skill and go on in the same turn. Not installed: say in a line what it would add, go on with your own tools, and offer to install it.
+
+A single picture, clip, dubbing or retouch needs no folder: just do it.
 
 ## When Higgsfield says no
 

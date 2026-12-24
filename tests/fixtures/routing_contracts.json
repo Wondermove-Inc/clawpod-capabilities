@@ -46,7 +46,8 @@
     "positive": [
       "Generate a standalone campaign image",
       "Put our product photo in a new scene and add a Korean title",
-      "Remove the background and give me a transparent PNG"
+      "Remove the background and give me a transparent PNG",
+      "Make reference sheets of our character for the film"
     ],
     "negative": [
       "Build a presentation deck",
@@ -82,7 +83,10 @@
     "positive": [
       "Create a product launch video",
       "Edit these clips in Final Cut Pro with titles and captions",
-      "Make a 20-second vertical ad with voice-over and music"
+      "Make a 20-second vertical ad with voice-over and music",
+      "신제품 광고 만들어줘",
+      "숏드라마 한 편 만들어줘",
+      "Storyboard this chase scene with exact camera moves"
     ],
     "negative": [
       "Generate one standalone still image",
@@ -492,16 +496,17 @@
   "clawpod-higgsfield": {
     "positive": [
       "Make a UGC review ad for our strawberry latte",
-      "Turn this story into a short drama episode",
       "Dub this video into English",
       "Give this video golden-hour lighting",
       "Use my face in all the campaign pictures",
-      "Make this photo move with Kling"
+      "Make this photo move with Kling",
+      "Make a faceless explainer with a Higgsfield recipe"
     ],
     "negative": [
       "Generate one product image",
       "Make a five-second clip of waves",
-      "Cut these clips in Final Cut Pro"
+      "Cut these clips in Final Cut Pro",
+      "숏드라마 한 편 만들어줘"
     ],
     "adjacent": [
       "clawpod-image-studio",
