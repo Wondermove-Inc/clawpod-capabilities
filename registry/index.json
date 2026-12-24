@@ -3389,8 +3389,8 @@
     {
       "id": "typesafe-ai",
       "type": "skill",
-      "version": "0.1.4",
-      "description": "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers.",
+      "version": "0.2.0",
+      "description": "Use when the user asks to classify, choose among given options, or score supplied material with probabilities through TypeSafe: one item or a whole spreadsheet, mailbox, or folder. Not for the agent's own planning choices or simple answers.",
       "path": "skills/typesafe-ai",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -3402,12 +3402,132 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "60adefed1436376c49cb450377aa252ff07cdc5badec2bba1aae3cacaf434563"
+          "sha256": "0e9028af99485de2e3c8fa37919cac8194286465d1afae5e1ee90eb4fc711fe6"
+        },
+        {
+          "path": "references/definition.md",
+          "sha256": "099a3d463d8db606161dca9349c7c821604f1666ac2ad1ead21ddb703fefba39"
+        },
+        {
+          "path": "references/guide.md",
+          "sha256": "7fe4e128ed3441b2d152c615f1a438ff6d42f22b9b4bc2d1573c148c62a5a08f"
+        },
+        {
+          "path": "references/previews/check.jpg",
+          "sha256": "c1aad72f87b77def18055876e71874d9974bfbbc6774239d0e4d7e9285cd6a6d"
+        },
+        {
+          "path": "references/previews/complaint.jpg",
+          "sha256": "6a802df28e22a1160c575ba8de3b19cf8ad51b97388d49ad4919a1198dfc2e80"
+        },
+        {
+          "path": "references/previews/content.jpg",
+          "sha256": "0fd192e2d5b94f7d260a27c837d143a3953a0c1c56a27a4ad36c4b7d1f73516f"
+        },
+        {
+          "path": "references/previews/expense.jpg",
+          "sha256": "73220eee30b0795c82bdfdc3bf8228d9218d8fd09ff2b0d1d19020fc12689fc6"
+        },
+        {
+          "path": "references/previews/inquiry.jpg",
+          "sha256": "4ddaf479364ed77f919d09126f26b455771e7bdc17e442cdb50fcbcac2eb6ace"
+        },
+        {
+          "path": "references/previews/mail.jpg",
+          "sha256": "60902a6a8075f2ad4d06eca1afb8dd8d49745027bbdc08e4edd403835e4e3f41"
+        },
+        {
+          "path": "references/previews/resume.jpg",
+          "sha256": "4adc40d4e9b99352cf41fc849bf0e4ec3d7544aaa017aca7be03b4b859af0e9c"
+        },
+        {
+          "path": "references/previews/survey.jpg",
+          "sha256": "cb9fcb36d652ce958d08fa35d66b12877b0f08f8333d8024537e5fbd9b3df7c3"
+        },
+        {
+          "path": "samples/complaint/data.csv",
+          "sha256": "96501fbf1021a19d807b7e5399eaaf5977b0c9ea51025c6f3cf4b97620448495"
+        },
+        {
+          "path": "samples/complaint/definition.json",
+          "sha256": "5c5a98a77f3f498dffb1528cdf5a3b476df6a17f0984db38d9d8cc10ab2a0c7d"
+        },
+        {
+          "path": "samples/content/data.csv",
+          "sha256": "e4332c8f6016e7db269a60af4e3b7ca42f42ff806772c20f5cc3f28bb9daa698"
+        },
+        {
+          "path": "samples/content/definition.json",
+          "sha256": "6d42175ef1678a14663bc5e41efab2cafd384be5b617f9a2edc93d12cda8f89e"
+        },
+        {
+          "path": "samples/content/image.json",
+          "sha256": "690dbb8ea14dfedebf06271c9dd2f29689adcbd901af9961270b12a588ca6178"
+        },
+        {
+          "path": "samples/expense/data.csv",
+          "sha256": "78528fa0ee30cd355f4f6d753160b87e1f262ae2d4472ec41e4e74e81486b72c"
+        },
+        {
+          "path": "samples/expense/definition.json",
+          "sha256": "32e378c4295d4e64157537b8e78ba3d6837215ef7cb70e42323eaec45b5e7d14"
+        },
+        {
+          "path": "samples/inquiry/data.csv",
+          "sha256": "c6c1696a1124e6330f154b6f0cded0844f35cefdf5b067c640c5e3e4253f6050"
+        },
+        {
+          "path": "samples/inquiry/definition.json",
+          "sha256": "b4f6b7d86e1026ec9b51867a67e7ba03fe5added5fe0f6aace702ef42ece611f"
+        },
+        {
+          "path": "samples/mail/data.jsonl",
+          "sha256": "174a92023d84588e070c17a01fac65640ac3d68b9f375aa0f7355970d3b68c55"
+        },
+        {
+          "path": "samples/mail/definition.json",
+          "sha256": "dbdabd0cb9d6bc829b157c59cae4acd181403a23a29a041fa108d7b2f70c0ae0"
+        },
+        {
+          "path": "samples/resume/data.csv",
+          "sha256": "a01d6bcfde1e8bf4b5e4593ecc120ee7e319d6441c348792d407c5a80d500d99"
+        },
+        {
+          "path": "samples/resume/definition.json",
+          "sha256": "472a0da55c42fc5c0391f5528822be4010021b6f57d704c804007dacec38edcf"
+        },
+        {
+          "path": "samples/survey/data.csv",
+          "sha256": "456381c4c8e6d9c54a1e240342c844ec92c7b249bc43d64f0df0a2c72dca50a2"
+        },
+        {
+          "path": "samples/survey/definition.json",
+          "sha256": "499e174485c1bee18ba8c45737750409ae04e05ca3f879eccfc274b57ed30e8f"
+        },
+        {
+          "path": "scripts/classify.py",
+          "sha256": "0863a40dca3219985cc31a0aba4b631fc85566c6e4b9167454e1655e65ff111e"
+        },
+        {
+          "path": "scripts/questions.py",
+          "sha256": "568ebeb789f6e30e00491a492ba9bf26f2eee47726f64ce29e512fc75625bbd0"
+        },
+        {
+          "path": "scripts/report.py",
+          "sha256": "a52b5b2079edf3dbf97a2bbaa73996ec2ae6eefa67b0a5ad82026aa6b2339d03"
+        },
+        {
+          "path": "scripts/standin_server.py",
+          "sha256": "d0c9f5500f2df4b761086b3d431f9a41457b66a1a3981564f24174ac5a35e41e"
+        },
+        {
+          "path": "scripts/xlsx_lite.py",
+          "sha256": "f308b1576c0a8628689cd8857e115123111edc57d9c37c3cd5d6ddd299792ecf"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers.",
-        "ko": "사용자가 주어진 선택지 중에서 선택지별 확률과 함께 분류·선택을 요청할 때(예: 적힌 사실로 문의를 담당 팀에 배정) TypeSafe로 처리합니다. 에이전트 자신의 작업 계획 결정이나 단순 답변에는 쓰지 않습니다."
+        "en": "Use when the user asks to classify, choose among given options, or score supplied material with probabilities through TypeSafe: one item or a whole spreadsheet, mailbox, or folder. Not for the agent's own planning choices or simple answers.",
+        "ko": "사용자가 주어진 자료를 정해진 선택지나 단계로 분류·선택·채점하고 확률까지 달라고 할 때 TypeSafe로 처리합니다. 한 건도, 엑셀·메일·폴더 전체도 됩니다. 에이전트 자신의 작업 계획 결정이나 단순 답변에는 쓰지 않습니다."
       }
     },
     {
