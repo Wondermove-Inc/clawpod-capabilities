@@ -1,6 +1,6 @@
 ---
 name: "clawpod-video-studio"
-description: "Use when the user wants an ad, short drama, short, promo or explainer made, or footage edited in Final Cut Pro, Premiere or FilmCraft. Plans story, storyboard, 3D camera previs, shots, cut, voice. For one image use clawpod-image-studio."
+description: "Use when the user wants an ad, short drama, promo or explainer made, or footage (interview, lecture, event) cut, captioned or turned into shorts, also in Final Cut Pro, Premiere or FilmCraft. For one image use clawpod-image-studio."
 ---
 
 # ClawPod Video Studio
@@ -14,7 +14,7 @@ You are the director and the editor. From one sentence such as "텀블러 광고
 | Several shots: ad, drama, promo, brand film | the whole way below, in a project folder |
 | Several people, a moving camera, or many cuts | the same, with the 3D previs of step 3 |
 | One short clip | `video_generate` right away, prompt as in `references/shots.md` |
-| Editing footage the user has | step 6; look at the footage, write the shot table from it |
+| Footage the user has: interview, customer story, lecture, webinar, event, shorts from a long recording | `references/own-footage.md`: read what is said, choose on paper, cut on the words |
 | "2번 컷만 바꿔줘", another shape or language | open its `project.md`, change only that |
 
 ## The film's project folder
@@ -60,13 +60,15 @@ A single picture, clip, dubbing or retouch needs no folder: just do it.
 
 ## What to read
 
-For a first film read two pages before you write anything: `references/previs.md` and `references/camera.md`. Then open the sample closest to the request. The rest when you get there:
+For a first film that is shot or generated read two pages before you write anything: `references/previs.md` and `references/camera.md`, then open the sample closest to the request. Footage that exists needs neither, only `references/own-footage.md`. The rest when you get there:
 
 | When | Page |
 |---|---|
 | the story is thin, the cuts do not flow, words on the picture | `references/directing.md` |
 | an alley, stairs, a car, an elevator, a stage … | `references/places.md` |
 | making clips, voices, captions | `references/shots.md` |
+| the look, light from shot to shot, clips that do not match, one colour over all | `references/light-and-color.md` |
+| an unclear voice, music under speech, loudness | `references/sound.md` |
 | how fast to cut, checking the finished film | `references/pacing-and-motion.md` |
 | the first `project.md`, or a change weeks later | `references/project.md` |
 | editing | the page of that editor |
@@ -74,19 +76,19 @@ For a first film read two pages before you write anything: `references/previs.md
 ## Steps
 
 1. **Brief and story.** Purpose, audience, place where it is shown, length, shape, language, what is real (product photo, logo, price, faces). Choose sensible values for what is missing and say what you chose. Write the one sentence of the film (who wants what, what stands in the way, what changes) and the shots. Start `project.md`.
-2. **People and products.** The look in one or two English sentences, the fixed words for every person, product and place, then the pictures of people and products with `clawpod-image-studio`: face and full body of each person, product from the user's own photo.
+2. **People and products.** The look in one or two English sentences and the light of every place (`references/light-and-color.md`), the fixed words for every person, product and place, then the pictures of people and products with `clawpod-image-studio`: face and full body of each person, product from the user's own photo.
 3. **Previs.** Write `previs/scene.json`, render storyboard and rough film in Blender on the user's computer: `references/previs.md`, camera in `references/camera.md`. Plain shapes, exact camera. It costs nothing and decides most of the quality. Then the pictures of the places, drawn after the floor plan so that windows, counters and doors are where the camera expects them. Without a previs, make the places in step 2.
 4. **Show it once.** Reference pictures, storyboard and rough film together in one message, with the price of the clips. Now changes are free. When the user already said to go ahead, show it and carry on.
 5. **Shoot.** One clip after the other, cheap first: lowest resolution, one try each. With `clawpod-higgsfield` when it is connected, since its models follow a reference video and offer more looks; otherwise with your own `video_generate`. Compare each try with the previs (`scripts/compare_takes.sh`), repeat only what failed, make the chosen ones in full quality. Prompts, voice, music and sound: `references/shots.md`.
-6. **Edit** on the connected computer, following the edit order of `project.md`, see below.
+6. **Edit.** Match the chosen clips to the best one and put one look over all (`scripts/grade.py`), clean the voices, then cut on the connected computer, following the edit order of `project.md`, see below.
 7. **Watch the result** at full size: `bash <skill folder>/scripts/motion_qa.sh edit/final.mp4 qa`, then open `qa/frames.png`. Words spelled as given and inside the picture, cuts where planned, no black or frozen parts, voice clear over music. Fix and export again.
 8. **Deliver** the film, in a room as a chat card with `a2ui-chat-cards`. Say where the project is on the computer and what you chose. A thumbnail or poster comes from the best frame with `clawpod-image-studio`.
 
-Finished examples to look at first: `examples/tumbler-ad/` (product ad, 9:16, 22 s) and `examples/left-umbrella/` (short brand drama, 16:9, 46 s). Each has `project.md`, the scene, the storyboard, the prompts and the edit list; the umbrella film also shows one clip turned into 2D animation.
+Finished examples to look at first: `examples/tumbler-ad/` (product ad, 9:16, 22 s) and `examples/left-umbrella/` (short brand drama, 16:9, 46 s). Each has `project.md`, the scene, the storyboard, the prompts and the edit list; the umbrella film also shows one clip turned into 2D animation. `examples/koch-interview/` is real footage cut down from 8 minutes to 42 s: transcript, paper edit, captions, frames.
 
 ## The connected computer
 
-Previs and editing run on the user's computer. `nodes` (`action: "status"`) lists it; use its name or id as `node` in `exec` (`host: "node"`) for commands and in `remote_computer` for the screen. None connected: offer to connect one with `clawpod-node-host`, and meanwhile do steps 1, 2 and 5; the clips can be joined with `ffmpeg` in your workspace.
+Previs and editing run on the user's computer. `nodes` (`action: "status"`) lists it; use its name or id as `node` in `exec` (`host: "node"`) for commands and in `remote_computer` for the screen. None connected: offer to connect one with `clawpod-node-host`, and meanwhile do steps 1, 2 and 5; the clips can be joined with `ffmpeg` in your workspace, and footage of people talking is cut there completely with `scripts/cut.py`.
 
 | Situation | Editor | Guide |
 |---|---|---|

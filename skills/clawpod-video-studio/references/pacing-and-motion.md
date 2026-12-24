@@ -40,7 +40,7 @@ For generated clips take the camera from `camera.md`, one move per shot, and alw
 
 ## 4. Check the render
 
-Run the check on the finished film in your workspace and open the frame sheet:
+For films made of shots. In an interview or lecture people stay on screen for longer, see `own-footage.md`. Run the check on the finished film in your workspace and open the frame sheet:
 
 ```bash
 bash <skill folder>/scripts/motion_qa.sh final.mp4 qa   # prints the numbers and writes qa/frames.png

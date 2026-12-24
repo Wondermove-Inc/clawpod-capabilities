@@ -32,7 +32,7 @@ photocraft-cli convert graded.psd graded.jpg --quality 90
 - Keep the master as `.psd`: layers, masks, and type stay editable. `convert` makes the flat copies; its "layers flattened" line is normal. A large master, such as a poster, may answer "explicit approval required" when reopened: add `--approve-high-memory` to `run` or `convert`; it is a memory switch, not a question for the user.
 - Look up a command before first use, since PhotoCraft updates often: `photocraft-cli commands --filter shadow`, then `photocraft-cli commands layer.layerStyle.dropShadow` for its parameters. There are about 1,000.
 - To look at a result, convert it to PNG or JPG and open that file.
-- Blur, sharpen, and Camera Raw (`filter.*`) stop with "not enough working memory" on most agent pods. Make the filtered copy with ImageMagick (`convert in.png -blur 0x12 out.png`, `-unsharp 0x1.2+0.6+0.01`) and place it as a layer. Selections, masks, adjustment layers, layer styles, type, and resizing all work.
+- Blur, sharpen, and Camera Raw (`filter.*`) need memory: with 4 GB a 12 MP photo works and Camera Raw on 50 MP stops with "not enough working memory"; with 2 GB all of them stop. Then use `scripts/develop.py` for light and colour (`real-photos.md`), and make a blurred or sharpened copy with ImageMagick (`convert in.png -blur 0x12 out.png`, `-unsharp 0x1.2+0.6+0.01`); place either as a layer. Selections, masks, adjustment layers, layer styles, type, and resizing all work.
 - An apostrophe inside `--params '…'` is written `\u0027`.
 
 ## Cut out a product
@@ -63,6 +63,39 @@ photocraft-cli convert subject.psd subject.png
 ```
 
 Look at `subject.png` on a dark and on a light background. Green left over: raise `tolerance` in steps of 20. Holes in the subject: lower it. A pale rim, common on photos over 2000 px: add `--cmd select.modify.contract --params '{"radius":4}'` before `select.refineEdge`. An outline that is off by a few pixels means the plate moved: make the plate again.
+
+## Cut out a person without `image_generate`
+
+`rembg` (MIT, model Apache-2.0) finds people, hair included, in about 2 seconds and 1.6 GB of memory. The first use downloads about 700 MB; `PIP_USER=0` because the pod's setting breaks the environment otherwise.
+
+```bash
+[ -x ~/cut/bin/python ] || { python3 -m venv ~/cut && PIP_USER=0 ~/cut/bin/pip install -q "rembg[cpu]"; }
+cat > cut.py <<'PY'
+import sys
+from PIL import Image, ImageOps
+from rembg import new_session, remove
+photo = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert("RGB")
+remove(photo, session=new_session("u2net"), only_mask=True).save(sys.argv[2])
+PY
+~/cut/bin/python -I cut.py photo.jpg mask.png
+convert photo.jpg -auto-orient mask.png -alpha off -compose CopyOpacity -composite PNG32:subject.png
+```
+
+Look at it on green: `convert subject.png -background '#30C060' -alpha remove look.jpg`. Something of the neighbour came along: paint it black in the mask (`convert mask.png -fill black -draw 'rectangle 2600,300 3200,1500' mask.png`).
+
+Nothing may be installed, or no network: `select.object` takes only a part of a person, so add and subtract boxes, and look at the selection in red after each:
+
+```bash
+photocraft-cli run photo.png \
+  --cmd select.object --params '{"rect":[1120,660,1580,2020]}' \
+  --cmd select.object --params '{"rect":[1140,1140,720,1100],"mode":"add"}' \
+  --cmd select.object --params '{"rect":[2250,2140,410,620],"mode":"subtract"}' \
+  --cmd layer.newFillLayer.solidColor --params '{"color":"#FF0000"}' \
+  --cmd layer.setProps --params '{"opacity":0.5}' \
+  --out selection.png
+```
+
+The boxes are right: replace the two last steps by `select.refineEdge` as above.
 
 ## Transparent icon, sticker, or illustration
 
@@ -166,7 +199,7 @@ Leave out `colorOverlay` to keep the logo's own colors. Use the file the user su
 
 ## Retouch a portrait or product
 
-Work on copies and adjustment layers so the original stays underneath. Keep skin smoothing at 60 % or less so pores remain.
+Light and colour come first (`real-photos.md`); a warm or contrast layer on top of that turns skin red. This softens blotches on a layer of its own, so the original stays underneath; at 60 % and above the pores are gone.
 
 ```bash
 SIZE=$(identify -format '%wx%h!' photo.png)
@@ -176,15 +209,12 @@ photocraft-cli run photo.png \
   --cmd select.colorRange --params '{"select":"skinTones","fuzziness":40}' \
   --cmd select.modify.feather --params '{"radius":4}' \
   --cmd layer.layerMask.revealSelection \
-  --cmd layer.setProps --params '{"name":"Skin","opacity":0.5}' \
-  --cmd select.deselect \
-  --cmd layer.newAdjustmentLayer.curves --params '{"points":[[0,0],[70,62],[185,200],[255,255]],"name":"Contrast"}' \
-  --cmd layer.newAdjustmentLayer.colorBalance --params '{"midtones":[6,0,-6],"name":"Warm"}' \
+  --cmd layer.setProps --params '{"name":"Skin","opacity":0.4}' \
   --out portrait.psd
 photocraft-cli run photo.png --cmd paint.spotHealing --params '{"points":[[214,118]],"size":10,"hardness":60}' --out healed.png
 ```
 
-`paint.spotHealing` is for small marks: a blemish, dust, a stray hair. To remove a larger thing, use an AI edit and keep only that area.
+`paint.spotHealing` takes several `points` as one stroke, for a blemish, dust, a stray hair, and for things that lie on one surface (`real-photos.md`, "Disturbances"). Anything else: an AI edit, and keep only that area.
 
 ## Mockup: put a design on a screen, poster, or box
 

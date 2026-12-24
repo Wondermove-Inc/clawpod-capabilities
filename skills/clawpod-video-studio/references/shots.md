@@ -4,7 +4,7 @@
 
 With a previs, `previs/out/prompts.md` has the prompt and names the clip and pictures to attach; how to hand them over is in `previs.md`, step 5. Without one, `video_generate` takes:
 
-- `prompt`: subject and what it does, place, light, camera, look. One action and one camera move per shot, the camera in numbers from `camera.md` ("35 mm, camera at chest height, slow dolly in from 2.5 to 1.8 m, then hold"). Leave empty space where the title goes ("empty dark wall in the upper third"). Titles, prices and logos are added in the editor, so ask for "no text, no captions".
+- `prompt`: subject and what it does, place, light (on which side of the frame: `light-and-color.md`), camera, look. One action and one camera move per shot, the camera in numbers from `camera.md` ("35 mm, camera at chest height, slow dolly in from 2.5 to 1.8 m, then hold"). Leave empty space where the title goes ("empty dark wall in the upper third"). Titles, prices and logos are added in the editor, so ask for "no text, no captions".
 - `aspectRatio`: the film's shape. `durationSeconds`: the shot plus a second or two, so the cut can land on the best moment. `action: "list"` shows what the model supports.
 - `model`: leave it empty, so the agent's configured video model is used; fill it in when the user names a model.
 - `audio`: on when the scene's own sound helps.
