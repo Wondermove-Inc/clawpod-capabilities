@@ -417,8 +417,8 @@
     {
       "id": "clawpod-cloud-webhooks",
       "type": "skill",
-      "version": "0.2.11",
-      "description": "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. To expose a local preview server publicly use cloudflare-quick-tunnel-preview.",
+      "version": "0.2.12",
+      "description": "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. For a public link to a local app use preview-link.",
       "path": "skills/clawpod-cloud-webhooks",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -430,7 +430,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "362ddaac53e4f3ee9e90597cb47feade4eb880834eb2b1f61f8416ce7b6d6eab"
+          "sha256": "4c37c4e09f790e34e08f4bc57c21662f8b54c286e01b4859f5bf6f3aebe5b9c4"
         },
         {
           "path": "references/portal-endpoint-contract.md",
@@ -438,12 +438,12 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. To expose a local preview server publicly use cloudflare-quick-tunnel-preview.",
-        "ko": "ClawPod Cloud 웹훅을 연결하거나 웹훅 소스·플레이북·규칙·이벤트를 조회·변경·검증할 때 사용합니다. 로컬 미리보기 서버를 외부에 공개하려면 cloudflare-quick-tunnel-preview를 사용합니다."
+        "en": "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. For a public link to a local app use preview-link.",
+        "ko": "ClawPod Cloud 웹훅을 연결하거나 웹훅 소스·플레이북·규칙·이벤트를 조회·변경·검증할 때 사용합니다. 실행 중인 로컬 앱의 공개 링크가 필요하면 preview-link를 사용합니다."
       },
       "linkedHarness": {
         "id": "clawpod-cloud-webhooks",
-        "version": "0.2.11"
+        "version": "0.2.12"
       }
     },
     {
@@ -684,34 +684,6 @@
       "descriptionI18n": {
         "en": "Use when the user wants a video produced or edited on their connected computer in Final Cut Pro, Premiere Pro, or FilmCraft: promos, ads, shorts, explainers, titles, captions, narration, music. Needs a ClawPod Node. For images use clawpod-image-studio.",
         "ko": "연결된 사용자 컴퓨터의 Final Cut Pro, Premiere Pro, FilmCraft로 영상을 만들거나 편집할 때 사용합니다: 홍보, 광고, 쇼츠, 설명 영상, 제목, 자막, 내레이션, 음악. ClawPod Node로 연결된 컴퓨터가 필요합니다. 이미지는 clawpod-image-studio를 사용합니다."
-      }
-    },
-    {
-      "id": "cloudflare-quick-tunnel-preview",
-      "type": "skill",
-      "version": "0.1.10",
-      "description": "Use when the user wants a temporary public URL for a page, app, or demo running on localhost, without a Cloudflare account. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
-      "path": "skills/cloudflare-quick-tunnel-preview",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "externally-visible",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "248a6cf1551d44db7175d7ed72a9f99be5bcf52ffdee100d8fd8c9982f4c8f74"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Use when the user wants a temporary public URL for a page, app, or demo running on localhost, without a Cloudflare account. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
-        "ko": "localhost에서 실행 중인 페이지·앱·데모에 Cloudflare 계정 없이 임시 공개 URL이 필요할 때 사용합니다. 운영 서비스 호스팅에는 쓰지 않으며, ClawPod 웹훅 설정은 clawpod-cloud-webhooks를 사용합니다."
-      },
-      "linkedHarness": {
-        "id": "cloudflare-quick-tunnel-preview",
-        "version": "0.1.9"
       }
     },
     {
@@ -3279,6 +3251,34 @@
       }
     },
     {
+      "id": "preview-link",
+      "type": "skill",
+      "version": "0.2.0",
+      "description": "Use when the user wants a temporary public link to a web app, page, or demo running on this machine, to show someone outside or open on a phone. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
+      "path": "skills/preview-link",
+      "compatibility": {
+        "openclaw": ">=2026.4.0"
+      },
+      "safety": {
+        "risk": "externally-visible",
+        "approvalRequired": false
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "2256f023bfed124bb1ae2fb2262b3e3df5fdc8a9e43408dd3dc8238632cffb68"
+        },
+        {
+          "path": "scripts/preview.sh",
+          "sha256": "32ef38456b057fd54672405246780446fd39af136adcc096f5085e9b374a30e7"
+        }
+      ],
+      "descriptionI18n": {
+        "en": "Use when the user wants a temporary public link to a web app, page, or demo running on this machine, to show someone outside or open on a phone. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
+        "ko": "이 컴퓨터에서 실행 중인 웹앱·페이지·데모를 밖에 있는 사람에게 보여주거나 휴대폰에서 열어 보도록 임시 공개 링크가 필요할 때 사용합니다. 운영 서비스 호스팅에는 쓰지 않으며, ClawPod 웹훅 설정은 clawpod-cloud-webhooks를 사용합니다."
+      }
+    },
+    {
       "id": "resend-email",
       "type": "skill",
       "version": "0.2.0",
@@ -4157,7 +4157,7 @@
     {
       "id": "clawpod-cloud-webhooks",
       "type": "harness",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "description": "Execute ClawPod Cloud Webhooks operations with protected onboarding, redaction, optional previews, and verified readback.",
       "path": "harnesses/clawpod-cloud-webhooks",
       "compatibility": {
@@ -4170,7 +4170,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "5ba06105ae3f7a6dd006202ac2c6344026224a5a568b2bffe15595877c6be482"
+          "sha256": "c02a6e4518cf4556e6e26d68cd789592119e227173d1af82d308d192f7022385"
         },
         {
           "path": "TEST.md",
@@ -4182,7 +4182,7 @@
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/__init__.py",
-          "sha256": "fcc2f1e1a7358ee24f5841220bd90c408497df1de3141af9d3b8ccd8ffe1c4c8"
+          "sha256": "5f8286dc5b1c1390216c66dc7430e07430b9e74095a7134cc1d34b731e8443b3"
         },
         {
           "path": "cli_anything/clawpod_cloud_webhooks/__main__.py",
@@ -4222,11 +4222,11 @@
         },
         {
           "path": "harness.json",
-          "sha256": "65eed3c3ef30a2285146d03caebcc9258a9d78eb78be474f742b95bdc056d011"
+          "sha256": "5b84b8e7f1891a3b2d7b35f4d64dfd913cc4ded5e0e6ea55ac192183aeb2ea02"
         },
         {
           "path": "setup.py",
-          "sha256": "d6e56ac5c9a65fc71d1feffc418739d42e6e14b8ff32740e9a31cc1078ef7956"
+          "sha256": "454583f3748130b47bba549da912c4340dd81396ccc32fd95ccdc8fd82d05666"
         }
       ],
       "descriptionI18n": {
@@ -4292,34 +4292,6 @@
       "descriptionI18n": {
         "en": "Use when the user wants a Linux, macOS, or Windows computer connected to ClawPod: Tailscale sign-in, ClawPod Node install, Gateway values, device pairing, desktop permissions, recovery, or removal. Use node-connect when available for an already configured node that fails to connect or pair.",
         "ko": "Linux·macOS·Windows 컴퓨터를 ClawPod에 연결할 때 사용합니다: Tailscale 로그인, ClawPod Node 설치, Gateway 연결 값, 기기 페어링, 데스크톱 권한, 복구·제거. 이미 설정된 노드가 연결이나 페어링에 실패하면 사용 가능한 경우 node-connect를 사용합니다."
-      }
-    },
-    {
-      "id": "cloudflare-quick-tunnel-preview",
-      "type": "harness",
-      "version": "0.1.9",
-      "description": "Create TTL-bounded accountless Cloudflare Quick Tunnel previews for local services.",
-      "path": "harnesses/cloudflare-quick-tunnel-preview",
-      "compatibility": {
-        "openclaw": ">=2026.4.0"
-      },
-      "safety": {
-        "risk": "externally-visible",
-        "approvalRequired": false
-      },
-      "files": [
-        {
-          "path": "cloudflare_quick_tunnel_preview.py",
-          "sha256": "2726d976bac61f1c43f4251cd94ab2974a7ca0abd710922cc85e7fa6d5dd032d"
-        },
-        {
-          "path": "harness.json",
-          "sha256": "764d05cdf3b9dec42963998f0a451a1fccbefd7295d9b6e2d065c271355d1ab8"
-        }
-      ],
-      "descriptionI18n": {
-        "en": "Create TTL-bounded accountless Cloudflare Quick Tunnel previews for local services.",
-        "ko": "루프백에만 연결된 로컬 서비스를 위해 계정 없이 유효 시간이 제한된 Cloudflare Quick Tunnel 미리보기를 생성합니다."
       }
     },
     {

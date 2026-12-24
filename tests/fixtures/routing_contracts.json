@@ -39,7 +39,7 @@
       "Configure a production webhook host"
     ],
     "adjacent": [
-      "cloudflare-quick-tunnel-preview"
+      "preview-link"
     ]
   },
   "clawpod-image-studio": {
@@ -93,15 +93,17 @@
       "clawpod-higgsfield"
     ]
   },
-  "cloudflare-quick-tunnel-preview": {
+  "preview-link": {
     "positive": [
-      "Expose this local preview temporarily",
-      "Start an accountless Quick Tunnel",
-      "Stop the temporary preview tunnel"
+      "Give me a public link to the app running on localhost",
+      "이 데모 고객이 볼 수 있게 링크 만들어줘",
+      "Let me open this dev server on my phone",
+      "Close the preview link"
     ],
     "negative": [
       "Host this production service",
-      "Inspect ClawPod webhook rules"
+      "Inspect ClawPod webhook rules",
+      "Publish this report in the room"
     ],
     "adjacent": [
       "clawpod-cloud-webhooks"
