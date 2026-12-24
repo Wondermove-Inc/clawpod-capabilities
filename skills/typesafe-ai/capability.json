@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.4",
-  "description": "Use when the user asks to classify or choose among given options with a probability per option (e.g. routing a ticket to a team from the stated facts) through TypeSafe. Not for the agent's own planning choices or simple answers.",
+  "version": "0.2.0",
+  "description": "Use when the user asks to classify, choose among given options, or score supplied material with probabilities through TypeSafe: one item or a whole spreadsheet, mailbox, or folder. Not for the agent's own planning choices or simple answers.",
   "descriptionI18n": {
-    "ko": "사용자가 주어진 선택지 중에서 선택지별 확률과 함께 분류·선택을 요청할 때(예: 적힌 사실로 문의를 담당 팀에 배정) TypeSafe로 처리합니다. 에이전트 자신의 작업 계획 결정이나 단순 답변에는 쓰지 않습니다."
+    "ko": "사용자가 주어진 자료를 정해진 선택지나 단계로 분류·선택·채점하고 확률까지 달라고 할 때 TypeSafe로 처리합니다. 한 건도, 엑셀·메일·폴더 전체도 됩니다. 에이전트 자신의 작업 계획 결정이나 단순 답변에는 쓰지 않습니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
