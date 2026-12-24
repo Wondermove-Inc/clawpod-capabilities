@@ -1,33 +1,28 @@
 # Shots and sound
 
-## Shot list
-
-Write it before generating. Generate a second or two more than the film uses, so the cut can land on the best moment. One clip can give two shots: the whole picture first, then a later moment enlarged to 135–150%.
-
-| # | Film time | Picture and action | Camera | On screen | Spoken |
-|---|---|---|---|---|---|
-| 1 | 0–2.5 s | A tired employee alone in a dark office rubs his eyes, papers everywhere | slow push-in | 오늘도 야근? | 밤 열한 시, 아직도 사무실. |
-| 2 | 2.5–5.5 s | Rows of glowing glass domes, a small figure working in each | fast dolly through the middle | AI 직원은 24시간 출근 중 | 이제 AI 직원이 대신 일합니다. |
-
 ## Make a shot
 
-`video_generate` with:
+With a previs, `previs/out/prompts.md` has the prompt and names the clip and pictures to attach; how to hand them over is in `previs.md`, step 5. Without one, `video_generate` takes:
 
-- `prompt`: subject and what it does, place, light, camera move, look. One action per shot. Leave empty space where the title goes ("empty dark wall in the upper third"). Titles, prices, and logos are added in the editor, so ask for "no text, no captions".
-- `aspectRatio`: the film's shape. `durationSeconds`: the shot plus a second or two. `action: "list"` shows what the model supports.
+- `prompt`: subject and what it does, place, light, camera, look. One action and one camera move per shot, the camera in numbers from `camera.md` ("35 mm, camera at chest height, slow dolly in from 2.5 to 1.8 m, then hold"). Leave empty space where the title goes ("empty dark wall in the upper third"). Titles, prices and logos are added in the editor, so ask for "no text, no captions".
+- `aspectRatio`: the film's shape. `durationSeconds`: the shot plus a second or two, so the cut can land on the best moment. `action: "list"` shows what the model supports.
 - `model`: leave it empty, so the agent's configured video model is used; fill it in when the user names a model.
 - `audio`: on when the scene's own sound helps.
 
-One clip is made at a time, in the background. When it arrives, copy it into the film's folder and start the next; work on voice, titles, and captions meanwhile. In a room, one short line per finished clip is enough, and the finished film is what you show in full.
+One clip is made at a time, in the background. When it arrives, copy it into `clips/` under its number and letter and start the next; work on voice, titles, and captions meanwhile. In a room, one short line per finished clip is enough, and the finished film is what you show in full.
 
-Prompt example: "Vertical 9:16. A tired office worker in a dark navy shirt sits alone at night at a desk covered with papers, rubs his eyes, then looks up at the screen. City lights behind the window, one warm desk lamp, cold blue ambience. Slow push-in at eye level. Empty dark wall in the upper third. Photorealistic, shallow depth of field, no text, no captions."
+Prompt example: "Vertical 9:16. A tired office worker in a dark navy shirt sits alone at night at a desk covered with papers, rubs his eyes, then looks up at the screen. City lights behind the window, one warm desk lamp, cold blue ambience. 40 mm lens at eye level, very slow dolly in from 2 to 1.6 m. Empty dark wall in the upper third. Photorealistic, shallow depth of field, no text, no captions."
+
+**Cheap first.** One try of each clip at the lowest resolution the model offers, next to its previs. Repeat only what failed, changing one thing. Then the chosen ones in the final resolution. Write the credits of every try into the clip table of `project.md`.
+
+One clip can give two shots: the whole picture first, then a later moment enlarged to 135–150%.
 
 ## The same person, product, or place in every shot
 
-1. Make one reference picture with `image_generate` (see `clawpod-image-studio`), or use the user's own product photo.
-2. Make the first frame of each shot from that picture: "Same man, same navy shirt, same face, now standing by the window in morning light".
-3. Give that frame to `video_generate` as `image` with `imageRoles: ["first_frame"]`, and let the prompt describe only the movement.
-4. Repeat the same words for person, clothes, light, and look in every prompt.
+1. Their reference pictures come from `clawpod-image-studio` (`refs/`), the product from the user's own photo.
+2. The fixed words from `project.md` go into every prompt letter for letter: person, clothes, light, look.
+3. The model takes reference pictures: attach face and body, or front and back, of everybody in the shot, with `imageRoles` `reference_image`. The model takes only a first frame: have that frame made from the references first and give it as `image` with `imageRoles: ["first_frame"]`; the prompt then describes only the movement.
+4. More than three people in one clip mix up easily: split the shot.
 
 To change a clip, use `task: "edit"` with `sourceVideoId` set to its videoId; to make it longer, `task: "extend"`. If the model has neither, make the shot again.
 
@@ -49,7 +44,7 @@ Still pictures with camera moves work well for explainers and product films: mak
 
 ## Voice
 
-One file per spoken line. Name a voice of the film's language, since the default voice may read only English:
+One file per spoken line, named after its shot (`sound/line-08.mp3`). When people speak on screen, the video model makes the voice with the picture; keep that sound if it is clear, and use these files for voice-over. Name a voice of the film's language, since the default voice may read only English:
 
 ```bash
 voice() {
@@ -58,15 +53,19 @@ voice() {
     sleep 15
   done
 }
-voice line1 "밤 열한 시, 아직도 사무실."
-voice line2 "이제 AI 직원이 대신 일합니다."
-ffmpeg -hide_banner -i line1.mp3 -af silencedetect=n=-40dB:d=0.3 -f null - 2>&1 | grep -E "Duration|silence_start"
+voice line-01 "밤 열한 시, 아직도 사무실."
+voice line-02 "이제 AI 직원이 대신 일합니다."
+ffmpeg -hide_banner -i line-01.mp3 -af silencedetect=n=-40dB:d=0.3 -f null - 2>&1 | grep -E "Duration|silence_start"
 ```
 
 - `ko-KR-SunHiNeural` is a woman, `ko-KR-InJoonNeural` a man; `openclaw infer tts voices` lists the others.
 - The free service answers "429" when it is busy; the loop tries again.
 - Each file ends with almost a second of silence. The last `silence_start` is where the speech ends: use it for caption times and for how long the shot has to be.
-- On a Mac, `say -v Yuna -o line1.aiff "…"` speaks Korean without a service.
+- On a Mac, `say -v Yuna -o line-01.aiff "…"` speaks Korean without a service.
+
+## Music and effects
+
+Music from `music_generate` when you have it, or a track the user supplies; without either, voice and the sound of the scenes carry the film. Effects from the `소리` column: the clips' own sound first, single effects with `clawpod-higgsfield` when it is connected. How to plan them: `directing.md`, "Sound".
 
 ## Captions
 

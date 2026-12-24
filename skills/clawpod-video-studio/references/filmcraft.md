@@ -16,6 +16,10 @@ On a Mac, send `scripts/filmcraft_app_run.mjs` along with the clips: it opens th
 
 Each line prints its result. The run stops at the first line that fails and says why. For a long film, run the command in the background and read its output later.
 
+## From the shot table
+
+Each row of the edit order in `project.md` is one `timeline.place` line: `시작` → `seconds`, the clip with its chosen letter → `item`, `클립 안 시작` plus the chosen second → `sourceIn`, `길이` → `duration`. `화면 글자` becomes a `graphics.newText` at that time, a voice file goes on `A2` where its shot starts. A finished script made this way: `examples/tumbler-ad/edit/edit.jsonl`.
+
 ## A complete film
 
 A script has one command per line, with full paths (on Windows `C:/Users/me/Videos/launch/cut1.mp4`).

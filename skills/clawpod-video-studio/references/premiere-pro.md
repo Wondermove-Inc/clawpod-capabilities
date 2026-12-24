@@ -4,7 +4,7 @@ Premiere Pro imports a Final Cut Pro 7 XML file as a sequence with cuts, dissolv
 
 ## 1. Build the edit and the hand-over files
 
-Make the film with `edit.jsonl` as in `references/filmcraft.md`, up to and including `file.saveAs`. Then add these lines. Titles are handed over as one transparent clip, because the XML format has no titles; captions go as an `.srt` file.
+Make the film with `edit.jsonl` as in `references/filmcraft.md` (one row of the edit order in `project.md` is one line), up to and including `file.saveAs`. Then add these lines. Titles are handed over as one transparent clip, because the XML format has no titles; captions go as an `.srt` file.
 
 ```jsonl
 {"id":"timeline.setTrack","params":{"track":"V1","enabled":false}}

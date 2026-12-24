@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "1.0.0",
-  "description": "Use when the user wants an image made or professionally edited: photos, illustrations, product shots, ads, thumbnails, posters, retouching, background removal, compositing, titles on images, or layered PSD files. For video use clawpod-video-studio.",
+  "version": "1.1.0",
+  "description": "Use when the user wants an image made or edited: photos, illustrations, ads, thumbnails, posters, retouching, background removal, compositing, titles, layered PSD, or reference pictures for a film. For video use clawpod-video-studio.",
   "descriptionI18n": {
-    "ko": "이미지를 만들거나 전문적으로 편집할 때 사용합니다: 사진, 일러스트, 제품 컷, 광고, 썸네일, 포스터, 보정, 배경 제거, 합성, 이미지 위 제목, 레이어가 있는 PSD 파일. 영상은 clawpod-video-studio를 사용합니다."
+    "ko": "이미지를 만들거나 편집할 때 사용합니다: 사진, 일러스트, 광고, 썸네일, 포스터, 보정, 배경 제거, 합성, 제목, 레이어가 있는 PSD, 영화·광고용 참조 그림. 영상은 clawpod-video-studio를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"

@@ -449,8 +449,8 @@
     {
       "id": "clawpod-higgsfield",
       "type": "skill",
-      "version": "1.0.1",
-      "description": "Use when the user wants a finished video or ad made with a professional recipe: UGC and product review ads, short dramas, anime, presenter shorts, faceless explainers, dubbing, voice change, sound effects, relighting and color looks, one trained face across pictures, Kling clips, or a virality score. Runs on their Higgsfield account and credits. For one plain picture or clip use image_generate or video_generate.",
+      "version": "1.1.0",
+      "description": "Use when the user wants Higgsfield, Kling, a UGC clip, dubbing, voice change, sound effects, color look, trained face, virality score. Ads, short dramas, films: clawpod-video-studio. Plain picture or clip: image_generate, video_generate.",
       "path": "skills/clawpod-higgsfield",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -462,19 +462,23 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fc56d4c727efe910d9aa0fd45460429308b5cb13541fc00520e6a0562c988b34"
+          "sha256": "c59dda3743b11ff12cf6abe0c5ff75430c9094b696047fa9378e6808e82d3188"
+        },
+        {
+          "path": "references/film-shots.md",
+          "sha256": "01a2fa0197dcc6e39741f9a38526cd7d93df0ebe15f6e32dccb2957a79169a5d"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants a finished video or ad made with a professional recipe: UGC and product review ads, short dramas, anime, presenter shorts, faceless explainers, dubbing, voice change, sound effects, relighting and color looks, one trained face across pictures, Kling clips, or a virality score. Runs on their Higgsfield account and credits. For one plain picture or clip use image_generate or video_generate.",
-        "ko": "전문 제작법으로 영상과 광고를 완성할 때 사용합니다: 후기·언박싱 광고(UGC), 숏드라마, 애니메이션, 진행자 쇼츠, 얼굴 없는 설명 영상, 더빙, 목소리 바꾸기, 효과음, 조명·색감 바꾸기, 같은 얼굴로 여러 장 만들기(얼굴 학습), Kling 영상, 반응 예측 점수. 사용자의 힉스필드(Higgsfield) 계정과 크레딧으로 실행합니다. 단순한 그림이나 영상 한 개는 기본 이미지·영상 도구를 사용합니다."
+        "en": "Use when the user wants Higgsfield, Kling, a UGC clip, dubbing, voice change, sound effects, color look, trained face, virality score. Ads, short dramas, films: clawpod-video-studio. Plain picture or clip: image_generate, video_generate.",
+        "ko": "힉스필드(Higgsfield)나 Kling을 원할 때, 후기 클립(UGC), 더빙, 목소리 바꾸기, 효과음, 색감 바꾸기, 같은 얼굴 학습, 반응 예측 점수를 원할 때 사용합니다. 광고, 숏드라마, 영화는 clawpod-video-studio를 사용합니다. 단순한 그림이나 영상 한 개는 image_generate나 video_generate를 사용합니다."
       }
     },
     {
       "id": "clawpod-image-studio",
       "type": "skill",
-      "version": "1.0.0",
-      "description": "Use when the user wants an image made or professionally edited: photos, illustrations, product shots, ads, thumbnails, posters, retouching, background removal, compositing, titles on images, or layered PSD files. For video use clawpod-video-studio.",
+      "version": "1.1.0",
+      "description": "Use when the user wants an image made or edited: photos, illustrations, ads, thumbnails, posters, retouching, background removal, compositing, titles, layered PSD, or reference pictures for a film. For video use clawpod-video-studio.",
       "path": "skills/clawpod-image-studio",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -486,7 +490,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "edd2268a68199785ff09c5678f7e162d5d1c9aadc192c058dc0404c52235324c"
+          "sha256": "8b374f73d67fed83dd435a9d532b9c51933b4f9869969f583078073e24d5321c"
+        },
+        {
+          "path": "references/film-art.md",
+          "sha256": "2a2cd98f07b6be7eb2d6e5d216ccd1eab5fa0d25c0d1581d259a56d6e716d05e"
         },
         {
           "path": "references/imagemagick.md",
@@ -502,8 +510,8 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants an image made or professionally edited: photos, illustrations, product shots, ads, thumbnails, posters, retouching, background removal, compositing, titles on images, or layered PSD files. For video use clawpod-video-studio.",
-        "ko": "이미지를 만들거나 전문적으로 편집할 때 사용합니다: 사진, 일러스트, 제품 컷, 광고, 썸네일, 포스터, 보정, 배경 제거, 합성, 이미지 위 제목, 레이어가 있는 PSD 파일. 영상은 clawpod-video-studio를 사용합니다."
+        "en": "Use when the user wants an image made or edited: photos, illustrations, ads, thumbnails, posters, retouching, background removal, compositing, titles, layered PSD, or reference pictures for a film. For video use clawpod-video-studio.",
+        "ko": "이미지를 만들거나 편집할 때 사용합니다: 사진, 일러스트, 광고, 썸네일, 포스터, 보정, 배경 제거, 합성, 제목, 레이어가 있는 PSD, 영화·광고용 참조 그림. 영상은 clawpod-video-studio를 사용합니다."
       }
     },
     {
@@ -633,8 +641,8 @@
     {
       "id": "clawpod-video-studio",
       "type": "skill",
-      "version": "1.0.0",
-      "description": "Use when the user wants a video produced or edited on their connected computer in Final Cut Pro, Premiere Pro, or FilmCraft: promos, ads, shorts, explainers, titles, captions, narration, music. Needs a ClawPod Node. For images use clawpod-image-studio.",
+      "version": "1.1.0",
+      "description": "Use when the user wants an ad, short drama, short, promo or explainer made, or footage edited in Final Cut Pro, Premiere or FilmCraft. Plans story, storyboard, 3D camera previs, shots, cut, voice. For one image use clawpod-image-studio.",
       "path": "skills/clawpod-video-studio",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -646,27 +654,119 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "29ec57321454ad8f77c9a043eadb71e31b6bbe161c541c1a13287ef37b2bbf81"
+          "sha256": "5980f588bd0ebfd6704a90df314b07db097601666d8ea609d422b1cd83be2471"
+        },
+        {
+          "path": "examples/left-umbrella/edit/captions.srt",
+          "sha256": "6e7bad1d95458a1215fe51fb9e274bbc48266a6e3b644b842fb96742c67990c1"
+        },
+        {
+          "path": "examples/left-umbrella/previs/clip-08-2d.md",
+          "sha256": "2d3c58f55aae2534c5b5b67d113653ed60b06fed39a3d7fd3a0e4e0dc0cfbb2b"
+        },
+        {
+          "path": "examples/left-umbrella/previs/floorplan-1.jpg",
+          "sha256": "dd58100aec176965908c21bcedc4b4a2b02613985644d8f9dd16c09a8ab504f5"
+        },
+        {
+          "path": "examples/left-umbrella/previs/prompts.md",
+          "sha256": "4d8329b6c8f869e312eb2e72392aadd00d20c23913183f33eb49c9ab0499bc43"
+        },
+        {
+          "path": "examples/left-umbrella/previs/scene.json",
+          "sha256": "b9f4d3051b7feeb25915e7b3d5570724a094a4c4bdf3bf6c8c9a22b055e6e557"
+        },
+        {
+          "path": "examples/left-umbrella/previs/storyboard-1.jpg",
+          "sha256": "9af567b0e1e6f1eeda49e885ab6ee858cf0f748b2b819e6cb7669d7f089b3b75"
+        },
+        {
+          "path": "examples/left-umbrella/previs/storyboard-2.jpg",
+          "sha256": "7eb93e3d493b8e19e9fa99ab20f9f790f45aed6cf2f5a1396493e114af0a1b99"
+        },
+        {
+          "path": "examples/left-umbrella/previs/storyboard-3.jpg",
+          "sha256": "03c267d198427f9ecf58a7bda7cf2e9afc3ffd5f3391feeebf66ed69f41d907f"
+        },
+        {
+          "path": "examples/left-umbrella/project.md",
+          "sha256": "f580448836b3cc8c564e416a3d6c5b8596bb6ab9050ae7f113a37c13777275a0"
+        },
+        {
+          "path": "examples/tumbler-ad/edit/edit.jsonl",
+          "sha256": "31e1a5e62e4b95e846a79b2f64c18ca2eb1818363d2d3fdcda37b62bce978ee5"
+        },
+        {
+          "path": "examples/tumbler-ad/previs/floorplan-1.jpg",
+          "sha256": "71b77f9093f7cd9aad11f43455f27eb10542c211c3411bec31969efd9970002d"
+        },
+        {
+          "path": "examples/tumbler-ad/previs/prompts.md",
+          "sha256": "35fafbb7ed02ae8289781d6719eb97cde6ade6b3c8ed87a93a16d65a633a8be4"
+        },
+        {
+          "path": "examples/tumbler-ad/previs/scene.json",
+          "sha256": "65a24f290382a30654f8a141c97f9d7017cd6dd46a7af058c56fbd6e79bcc720"
+        },
+        {
+          "path": "examples/tumbler-ad/previs/storyboard-1.jpg",
+          "sha256": "f1a41e29cf98056af2ae9f67b7fbc3860bddf16b9bdb95dd1cae379f2394a0a2"
+        },
+        {
+          "path": "examples/tumbler-ad/previs/storyboard-2.jpg",
+          "sha256": "dee7a172d6629d0d02170e31d2c4c3a409e151ac22a7b6a0e97f6f11ca7f70e2"
+        },
+        {
+          "path": "examples/tumbler-ad/project.md",
+          "sha256": "0d8777d0ca7f42066e92c42a91e7a41b7cd2bf4e8f0e0cf2df9fd632093144cd"
+        },
+        {
+          "path": "previs/previs.py",
+          "sha256": "508423db277039b9beac5c939daccaa1b43630a25de74bade2ac727b974c03b9"
+        },
+        {
+          "path": "references/camera.md",
+          "sha256": "88710629570b5f680b279df1a7ebae1d6e4c197de236dc455fdfedad75793151"
+        },
+        {
+          "path": "references/directing.md",
+          "sha256": "160551c0e0ee27ba02c8c353d6235748221343ed2b780e283fc602c9282e705d"
         },
         {
           "path": "references/filmcraft.md",
-          "sha256": "7912551cee165588543bb5eb92d853291711f836b1a8fb6af313561e16eec835"
+          "sha256": "b08ab8b9f7f4fcf69245c8c058cab2c619dae3d01c2f290cb68ea058cc2ba7d1"
         },
         {
           "path": "references/final-cut-pro.md",
-          "sha256": "34f0798071748f8763d3d6f2fd420c00b522249919e6d575e94b4a53e0e88d9c"
+          "sha256": "4d5b1b3d5b4450d6af6ce5e21769e43eeb896d45673dd7835cdd72bf93a9ebd5"
         },
         {
           "path": "references/pacing-and-motion.md",
-          "sha256": "87467ce61546b03f9a9de38107f6a26000f917b18a923c7e04fe3056a71198eb"
+          "sha256": "d8a58efc23344672ed3568099861d9ca311e3beaf913707672cbfeb1662e8abf"
+        },
+        {
+          "path": "references/places.md",
+          "sha256": "f53b4de1d12f26ae65adb38fa4cbfd023115d8005619435be6edd453d02c8888"
         },
         {
           "path": "references/premiere-pro.md",
-          "sha256": "634d5a03bf5b873b7a5e3b952d5f6dcd2823ad5a8931e8b9928825cb0e4a09c9"
+          "sha256": "41955c8d5eef00c40655fc2533b30a5d7cbc2222e16ea43c489a3da63a194765"
+        },
+        {
+          "path": "references/previs.md",
+          "sha256": "4f784322ad8c570c841a4b59fc6ddfde894a9d864b14013eb31d546b52e0501f"
+        },
+        {
+          "path": "references/project.md",
+          "sha256": "d76b029512ddc0aca7807e6be929b60b603a610075aab3dd68add4fc4210396f"
         },
         {
           "path": "references/shots.md",
-          "sha256": "8f81f83e5695c88836262376081e8e3470fd01342c5421020057b392c3a4dfb6"
+          "sha256": "4ed078f513142cc0f4f24af05265c8c750dbcb0d5541dcdd0aa462faf4a2b915"
+        },
+        {
+          "path": "scripts/compare_takes.sh",
+          "sha256": "1b25157eb8199891e33b2ddbde9d77580116a6e26213a85933db3c6d772d0318"
         },
         {
           "path": "scripts/filmcraft_app_run.mjs",
@@ -682,8 +782,8 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants a video produced or edited on their connected computer in Final Cut Pro, Premiere Pro, or FilmCraft: promos, ads, shorts, explainers, titles, captions, narration, music. Needs a ClawPod Node. For images use clawpod-image-studio.",
-        "ko": "연결된 사용자 컴퓨터의 Final Cut Pro, Premiere Pro, FilmCraft로 영상을 만들거나 편집할 때 사용합니다: 홍보, 광고, 쇼츠, 설명 영상, 제목, 자막, 내레이션, 음악. ClawPod Node로 연결된 컴퓨터가 필요합니다. 이미지는 clawpod-image-studio를 사용합니다."
+        "en": "Use when the user wants an ad, short drama, short, promo or explainer made, or footage edited in Final Cut Pro, Premiere or FilmCraft. Plans story, storyboard, 3D camera previs, shots, cut, voice. For one image use clawpod-image-studio.",
+        "ko": "광고, 숏드라마, 쇼츠, 홍보·설명 영상을 만들거나, 찍어 둔 영상을 Final Cut Pro·Premiere·FilmCraft로 편집할 때 사용합니다. 이야기, 스토리보드, 3D 카메라 프리비즈, 샷, 컷 편집, 음성까지 계획하고 만듭니다. 이미지 한 장은 clawpod-image-studio를 사용합니다."
       }
     },
     {

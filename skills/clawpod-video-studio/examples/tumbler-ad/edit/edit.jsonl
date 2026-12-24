@@ -1,0 +1,41 @@
+{"id": "file.newSequence", "params": {"name": "morak", "width": 1080, "height": 1920, "fps": 24, "video": 3, "audio": 3}}
+{"id": "file.import", "params": {"paths": ["/Users/me/Movies/morak/01-02-a.mp4", "/Users/me/Movies/morak/03-04-a.mp4", "/Users/me/Movies/morak/05-06-a.mp4", "/Users/me/Movies/morak/07-08-a.mp4", "/Users/me/Movies/morak/line-08.mp3", "/Users/me/Movies/morak/music.mp3"]}}
+{"id": "timeline.place", "params": {"item": 8, "track": "V1", "seconds": 0, "sourceIn": {"seconds": 0}, "duration": {"seconds": 2.5}}}
+{"id": "timeline.place", "params": {"item": 8, "track": "V1", "seconds": 2.5, "sourceIn": {"seconds": 2.5}, "duration": {"seconds": 1.5}}}
+{"id": "timeline.place", "params": {"item": 9, "track": "V1", "seconds": 4, "sourceIn": {"seconds": 0}, "duration": {"seconds": 3}}}
+{"id": "timeline.place", "params": {"item": 9, "track": "V1", "seconds": 7, "sourceIn": {"seconds": 3}, "duration": {"seconds": 3}}}
+{"id": "timeline.place", "params": {"item": 10, "track": "V1", "seconds": 10, "sourceIn": {"seconds": 0}, "duration": {"seconds": 2}}}
+{"id": "timeline.place", "params": {"item": 10, "track": "V1", "seconds": 12, "sourceIn": {"seconds": 2}, "duration": {"seconds": 3}}}
+{"id": "timeline.place", "params": {"item": 11, "track": "V1", "seconds": 15, "sourceIn": {"seconds": 0}, "duration": {"seconds": 3}}}
+{"id": "timeline.place", "params": {"item": 11, "track": "V1", "seconds": 18, "sourceIn": {"seconds": 3}, "duration": {"seconds": 4}}}
+{"id": "timeline.place", "params": {"item": 12, "track": "A2", "seconds": 19.6}}
+{"id": "timeline.place", "params": {"item": 13, "track": "A3", "seconds": 12, "duration": {"seconds": 10}}}
+{"id": "clip.fillFrame", "params": {"clips": [15, 18, 21, 24, 27, 30, 33, 36]}}
+{"id": "playhead.set", "params": {"seconds": 0.2}}
+{"id": "graphics.newText", "params": {"text": "오후 3시,\n커피는 식었다", "position": [540, 330], "size": 104, "font": "Apple SD Gothic Neo", "fontStyle": "Heavy", "seconds": 2.2, "track": 1, "newClip": true}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 55, "shadow_blur": 26}}}
+{"id": "playhead.set", "params": {"seconds": 4.1}}
+{"id": "graphics.newText", "params": {"text": "아침 7시", "position": [540, 330], "size": 92, "font": "Apple SD Gothic Neo", "fontStyle": "Heavy", "seconds": 2.7, "track": 1, "newClip": true}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 55, "shadow_blur": 26}}}
+{"id": "playhead.set", "params": {"seconds": 7.1}}
+{"id": "graphics.newText", "params": {"text": "아침 8시", "position": [540, 330], "size": 92, "font": "Apple SD Gothic Neo", "fontStyle": "Heavy", "seconds": 2.7, "track": 1, "newClip": true}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 55, "shadow_blur": 26}}}
+{"id": "playhead.set", "params": {"seconds": 10.1}}
+{"id": "graphics.newText", "params": {"text": "오전 11시", "position": [540, 330], "size": 92, "font": "Apple SD Gothic Neo", "fontStyle": "Heavy", "seconds": 1.8, "track": 1, "newClip": true}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 55, "shadow_blur": 26}}}
+{"id": "playhead.set", "params": {"seconds": 12.6}}
+{"id": "graphics.newText", "params": {"text": "오후 3시,\n아직 따뜻하다", "position": [540, 330], "size": 104, "font": "Apple SD Gothic Neo", "fontStyle": "Heavy", "seconds": 2.3, "track": 1, "newClip": true}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 55, "shadow_blur": 26}}}
+{"id": "playhead.set", "params": {"seconds": 19.5}}
+{"id": "graphics.newText", "params": {"text": "모락 텀블러", "position": [540, 420], "size": 120, "font": "Apple SD Gothic Neo", "fontStyle": "Heavy", "seconds": 2.5, "track": 1, "newClip": true}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 55, "shadow_blur": 26}}}
+{"id": "playhead.set", "params": {"seconds": 19.9}}
+{"id": "graphics.newText", "params": {"text": "32,000원", "position": [540, 560], "size": 72, "font": "Apple SD Gothic Neo", "fontStyle": "Medium", "seconds": 2.1, "track": 2, "newClip": true}}
+{"id": "graphics.set", "params": {"props": {"align": "center", "fill_color": "#FFFFFF", "shadow": true, "shadow_opacity": 55, "shadow_blur": 26}}}
+{"id": "clip.audioGain", "params": {"clips": [16, 19, 22, 25, 28, 31, 34, 37], "mode": "set", "db": -8}}
+{"id": "clip.audioGain", "params": {"clips": [39], "mode": "set", "db": -10}}
+{"id": "essentialSound.setType", "params": {"clips": [38], "type": "dialogue"}}
+{"id": "essentialSound.setType", "params": {"clips": [39], "type": "music"}}
+{"id": "essentialSound.generateDucking", "params": {"clips": [39]}}
+{"id": "file.saveAs", "params": {"path": "/Users/me/Movies/morak/morak.fcproj"}}
+{"id": "file.exportMedia", "params": {"path": "/Users/me/Movies/morak/final.mp4", "preset": "YouTube Shorts 1080×1920"}}

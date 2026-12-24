@@ -41,6 +41,7 @@ Change names, times, and texts in this one. Paths are full `file://` paths on th
 </fcpxml>
 ```
 
+- **From the edit order in `project.md`**, one row is one `asset-clip`: `시작` → `offset`, `클립 안 시작` plus the chosen second → `start`, `길이` → `duration`, all times 24 over 24 (`2.5` → `60/24s`). `화면 글자` is a `title`, a voice file a clip on lane -2, both attached to that shot.
 - **Times** are fractions of a second on the film's frame grid: `60/24s` is frame 60 at 24 frames per second. For 30 fps write `n/30s`.
 - **On the spine**, `offset` is where the shot starts in the film, `start` is where it starts inside the file, and each shot begins where the one before ends.
 - **Attached to a shot** (titles, captions, music, voice), `offset` counts in the time of that shot's file: the shot's `start` plus the delay. A title 5 frames into a shot that starts at `24/24s` has offset `29/24s`.
