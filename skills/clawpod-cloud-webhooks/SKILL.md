@@ -1,6 +1,6 @@
 ---
 name: "clawpod-cloud-webhooks"
-description: "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. To expose a local preview server publicly use cloudflare-quick-tunnel-preview."
+description: "Use when the user wants ClawPod Cloud webhooks connected, or webhook sources, playbooks, rules, or events inspected, changed, or verified. For a public link to a local app use preview-link."
 ---
 
 # ClawPod Cloud Webhooks

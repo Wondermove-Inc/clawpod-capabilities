@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.2.0",
+  "description": "Use when the user wants a temporary public link to a web app, page, or demo running on this machine, to show someone outside or open on a phone. Not for production hosting; for ClawPod webhook setup use clawpod-cloud-webhooks.",
+  "descriptionI18n": {
+    "ko": "이 컴퓨터에서 실행 중인 웹앱·페이지·데모를 밖에 있는 사람에게 보여주거나 휴대폰에서 열어 보도록 임시 공개 링크가 필요할 때 사용합니다. 운영 서비스 호스팅에는 쓰지 않으며, ClawPod 웹훅 설정은 clawpod-cloud-webhooks를 사용합니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "externally-visible",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter"
+}
