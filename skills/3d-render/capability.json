@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "description": "Use when the user wants finished 3D pictures or films: product and packaging shots, turntables, logo and title animation, exploded views, interiors, booths, 3D charts, science or characters, rendered with Blender on their computer.",
+  "descriptionI18n": {
+    "ko": "완성된 3D 이미지나 영상이 필요할 때 사용합니다. 제품·패키지 사진, 회전 영상, 로고·제목 애니메이션, 분해도, 인테리어, 전시 부스, 3D 차트, 과학 설명, 캐릭터를 사용자 컴퓨터의 Blender로 만듭니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "write-safe",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter"
+}

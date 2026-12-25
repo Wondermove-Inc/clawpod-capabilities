@@ -12,6 +12,7 @@ Make the picture with `image_generate`, finish it in PhotoCraft (`photocraft-cli
 | Job | Tool |
 |---|---|
 | New picture, new scene, different style or pose | `image_generate` |
+| Exact shape, count or angle of a thing that has no photo yet, the same thing in many colours or views | `3d-render` |
 | Add, remove, or replace something large; extend a scene | `image_generate` with the picture as `image`, then keep only the changed area in PhotoCraft |
 | Exact text, prices, dates, logos | PhotoCraft |
 | New background or scene for the user's real product or person | Cut out of their own photo in PhotoCraft, scene from `image_generate`, composite in PhotoCraft |

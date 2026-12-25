@@ -63,6 +63,8 @@ SolidWorks, Inventor, Fusion and CATIA files need a STEP export from the sender.
 - In the message: what it is in one line, the sizes you assumed, what to check on site or against the mating part, and what was not looked at. No load ratings, pressure classes or standards the user did not give or you did not verify. Structural frames, lifting gear and pressure parts: say in one line that a qualified engineer has to confirm the strength.
 - To let the user watch or edit: `bash scripts/install.sh --app` once, then `/workspace/application/solidcraft/solidcraft out/이름.sc` on the desktop. They can change the named parameters there; callouts such as 4×Ø3.4 are words, so after a change in size run the script again for a fresh drawing.
 
+- An advertising picture, a turntable or an exploded film of the part: `3d-render`, from the STEP file.
+
 ## Beyond the kit
 
 Every SolidCraft command works inside the same script: `d.cmd('solid.loft', …)`, `b.do('plastic.boss', …)`; `d.help('loft')` prints matching commands with their parameters. The installed build is the reference, not the web pages. Before freeform shapes, sheet-metal specials or mechanisms with closed loops, read SolidCraft's own guides: `solidcraft-cli skill` lists them, `solidcraft-cli skill solidcraft-modeling reference.md` prints one.

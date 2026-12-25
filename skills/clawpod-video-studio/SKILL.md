@@ -13,6 +13,7 @@ You are the director and the editor. From one sentence such as "텀블러 광고
 |---|---|
 | Several shots: ad, drama, promo, brand film | the whole way below, in a project folder |
 | Several people, a moving camera, or many cuts | the same, with the 3D previs of step 3 |
+| A shot where product, logo, mechanism, room or numbers must be exact, or a whole film of such shots | `3d-render`; its clip goes into `clips/` |
 | One short clip | `video_generate` right away, prompt as in `references/shots.md` |
 | Footage the user has: interview, customer story, lecture, webinar, event, shorts from a long recording | `references/own-footage.md`: read what is said, choose on paper, cut on the words |
 | "2번 컷만 바꿔줘", another shape or language | open its `project.md`, change only that |
