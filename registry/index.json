@@ -685,7 +685,7 @@
     {
       "id": "clawpod-video-studio",
       "type": "skill",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "description": "Use when the user wants an ad, short drama, promo or explainer made, or footage (interview, lecture, event) cut, captioned or turned into shorts, also in Final Cut Pro, Premiere or FilmCraft. For one image use clawpod-image-studio.",
       "path": "skills/clawpod-video-studio",
       "compatibility": {
@@ -842,7 +842,7 @@
         },
         {
           "path": "references/shots.md",
-          "sha256": "5eeedd0ccf1bfcf1f6c8a698933fb7433270ca423998e2a7ac31e1a0cb286c1c"
+          "sha256": "4427b6d16cfee8e1c43a2966990193039291ed4beed602420e8ed0ea7a543e0c"
         },
         {
           "path": "references/sound.md",
