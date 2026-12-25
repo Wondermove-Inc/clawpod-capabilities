@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Use when the user wants an ad, short drama, promo or explainer made, or footage (interview, lecture, event) cut, captioned or turned into shorts, also in Final Cut Pro, Premiere or FilmCraft. For one image use clawpod-image-studio.",
   "descriptionI18n": {
     "ko": "광고, 숏드라마, 쇼츠, 홍보·설명 영상을 만들거나, 찍어 둔 인터뷰·강의·행사 영상을 자르고 자막을 넣고 쇼츠로 뽑을 때 사용합니다. 이야기, 스토리보드, 3D 카메라 프리비즈, 샷, 컷 편집, 색, 소리까지 계획하고 만들며 Final Cut Pro·Premiere·FilmCraft로 편집합니다. 이미지 한 장은 clawpod-image-studio를 사용합니다."

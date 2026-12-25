@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Use when the user wants a 3D part, enclosure, bracket, sheet metal, frame or assembly designed, 3D-printed, changed from a STEP/STL file, or its manufacturing drawings. For floor plans, wiring and other pure 2D drawings use cad-2d.",
   "descriptionI18n": {
     "ko": "3D 부품, 케이스, 브래킷, 판금, 철골 틀, 조립품을 설계하거나 3D 프린트하거나, 받은 STEP·STL 파일을 고치거나, 제작 도면이 필요할 때 사용합니다. 평면도, 배선도처럼 2D 도면만 필요하면 cad-2d를 사용합니다."

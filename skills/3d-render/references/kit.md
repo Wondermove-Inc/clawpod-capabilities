@@ -1,0 +1,49 @@
+# The kit by subject
+
+To look things up; SKILL.md, the family page and one sample are enough to begin.
+
+`api('name')` in the live session prints the full signature and text of a call. Sizes in the studio's unit, x to the right, y away from the camera, z up; the front of a thing looks to -y. `at` is the middle of its foot. Colours `'#RRGGBB'`.
+
+**Studio.** `s = Studio(name, '1:1'|'4:5'|'9:16'|'16:9'|'32:9'|'1920x600'|(w, h), seconds=0, fps=30, unit='mm'|'cm'|'m', out='out')`. For things not of our size `unit=.01`: one unit is as large as 1 cm on a table (cell, planet, city). `s.scene`, `s.u` (one unit in Blender metres).
+
+**Forms** (each returns a normal Blender object)
+`s.box(name, w, d, h, at, r=corner, edge=rim, mat=)` · `s.cyl(name, d, h, at)` · `s.ball(name, d, at)` · `s.lathe(name, [(radius, z), (radius, z, rounding), …], at, mat, wall=, smooth=)` · `s.fill(vessel, level, 'water')` · `s.plate(name, outline, h, holes=[…])` with `rrect(w, h, r)`, `circle(d)` or points `(x, y, rounding)` · `s.loft(name, [(z, w, d, n), …])`, n 2 oval … 8 square · `s.tube(name, points, d, flat=(w, t))` · `s.mesh(name, points, faces)` · `s.svg(name, file, width, depth)` · `s.soft(ob)` subdivision
+
+**Change and arrange**
+`s.cut(ob, tool, edge=)` `s.fuse` `s.common` · `s.put(ob, at=, turn=degrees or (x, y, z), scale=)` · `s.copy(ob, at, turn)` · `s.ring(ob, n, radius)` · `s.group(name, a, b, at=pivot)` · `s.remove(ob)` · `s.size(ob)` `s.bounds(ob)`
+
+**From files, to files**
+`s.load(path, unit=, height=, at=, up=)` 3MF, GLB, STL, OBJ, PLY, FBX, USD, .blend; prints unit, size and parts; `at=None` keeps the places of the file; `{o.name: o for o in s.parts(g)}` are its parts · `s.dxf(path, scale)` gives lines `(layer, points, closed)` · `s.export(thing, 'x.glb'|'x.usdz'|'x.stl')` · `s.save()`
+
+**Materials** by words wherever `mat=` stands, and `s.paint(ob, words, Roughness=.3)`; how they look: `previews/materials.jpg`
+
+| | |
+|---|---|
+| plastic | `plastic matt`, `plastic gloss`, `plastic soft` + colour, `rubber`, `silicone` |
+| metal | `aluminium`, `steel`, `chrome`, `gold`, `rosegold`, `copper`, `brass`, `silver`, `titanium`, `black metal`, each `polished`, `satin`, `brushed` (`across`), `spun`, `cast`, `hammered`; with a colour = anodised; `powder coat #…` (`gloss`, `coarse`); `carpaint #…` |
+| see-through | `glass` (`amber`, `green`, `blue`, `smoke`, `frosted`), `water`, `juice #… depth 40`, `ice` |
+| wood | `oak`, `walnut`, `ash`, `birch`, `cherry`, `ebony`, `lacquered`; grain along x |
+| mineral | `marble` (`black`), `travertine`, `terrazzo`, `granite`, `slate`, `limestone`, `concrete`, `plaster` (`rough`), `ceramic` (`matt`, `speckled`) |
+| soft | `paper`, `kraft`, `cardboard`, `linen`, `cotton`, `knit`, `twill`, `velvet`, `silk`, `felt`, `leather`, `clay`, `wax`, `snow` |
+| light, graphics | `glow #… x4` shines, `flat #…` no light and shade, `backdrop #…` studio paper |
+
+Own node trees: `from nodes import Nodes, shader`; `n = Nodes(mat.node_tree); n.put(shader(mat), 'Base Color', n.mix(.5, '#fff', '#f00'))`.
+
+**Print, words**
+`a = s.art(name, w, h, ground)`, origin left top, y down: `.text(words, x, baseline, size, colour, font, align)` `.rect(x, y, w, h, colour, r)` `.circle(x, y, d, colour, hole)` `.line` `.poly` `.image(file, x, y, w)` `.svg(file, x, y, w)` · `s.print(ob, a or file, at=, w=, side=, wrap='flat'|'round', finish='matt'|'gloss'|'sticker'|'metal'|'foil gold'|'emboss'|'screen')` · `s.text(words, size, depth, font, letters=True, puffy=)` · `s.title(words, place, size %, colour, font, time=(a, b), enter='rise'|'fade'|'wipe'|'cut')` · `s.count_up(12480, place, size %, time=, form='{:,.0f}명')`
+
+**Set and light**, measured on the subject; the stages side by side: `previews/stages.jpg`
+`s.stage(kind, thing, color=, side='left'|'right', floor=mat, wall=mat, on=table)`: `shop` exact white · `soft` calm, one large light · `dark` bright edges, with `color=` a deep colour that comes out as given · `colour` strong ground, clear sun · `daylight` sun with leaf shadows · `evening` lamp against blue · `outdoors`. Seen from above (maps, isometric rooms) `soft` and `shop` need `power=.6` to `.8`.
+Lights by name, `s.lights['key'].data.energy *= .8`: `shop` key, top, strip · `soft` key, top, rim · `dark` edge, edge 2, top, key, front, glow · `colour` sun, key, strip · `daylight` sun, window · `evening` lamp, window, wall lamp · `outdoors` sun. `s.meter(at)` measures the light at a place (1 = a white card comes out white), `s.level(1)` sets all lights so that the front of the thing gets just that.
+Own set: `s.subject(thing)`, then `s.softbox(name, turn, up, dist, (w, h), power, colour, fade='down'|'strip'|'round')`, `s.sun(turn, up)`, `s.spot(name, at, aim)`, `s.gobo('leaves'|'palm'|'window'|'blinds')`, `s.flag(turn)`, `s.world(colour, power)`, `s.hdri('studio'|'interior'|'city'|'forest'|'sunset'|…|file)`, `s.sky(turn, up)`, `s.sweep(colour)`, `s.floor(mat)`, `s.wall(mat, behind)`, `s.shadow_only('#FFFFFF')`. turn 0 = from the camera, 90 = right, 180 = behind; power 1 = white comes out white.
+`s.tone('true'|'film'|'soft'|'plain', exposure=, balance=kelvin)` · `s.finish(bloom=, vignette=, grain=)`
+
+**Camera**
+`s.camera(thing or [things], lens=85, turn=, up=, fill=.7, place=(.5, .5), fstop=11, focus=, flat=False)`; film: once per shot with `time=(from, to)`, the move as `to={'turn': 30, 'fill': .8}`, `ease=`. A list of points or an invisible `s.mesh(name, points, [])` frames an area.
+
+**Movement**, times in seconds; moves on one thing add up; the scene as built is where it rests
+`s.move(ob, (a, b), by= or frm=, ease=)` · `s.turn(ob, (a, b), degrees or frm=)` · `s.grow` · `s.drop(ob, (a, b), height, squash=)` · `s.spin(ob, turns)` · `s.hover(ob, up, tilt, cycles)` · `s.show(ob, on, off)` · `s.jump(ob, t, by=, deg=)` on a cut · `s.one_by_one(things, start, step, length, s.move, frm=…)` · `s.light_move(name, (a, b), turn=(from, to), power=(1, .3))` · `s.key(owner, 'property', [(t, value), (t, value, ease)])` · `s.follow(ob, 'location', f)` with your `f(t)` in metres
+ease: `glide` `even` `land` `launch` `snap` `windup` `heavy` `settle` `springy` `drop` `line` `cut`
+
+**Render**
+In a script the last line is `s.render()`; `blender -b --factory-startup -P scene.py -- draft|play|final [at=1.5,3] [samples=128] [size=50] [engine=eevee] [as=mp4,webm] [sound=music.mp3] [keep] [new]`; `size=` below 100 draws smaller and delivers in full size. `s.strip('film.mp4', at=[1, 2])` a finished film as a sheet. `s.alpha = True` transparent.

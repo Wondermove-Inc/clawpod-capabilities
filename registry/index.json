@@ -3,6 +3,550 @@
   "schemaVersion": 1,
   "capabilities": [
     {
+      "id": "3d-render",
+      "type": "skill",
+      "version": "0.1.0",
+      "description": "Use when the user wants finished 3D pictures or films: product and packaging shots, turntables, logo and title animation, exploded views, interiors, booths, 3D charts, science or characters, rendered with Blender on their computer.",
+      "path": "skills/3d-render",
+      "compatibility": {
+        "openclaw": ">=2026.4.0"
+      },
+      "safety": {
+        "risk": "write-safe",
+        "approvalRequired": false
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "b28e78c5041d17dea190a88d54e9c553b7f92f42fac4f446b4eac26c61d6e1d7"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "sha256": "7487114f15b0e3d9e967724a93b024ba8490c8888ab2ef5e04273c3285650719"
+        },
+        {
+          "path": "kit/broadcast.py",
+          "sha256": "b62bf6ca1bec580fcb9973f87432cf2596b7aaa36d00683c8cb25f398515680d"
+        },
+        {
+          "path": "kit/callouts.py",
+          "sha256": "d26c7845caf50828979ae46b9d1187b0b43820b040ad4f43bfe5ba1062f651e4"
+        },
+        {
+          "path": "kit/camera.py",
+          "sha256": "a523d83c360db48d5bff12522c14a5aa59b5ec0670e53c5e0b1cb07f0e37da07"
+        },
+        {
+          "path": "kit/characters.py",
+          "sha256": "e38f7236f2ff94d79488b0f4790b3f6492cb9b94cf9c7e1da896f89a763650e2"
+        },
+        {
+          "path": "kit/check.py",
+          "sha256": "8223bd31b576e254fd77b76775a1b401662570bc48f4897eaa9349a4167cd2c9"
+        },
+        {
+          "path": "kit/clean.py",
+          "sha256": "f59a45dab9b592653350ccd13b8bcb14c6e3cc629a4d4f1bf8f9bc10a6ca2f72"
+        },
+        {
+          "path": "kit/data/korea.json",
+          "sha256": "d154de71e4870a56df163fb0c5fb80a8c4b2c941d0c05b88c3518e85b6a97bd8"
+        },
+        {
+          "path": "kit/data/world.json",
+          "sha256": "45600a99ff44a3933ce1bea5fa79af0cc877bbb2f9dfd90c409a4b4df4ef6b88"
+        },
+        {
+          "path": "kit/data3d.py",
+          "sha256": "bbf46b21386fa24fb8eae5a4af50cb65e296f9e7c03229fd261ecc35cc7ddabf"
+        },
+        {
+          "path": "kit/effects.py",
+          "sha256": "c8d8c47aae36f0f4681d408877a2421d9530cb4e8b5bdd0a99d711e897620b44"
+        },
+        {
+          "path": "kit/exteriors.py",
+          "sha256": "f95d3aeb03f02dd99c80ece59f9fd4407aedc62d14f2e4dc8eff12cd33f8ebdf"
+        },
+        {
+          "path": "kit/farm.py",
+          "sha256": "e66fe69652c505a2625865bdef551d0195df11daf4f4a837ba208dbe48926a1a"
+        },
+        {
+          "path": "kit/files.py",
+          "sha256": "bd1b5c22bb7fac07764920cf66ddddf6f111b7e144029426dfa72b3a34c11670"
+        },
+        {
+          "path": "kit/files.txt",
+          "sha256": "45be041548da4dd355779a23a5aa894fbe3f218e82e3287324d22327bf04615d"
+        },
+        {
+          "path": "kit/food.py",
+          "sha256": "7869a2bfcfddfb5d72356acc6c1ff14493c966215b8709ca3d52fe3d7b910661"
+        },
+        {
+          "path": "kit/footage.py",
+          "sha256": "9aabcde5b6e331f2fad4d7a5561aab7b49871d24ce0dc67c77e417c6519a8b14"
+        },
+        {
+          "path": "kit/industry.py",
+          "sha256": "b3071a3c2f545caffecf91afd0ef010f8ca5b960458d48faf498fa61b0ab4fd3"
+        },
+        {
+          "path": "kit/lettering.py",
+          "sha256": "4fdfee838f91e03fba127e5ff3f55865f6821a59844228895133aebfb8f4c545"
+        },
+        {
+          "path": "kit/light.py",
+          "sha256": "2b26f52a1ef28c06526b3554a968bc591459ab4920893e4bc6d6a475097b4b0f"
+        },
+        {
+          "path": "kit/live.py",
+          "sha256": "25283f94365b7900deb199518c698f860957e43fcaf3fe7e5e161b0d07376947"
+        },
+        {
+          "path": "kit/materials.py",
+          "sha256": "90ba5f034b58084080d99809c55a50d580e0008a2f0d7dbf6f817b05cc8843ea"
+        },
+        {
+          "path": "kit/motion.py",
+          "sha256": "84991cb10b5109dd111ce3e862b5aacc09a4cfbc5d6fe0e33af1eb6396c4caac"
+        },
+        {
+          "path": "kit/nodes.py",
+          "sha256": "57ee737162c5f27a8755865f8fcbf243de3a3c86cbb900ca4eb530ac55b3ea25"
+        },
+        {
+          "path": "kit/output.py",
+          "sha256": "883d561bcf99bf06b84718bd0034e7510bf1e8336c1ec180e900217510047fb4"
+        },
+        {
+          "path": "kit/own.py",
+          "sha256": "ab16f4891b5aa475f6068c4678015a93308ad530734c7a204d72304631417077"
+        },
+        {
+          "path": "kit/packs.py",
+          "sha256": "5ad05ab1a6733094910fd120b81890fae5996f6d342633116389390e18a03c0b"
+        },
+        {
+          "path": "kit/perspective.py",
+          "sha256": "e12570082be80cb3e2ae939e4b4cffaa9223d69a40f18280ca9030e38a62c137"
+        },
+        {
+          "path": "kit/render3d.py",
+          "sha256": "820a080804ecda48f1b093cfb1d71b9b398102750d56455851cdd30926e7e3c3"
+        },
+        {
+          "path": "kit/science.py",
+          "sha256": "2e6474bd3283b929545169b404dfb324083d3fea0a994c4f5d8e1913515339ee"
+        },
+        {
+          "path": "kit/shapes.py",
+          "sha256": "d4534e4da76ed52c7d4e2cdb2ee0132ff8ba936ca81501074edd64bdd0781ac5"
+        },
+        {
+          "path": "kit/spaces.py",
+          "sha256": "ba28d5bdda460203cdce374be465f612c7e093b326ac9328c9e9a1f5ed1a9579"
+        },
+        {
+          "path": "kit/step.ps1",
+          "sha256": "e7595f1213341214b08e1a3cc440340bccb5185fef77421b62f73929b78ca3f0"
+        },
+        {
+          "path": "kit/step.sh",
+          "sha256": "9d250c9d832a79c3b33da02b37b8399a7d7ff07667b4adcec7e5c8d28e459481"
+        },
+        {
+          "path": "kit/svgfile.py",
+          "sha256": "793e68a5753bb1bf12c474b4256c8381f24bc9ea5b116f7af2494b6ee87e52da"
+        },
+        {
+          "path": "kit/technical.py",
+          "sha256": "d5349fe1efb39a4dae56b53022baba63e41d4f163d11695ee44a9126ef09dd4a"
+        },
+        {
+          "path": "kit/vehicles.py",
+          "sha256": "d8ee10062b77fb66aa915f2a30ef66ffa98dc6da7d4726cf8a377ef0af792279"
+        },
+        {
+          "path": "references/characters.md",
+          "sha256": "358f2bb96c6c104d5c398877dad52cf1247f2f695004f243984f95f64678450b"
+        },
+        {
+          "path": "references/computer.md",
+          "sha256": "289af6e67cde886585255cbb544115624e9dcd639cf240308f7b791b13c9589a"
+        },
+        {
+          "path": "references/data.md",
+          "sha256": "797a86d1db5e185faa88f795bc9bd2206b51a1186c4f6752364b43066a23832a"
+        },
+        {
+          "path": "references/effects.md",
+          "sha256": "6b4e4fec3bccf46acb79a84f4949941cf763796ba4edbb1c7e65f1ad263b67eb"
+        },
+        {
+          "path": "references/footage.md",
+          "sha256": "59c12c4d386550b61823225f56a01ffdf9db7ad803456c97e9b45a79c449672e"
+        },
+        {
+          "path": "references/guide.md",
+          "sha256": "2ac6026c38ea95119a921468d90a74672ec1f72e1505a58a530462400cf567bf"
+        },
+        {
+          "path": "references/industry.md",
+          "sha256": "90d4c27c6b7217d7a101188ae91125e62986288fb22e8ad963cec8720f410016"
+        },
+        {
+          "path": "references/kit.md",
+          "sha256": "9d7663f5239a88897e17bac2644ec5224dc4f65658229be1c1646f088c1d729e"
+        },
+        {
+          "path": "references/previews/assembly_guide.jpg",
+          "sha256": "1a204749032198f3dbc1baa79b4b8e507f6c93166cf3cd66d9c33d7d4ecf7446"
+        },
+        {
+          "path": "references/previews/battery.jpg",
+          "sha256": "cdf7d792ed5e1f11b9dd81f1b3543dfdcd9e62fdb631d7b43e2f245561bb8bf4"
+        },
+        {
+          "path": "references/previews/booth.jpg",
+          "sha256": "35f73cad832064c926194e0ca6ca0cc940c42478212a2b483870dc96eaa39a65"
+        },
+        {
+          "path": "references/previews/cafe.jpg",
+          "sha256": "793276ddce7632a55f463d35edc3de392e2431e458d271d705dfca664cc64b52"
+        },
+        {
+          "path": "references/previews/citrus_ade.jpg",
+          "sha256": "414b645c1b26feed51384014f8e94e6513a1ed7a451513becafbdfb8b86aa672"
+        },
+        {
+          "path": "references/previews/construction.jpg",
+          "sha256": "16cc3bec17cd671ff23432d907c099174e403245916d7b29e6d2365c3ba9f725"
+        },
+        {
+          "path": "references/previews/container_ship.jpg",
+          "sha256": "82ece921016c6cdb4f5e8eff15a8faa518d6cb4565fbc6eadb8f47706b1c446f"
+        },
+        {
+          "path": "references/previews/dna_facts.jpg",
+          "sha256": "5100bf819e33fe96c6da31eb597497fa72b39f56b900f6fd1631820eb3e66df5"
+        },
+        {
+          "path": "references/previews/drone_reveal.jpg",
+          "sha256": "e082a8105810d79ddb26123598297102240a3f0eca1057592f660ff43fc9e40d"
+        },
+        {
+          "path": "references/previews/floorplan.jpg",
+          "sha256": "898e4583d08d3d5a8c41fcb1cae251840e8677037785722bb1df7dc9705fbf30"
+        },
+        {
+          "path": "references/previews/fonts.jpg",
+          "sha256": "7e2fb65096e94a8cd7ade92c0d423f6459eea834956512d9f1ca3f5e1a9385a2"
+        },
+        {
+          "path": "references/previews/gearbox.jpg",
+          "sha256": "b9f896645d22c13f03ec29b5cfdf2dfc3e954e08b810c1e47329202fa06c0c0a"
+        },
+        {
+          "path": "references/previews/gift_box_film.jpg",
+          "sha256": "24135a0b4b406e78be75ff545c2e935fb6545dbad61763a08e8fbd3d395b583f"
+        },
+        {
+          "path": "references/previews/hand_wash.jpg",
+          "sha256": "c8479e9bb005928761cdad16646d0127e2125e417a6cb84eaba455654286f574"
+        },
+        {
+          "path": "references/previews/hq_dusk.jpg",
+          "sha256": "68158f999f5eabade8e970cf619f471abfc7233e98ddd1c086d96cf23dc22891"
+        },
+        {
+          "path": "references/previews/iso_bakery.jpg",
+          "sha256": "aaa2fe5e9428d07ab0fba33c2d0b22a079aa09f09a2c3dbbd7a8e6cdd4a59dfb"
+        },
+        {
+          "path": "references/previews/jeju_model.jpg",
+          "sha256": "4fcbcfa6ccc7da1c31e5e4bdd9b2e9b6af26f36f52fb0f755e004151f01fd7a2"
+        },
+        {
+          "path": "references/previews/korea_stores.jpg",
+          "sha256": "78a890f57e3d59b57cfdc7d852c2762f91c408aa5249203fe1552b485091ecba"
+        },
+        {
+          "path": "references/previews/logo_brass.jpg",
+          "sha256": "378d5d7307574bdbc20bdf44b32382ca263a7f4b36807fcbd9401f9c3bb444b0"
+        },
+        {
+          "path": "references/previews/mascot_hello.jpg",
+          "sha256": "19611e12ab165812c65528111f5f8867d1b0a59e9b58a89563749ffb864753ed"
+        },
+        {
+          "path": "references/previews/materials.jpg",
+          "sha256": "da407a425a001635ec9f91f8fd5f6dc878f431cb413e2e096b86d7a89af2c165"
+        },
+        {
+          "path": "references/previews/million_beads.jpg",
+          "sha256": "9f48cd95053f510cdc7d1670329f5ad4548132856484313c3370bef63e3f43de"
+        },
+        {
+          "path": "references/previews/new_building_drone.jpg",
+          "sha256": "2fc927c870c28590bfd932ce610d00e823b6ae4127cbc226ee520a391a603a38"
+        },
+        {
+          "path": "references/previews/new_year.jpg",
+          "sha256": "25830942f99557d38d795ea1e4b5f9f449e246aaa2450492bde916b5f34719dc"
+        },
+        {
+          "path": "references/previews/news_opener.jpg",
+          "sha256": "53ddd6a2956426dd2c6dc6d9ab5ce9850782d317d614afd17c1a300089f103c7"
+        },
+        {
+          "path": "references/previews/packs.jpg",
+          "sha256": "9132a59417330edc71759e42f9e018844665e06702428f9880b044f842219636"
+        },
+        {
+          "path": "references/previews/phone_app_film.jpg",
+          "sha256": "c5b50547881b12186315379d9ac287a96c94156da555b0502a144b54c7128b64"
+        },
+        {
+          "path": "references/previews/planet_sizes.jpg",
+          "sha256": "d7ec9b56a35c381b65fd5a302e98e164237ea49dfa8d699b7e3af8d7e08073c5"
+        },
+        {
+          "path": "references/previews/plaza_sculpture.jpg",
+          "sha256": "577c4b0ac8fc6877649f3d03d82e4d775e6f6837948e52e66fe5df90767f5bd4"
+        },
+        {
+          "path": "references/previews/puffy_title_loop.jpg",
+          "sha256": "abb11cc918e160fa4f9f1091c0c6b8f232e543041c518d6878bb917c5156679e"
+        },
+        {
+          "path": "references/previews/pump_cutaway.jpg",
+          "sha256": "3f706694f3f56964abbcb464c0a952753679239278de1c6f42243d172eb1328e"
+        },
+        {
+          "path": "references/previews/robot_cell.jpg",
+          "sha256": "93b07707620cd9e15030960d26d61ab819198ac5233dd336ef6af40fec8de77b"
+        },
+        {
+          "path": "references/previews/routes_globe.jpg",
+          "sha256": "0110cc50d467faf89872c80f6d1a0175e26d726f46f37b2d991918e2ee5ac576"
+        },
+        {
+          "path": "references/previews/silk_loop.jpg",
+          "sha256": "c9c32c2ca495133a6341312b770012d5bd2e0f6dced484cd0931ba5eb7950562"
+        },
+        {
+          "path": "references/previews/smart_farm.jpg",
+          "sha256": "d76e842a402c61b7a027d334b804314b8ba98297502c3d54d50e52d9ceb05137"
+        },
+        {
+          "path": "references/previews/soda_film.jpg",
+          "sha256": "06d5cb55059d0a7c1493bcbcddbf46ba8af0973b97fae18da32fadc99e9631ee"
+        },
+        {
+          "path": "references/previews/speaker_film.jpg",
+          "sha256": "e90b42c9545e170358f57ab7b83eea787095b1daead843e820f7ecd643e84712"
+        },
+        {
+          "path": "references/previews/stages.jpg",
+          "sha256": "bad81c56c600d999213c8586d9a86fa292b6e78a38ddb74c85eb9b8a81dbbdfc"
+        },
+        {
+          "path": "references/previews/ten_years.jpg",
+          "sha256": "94e53529934270275851136834cbbb4a7e5c4ab6c0ff7a6fcdbcfda1d6470401"
+        },
+        {
+          "path": "references/previews/warehouse.jpg",
+          "sha256": "c5e7180892bf17eb9ed3afd6da11087233bd8377dce8792cf999ee37b7f0e655"
+        },
+        {
+          "path": "references/products.md",
+          "sha256": "7ba6935f90d51f861064f90197d4ce7ae552c0dcbcee89de4b61cea8eb1c8d52"
+        },
+        {
+          "path": "references/science.md",
+          "sha256": "30d1486cf2f5a4a1e855edb2e0c56b43caa4f60fceb997afde1f8ba80b059770"
+        },
+        {
+          "path": "references/spaces.md",
+          "sha256": "9e1b4d27d3f02c5eb4fb596c2c7a0f522cd0b253a927966f96035c30ab53ad86"
+        },
+        {
+          "path": "references/technical.md",
+          "sha256": "bb761e84b1d02174815e7b50356f16de18ec63a5db8fbf62a8ec9f14585de43f"
+        },
+        {
+          "path": "references/titles.md",
+          "sha256": "db77453b0e65c4321df8faeaaf270e01b5112bb2fdf02b89b5a457767f753dbf"
+        },
+        {
+          "path": "references/vehicles.md",
+          "sha256": "89a129de48506c82fec364e42c88d7b5042554e286f51ea6449ba800e0a938b0"
+        },
+        {
+          "path": "samples/assembly_guide.py",
+          "sha256": "48e71a8d2e4f212bffeda7983ed1e2e6829065e66357aa95cd5c47bcbc0d4abf"
+        },
+        {
+          "path": "samples/battery.py",
+          "sha256": "b4fd2c836607f7492138d1903e92443eac16b84bd070ce3e7a000d875d7b278c"
+        },
+        {
+          "path": "samples/booth.py",
+          "sha256": "ae3a47a86eeb688df8ab009da67984e0e8bd3f6389d45b6b2b762ba101a95d88"
+        },
+        {
+          "path": "samples/cafe.py",
+          "sha256": "ce4df56eb2193ca112a8b220172fdd12243cf8a4772e8e0d27368eb6b70036cd"
+        },
+        {
+          "path": "samples/citrus_ade.py",
+          "sha256": "9df9a64f43872b8e66972addb6f28efbb59ad81bac46f26a61dddc8fdf7e9470"
+        },
+        {
+          "path": "samples/construction.py",
+          "sha256": "f16c66a2937c3294d8be3af16e9b66daa0f9e1dff5aa4a7764fdb5bd3d3ee7e5"
+        },
+        {
+          "path": "samples/container_ship.py",
+          "sha256": "6563fda39ca0f1b17bdc19e6494d59f6733187f9648f114b3903e4a44835139f"
+        },
+        {
+          "path": "samples/dna_facts.py",
+          "sha256": "a1ec1b06ab1bbd10ba0eea7433707cfb04f2522b4f6cca87b905ea9e2eb46492"
+        },
+        {
+          "path": "samples/drone_reveal.py",
+          "sha256": "2db1f888fc5104902e3b05c63efea775252cceeb24f83767a9062663889ed9b7"
+        },
+        {
+          "path": "samples/floorplan.py",
+          "sha256": "874d4302d2cbd98145ba41b6a51e405a6298611564841824b8270a44f51ba81c"
+        },
+        {
+          "path": "samples/gearbox.py",
+          "sha256": "7338a75a4fd15ee4a6325feaf0e3b940af4470cb7369c3aa56098ebe1501c52b"
+        },
+        {
+          "path": "samples/gift_box_film.py",
+          "sha256": "8419f6367d1510d8a44456e4477c5c1073c1e8a121d100ca163f441530fd29db"
+        },
+        {
+          "path": "samples/hand_wash.py",
+          "sha256": "baf862eee902f98f842562e51696d77a33234c045cf98c4675a0f6df3e87d533"
+        },
+        {
+          "path": "samples/hq_dusk.py",
+          "sha256": "962cd34628e00760f4e8d0b73fa18ba60c0f87c20e9b12f0e181e49cfdd9d04a"
+        },
+        {
+          "path": "samples/iso_bakery.py",
+          "sha256": "1f3c8bdb893dee3601e634e2f1b9b5fb06cf2bfdc65d1376ed2f67c06ba55a61"
+        },
+        {
+          "path": "samples/jeju_model.py",
+          "sha256": "4125f7ba07adbdb61e436888676a8f3640fba50edb19551224da4b4be07b45de"
+        },
+        {
+          "path": "samples/korea_stores.py",
+          "sha256": "0d4bac4d477cf2919032ac335c2e38f1139739b223bd51550e254718bc6c12e8"
+        },
+        {
+          "path": "samples/logo_brass.py",
+          "sha256": "213ebf61fab4aa65ac4259dcd7aa8b6405f56c07e875154afe41aaa5ca9e816b"
+        },
+        {
+          "path": "samples/mascot_hello.py",
+          "sha256": "1abaf8b816ca8a3d78cf21ae314a2ef42fc3d5a421df5116e66fa4dcb1164a13"
+        },
+        {
+          "path": "samples/media/lawn.mp4",
+          "sha256": "568e5a7b2733626c4d69cd8afe6ea4abe17ef5781a8748bd3fd7c5d66c40abc8"
+        },
+        {
+          "path": "samples/media/plaza.jpg",
+          "sha256": "4d33c2120f9967e50896bd91b3c285d6aff7b0948be24b5e1729f4b50e529730"
+        },
+        {
+          "path": "samples/million_beads.py",
+          "sha256": "f97016ec554bd9d802b6edbfbab2ec7e496bbe0defb4d5f483b74c66d4ba1671"
+        },
+        {
+          "path": "samples/new_building_drone.py",
+          "sha256": "1dea5155e43687529041115d4186bed7af4c6ecccfbd1983add62422eefb44cd"
+        },
+        {
+          "path": "samples/new_year.py",
+          "sha256": "f6943837b3644713d87649a66b860e9e0e3d8644f54c271cf51a6db4c332f947"
+        },
+        {
+          "path": "samples/news_opener.py",
+          "sha256": "b5cf613dc352644e81c39b1dd421e99f3b154ebe62c1526ff29b21743a0afc06"
+        },
+        {
+          "path": "samples/phone_app_film.py",
+          "sha256": "3af0f5ffb2c8d8f7b3ab41cd9454c3330fc1f4f58ecfb6336dc7632816c58fa7"
+        },
+        {
+          "path": "samples/planet_sizes.py",
+          "sha256": "5e3b101b4f96d9694dd4702ecb69c998c34889324bd9673cbb6e23b5f6d574f6"
+        },
+        {
+          "path": "samples/plaza_sculpture.py",
+          "sha256": "a4428831d2d47ca17581bfed32668e2cf2ef1af378ac839bf15f0f57b2e07518"
+        },
+        {
+          "path": "samples/puffy_title_loop.py",
+          "sha256": "4a8b7230aeb91f007c9eee50a63d3e0d66397240c8e62d857ab7493f7325b685"
+        },
+        {
+          "path": "samples/pump_cutaway.py",
+          "sha256": "7b95810dc11e9a45408827826f01e0cb16066354bb848aefca860b8264bbf761"
+        },
+        {
+          "path": "samples/robot_cell.py",
+          "sha256": "5da67a7a39ae34e2e28e42cbc2f9c6d829cb50befdd2c1130fe8c5317d878de2"
+        },
+        {
+          "path": "samples/routes_globe.py",
+          "sha256": "da65be44d96b8c1ef6f6e01d05c383043d3da177cd5aa3526fc01fb59c14766b"
+        },
+        {
+          "path": "samples/silk_loop.py",
+          "sha256": "aa1d7e8ee5c58719e1692aacc776fe797354880ed4c9fdb642c0d1ec5171d609"
+        },
+        {
+          "path": "samples/smart_farm.py",
+          "sha256": "f325632d7293b638b26831795646271564ceedf98a8b263ee09e190fb8521acd"
+        },
+        {
+          "path": "samples/soda_film.py",
+          "sha256": "397fd26a343acb80ee018b7ffa5dd52b7895d5d840a63f68afdf611df9f66fff"
+        },
+        {
+          "path": "samples/speaker_film.py",
+          "sha256": "766dabd4ca80d289e8415255609634ed941ee10fb4b17c33ae960b08a727b947"
+        },
+        {
+          "path": "samples/ten_years.py",
+          "sha256": "9823e5e1fe9156e30ec5750a449afbdcea3b1b92f3a52fdba7ae92ab87ecd73c"
+        },
+        {
+          "path": "samples/warehouse.py",
+          "sha256": "ba768af90c277eb04921f0c676158fb1108232025424f2c16f0aa10e9d541a20"
+        },
+        {
+          "path": "scripts/share_folder.py",
+          "sha256": "cde9c468825bed30c02ee72851b7c65ce755fc576dd64f26eb08cbb436430815"
+        }
+      ],
+      "descriptionI18n": {
+        "en": "Use when the user wants finished 3D pictures or films: product and packaging shots, turntables, logo and title animation, exploded views, interiors, booths, 3D charts, science or characters, rendered with Blender on their computer.",
+        "ko": "완성된 3D 이미지나 영상이 필요할 때 사용합니다. 제품·패키지 사진, 회전 영상, 로고·제목 애니메이션, 분해도, 인테리어, 전시 부스, 3D 차트, 과학 설명, 캐릭터를 사용자 컴퓨터의 Blender로 만듭니다."
+      }
+    },
+    {
       "id": "atlassian",
       "type": "skill",
       "version": "0.2.10",
@@ -249,7 +793,7 @@
     {
       "id": "cad-3d",
       "type": "skill",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Use when the user wants a 3D part, enclosure, bracket, sheet metal, frame or assembly designed, 3D-printed, changed from a STEP/STL file, or its manufacturing drawings. For floor plans, wiring and other pure 2D drawings use cad-2d.",
       "path": "skills/cad-3d",
       "compatibility": {
@@ -262,7 +806,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "01a27355dc7989e0779d77bd4f6311d0e175076fde585575e4c3d7de3b771f48"
+          "sha256": "d6fd70e7962b37558e8fa09df9c02f055788a63b0750a5ce6eaad51472e8a6eb"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -477,7 +1021,7 @@
     {
       "id": "clawpod-image-studio",
       "type": "skill",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "description": "Use when the user wants an image made or edited: photos, illustrations, ads, thumbnails, posters, retouching, background removal, compositing, titles, layered PSD, or reference pictures for a film. For video use clawpod-video-studio.",
       "path": "skills/clawpod-image-studio",
       "compatibility": {
@@ -490,7 +1034,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "b4b5b094fc38ddb80b2c40ebf4e26ee706c186f7bdfd07d8724178f3ac49ee76"
+          "sha256": "7c54db6e1fff84181ce6cd5c182cc851312c735b7bfe99b482485e6c13520fe5"
         },
         {
           "path": "references/aim.md",
@@ -685,7 +1229,7 @@
     {
       "id": "clawpod-video-studio",
       "type": "skill",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "description": "Use when the user wants an ad, short drama, promo or explainer made, or footage (interview, lecture, event) cut, captioned or turned into shorts, also in Final Cut Pro, Premiere or FilmCraft. For one image use clawpod-image-studio.",
       "path": "skills/clawpod-video-studio",
       "compatibility": {
@@ -698,7 +1242,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5f9a47534357f8ee392322969157f7cf6aaec484c0a084c12f92bad07fe360ce"
+          "sha256": "5b85f5919e2479c89a4e4cafbba1dddfafc94eba30dcc5779d294a0781bbb834"
         },
         {
           "path": "examples/koch-interview/captions.srt",

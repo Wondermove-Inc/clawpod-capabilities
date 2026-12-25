@@ -58,7 +58,8 @@
     "adjacent": [
       "clawpod-video-studio",
       "figma-design",
-      "clawpod-higgsfield"
+      "clawpod-higgsfield",
+      "3d-render"
     ]
   },
   "clawpod-ocr": {
@@ -97,7 +98,8 @@
     ],
     "adjacent": [
       "clawpod-image-studio",
-      "clawpod-higgsfield"
+      "clawpod-higgsfield",
+      "3d-render"
     ]
   },
   "preview-link": {
@@ -549,7 +551,27 @@
       "Make a single-line diagram with a load table"
     ],
     "adjacent": [
-      "cad-2d"
+      "cad-2d",
+      "3d-render"
+    ]
+  },
+  "3d-render": {
+    "positive": [
+      "신제품 텀블러 회전 영상 만들어줘",
+      "Make a 3D logo intro for our YouTube channel",
+      "Show how this gearbox comes apart, with labels",
+      "우리 매장 인테리어를 3D로 보여줘",
+      "Turn these sales figures into an animated 3D chart"
+    ],
+    "negative": [
+      "Design a bracket with a workshop drawing",
+      "Edit this interview down to one minute",
+      "Retouch this photo of our shop"
+    ],
+    "adjacent": [
+      "cad-3d",
+      "clawpod-video-studio",
+      "clawpod-image-studio"
     ]
   }
 }
