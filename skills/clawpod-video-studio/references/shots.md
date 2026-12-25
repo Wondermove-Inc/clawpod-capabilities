@@ -44,24 +44,28 @@ Still pictures with camera moves work well for explainers and product films: mak
 
 ## Voice
 
-One file per spoken line, named after its shot (`sound/line-08.mp3`). When people speak on screen, the video model makes the voice with the picture; keep that sound if it is clear, and use these files for voice-over. Name a voice of the film's language, since the default voice may read only English:
+One file per spoken line, named after its shot (`sound/line-08.mp3`). When people speak on screen, the video model makes the voice with the picture; keep that sound if it is clear, and use these files for voice-over. Soniox speaks whenever you have it; the free service is for an agent without it:
 
 ```bash
-voice() {
-  for try in 1 2 3 4 5 6; do
-    openclaw infer tts convert --model microsoft/ko-KR-SunHiNeural --voice ko-KR-SunHiNeural --text "$2" --output "$1.mp3" && return
-    sleep 15
-  done
-}
+if openclaw infer tts providers --json | grep -q '"active": "soniox"'; then
+  voice() { openclaw infer tts convert --voice Jiwoo --text "$2" --output "$1.mp3"; }
+else
+  voice() {
+    for try in 1 2 3 4 5 6; do
+      uvx -q edge-tts --voice ko-KR-SunHiNeural --text "$2" --write-media "$1.mp3" && return
+      sleep 15
+    done
+  }
+fi
 voice line-01 "밤 열한 시, 아직도 사무실."
 voice line-02 "이제 AI 직원이 대신 일합니다."
 ffmpeg -hide_banner -i line-01.mp3 -af silencedetect=n=-40dB:d=0.3 -f null - 2>&1 | grep -E "Duration|silence_start"
 ```
 
-- `ko-KR-SunHiNeural` is a woman, `ko-KR-InJoonNeural` a man; `openclaw infer tts voices` lists the others.
-- The free service answers "429" when it is busy; the loop tries again.
-- Each file ends with almost a second of silence. The last `silence_start` is where the speech ends: use it for caption times and for how long the shot has to be.
-- On a Mac, `say -v Yuna -o line-01.aiff "…"` speaks Korean without a service.
+- Soniox: Jiwoo and Mina are women, Seojun, Minjun and Daeho men; `openclaw infer tts voices` lists the others, and every one speaks every language. Without `--voice` it is your own voice.
+- Free service: `ko-KR-SunHiNeural` is a woman, `ko-KR-InJoonNeural` a man; `uvx -q edge-tts --list-voices` lists the others, each for its own language. It answers "429" when it is busy; the loop tries again.
+- A file can end with almost a second of silence. The last `silence_start` is where the speech ends: use it for caption times and for how long the shot has to be.
+- When neither answers, `say -v Yuna -o line-01.aiff "…"` on a Mac speaks Korean.
 
 ## Music and effects
 
