@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "description": "Use when the user wants a diagram: org chart, process or swimlane, architecture, network, ERD, sequence, gantt, roadmap, timeline, SWOT, mind map, journey, sankey, relationship map or infographic, editable in PowerPoint or draw.io.",
+  "descriptionI18n": {
+    "ko": "조직도, 업무 절차, 시스템 구성도, 네트워크, ERD, 시퀀스, 간트, 로드맵, 연표, SWOT, 마인드맵, 고객 여정, 산키, 관계도, 인포그래픽 같은 도식을 파워포인트나 draw.io에서 고칠 수 있게 만들 때 사용합니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "write-safe",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter"
+}

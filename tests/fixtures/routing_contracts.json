@@ -459,7 +459,8 @@
     ],
     "adjacent": [
       "frontend-slides",
-      "figma-design"
+      "figma-design",
+      "diagram"
     ]
   },
   "figma-design": {
@@ -481,7 +482,8 @@
       "frontend-slides",
       "clawpod-image-studio",
       "powerpoint",
-      "cad-2d"
+      "cad-2d",
+      "diagram"
     ]
   },
   "coupang": {
@@ -534,7 +536,8 @@
     "adjacent": [
       "figma-design",
       "pdf",
-      "cad-3d"
+      "cad-3d",
+      "diagram"
     ]
   },
   "cad-3d": {
@@ -571,7 +574,28 @@
     "adjacent": [
       "cad-3d",
       "clawpod-video-studio",
-      "clawpod-image-studio"
+      "clawpod-image-studio",
+      "diagram"
+    ]
+  },
+  "diagram": {
+    "positive": [
+      "회사 조직도를 파워포인트에서 고칠 수 있게 그려줘",
+      "Draw our AWS architecture as a diagram",
+      "우리 쇼핑몰 ERD랑 결제 시퀀스 다이어그램 만들어줘",
+      "Make a swimlane of the purchase approval process",
+      "신입 교육 3개월 로드맵을 한 장으로 그려줘"
+    ],
+    "negative": [
+      "Draw a floor plan of our office with room areas",
+      "Create a PowerPoint deck from these notes",
+      "Design the app screens in Figma"
+    ],
+    "adjacent": [
+      "cad-2d",
+      "powerpoint",
+      "figma-design",
+      "3d-render"
     ]
   }
 }
