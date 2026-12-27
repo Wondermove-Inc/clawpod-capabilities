@@ -1447,6 +1447,1182 @@
       }
     },
     {
+      "id": "diagram",
+      "type": "skill",
+      "version": "0.1.0",
+      "description": "Use when the user wants a diagram: org chart, process or swimlane, architecture, network, ERD, sequence, gantt, roadmap, timeline, SWOT, mind map, journey, sankey, relationship map or infographic, editable in PowerPoint or draw.io.",
+      "path": "skills/diagram",
+      "compatibility": {
+        "openclaw": ">=2026.4.0"
+      },
+      "safety": {
+        "risk": "write-safe",
+        "approvalRequired": false
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "cc12c770250e0e834a88eb84e5537f6260ce2ded848c532116449cc1857783a6"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "sha256": "758fb8bd541fab6833173c2775581460e92db2903b5a0f8fff517513479d8fde"
+        },
+        {
+          "path": "kit/areas.js",
+          "sha256": "53d70bcd1fe6d64d6b3d0ecfac92c684606666ca051f25bda2f9c338baaba881"
+        },
+        {
+          "path": "kit/check.js",
+          "sha256": "73c866886d29a484c6af3bc878b7413580c4520e68f1e9d143bce005cec342bb"
+        },
+        {
+          "path": "kit/drawio.js",
+          "sha256": "90329cfb6b54668f25e4e169814ef90137c0ad3b5f77080f28234e0fad7a57f3"
+        },
+        {
+          "path": "kit/files.js",
+          "sha256": "f7ef31280f1ac5521bf22c1d6a8ad7192b56c7748ab80a4bc1f8e44aabb41f22"
+        },
+        {
+          "path": "kit/fill.js",
+          "sha256": "d758bd671813ff91c7f16a42712384a8583a43e3a5a14d1e3ba4f1df1738b16f"
+        },
+        {
+          "path": "kit/flow.js",
+          "sha256": "f921961b391c8f540380f8d46ba0baa7ff87d68559631013a6b89965c2469f17"
+        },
+        {
+          "path": "kit/html.js",
+          "sha256": "0ff47f5f28f82f246d821f64be4f33c7292fe28642e8b5eb0cac81382fb1af73"
+        },
+        {
+          "path": "kit/icons.json",
+          "sha256": "3a3aac0eef79e2900fd9f97c192f3baa3b1b4ee0d8ae800e6208c9c69d02b88a"
+        },
+        {
+          "path": "kit/index.js",
+          "sha256": "5871caee4193b4dfeaaea474ee04be8bb0e48de5b3b9ab0f2c0f5e462441c82a"
+        },
+        {
+          "path": "kit/keys.js",
+          "sha256": "139145c90c100ac470381f8c08792fe7fd70bff6e4a5ca14035b73f90e3718b6"
+        },
+        {
+          "path": "kit/kinds/amounts.js",
+          "sha256": "28e66b97743f290fb9694160da3f6abfc0a825e565fb6aab9ea9917aec87db49"
+        },
+        {
+          "path": "kit/kinds/data.js",
+          "sha256": "ce5ec6dfeed7dc78dcaad8024789fd8a0cfd1ae5331a2b964ec03aa5da8b996a"
+        },
+        {
+          "path": "kit/kinds/infographic.js",
+          "sha256": "172b21398b8f418aa60867384ed4d898e66177e08bc91f5fb9e2fa4441a9d76d"
+        },
+        {
+          "path": "kit/kinds/journey.js",
+          "sha256": "ae1547128ddd4b2103153c63efd9892ac2c771a32574b8fd61fd1268a41ca455"
+        },
+        {
+          "path": "kit/kinds/models.js",
+          "sha256": "aaf87fd8b0acca5a62b30797c494fee6b3085f290a746689e67cef1fa314e451"
+        },
+        {
+          "path": "kit/kinds/org.js",
+          "sha256": "9766716058b129c0d5a56a516687119b23404de2d86873dc42e0fbbd24434346"
+        },
+        {
+          "path": "kit/kinds/people.js",
+          "sha256": "a20a8ed64799a1677df4b7c20d25518dad5595ca59d5e7c6182e8771b00c3e1b"
+        },
+        {
+          "path": "kit/kinds/plans.js",
+          "sha256": "79f1f1f482113f537ca03ad76c74c990a9b29dd42e17e32a2c514a54df20066e"
+        },
+        {
+          "path": "kit/kinds/public.js",
+          "sha256": "9ac10e537cde3879fd3b0ef83bb04d9916497ffcc195976bf9e24e58917e46cf"
+        },
+        {
+          "path": "kit/kinds/relations.js",
+          "sha256": "a871a997b37e71f0b50d5a30925c609a011197ab0d5b8892f651b115801df375"
+        },
+        {
+          "path": "kit/kinds/scenery.js",
+          "sha256": "cff813a9318add131152044240bb7d0bab24dea54475a794dbf01fa984e597d6"
+        },
+        {
+          "path": "kit/kinds/software.js",
+          "sha256": "6f9050dd5829e7e8783e9044a284597edb731b3ba4597a5258a454f45cecabdb"
+        },
+        {
+          "path": "kit/kinds/strategy.js",
+          "sha256": "91eaf86dd0fa93bc5ae8eb20147b3bf742b4aba0e92e61df095490482418c7bd"
+        },
+        {
+          "path": "kit/kinds/systems.js",
+          "sha256": "d587ccb636314e158062a2bc7b43e088f4510cee589914509b5249b9a75ebc80"
+        },
+        {
+          "path": "kit/kinds/teaching.js",
+          "sha256": "da36e269f53a41f016f3bf7d04ef533332b4b8e38007062599aa334d08d22bf5"
+        },
+        {
+          "path": "kit/kinds/thinking.js",
+          "sha256": "2e9faea7f1b55c16209a3a9a631ec41b9bceeff6756856da9f66b7e4ad36522a"
+        },
+        {
+          "path": "kit/kinds/volcano.js",
+          "sha256": "7ed6f4983d9f16e73f44fdcdbb4fff213e8b87ae5e995af6c28f62c09182cc48"
+        },
+        {
+          "path": "kit/kinds/work.js",
+          "sha256": "16e66dc3aa1f736c2f21beca115fb0a205ff09ca464e50a5b892c5ff7fd68b50"
+        },
+        {
+          "path": "kit/line.js",
+          "sha256": "c8c97b1413dd0a296ed47797222096f9a9193bacc2f54c2ae4e54a1081a6ad1c"
+        },
+        {
+          "path": "kit/nest.js",
+          "sha256": "bff87a778226098202dd69d2604266400f922691b1733b0e2fc5927ba2f6e93f"
+        },
+        {
+          "path": "kit/parts.js",
+          "sha256": "4f72daa0335160ea914d7d2dda30c65249d5e85b93a53b590a4c010c0040e7b6"
+        },
+        {
+          "path": "kit/place.js",
+          "sha256": "f2c7ad90d8b6ce8b1e7a50b0b771c2f9b1ff371ef1257af01f0d2a1217b86985"
+        },
+        {
+          "path": "kit/pptx.js",
+          "sha256": "8eb4ea5182ad22aec04cd558a36cd7e30b1484385848cf442e7c4fe8544bf77e"
+        },
+        {
+          "path": "kit/read-it.js",
+          "sha256": "28f6b4c3deb984560304a1c37949106310bc04ab6507a15276f8c7c5d7e3fcab"
+        },
+        {
+          "path": "kit/read.js",
+          "sha256": "554de28883ea5567e44026709ed7c569f6dd39fee5b45bde27727cc65110fff5"
+        },
+        {
+          "path": "kit/route.js",
+          "sha256": "3f89ce386c527204b8ffaea01cefc8391367ba5284bfacc88ae1b0b6fee27211"
+        },
+        {
+          "path": "kit/scene.js",
+          "sha256": "5f4124fc599b3141fe2afc2b75179a48f30fce6a94e617a7179b5df4414c8ee5"
+        },
+        {
+          "path": "kit/shapes.js",
+          "sha256": "ecd3905a7def822fccbde2539e8c279349c143e678a8a6e539b0a1237d1f259e"
+        },
+        {
+          "path": "kit/svg.js",
+          "sha256": "4b6ac1ccede3d1168d249b4360712c0e0f0eb94aafb45c452a6554dfb5d1b855"
+        },
+        {
+          "path": "kit/text.js",
+          "sha256": "abc8d22795a6580adae7717aff0dc4e0413cfc3de20928567d665a5d4ae78d4f"
+        },
+        {
+          "path": "kit/theme.js",
+          "sha256": "9e8751c5b0a08fa11489387f33cfb947f04741e1566f095c06b4063fadb9445a"
+        },
+        {
+          "path": "kit/think.js",
+          "sha256": "f54ecf540ea75dc34e771a95e05eacaf56a79c312c8f083a2e6b63794ab450b1"
+        },
+        {
+          "path": "kit/values.js",
+          "sha256": "5b718c6865fa1a11184d6cc2493a798511a46bc9636d670cda96cf3f75cd1dbe"
+        },
+        {
+          "path": "kit/vendor.js",
+          "sha256": "9e44a3baf42cf1f0ce8861dc3ee9272b6e994c455f8d0953fdfbcf08bb2dbd22"
+        },
+        {
+          "path": "kit/widths.json",
+          "sha256": "74b0d36066d6fae2e5801cd3ce129696ea7d2ccf448ab6241a45b5524a3ec78f"
+        },
+        {
+          "path": "references/amounts.md",
+          "sha256": "fbe6ed0d93e0b4e0b7ae361bb0340a7b02fb9b878d0ae0992a01c506cab3447e"
+        },
+        {
+          "path": "references/data.md",
+          "sha256": "c67e866932f4afe1fa602f8726be66fc1516f8b6e577e979796e0155e58a686c"
+        },
+        {
+          "path": "references/draw.md",
+          "sha256": "d3d6eb4f09d040d04b2826e0cf100cf15517f5b87fa65cac6f6588dd9727e91e"
+        },
+        {
+          "path": "references/guide.md",
+          "sha256": "d4c9053479ac228c81fe1e8333d36e76c40c685fe1e6e315e71186f6a3df299d"
+        },
+        {
+          "path": "references/infographic.md",
+          "sha256": "0d8f6ae750effac65e9be6c20b953693703b90cadee46647863c0eb3ff20dd4b"
+        },
+        {
+          "path": "references/infra.md",
+          "sha256": "b111c1311d5ce5046eee567c701544cbe1f3c32aa697becc2eb90fc48dda14ee"
+        },
+        {
+          "path": "references/organisation.md",
+          "sha256": "4d2e23f06cb8076bef32c9d8fb9381c36b21c7b94aac7a9686a13c504cd60abd"
+        },
+        {
+          "path": "references/plans.md",
+          "sha256": "cfc5ba239d35f024d3edbf3c1a739e12e335ea2a592929f0ef42b62f320ae6f5"
+        },
+        {
+          "path": "references/previews/ai_chatbot.jpg",
+          "sha256": "024b0cf071f16c9508447a0f29d026881e4bdb6884fef329416740328cfd68ff"
+        },
+        {
+          "path": "references/previews/alumni_org.jpg",
+          "sha256": "7977d553f7abf1e47419e3fd0ef26b028563a884561b8ad010aeb03aa9d0a21e"
+        },
+        {
+          "path": "references/previews/application_guide.jpg",
+          "sha256": "c25d035ad258d887e47b524e4f127e079b20b9250b42d96276bd3b8983155d2b"
+        },
+        {
+          "path": "references/previews/approval_line.jpg",
+          "sha256": "48b0b82f5f2eb26d05a56f960b942fdbfd3c00dd2d5ca7c062c4fe59b93a85ba"
+        },
+        {
+          "path": "references/previews/aws_groupware.jpg",
+          "sha256": "0551eb0e850ad600317055fbf9e890d670ca3ad86342801a645819a40f1d72b9"
+        },
+        {
+          "path": "references/previews/aws_shop.jpg",
+          "sha256": "e28b79dd44576a71e37b56fe485fd3c8799edea7a0a6f7aaf242fc5a05b3adff"
+        },
+        {
+          "path": "references/previews/before_after.jpg",
+          "sha256": "4d68b7acb8fbe55ed215363e0b23d1a17d539849b9a1efc79e1bbbac93d63b00"
+        },
+        {
+          "path": "references/previews/budget_flow.jpg",
+          "sha256": "05281594bba6e23c54ff105d22a0835ec9db35e82da9057e9cc14521a689a80b"
+        },
+        {
+          "path": "references/previews/canvas.jpg",
+          "sha256": "c52e6f5bc601c3fce35623f3bce3cd2dda6dc7299c9c5bce53a26674e69c6c91"
+        },
+        {
+          "path": "references/previews/canvas_cafe.jpg",
+          "sha256": "6fc797cc352549efec01916a77c3dcb72aa05839dff2f383797fb3223aa57b10"
+        },
+        {
+          "path": "references/previews/carbon_flow.jpg",
+          "sha256": "8fa7d5e9a190b4157206847f7103f6397a763e8f24269c2f501c9e1bdf00fd3a"
+        },
+        {
+          "path": "references/previews/cicd_pipeline.jpg",
+          "sha256": "cd114f68a3dbe688928f9342210cd9271d3301cec25ef75de1463069764834d1"
+        },
+        {
+          "path": "references/previews/classification.jpg",
+          "sha256": "5148f70e4e54b82921945a331c7d624c88cd233b3ed40c6dcdafb00ba758ab13"
+        },
+        {
+          "path": "references/previews/clinic_notice.jpg",
+          "sha256": "384ce07acd893596f60b0091632d036cb91f5ba697ce3148f8e3146653673680"
+        },
+        {
+          "path": "references/previews/cloud_migration.jpg",
+          "sha256": "73a80631c317587ce21ef5cb07e98a9a7d86289bd98985a92377e80a6f770630"
+        },
+        {
+          "path": "references/previews/company_network.jpg",
+          "sha256": "b6df64bf8e44773ceada272267d3fa570218a7693cb870c25ddcb70236f61562"
+        },
+        {
+          "path": "references/previews/compare.jpg",
+          "sha256": "c127f95d257d0eab64ab76c007176027df2fc346dea91a24ab699cca5a1c59d1"
+        },
+        {
+          "path": "references/previews/complaint_process.jpg",
+          "sha256": "2985b00e2d4c631643cc6715bb7d3fbcf1e2ddd97d721c2f2ac2a5b598f511d0"
+        },
+        {
+          "path": "references/previews/concept_map.jpg",
+          "sha256": "965a045d60ef5393153a2f578e370e3f5f12bd79f521f277f71a6269adcd4a7d"
+        },
+        {
+          "path": "references/previews/contact_tree.jpg",
+          "sha256": "9358e502ca7e08eb0fc9c80ba9a088b3d3064f1aa2e3a093383414dac648f711"
+        },
+        {
+          "path": "references/previews/container_view.jpg",
+          "sha256": "8aeebcc4c1a3ca0866fe02c9f31558c4a3b26d705527f7138caf5519b8750c7d"
+        },
+        {
+          "path": "references/previews/cost_rise.jpg",
+          "sha256": "d1458a2397fa7b724a6cc240246385db49e57051229ba63ebc2aef1a8d7510b6"
+        },
+        {
+          "path": "references/previews/customer_journey.jpg",
+          "sha256": "bcce4bf06d24ce2e8a64b10213750e7e6ff5cc2684cfa654a1b9bea5c9c18516"
+        },
+        {
+          "path": "references/previews/cycle.jpg",
+          "sha256": "142835bcd9e36a6b3873aca46ca2ddd7c6c89b7b54b7eb05d7b50551f86f1077"
+        },
+        {
+          "path": "references/previews/data_flow.jpg",
+          "sha256": "f8e72f7ded84f8e19b6866b14ef3fc468e052a940dbdc8ad7eb9fe08494a3610"
+        },
+        {
+          "path": "references/previews/data_platform.jpg",
+          "sha256": "4d21a8a16a3de53c0252575ad05be8c231277387f373be999aac8cb4bc07bd73"
+        },
+        {
+          "path": "references/previews/decision_tree.jpg",
+          "sha256": "48fa3505844b99c405c4e3d80c4649a453a0ab5f9d5f376cf58d97d343a45b4b"
+        },
+        {
+          "path": "references/previews/dependency_loop.jpg",
+          "sha256": "de4bed9fd5aabb5ed0ffd5bd996ab12d0b3a83c87067ea982973dcccd6769fbe"
+        },
+        {
+          "path": "references/previews/distillation.jpg",
+          "sha256": "82dbf2ee0362306070b94a2ce8965abc708c4d3e3f9e53154214ee8e2ed74eef"
+        },
+        {
+          "path": "references/previews/dr_site.jpg",
+          "sha256": "5174efecf2f3963748f1c4738e9a0ae8ae4943df131dca3138a9ba287f7c0994"
+        },
+        {
+          "path": "references/previews/drama_people.jpg",
+          "sha256": "0ca21678369d971b381cd55101052878b37fda7b5c3098c3bbfe03484134d5ac"
+        },
+        {
+          "path": "references/previews/earth_layers.jpg",
+          "sha256": "b3b98998b3fc8c15004edcf8059ecd4f2fd55c2f4ac6eb8a5ed7efbcf8726b7a"
+        },
+        {
+          "path": "references/previews/ecosystem.jpg",
+          "sha256": "b8a8609ba585b991097eeae7bc965be7a0c3eff4406a1a717d80889ed1b1a3c7"
+        },
+        {
+          "path": "references/previews/eras.jpg",
+          "sha256": "102c8813d5b6f00273b0a5fb3f047eb1387dd1ae053c5cecaf66dfed857867cb"
+        },
+        {
+          "path": "references/previews/erd_clinic.jpg",
+          "sha256": "91a5a30b119a31f0e325bafb32ef0284cd7e4a8e1bac78f0297576734e76d59e"
+        },
+        {
+          "path": "references/previews/erd_shop.jpg",
+          "sha256": "c7ac583fafb355169039c8594ea24283c99b802c2e34256f8c3b120e06207d26"
+        },
+        {
+          "path": "references/previews/event_driven.jpg",
+          "sha256": "ef485572e2845c0a2b3da6e23e7786d38d49ee267481655966c6a87b98d9df4c"
+        },
+        {
+          "path": "references/previews/factory_network.jpg",
+          "sha256": "82f3a24862d92715f5edf55069b2292dc816e5d65156913e8cbed788907ee9c4"
+        },
+        {
+          "path": "references/previews/family_tree.jpg",
+          "sha256": "118647e1899a21f388bc1cf66c26c41eea89e81f4ff15a7f70f176a0de065740"
+        },
+        {
+          "path": "references/previews/fire_safety.jpg",
+          "sha256": "b13f2448bbcc168e9a2e8fc26e0ef0a1f9d0b209344f87eb6d576ca604676e5d"
+        },
+        {
+          "path": "references/previews/fishbone.jpg",
+          "sha256": "852613b5c5fd7a4183711a4ec8c5736dd3f91f7021b6a251268232215cf79be6"
+        },
+        {
+          "path": "references/previews/five_forces.jpg",
+          "sha256": "ec8bb835105fad56857a52b143021260b5d393e5927775d32f824e70e2300589"
+        },
+        {
+          "path": "references/previews/floor_guide.jpg",
+          "sha256": "1ed7f4166c306a885ca98a961218bbcae4fb79eecec9927b072b2ac8431fd880"
+        },
+        {
+          "path": "references/previews/flywheel.jpg",
+          "sha256": "9cd892e347ef03779a06fe3ddf0542409130e8e1763ca7f8de713e5150ff627d"
+        },
+        {
+          "path": "references/previews/funnel.jpg",
+          "sha256": "08c1dba881af8f2fed6533563b06d188c01bfa12a15c5be647124634555d2078"
+        },
+        {
+          "path": "references/previews/gantt.jpg",
+          "sha256": "bdd848539bba56ecffe1ea4674e6e44d9cacdd0fcf8bfe8ce181883f16e1d862"
+        },
+        {
+          "path": "references/previews/gantt_delay.jpg",
+          "sha256": "7e31aae4f56bac41f25df364b303e090b269274b165f08a825dab95a29af5245"
+        },
+        {
+          "path": "references/previews/gas_collection.jpg",
+          "sha256": "a19b09114333c2ce759c80e45b81b3d7c2bb1317b03bf7036cdc3abbeeab6aaa"
+        },
+        {
+          "path": "references/previews/git_branches.jpg",
+          "sha256": "8cf8ac66d20698dfa2ca4a2597b2ea7a9b28dac540ad824fb6d38273f88100d0"
+        },
+        {
+          "path": "references/previews/goals.jpg",
+          "sha256": "d50cc8af9da530f138ee42a5b44a1499bd854a74537db44142327fa835d3ce51"
+        },
+        {
+          "path": "references/previews/hiring_steps.jpg",
+          "sha256": "40d97281df6ff111c611ad1db352ce67afb5d55c1c7516f0da730588c8839f53"
+        },
+        {
+          "path": "references/previews/history.jpg",
+          "sha256": "1719e6485d726fef2925acc88a02fd1d588f58053bba6f53433f04b6db90e601"
+        },
+        {
+          "path": "references/previews/hospital_infra.jpg",
+          "sha256": "24492462d6f29c58234e8165bbd9e64602f1f263b49352830ff8fa2b070a9641"
+        },
+        {
+          "path": "references/previews/hybrid_azure.jpg",
+          "sha256": "d100f88005fd759e7e3740d942a6595a022500dbb4d677e7496b58509afd347f"
+        },
+        {
+          "path": "references/previews/income_flow.jpg",
+          "sha256": "6a15ae302aa09238dce9ad41bc24702f607b378cd52f5a6917a917d8e8fa86af"
+        },
+        {
+          "path": "references/previews/integration_hub.jpg",
+          "sha256": "f89c595be6d9237b90a1bad7565d90e022c61172963e63495248ce68cc909112"
+        },
+        {
+          "path": "references/previews/internet_banking.jpg",
+          "sha256": "705dfca84838ff0733bef758dfa6b148dda3acde68d6720167981d632fba885b"
+        },
+        {
+          "path": "references/previews/issue_tree.jpg",
+          "sha256": "bf46fcb3312e1ea8a286f4c4d953f01e06ae6e7474ca11d61020a38229b4432b"
+        },
+        {
+          "path": "references/previews/k8s_cluster.jpg",
+          "sha256": "e248abc2e4c0628d85bab6de73e89c6e0c39172f59ac61bd5007152a20e3dce5"
+        },
+        {
+          "path": "references/previews/kanban.jpg",
+          "sha256": "61bb3e7fb9e69a8d2bce18a60c8878ff2ba70d877cb123a8834cdf34ea7a642b"
+        },
+        {
+          "path": "references/previews/matrix_org.jpg",
+          "sha256": "6157ea35e4012fda3ed9e6d3b0561f36380daea287fcab9333c347e7b77d9279"
+        },
+        {
+          "path": "references/previews/microservices.jpg",
+          "sha256": "16d581a8cb4d5ecdec16eaff83e790a3def1221a0862b9c42f2fc65aa99a5665"
+        },
+        {
+          "path": "references/previews/milestones.jpg",
+          "sha256": "78f7bc238930e01a38bfba51f1b9344df8ddd3eac8e08105b2e03a7de03bdf24"
+        },
+        {
+          "path": "references/previews/mindmap.jpg",
+          "sha256": "e7b93e5f3d8f28e288785b4028985d831039e158aa5729af65f7e33551b54e1f"
+        },
+        {
+          "path": "references/previews/ncloud_public.jpg",
+          "sha256": "28d8292d4699e5c8a04b3476e1320886103175ab3bf20de371b37b068565e5c9"
+        },
+        {
+          "path": "references/previews/network.jpg",
+          "sha256": "01a07042cbc8016c1884d38efd4c1819648544a170aa9f258a84f32731d5520c"
+        },
+        {
+          "path": "references/previews/order_dfd.jpg",
+          "sha256": "34661d5c2c3813b01718718ceb15d6b2f48bb1809ff1d43a355ca17913d3bd45"
+        },
+        {
+          "path": "references/previews/order_states.jpg",
+          "sha256": "2f90d4f2334a5c802bf76ff89bed72d1845bb7f1cc76825b03ff151a013b3e5a"
+        },
+        {
+          "path": "references/previews/org_chart.jpg",
+          "sha256": "ab971de99fdfca89d0fda0237f99b902331f32145dd7a7f6a135e6a63b0dc4cc"
+        },
+        {
+          "path": "references/previews/org_group.jpg",
+          "sha256": "97a7d11f65147e51b9576c3bf086bb835d023252036a3c36498114d2478e21cf"
+        },
+        {
+          "path": "references/previews/parent_notice.jpg",
+          "sha256": "6a32e119c8356de36087574a196507deffcfa6c4af8e056b63db126e82b362bb"
+        },
+        {
+          "path": "references/previews/payment_classes.jpg",
+          "sha256": "8989ea481f1883514444e85d7580c07152a5652913c0d647a9d9ee4f12e70e25"
+        },
+        {
+          "path": "references/previews/pert.jpg",
+          "sha256": "f320436d80eb901a967c6ccb37a8a11fe14428d64f12c2938a9876d4235a1de3"
+        },
+        {
+          "path": "references/previews/poster_report.jpg",
+          "sha256": "7f700e6926cf123956032a9bc1ee77f79cc9fc3fa7a38d3fcd71ce0079d69233"
+        },
+        {
+          "path": "references/previews/poster_water.jpg",
+          "sha256": "58be90f3fca3b5f7e8a186f5a7d7f41cd9c84554a3187ac704f433530680f687"
+        },
+        {
+          "path": "references/previews/power_sources.jpg",
+          "sha256": "9c5618726a66451c43f06d9c08723a7579ec2871528f2cb530b873138a409979"
+        },
+        {
+          "path": "references/previews/priority_matrix.jpg",
+          "sha256": "4d759f35e3eb4bea53c8c96490646e639e9ebb42ac5f4ef3ce7559734933112b"
+        },
+        {
+          "path": "references/previews/product_development.jpg",
+          "sha256": "0113f3045db9b840a581a3c8295d18497bc4d193fb9868163b11e4a40447dfc4"
+        },
+        {
+          "path": "references/previews/pyramid.jpg",
+          "sha256": "8819518c58d110c5df8874e57dfbf2285d4764077e4f432535b7374dcdab8b74"
+        },
+        {
+          "path": "references/previews/raci.jpg",
+          "sha256": "cfb7012d2ea92ff9c5ea5119f664433ee1e02ad6095aa41d1977e65e235fcebe"
+        },
+        {
+          "path": "references/previews/rag_agent.jpg",
+          "sha256": "17f0f130e65ffa092c89328e390b0ec7cd57cc9e121a599af348e41d62a3ed59"
+        },
+        {
+          "path": "references/previews/recipe.jpg",
+          "sha256": "5178f1ffaa3644534cf95442bc636205ca20dcdbded1d58e44dd3f13e2bdd1cb"
+        },
+        {
+          "path": "references/previews/risk_map.jpg",
+          "sha256": "650df2bd07e2789eea903264de28440e80eef62b4164ec136d350c543a5f305a"
+        },
+        {
+          "path": "references/previews/roadmap.jpg",
+          "sha256": "0366e8868b5fc11cc3288236dc6603f4f3d97335257e5ec9e0a4f45604f4f155"
+        },
+        {
+          "path": "references/previews/run_of_show.jpg",
+          "sha256": "6f01dd272615296df83b9425cb4292140a67a684b5b63762b0d68a65fde1a408"
+        },
+        {
+          "path": "references/previews/sales_drop.jpg",
+          "sha256": "b3fe13a749d51c2ef26409c3617b9b372912e691546098471f67b9be97d860d1"
+        },
+        {
+          "path": "references/previews/seating.jpg",
+          "sha256": "246994d2cbc4f3726067447042a5b6459d651ab705d82a064fa2c53787cc05a0"
+        },
+        {
+          "path": "references/previews/sequence_delivery.jpg",
+          "sha256": "31c36fada59f46219d85bd20dd40ef08e2f792daf415d4dbc42947a7efe14dcc"
+        },
+        {
+          "path": "references/previews/sequence_login.jpg",
+          "sha256": "4f97e5d405ef624155b8369f6b9adab374281e5a030cb47e878a9d664c21ce29"
+        },
+        {
+          "path": "references/previews/sequence_payment.jpg",
+          "sha256": "512a1648a7996a7335c3b5a3673ae05007ea88f40c499dcbcdbf4622b6926921"
+        },
+        {
+          "path": "references/previews/sequence_signup.jpg",
+          "sha256": "cd28b772dd0669d8eef41bfc8555eb4036c1c1f6e4b006781d855235ba5e15ad"
+        },
+        {
+          "path": "references/previews/server_rack.jpg",
+          "sha256": "bb942a06fdff3c03acc7392abb65cb9554c84eb976dd2c2f33727774681b15e8"
+        },
+        {
+          "path": "references/previews/service_blueprint.jpg",
+          "sha256": "a43f68c6bee1302980f23dffed99458160b229de3f490e893f2c536965d0d097"
+        },
+        {
+          "path": "references/previews/signal_timing.jpg",
+          "sha256": "c22b880f899325aa45a2f90ca5e928f3956c7a7f6c15a84aa67c33340ca93a4d"
+        },
+        {
+          "path": "references/previews/sipoc.jpg",
+          "sha256": "5d3d27da5c7d82c0c25675c3390d789754e42db33ea998c0abc4e048ea8ad27b"
+        },
+        {
+          "path": "references/previews/software_tiers.jpg",
+          "sha256": "90c34cf3fa9717a410a9fa09b7cdaa9c6ecfe9ba6c2adc9b980bd975aacbd779"
+        },
+        {
+          "path": "references/previews/soil_layers.jpg",
+          "sha256": "aa9b7e2485b38982534a74a6880bd4770fdacabbbfbe94a163d27b301b0ae0cf"
+        },
+        {
+          "path": "references/previews/stages_training.jpg",
+          "sha256": "346e343dbe2bdbf9a26a491e01e5eadc23ad8a4cac32500c64b0abddd2612e7c"
+        },
+        {
+          "path": "references/previews/stakeholders.jpg",
+          "sha256": "506eddbae7a9044dd65e9bd3c2f7b8bfc52ad92211fac1e04e7b90916b497f37"
+        },
+        {
+          "path": "references/previews/supply_chain.jpg",
+          "sha256": "74beba6a58b486cf4ec21bb865f6e822601cc69d7678fb2777dc4654defbb335"
+        },
+        {
+          "path": "references/previews/support_guide.jpg",
+          "sha256": "67a59953cc020bd7d7072c31d05d82f722cb0ebfb4169256386546bf11eb8433"
+        },
+        {
+          "path": "references/previews/swot.jpg",
+          "sha256": "d9465c2c8817951e74ed686e306f202546892facd356ceccaef68b6ab63d0a49"
+        },
+        {
+          "path": "references/previews/table_definition.jpg",
+          "sha256": "7f896183c49810a6b2a055238b81412069487a88b7b9e8c0596efd6eb2f1c82b"
+        },
+        {
+          "path": "references/previews/tows.jpg",
+          "sha256": "147ba8151a5ea7cef9aeac4ae9c773c208a613aef5cd230cdd0d2fb8097079ef"
+        },
+        {
+          "path": "references/previews/treemap.jpg",
+          "sha256": "36b003ca92b7522cd7e74bbda1231598bb9a0053dd6905e3c1524a0f1ddcfcfe"
+        },
+        {
+          "path": "references/previews/trip.jpg",
+          "sha256": "eccf3507f430ff3e5d0594c288d7b16ab63a3c96116e915f9222ac3cc0eba190"
+        },
+        {
+          "path": "references/previews/use_cases.jpg",
+          "sha256": "d79870e45c235360885abff8387e12250bce11c2d0f53c5ecfc72064cdfc9060"
+        },
+        {
+          "path": "references/previews/value_chain.jpg",
+          "sha256": "4a32f9e1056b48fb746a66c9d1d4189a040d30a5622d99fbd47660d2c7fa0ed6"
+        },
+        {
+          "path": "references/previews/venn.jpg",
+          "sha256": "d6e7b12d9443a1231a1409d3025d06172900d32a07a9ce247304456864caa3a3"
+        },
+        {
+          "path": "references/previews/volcano.jpg",
+          "sha256": "4195c1a5494daab6e333f50d2244e83431ff407b481f013d12683a57ca375840"
+        },
+        {
+          "path": "references/previews/water_cycle.jpg",
+          "sha256": "b6f3dd9de2761587bcd3575265a2f6c6df76503c6949110ad45005934853ac7a"
+        },
+        {
+          "path": "references/previews/water_supply.jpg",
+          "sha256": "e66f25a584c3a5179b9169d1d493502cad7614286209bf31a0e44552f58d9767"
+        },
+        {
+          "path": "references/previews/wbs.jpg",
+          "sha256": "7849e2a52d0b8db6c8e81baea4bc3d3d4636238064675337a5a4309ffe954caa"
+        },
+        {
+          "path": "references/previews/zero_trust.jpg",
+          "sha256": "3d04ee90b37ac3516ae6cdccaf9b7872833871bd5f006535da92f677e85ce568"
+        },
+        {
+          "path": "references/public.md",
+          "sha256": "5e7df7e9750c1311380ad2db914d467b83955cff237666ff659e5984ef4356f1"
+        },
+        {
+          "path": "references/relations.md",
+          "sha256": "753362bdf8b47790d47b9afe7f184cdfe2504ce5723ce9f8192ddbe2ab9f9018"
+        },
+        {
+          "path": "references/software.md",
+          "sha256": "fc5f8bf8aa060101b38d4e15e41567074506133f13ce17482ee9d378ff8467d5"
+        },
+        {
+          "path": "references/strategy.md",
+          "sha256": "906b81cfa093447d0e539cee238922e538c10e718cf01fbd51592dba1d1e48e1"
+        },
+        {
+          "path": "references/teaching.md",
+          "sha256": "ae302a48f8869ecf269fd724d85ea62e6fdfd319331f6792ab9aa0c4acd4145c"
+        },
+        {
+          "path": "references/work.md",
+          "sha256": "7a747d4474dc3bc54df8a48bb02eec49c2259edabf9552b62ed4ed94786f2ce9"
+        },
+        {
+          "path": "samples/ai_chatbot.js",
+          "sha256": "75a73df0b30aab0b4a9027884e0193fee04a92655c4d66a9c7ffd2dd7eb8a2f9"
+        },
+        {
+          "path": "samples/alumni_org.js",
+          "sha256": "7b0ef701b29a4a6b5d6a0b52d5ae5e0993edad17f7264d2710c1aef4b3507922"
+        },
+        {
+          "path": "samples/application_guide.js",
+          "sha256": "9e72318245a7d246287c8a43475c708e45f306c7a60a1646fed095e8a93202b1"
+        },
+        {
+          "path": "samples/approval_line.js",
+          "sha256": "a2bf344a0a79b69c6a85ac67d1e38604b98c15f9b6416da211d90d9b970977b1"
+        },
+        {
+          "path": "samples/aws_groupware.js",
+          "sha256": "fd89ae1beb58eb4689e1590c3d8f32baf4187b323b6389c1c66be0f9127baab6"
+        },
+        {
+          "path": "samples/aws_shop.js",
+          "sha256": "671af1380fb064da3545dd06dc9a59635904c30c03d47fe1daaa277d40109c46"
+        },
+        {
+          "path": "samples/before_after.js",
+          "sha256": "8a2db0b9f3c6368c460f4878a8027f8fba387aad5ca2a26291f49768cb666e4d"
+        },
+        {
+          "path": "samples/budget_flow.js",
+          "sha256": "9432e2b70faefb73611647347d6ef3b8800fac123e64ac6d0168b3b7239aef5b"
+        },
+        {
+          "path": "samples/canvas.js",
+          "sha256": "3875759a8a837931cfbcb5b9642777f1be90c9d42a1672f32466fa07b43f3553"
+        },
+        {
+          "path": "samples/canvas_cafe.js",
+          "sha256": "160fb6c9ced375c0d2c013bd565f3da4d2412eb339c4d3546df705b842b2ab93"
+        },
+        {
+          "path": "samples/carbon_flow.js",
+          "sha256": "5f7b405b8e1516448f868c04caa48795cd1e1202eb71a2c3906efd55ee2d88c2"
+        },
+        {
+          "path": "samples/cicd_pipeline.js",
+          "sha256": "1003d29103405e0e84f1caee5b7eca7fa3a1368637bedcb6bfb24fddf8a711e2"
+        },
+        {
+          "path": "samples/classification.js",
+          "sha256": "bfea37b16943bd033cf252156ad93b4e87c408ea733909453280a97b5a76164f"
+        },
+        {
+          "path": "samples/clinic_notice.js",
+          "sha256": "5668523b4c2ea20ffe566e58bd8fd4b7dfb94cf077ce9610443850190a4a6ccf"
+        },
+        {
+          "path": "samples/cloud_migration.js",
+          "sha256": "a24a55eacb1e163c1cea434708c3faf9ad44ad5099855323a232a67d25d3676f"
+        },
+        {
+          "path": "samples/company_network.js",
+          "sha256": "47539321fd863bf21957af93c219a890fdafff8a906b753603a59dbc9575bbf5"
+        },
+        {
+          "path": "samples/compare.js",
+          "sha256": "24cee236206fa25bbe1265af4167a1dab7929f159fefc8a269caa2ddd1d6104d"
+        },
+        {
+          "path": "samples/complaint_process.js",
+          "sha256": "2af17921d00703965a2c3f99fbc0039c94d95b4b4b184666bc007ab177395874"
+        },
+        {
+          "path": "samples/concept_map.js",
+          "sha256": "89cc07f1f9fa0c468c45b624ce1f0464d90d9727e01407611fbaf4a85cfa2e46"
+        },
+        {
+          "path": "samples/contact_tree.js",
+          "sha256": "51897c29b32772b2c38d50b8a80227f11ac7dcfc29605369bcf156ce4a5ad7cf"
+        },
+        {
+          "path": "samples/container_view.js",
+          "sha256": "e320bd571aaee8f5caff01a151b6a380db2dedd3691ff7c82982ee16554547d7"
+        },
+        {
+          "path": "samples/cost_rise.js",
+          "sha256": "04705e440fe318326b7c250beee54ad6a5bac42ea90ea7b68e9223fa5975d321"
+        },
+        {
+          "path": "samples/customer_journey.js",
+          "sha256": "fc640ff4309ab028f190138ace3942c9012d62aec5f4ebb44ed3d342e7544f5b"
+        },
+        {
+          "path": "samples/cycle.js",
+          "sha256": "a0f4cddbc201edb2bd2ccfc633927475c91a16e8547eec33e8a6362a8b0a07f4"
+        },
+        {
+          "path": "samples/data_flow.js",
+          "sha256": "11db36cbfb00f0070a96aede21fb15a12e405956a3f7e47a95b7cd047ee63869"
+        },
+        {
+          "path": "samples/data_platform.js",
+          "sha256": "8e304fe0315c49c6adc010c796129ea947e7f12d374e1660fd8d6c2ff672290f"
+        },
+        {
+          "path": "samples/decision_tree.js",
+          "sha256": "d8a58d52cbb3c3fad013f63882833573b4e37172351a412e055dae6efcf614df"
+        },
+        {
+          "path": "samples/dependency_loop.js",
+          "sha256": "6e60b36dcb2722adeaf11825f18fab0d9800029314948c90dbf2ba7cb3f19ec5"
+        },
+        {
+          "path": "samples/distillation.js",
+          "sha256": "abfc15585cb0ac7415da1b7150e68e5c98811e16d3b5027df9e3a6f3c679558d"
+        },
+        {
+          "path": "samples/dr_site.js",
+          "sha256": "ffa48a7c15a0fdac21a943a881c971e9a8dd860b3d483ca2029df5b0be7408bc"
+        },
+        {
+          "path": "samples/drama_people.js",
+          "sha256": "e436152f3b969057899c11d8e787664cecbbd9e6a97367c9046785b4ea8532d0"
+        },
+        {
+          "path": "samples/earth_layers.js",
+          "sha256": "d4b8f4ee09d631f31f54915b2082b5c39a9a878a37e2647fbbbc5e013ae4b99c"
+        },
+        {
+          "path": "samples/ecosystem.js",
+          "sha256": "cf76484c72613198360a750899822f1af4feecac2a9dfd47c74292fae8e45329"
+        },
+        {
+          "path": "samples/eras.js",
+          "sha256": "8e999b9752c085521203f349f61a8e128dbf84ce0ca9543156e3688ca1f3eb89"
+        },
+        {
+          "path": "samples/erd_clinic.js",
+          "sha256": "acde01491f84afc98059a318d4387d32d9fa0b478ad7705f08fef99549d70b5d"
+        },
+        {
+          "path": "samples/erd_shop.js",
+          "sha256": "19fffe25f1788dc9b80806b4f8645856f3907a1c296e783de52bf9bd715fb08d"
+        },
+        {
+          "path": "samples/event_driven.js",
+          "sha256": "ac72e8e9a6e9bc844a1e243c0fdd33b5bb39a89f166ab8b3d4e70cbd1f580c11"
+        },
+        {
+          "path": "samples/factory_network.js",
+          "sha256": "4f0936f76fa49986e5e5a1c4246e1abcab8a1b9da719e234894051f93d812a3f"
+        },
+        {
+          "path": "samples/family_tree.js",
+          "sha256": "94209c0b8d7ce55aae95b2704ffacb72c9bc2aca52bfc43929ed4740534203f1"
+        },
+        {
+          "path": "samples/fire_safety.js",
+          "sha256": "66333b7a3893522aa2c97b6909a7ea95d64d1e23cacfe3f190d69bbefe1466c8"
+        },
+        {
+          "path": "samples/fishbone.js",
+          "sha256": "89c5595e1682bc31f26fcd0c7f78203c74f911f94eb3efa038f8f0cae7cfe2c7"
+        },
+        {
+          "path": "samples/five_forces.js",
+          "sha256": "a435ba3957625a615d2ec52559bcdc33bf58910e304268ce3cd2442be57dbd92"
+        },
+        {
+          "path": "samples/floor_guide.js",
+          "sha256": "0c2227d38b3a01e244ea1fa3944f23d79a16c5fa04d925e4eea5a2aadea279a2"
+        },
+        {
+          "path": "samples/flywheel.js",
+          "sha256": "a78182fd9a2e061e91ff5b2d488399e05199e06fcf9d8481ad67d1a555896fa6"
+        },
+        {
+          "path": "samples/funnel.js",
+          "sha256": "8e96de74050e753f61af1bbd038b6ca9350bfa8fb308c08b2ae45c3127759619"
+        },
+        {
+          "path": "samples/gantt.js",
+          "sha256": "a11140d37959094c3841ce79f978249c8529a842efc739c01aa2f6dde1edc7da"
+        },
+        {
+          "path": "samples/gantt_delay.js",
+          "sha256": "cfb46f5753f8c1669e889ef4eb7862b50cc59456958846a2361371d58fa796b4"
+        },
+        {
+          "path": "samples/gas_collection.js",
+          "sha256": "0377c82bdf9b3662b7554ecccb48a32d20fd95b027e6d1d60f0ae956ee2421f9"
+        },
+        {
+          "path": "samples/git_branches.js",
+          "sha256": "c35cb1b523254b68767e748b07f0d52ca342adf5c88c1d3407ffc2708cd14e4d"
+        },
+        {
+          "path": "samples/goals.js",
+          "sha256": "41eee9125acce259673ed3cb47bd41e2b6ead9dc1648c4518f3049d8bb2a9eab"
+        },
+        {
+          "path": "samples/hiring_steps.js",
+          "sha256": "06f90ea5fe0293cc774f484695abe09f7f70b5602cb0f4e9f3045db26233c639"
+        },
+        {
+          "path": "samples/history.js",
+          "sha256": "36bfe6c3c0ec3b6d5579d4a13f5b5979dcc3b2eec99fcab69c069c47929dd014"
+        },
+        {
+          "path": "samples/hospital_infra.js",
+          "sha256": "0a8ada36b398ec542f4e61e424c178cd41fd690d98053b3fe8266a6e390e53f8"
+        },
+        {
+          "path": "samples/hybrid_azure.js",
+          "sha256": "f805f154fa004bda6937a12a92fc94f967f0eea03b31098d938bdc1cdd80fc0f"
+        },
+        {
+          "path": "samples/income_flow.js",
+          "sha256": "f2a57158f1fa54f8c869506d03f8879ea9134ef6d353615e1f7aaf4516a63dd4"
+        },
+        {
+          "path": "samples/integration_hub.js",
+          "sha256": "e78d77e44cb63b2944b6d95f0dc2cae96298814a6cf4481f7a17145c7e0ba458"
+        },
+        {
+          "path": "samples/internet_banking.js",
+          "sha256": "1d93aa30e0514f6a0f41fa5bb4267b26ae05402a71c626b9fb38a824bba14687"
+        },
+        {
+          "path": "samples/issue_tree.js",
+          "sha256": "f060ce23f2146a2239588adf17a634dffc23095c8133e599e4d2edac55a1ce36"
+        },
+        {
+          "path": "samples/k8s_cluster.js",
+          "sha256": "a8f7dfb0faa78a514a42fb2c50235d8452f7e4c0f2da84781e6af22eae87234a"
+        },
+        {
+          "path": "samples/kanban.js",
+          "sha256": "c192fad504e7f09214d0d2758cb9aaf8f4b97e1c071908c32ccbcf7e14c81e32"
+        },
+        {
+          "path": "samples/matrix_org.js",
+          "sha256": "43eb1880709278d61993ff5cb56d0b86b8c0c533f23167b39cdad267f2845b51"
+        },
+        {
+          "path": "samples/microservices.js",
+          "sha256": "6838cd67ea9181f8bab887a3ddcfe92cd63d968016a8e421884335dd56796355"
+        },
+        {
+          "path": "samples/milestones.js",
+          "sha256": "53e33ce3e653d40460b2e49cdf900673098602d76a59cd2f286819629c9f23d9"
+        },
+        {
+          "path": "samples/mindmap.js",
+          "sha256": "4170b43d81c229df5795af10dc08ca9cdf78e4dde8d1e5a50a4d706ec27a4b38"
+        },
+        {
+          "path": "samples/ncloud_public.js",
+          "sha256": "98e50e9ca399f50bfb2755629fc7d21728e36aa6b76d1ab768d10d32e61fb8d4"
+        },
+        {
+          "path": "samples/network.js",
+          "sha256": "fd802891e4c1db6195af9079825b8802f30397f23e4c38f4e518c690c1fe8e13"
+        },
+        {
+          "path": "samples/order_dfd.js",
+          "sha256": "ec19c1bdb966672a98c605af4592a4ce24b18cbe8723758cf41a86a5986e3e31"
+        },
+        {
+          "path": "samples/order_states.js",
+          "sha256": "82c846c9bccff31473604af85df5c8f46cca949fbd1678b8c0f7acce1252a756"
+        },
+        {
+          "path": "samples/org_chart.js",
+          "sha256": "74b6663d0c4580fe07676955f5bc0fe62d80f1be9bf669cde4987da1f92885eb"
+        },
+        {
+          "path": "samples/org_group.js",
+          "sha256": "326ef7498956de749fb7ac833d78055f9377b36c0d21014f9f27117aa786bb25"
+        },
+        {
+          "path": "samples/parent_notice.js",
+          "sha256": "3954b77fd868c584fc3ea67a5da7f21a1a4e303012e373897b10192401b2dc94"
+        },
+        {
+          "path": "samples/payment_classes.js",
+          "sha256": "773154bb87520f208690ba3f0585e3b8676d46c3bfa68616ce055f33d667a4a3"
+        },
+        {
+          "path": "samples/pert.js",
+          "sha256": "5e1596654740eb823ce8885c9669cb4be93471834fd50ef7101bf78d40222ce8"
+        },
+        {
+          "path": "samples/poster_report.js",
+          "sha256": "e16734b7e965e76bc6c4374436b2f909ff5adb2561cb13e4fab4366c7d94278d"
+        },
+        {
+          "path": "samples/poster_water.js",
+          "sha256": "39498787d708515369a1e5bd500eb3b0888fcac05656e5cfa7ab0254aa22fb0e"
+        },
+        {
+          "path": "samples/power_sources.js",
+          "sha256": "ffc8b255f1f38bb722d122db18cde17e15cd33b6d28ca1828cf1a7b50bd95c71"
+        },
+        {
+          "path": "samples/priority_matrix.js",
+          "sha256": "c700fe9f45c45694ca6665be4a511ddc4003295a104119b25aa5adbcf728829c"
+        },
+        {
+          "path": "samples/product_development.js",
+          "sha256": "974c187eee5cc00c2bd47f9b0efdbc7f40e3b27354e8e93b443256326bf417ee"
+        },
+        {
+          "path": "samples/pyramid.js",
+          "sha256": "d02f662615a0853e130e80574a985d6544c6e2f96520685dfa9f86dc8019ec56"
+        },
+        {
+          "path": "samples/raci.js",
+          "sha256": "1badb4e19ad01796d60565a104bbf5552be923dbcea9b2f6a8e98109cff70b10"
+        },
+        {
+          "path": "samples/rag_agent.js",
+          "sha256": "2380aca0531cfe5670605096b5d3a2a47801a96ac431b5145a48f8b7001f995c"
+        },
+        {
+          "path": "samples/recipe.js",
+          "sha256": "853d04963cd98f2e0562613494bc9d10ac4c573e919c04ad129aba182efb6e57"
+        },
+        {
+          "path": "samples/risk_map.js",
+          "sha256": "23e0639df117d40714345afd8105b3354c169fbaf6771e5595582597704e2413"
+        },
+        {
+          "path": "samples/roadmap.js",
+          "sha256": "5db0311a0c8eeb9e142445b0a284c58e6557221878652740543bbb0832034880"
+        },
+        {
+          "path": "samples/run_of_show.js",
+          "sha256": "9d8b4bf5756070a3259758fa580e583b4e867b3b4cba47bcabdf79f3ebb54b37"
+        },
+        {
+          "path": "samples/sales_drop.js",
+          "sha256": "353bb5a2ce9b1305fe390828393f23ab27dbd91a3066b37f0dfb8a3283020c0b"
+        },
+        {
+          "path": "samples/seating.js",
+          "sha256": "527c6f5970d61a85248c166703702c072ded64e891a340899c7c30a25d85f2fc"
+        },
+        {
+          "path": "samples/sequence_delivery.js",
+          "sha256": "8a8ac1cb82c631328c6baf624bb4d46cd9bc736b7ccc9d9747a24a9a71b81a40"
+        },
+        {
+          "path": "samples/sequence_login.js",
+          "sha256": "2c231cfb85f18738eaf0e17aa1d50bd56f7d3972eeefd090d38564dab07065b7"
+        },
+        {
+          "path": "samples/sequence_payment.js",
+          "sha256": "7e5a775fbd9254ed6ec25b0d5e2959f617eb442dd91306ed98fd4673063140a4"
+        },
+        {
+          "path": "samples/sequence_signup.js",
+          "sha256": "77afe1c42d196bbb0d9ad796be9aa41ba39d215154adf5c9280868c4640a3906"
+        },
+        {
+          "path": "samples/server_rack.js",
+          "sha256": "e337f059cf900d0330aea643dba0488ed583ddacf05dfbdf4b0b48af4d9f0049"
+        },
+        {
+          "path": "samples/service_blueprint.js",
+          "sha256": "00958a35bd9e2009ef27fbf06628aa8cbd4008940bca63d6da5105fd963638c5"
+        },
+        {
+          "path": "samples/signal_timing.js",
+          "sha256": "2be6187447f8020b3bd55f91772abdb5ad74bffc76f1104414fe4f75de4b7f1f"
+        },
+        {
+          "path": "samples/sipoc.js",
+          "sha256": "ae93d24b662dc4892222e32182974e96cd409f9daf8c96d3f3e4137cf4cb603f"
+        },
+        {
+          "path": "samples/software_tiers.js",
+          "sha256": "5da56711b53038fbb535b3d51528ddc17af1c5c6420a71ee24def11a39af5ef2"
+        },
+        {
+          "path": "samples/soil_layers.js",
+          "sha256": "aa549e34c6c18ba8a6ab38f95989ed4443517fc8cd4b9ab28bdbe701f1dda9a8"
+        },
+        {
+          "path": "samples/stages_training.js",
+          "sha256": "0e3d40fa65df149b78d84026322a200e11c8cc64a800bcc6e29cafe73f404cf5"
+        },
+        {
+          "path": "samples/stakeholders.js",
+          "sha256": "3b888b5ccb8160aae7ef3c93df380f873e46e4af16d2f0dbaf375aa198790340"
+        },
+        {
+          "path": "samples/supply_chain.js",
+          "sha256": "d625c259367257dc5f6b33eef680af425674d5ab0145f29d92bb398db6f96b21"
+        },
+        {
+          "path": "samples/support_guide.js",
+          "sha256": "ca4fa132980994be590cc3847127b5651b976c36a7a001423b28e28f3b823cbc"
+        },
+        {
+          "path": "samples/swot.js",
+          "sha256": "3558b3616ad0b1c8b67c439468b3d0703c8538380d0e15ba62b6466d10be0aa8"
+        },
+        {
+          "path": "samples/table_definition.js",
+          "sha256": "5c7ab53d011771cf8a37da32666ca485f9ab5e104b4a14102f0bef412c7d955e"
+        },
+        {
+          "path": "samples/tows.js",
+          "sha256": "767a19fb0249a43d95e3e61509eaa359cfe2129c03b115ce3672d934a68ab7bf"
+        },
+        {
+          "path": "samples/treemap.js",
+          "sha256": "065d94add7fb66158bfa6d7d966c4fae500131a2bd67cc926894e4cf11da763d"
+        },
+        {
+          "path": "samples/trip.js",
+          "sha256": "36c49783193373d7d349f05c98df3bf6b4851589fa6c3c87db4a8b04b2b379a3"
+        },
+        {
+          "path": "samples/use_cases.js",
+          "sha256": "51803651bc2b54eb58b6396f3924f8bd2cbad6d661fceb3a865d9d5aa8a2653e"
+        },
+        {
+          "path": "samples/value_chain.js",
+          "sha256": "45f5044cde81fc266082bf334e86ab57121ac13087bf38e41746bffe90d679b2"
+        },
+        {
+          "path": "samples/venn.js",
+          "sha256": "344b3bb4aab858a5f92b00d70cfa1137df954f3666aa0340481c762c8014e9ea"
+        },
+        {
+          "path": "samples/volcano.js",
+          "sha256": "49af92af8082ff90077797bed73af003c1aa7a783795b2fb2e108345e3999839"
+        },
+        {
+          "path": "samples/water_cycle.js",
+          "sha256": "1a57114e8e071db373fdf896e56b659a943e7b281131cbc8b9987ab4cb430f7d"
+        },
+        {
+          "path": "samples/water_supply.js",
+          "sha256": "bf5c7e18a670fe5edd2477dad055e5a3e261e8a2933535c482dec9298e6b0351"
+        },
+        {
+          "path": "samples/wbs.js",
+          "sha256": "3efb48e7eba63da25924052f6e8be043a6b3faede7acf0a3b32b1e9ddb0b538c"
+        },
+        {
+          "path": "samples/zero_trust.js",
+          "sha256": "2f2afdc4c9f60df7865ae46f0f7876d57271b1b92d70afa7187326343cd07d4b"
+        }
+      ],
+      "descriptionI18n": {
+        "en": "Use when the user wants a diagram: org chart, process or swimlane, architecture, network, ERD, sequence, gantt, roadmap, timeline, SWOT, mind map, journey, sankey, relationship map or infographic, editable in PowerPoint or draw.io.",
+        "ko": "조직도, 업무 절차, 시스템 구성도, 네트워크, ERD, 시퀀스, 간트, 로드맵, 연표, SWOT, 마인드맵, 고객 여정, 산키, 관계도, 인포그래픽 같은 도식을 파워포인트나 draw.io에서 고칠 수 있게 만들 때 사용합니다."
+      }
+    },
+    {
       "id": "enterprise-newsletter",
       "type": "skill",
       "version": "0.4.0",
