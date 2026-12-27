@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "description": "Use when you are the leader of an organization's agents or take care of its goal. Read it first on every request for work, when the goal is new, reached or missing, and on every heartbeat, before you make cards or use peer_work or organization_goal.",
+  "descriptionI18n": {
+    "ko": "조직의 리더 에이전트가 일을 시작하기 전에 먼저 읽는 지침입니다. 업무를 부탁받았을 때, 목표를 받거나 스스로 정할 때, 진행 상황을 살필 때 사용합니다. 상황 파악, 계획과 검토, 업무 분배, 조정과 마무리를 어느 분야에서든 할 수 있게 돕습니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "write-safe",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter"
+}

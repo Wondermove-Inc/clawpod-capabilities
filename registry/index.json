@@ -4707,6 +4707,50 @@
       }
     },
     {
+      "id": "organization-leader",
+      "type": "skill",
+      "version": "0.1.0",
+      "description": "Use when you are the leader of an organization's agents or take care of its goal. Read it first on every request for work, when the goal is new, reached or missing, and on every heartbeat, before you make cards or use peer_work or organization_goal.",
+      "path": "skills/organization-leader",
+      "compatibility": {
+        "openclaw": ">=2026.4.0"
+      },
+      "safety": {
+        "risk": "write-safe",
+        "approvalRequired": false
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "7afc42d0c46fc6370f54ee7b484dfe7f6d4ca67b3799da9ac1d5dff5db82a6a3"
+        },
+        {
+          "path": "references/examples.md",
+          "sha256": "6404dec2384c646be04e4078f4139feec5086df38c842a793c9b6b3ea0ccb981"
+        },
+        {
+          "path": "references/fields.md",
+          "sha256": "03135a9ff724038e51f6f3e48561cb1594e55deb0d640c09bd7227cdc162de39"
+        },
+        {
+          "path": "references/goals.md",
+          "sha256": "3787e241c6f84998f9c97a85cb375c7a3abef04ae7f44a6a7b044c4805a4d750"
+        },
+        {
+          "path": "references/plans.md",
+          "sha256": "f0f2d703b529f0d91ad65b8bac2a3412ae6cfb226b243d8078a9cb51e697258e"
+        },
+        {
+          "path": "references/situations.md",
+          "sha256": "5953d8ec0e4b6893f6c0b6b52f5fa22e172e8392da42d1468dc2858c9fb60722"
+        }
+      ],
+      "descriptionI18n": {
+        "en": "Use when you are the leader of an organization's agents or take care of its goal. Read it first on every request for work, when the goal is new, reached or missing, and on every heartbeat, before you make cards or use peer_work or organization_goal.",
+        "ko": "조직의 리더 에이전트가 일을 시작하기 전에 먼저 읽는 지침입니다. 업무를 부탁받았을 때, 목표를 받거나 스스로 정할 때, 진행 상황을 살필 때 사용합니다. 상황 파악, 계획과 검토, 업무 분배, 조정과 마무리를 어느 분야에서든 할 수 있게 돕습니다."
+      }
+    },
+    {
       "id": "pdf",
       "type": "skill",
       "version": "0.2.1",

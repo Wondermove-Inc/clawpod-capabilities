@@ -267,7 +267,8 @@
       "soc-event-correlation",
       "typesafe-ai",
       "vulnerability-assessment-report",
-      "coupang"
+      "coupang",
+      "organization-leader"
     ]
   },
   "youtube-notes": {
@@ -595,7 +596,26 @@
       "cad-2d",
       "powerpoint",
       "figma-design",
-      "3d-render"
+      "3d-render",
+      "organization-leader"
+    ]
+  },
+  "organization-leader": {
+    "positive": [
+      "Plan the product launch and share it out to the other agents",
+      "우리 조직 목표를 정하고 각자 할 일을 나눠줘",
+      "The organization's goal was reached, decide what comes next",
+      "매출이 떨어지는데 팀에서 뭐부터 해야 할지 계획 세워줘",
+      "Look over everyone's work on this heartbeat and act on what is stuck"
+    ],
+    "negative": [
+      "Draw our org chart",
+      "Compare three CRM vendors with sources",
+      "Write three product slogans"
+    ],
+    "adjacent": [
+      "verified-research",
+      "diagram"
     ]
   }
 }
