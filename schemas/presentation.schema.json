@@ -29,8 +29,7 @@
           "name",
           "summary",
           "examples",
-          "about",
-          "icon"
+          "about"
         ],
         "properties": {
           "category": {
@@ -157,6 +156,57 @@
             "type": "string",
             "pattern": "^<svg",
             "maxLength": 8192
+          },
+          "feature": {
+            "description": "A banner at the top of the library. At most two skills have one.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "headline"
+            ],
+            "properties": {
+              "label": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "en",
+                  "ko"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "ko": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  }
+                }
+              },
+              "headline": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "en",
+                  "ko"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "ko": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              }
+            }
           }
         }
       }

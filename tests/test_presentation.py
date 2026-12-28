@@ -60,9 +60,23 @@ class PresentationTests(unittest.TestCase):
     def test_a_skill_without_a_presentation_is_left_out(self) -> None:
         self.assertEqual(sync.generate_presentations(self.root)["skills"], {})
 
-    def test_presentation_and_icon_come_together(self) -> None:
-        self.rejects(PRESENTATION, None)
+    def test_the_icon_may_come_later_but_never_alone(self) -> None:
+        self.write(PRESENTATION)
+        self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": PRESENTATION})
         self.rejects(None, ICON)
+
+    def test_at_most_two_skills_have_a_banner(self) -> None:
+        featured = {**PRESENTATION, "feature": {"label": {"en": "New", "ko": "새로 나온 스킬"}, "headline": {"en": "Reports", "ko": "보고서"}}}
+        self.write(featured)
+        source = (self.package / "capability.json").read_text()
+        for count, name in enumerate(("excel", "pdf"), start=2):
+            other = self.root / "skills" / name
+            other.mkdir()
+            (other / "capability.json").write_text(source)
+            if count == 2:
+                self.assertEqual(len(sync.generate_presentations(self.root)["skills"]), 2)
+        with self.assertRaisesRegex(sync.SyncError, "at most 2"):
+            sync.generate_presentations(self.root)
 
     def test_rejects_invalid_presentations(self) -> None:
         changes = {
@@ -76,6 +90,7 @@ class PresentationTests(unittest.TestCase):
             "no examples": {"examples": {"en": [], "ko": []}},
             "uneven examples": {"examples": {"en": ["One", "Two"], "ko": ["하나"]}},
             "four examples": {"examples": {"en": ["a"] * 4, "ko": ["가"] * 4}},
+            "banner without a headline": {"feature": {"label": {"en": "New", "ko": "새로"}}},
             "example is not text": {"examples": {"en": [1], "ko": ["하나"]}},
         }
         for name, change in changes.items():

@@ -31,6 +31,9 @@ PACKAGE_METADATA_KEYS = {
 PRESENTATION_CATEGORIES = ("documents", "media", "tools", "research", "security", "clawpod")
 PRESENTATION_TEXT_LIMITS = {"name": 40, "summary": 90, "about": 500, "requires": 90}
 PRESENTATION_EXAMPLE_LIMIT = 120
+FEATURE_TEXT_LIMITS = {"label": 20, "headline": 40}
+# The library opens with one row of two banners.
+FEATURE_COUNT_LIMIT = 2
 ICON_NAME = "icon.svg"
 ICON_MAX_BYTES = 8192
 SVG_NAMESPACE = "http://www.w3.org/2000/svg"
@@ -141,13 +144,19 @@ def validate_localized(label: str, value: object, limit: int) -> None:
 def validate_presentation(path: Path, value: object) -> None:
     label = f"{path} presentation"
     required = {"category", "name", "summary", "examples", "about"}
-    if not isinstance(value, dict) or required - value.keys() or value.keys() - required - {"requires"}:
-        raise SyncError(f"{label} requires {', '.join(sorted(required))} and allows only requires besides")
+    if not isinstance(value, dict) or required - value.keys() or value.keys() - required - {"requires", "feature"}:
+        raise SyncError(f"{label} requires {', '.join(sorted(required))} and allows only requires and feature besides")
     if value["category"] not in PRESENTATION_CATEGORIES:
         raise SyncError(f"{label}.category must be one of {', '.join(PRESENTATION_CATEGORIES)}")
     for field, limit in PRESENTATION_TEXT_LIMITS.items():
         if field in value:
             validate_localized(f"{label}.{field}", value[field], limit)
+    if "feature" in value:
+        feature = value["feature"]
+        if not isinstance(feature, dict) or set(feature) != set(FEATURE_TEXT_LIMITS):
+            raise SyncError(f"{label}.feature requires a label and a headline")
+        for field, limit in FEATURE_TEXT_LIMITS.items():
+            validate_localized(f"{label}.feature.{field}", feature[field], limit)
     examples = value["examples"]
     if not isinstance(examples, dict) or set(examples) != {"en", "ko"} or not all(isinstance(items, list) for items in examples.values()):
         raise SyncError(f"{label}.examples requires an en and a ko array")
@@ -159,8 +168,6 @@ def validate_presentation(path: Path, value: object) -> None:
 
 def read_icon(path: Path) -> str:
     """The icon travels inside an API answer and is drawn as an image, so it is small, square, and only shapes."""
-    if not path.is_file():
-        raise SyncError(f"{path} is required beside a presentation")
     if path.stat().st_size > ICON_MAX_BYTES:
         raise SyncError(f"{path} must be at most {ICON_MAX_BYTES} bytes")
     source = path.read_text(encoding="utf-8").strip()
@@ -286,9 +293,14 @@ def generate_presentations(root: Path) -> dict[str, object]:
         path = package / "capability.json"
         metadata = validate_package_metadata(path, load_json(path))
         if "presentation" in metadata:
-            skills[package.name] = {**metadata["presentation"], "icon": read_icon(package / ICON_NAME)}
+            skills[package.name] = dict(metadata["presentation"])
+            if (package / ICON_NAME).exists():
+                skills[package.name]["icon"] = read_icon(package / ICON_NAME)
         elif (package / ICON_NAME).exists():
             raise SyncError(f"{package / ICON_NAME} needs a presentation in {path.name}")
+    featured = sorted(name for name, shown in skills.items() if "feature" in shown)
+    if len(featured) > FEATURE_COUNT_LIMIT:
+        raise SyncError(f"at most {FEATURE_COUNT_LIMIT} skills may have a feature: {', '.join(featured)}")
     return {"$schema": "../schemas/presentation.schema.json", "schemaVersion": 1, "skills": skills}
 
 

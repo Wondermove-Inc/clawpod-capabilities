@@ -100,10 +100,12 @@ read `presentation` in `capability.json` instead:
 - `examples`: 1–3 sentences a person can send an agent unchanged, as many in `en` as in `ko`
 - `about`: 1–3 sentences on what it does and what it works with
 - `requires`: only when something must be connected first, such as an account
+- `feature`: a banner at the top of the library, with a short `label` and a `headline`. At most two Skills have one
 
 Every text has `en` and `ko`. Do not promise what `SKILL.md` does not do.
 
-Put `icon.svg` beside `capability.json`. Draw it as an app icon, background
+`icon.svg` beside `capability.json` is its icon; without one the library shows a
+plain tile. Draw it as an app icon, background
 included, so it looks the same on light and dark pages: a square `viewBox`
 starting at `0 0`, at most 8 KB, shapes and gradients only, no text, styles,
 scripts, or links. For another company's product use its published logo and follow
