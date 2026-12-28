@@ -3,6 +3,8 @@
     "positive": [
       "Update a Jira issue",
       "Read this Confluence page",
+      "이번 스프린트에서 밀린 이슈 정리해줘",
+      "장애 보고서를 컨플루언스에 써줘",
       "Add an attachment to a Jira ticket"
     ],
     "negative": [
@@ -205,8 +207,10 @@
   },
   "notion": {
     "positive": [
+      "노션에 프로젝트 관리판 만들어줘",
       "Read a Notion page",
       "Update a Notion data source",
+      "회의록을 노션에 정리해줘",
       "Inspect Notion webhook events"
     ],
     "negative": [

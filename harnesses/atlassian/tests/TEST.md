@@ -13,3 +13,7 @@ Run `pytest -q harnesses/atlassian/tests` and `python scripts/validate.py`. Fina
 
 - Removed local gates: dry-run→confirm token flow, transfer-root/symlink/size gate on uploads, file-permission refusals, HTTPS-only site URLs, timeout/retry/pagination/batch upper caps, batch stop after an auth failure, OAuth scope pre-checks, smoke-read failure blocking credential save, non-loopback DevTools refusal, fixed 127.0.0.1 callback path, consent-page scope verification refusals, 600 s OAuth cap. Each is now removed or a `warnings` entry; one regression test per gate.
 - Fixed: a long inline `--batch` JSON crashed (`File name too long`) before parsing.
+
+## 0.4.0
+
+- `test_api.py` (unittest, loopback mock) covers `api.request`, `api.run`, paging styles, downloads without the credential on another host, error texts, masking, write retries, and that the generator reproduces the committed manifest. Run `python3 -m unittest harnesses/atlassian/tests/test_api.py`.

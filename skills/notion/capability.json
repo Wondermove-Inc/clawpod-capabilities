@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.1.17",
-  "description": "Route Notion API work and guide PAT/Internal Integration onboarding through the typed notion Harness.",
+  "version": "0.2.0",
+  "description": "Use when the user wants something in Notion: a page, meeting notes, wiki, database, board, calendar, project or customer tracker built, or existing pages, databases, comments or files read or changed. For Confluence pages use atlassian.",
   "descriptionI18n": {
-    "ko": "Notion 페이지, 데이터베이스, 댓글, 파일, 웹훅을 읽거나 쓰거나 Notion 워크스페이스를 연결할 때 사용합니다. Confluence 페이지는 atlassian을 사용합니다."
+    "ko": "노션에서 무언가 원할 때 사용합니다: 페이지, 회의록, 위키, 데이터베이스, 보드, 캘린더, 프로젝트·고객 관리판을 만들거나, 이미 있는 페이지와 데이터베이스, 댓글, 파일을 읽고 고칠 때. Confluence 페이지는 atlassian을 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "notion",
-    "version": "0.1.15"
+    "version": "0.2.0"
   },
   "descriptionSource": "skill-frontmatter",
   "presentation": {

@@ -3,17 +3,19 @@
   "kind": "openclaw.harness.v1",
   "name": "notion",
   "title": "notion",
-  "description": "Use when the user wants Notion pages, databases, comments, files, or webhooks read or written, or a Notion workspace connected. For Confluence pages use atlassian.",
-  "version": "0.1.15",
+  "description": "Use when the user wants something in Notion: a page, meeting notes, wiki, database, board, calendar, project or customer tracker built, or existing pages, databases, comments or files read or changed. For Confluence pages use atlassian.",
+  "version": "0.2.0",
   "entrypoint": "./notion.py",
   "packageRoot": ".",
   "whenToUse": [
+    "\ub178\uc158\uc5d0 \ud504\ub85c\uc81d\ud2b8 \uad00\ub9ac\ud310 \ub9cc\ub4e4\uc5b4\uc918",
     "Read a Notion page",
     "Update a Notion data source",
+    "\ud68c\uc758\ub85d\uc744 \ub178\uc158\uc5d0 \uc815\ub9ac\ud574\uc918",
     "Inspect Notion webhook events"
   ],
   "capabilities": [
-    "notion-rest-2026-03-11",
+    "notion-rest-2026-12-01",
     "internal-integration",
     "personal-access-token",
     "oauth-planning",
@@ -25,7 +27,10 @@
     "mockable-browser-desktop-adapter",
     "protected-secret-capture-handoff",
     "confined-private-onboarding-state",
-    "single-part-file-transfer"
+    "single-part-file-transfer",
+    "any-rest-call",
+    "step-plans",
+    "multi-part-file-transfer"
   ],
   "authModel": {
     "type": "bearer-token-protected-injection",
@@ -34,7 +39,7 @@
   },
   "commands": {
     "auth.status": {
-      "description": "auth.status through the pinned Notion 2026-03-11 contract.",
+      "description": "auth.status through the Notion API 2026-12-01.",
       "baseArgv": [
         "auth.status"
       ],
@@ -105,7 +110,7 @@
       "argMap": []
     },
     "auth.onboarding.plan": {
-      "description": "auth.onboarding.plan through the pinned Notion 2026-03-11 contract.",
+      "description": "auth.onboarding.plan through the Notion API 2026-12-01.",
       "baseArgv": [
         "auth.onboarding.plan"
       ],
@@ -188,7 +193,7 @@
       ]
     },
     "auth.onboarding.verify": {
-      "description": "auth.onboarding.verify through the pinned Notion 2026-03-11 contract.",
+      "description": "auth.onboarding.verify through the Notion API 2026-12-01.",
       "baseArgv": [
         "auth.onboarding.verify"
       ],
@@ -210,6 +215,9 @@
             "type": "string"
           },
           "workspace": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -291,11 +299,18 @@
           "flag": "--workspace",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "diagnostics.doctor": {
-      "description": "diagnostics.doctor through the pinned Notion 2026-03-11 contract.",
+      "description": "diagnostics.doctor through the Notion API 2026-12-01.",
       "baseArgv": [
         "diagnostics.doctor"
       ],
@@ -366,7 +381,7 @@
       "argMap": []
     },
     "operation.plan": {
-      "description": "operation.plan through the pinned Notion 2026-03-11 contract.",
+      "description": "operation.plan through the Notion API 2026-12-01.",
       "baseArgv": [
         "operation.plan"
       ],
@@ -461,7 +476,7 @@
       ]
     },
     "resolve.id": {
-      "description": "resolve.id through the pinned Notion 2026-03-11 contract.",
+      "description": "resolve.id through the Notion API 2026-12-01.",
       "baseArgv": [
         "resolve.id"
       ],
@@ -546,7 +561,7 @@
       ]
     },
     "resolve.url": {
-      "description": "resolve.url through the pinned Notion 2026-03-11 contract.",
+      "description": "resolve.url through the Notion API 2026-12-01.",
       "baseArgv": [
         "resolve.url"
       ],
@@ -631,7 +646,7 @@
       ]
     },
     "markdown.validate": {
-      "description": "markdown.validate through the pinned Notion 2026-03-11 contract.",
+      "description": "markdown.validate through the Notion API 2026-12-01.",
       "baseArgv": [
         "markdown.validate"
       ],
@@ -714,7 +729,7 @@
       ]
     },
     "webhook.signature.verify": {
-      "description": "webhook.signature.verify through the pinned Notion 2026-03-11 contract.",
+      "description": "webhook.signature.verify through the Notion API 2026-12-01.",
       "baseArgv": [
         "webhook.signature.verify"
       ],
@@ -810,7 +825,7 @@
       ]
     },
     "webhook.event.parse": {
-      "description": "webhook.event.parse through the pinned Notion 2026-03-11 contract.",
+      "description": "webhook.event.parse through the Notion API 2026-12-01.",
       "baseArgv": [
         "webhook.event.parse"
       ],
@@ -819,11 +834,12 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
             "type": "string"
           }
         },
@@ -890,12 +906,19 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "user.me": {
-      "description": "user.me through the pinned Notion 2026-03-11 contract.",
+      "description": "user.me through the Notion API 2026-12-01.",
       "baseArgv": [
         "user.me"
       ],
@@ -930,6 +953,9 @@
             "type": "string"
           },
           "operationId": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -1046,11 +1072,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "user.retrieve": {
-      "description": "user.retrieve through the pinned Notion 2026-03-11 contract.",
+      "description": "user.retrieve through the Notion API 2026-12-01.",
       "baseArgv": [
         "user.retrieve"
       ],
@@ -1091,6 +1124,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -1213,11 +1249,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "user.list": {
-      "description": "user.list through the pinned Notion 2026-03-11 contract.",
+      "description": "user.list through the Notion API 2026-12-01.",
       "baseArgv": [
         "user.list"
       ],
@@ -1252,6 +1295,9 @@
             "type": "string"
           },
           "operationId": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -1368,11 +1414,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "search.query": {
-      "description": "search.query through the pinned Notion 2026-03-11 contract.",
+      "description": "Search pages and data sources. Pages come back with only their title unless filterProperties names more properties.",
       "baseArgv": [
         "search.query"
       ],
@@ -1410,6 +1463,15 @@
             "type": "string"
           },
           "operationId": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          },
+          "filterProperties": {
             "type": "string"
           }
         },
@@ -1479,6 +1541,20 @@
           "optional": true
         },
         {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "filterProperties",
+          "type": "option",
+          "flag": "--filter-properties",
+          "valueType": "string",
+          "optional": true
+        },
+        {
           "arg": "pageSize",
           "type": "option",
           "flag": "--page-size",
@@ -1533,11 +1609,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "page.retrieve": {
-      "description": "page.retrieve through the pinned Notion 2026-03-11 contract.",
+      "description": "page.retrieve through the Notion API 2026-12-01.",
       "baseArgv": [
         "page.retrieve"
       ],
@@ -1577,6 +1660,9 @@
             "type": "string"
           },
           "operationId": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -1700,11 +1786,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "page.property.retrieve": {
-      "description": "page.property.retrieve through the pinned Notion 2026-03-11 contract.",
+      "description": "page.property.retrieve through the Notion API 2026-12-01.",
       "baseArgv": [
         "page.property.retrieve"
       ],
@@ -1748,6 +1841,9 @@
             "type": "string"
           },
           "operationId": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -1878,11 +1974,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "page.retrieve_markdown": {
-      "description": "page.retrieve_markdown through the pinned Notion 2026-03-11 contract.",
+      "description": "page.retrieve_markdown through the Notion API 2026-12-01.",
       "baseArgv": [
         "page.retrieve_markdown"
       ],
@@ -1923,6 +2026,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -2045,11 +2151,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "block.retrieve": {
-      "description": "block.retrieve through the pinned Notion 2026-03-11 contract.",
+      "description": "block.retrieve through the Notion API 2026-12-01.",
       "baseArgv": [
         "block.retrieve"
       ],
@@ -2090,6 +2203,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -2212,11 +2328,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "block.children.list": {
-      "description": "block.children.list through the pinned Notion 2026-03-11 contract.",
+      "description": "block.children.list through the Notion API 2026-12-01.",
       "baseArgv": [
         "block.children.list"
       ],
@@ -2257,6 +2380,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -2379,11 +2505,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "block.tree.retrieve": {
-      "description": "block.tree.retrieve through the pinned Notion 2026-03-11 contract.",
+      "description": "block.tree.retrieve through the Notion API 2026-12-01.",
       "baseArgv": [
         "block.tree.retrieve"
       ],
@@ -2417,6 +2550,9 @@
             "type": "string"
           },
           "operationId": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -2526,11 +2662,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "database.retrieve": {
-      "description": "database.retrieve through the pinned Notion 2026-03-11 contract.",
+      "description": "database.retrieve through the Notion API 2026-12-01.",
       "baseArgv": [
         "database.retrieve"
       ],
@@ -2571,6 +2714,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -2693,11 +2839,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "database.list_data_sources": {
-      "description": "database.list_data_sources through the pinned Notion 2026-03-11 contract.",
+      "description": "database.list_data_sources through the Notion API 2026-12-01.",
       "baseArgv": [
         "database.list_data_sources"
       ],
@@ -2738,6 +2891,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -2860,11 +3016,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "data_source.retrieve": {
-      "description": "data_source.retrieve through the pinned Notion 2026-03-11 contract.",
+      "description": "data_source.retrieve through the Notion API 2026-12-01.",
       "baseArgv": [
         "data_source.retrieve"
       ],
@@ -2905,6 +3068,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -3027,11 +3193,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "data_source.query": {
-      "description": "data_source.query through the pinned Notion 2026-03-11 contract.",
+      "description": "Query the rows of a data source, with every property unless filterProperties names some.",
       "baseArgv": [
         "data_source.query"
       ],
@@ -3075,6 +3248,15 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          },
+          "filterProperties": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -3150,6 +3332,20 @@
           "optional": true
         },
         {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "filterProperties",
+          "type": "option",
+          "flag": "--filter-properties",
+          "valueType": "string",
+          "optional": true
+        },
+        {
           "arg": "pageSize",
           "type": "option",
           "flag": "--page-size",
@@ -3204,11 +3400,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "data_source.templates.list": {
-      "description": "data_source.templates.list through the pinned Notion 2026-03-11 contract.",
+      "description": "data_source.templates.list through the Notion API 2026-12-01.",
       "baseArgv": [
         "data_source.templates.list"
       ],
@@ -3249,6 +3452,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -3371,11 +3577,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "comment.list": {
-      "description": "comment.list through the pinned Notion 2026-03-11 contract.",
+      "description": "comment.list through the Notion API 2026-12-01.",
       "baseArgv": [
         "comment.list"
       ],
@@ -3416,6 +3629,9 @@
           },
           "id": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -3538,11 +3754,18 @@
           "flag": "--id",
           "valueType": "string",
           "optional": false
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "file_upload.retrieve": {
-      "description": "file_upload.retrieve through the pinned Notion 2026-03-11 contract.",
+      "description": "file_upload.retrieve through the Notion API 2026-12-01.",
       "baseArgv": [
         "file_upload.retrieve"
       ],
@@ -3583,6 +3806,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -3705,11 +3931,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "file_upload.list": {
-      "description": "file_upload.list through the pinned Notion 2026-03-11 contract.",
+      "description": "file_upload.list through the Notion API 2026-12-01.",
       "baseArgv": [
         "file_upload.list"
       ],
@@ -3744,6 +3977,9 @@
             "type": "string"
           },
           "operationId": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -3860,11 +4096,18 @@
           "flag": "--operation-id",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "page.create": {
-      "description": "page.create through the pinned Notion 2026-03-11 contract.",
+      "description": "page.create through the Notion API 2026-12-01.",
       "baseArgv": [
         "page.create"
       ],
@@ -3875,9 +4118,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "body": {
             "type": "string"
@@ -3913,6 +4154,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -3979,7 +4226,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -4057,11 +4311,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "page.properties.update": {
-      "description": "page.properties.update through the pinned Notion 2026-03-11 contract.",
+      "description": "page.properties.update through the Notion API 2026-12-01.",
       "baseArgv": [
         "page.properties.update"
       ],
@@ -4073,8 +4334,7 @@
       "inputSchema": {
         "type": "object",
         "required": [
-          "id",
-          "body"
+          "id"
         ],
         "properties": {
           "id": {
@@ -4115,6 +4375,12 @@
           },
           "confirm": {
             "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4187,7 +4453,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -4265,11 +4538,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "page.archive": {
-      "description": "page.archive through the pinned Notion 2026-03-11 contract.",
+      "description": "page.archive through the Notion API 2026-12-01.",
       "baseArgv": [
         "page.archive"
       ],
@@ -4322,6 +4602,12 @@
           },
           "confirm": {
             "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4393,6 +4679,13 @@
           "arg": "body",
           "type": "option",
           "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
           "valueType": "string",
           "optional": true
         },
@@ -4472,11 +4765,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "page.restore": {
-      "description": "page.restore through the pinned Notion 2026-03-11 contract.",
+      "description": "page.restore through the Notion API 2026-12-01.",
       "baseArgv": [
         "page.restore"
       ],
@@ -4529,6 +4829,12 @@
           },
           "confirm": {
             "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4600,6 +4906,13 @@
           "arg": "body",
           "type": "option",
           "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
           "valueType": "string",
           "optional": true
         },
@@ -4679,11 +4992,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "block.children.append": {
-      "description": "block.children.append through the pinned Notion 2026-03-11 contract.",
+      "description": "block.children.append through the Notion API 2026-12-01.",
       "baseArgv": [
         "block.children.append"
       ],
@@ -4695,8 +5015,7 @@
       "inputSchema": {
         "type": "object",
         "required": [
-          "id",
-          "body"
+          "id"
         ],
         "properties": {
           "id": {
@@ -4736,6 +5055,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -4809,7 +5134,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -4887,11 +5219,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "block.update": {
-      "description": "block.update through the pinned Notion 2026-03-11 contract.",
+      "description": "block.update through the Notion API 2026-12-01.",
       "baseArgv": [
         "block.update"
       ],
@@ -4903,8 +5242,7 @@
       "inputSchema": {
         "type": "object",
         "required": [
-          "id",
-          "body"
+          "id"
         ],
         "properties": {
           "id": {
@@ -4944,6 +5282,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -5017,7 +5361,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -5095,11 +5446,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "block.delete": {
-      "description": "block.delete through the pinned Notion 2026-03-11 contract.",
+      "description": "block.delete through the Notion API 2026-12-01.",
       "baseArgv": [
         "block.delete"
       ],
@@ -5152,6 +5510,12 @@
           },
           "confirm": {
             "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -5227,6 +5591,13 @@
           "optional": true
         },
         {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
           "arg": "pageSize",
           "type": "option",
           "flag": "--page-size",
@@ -5302,11 +5673,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "markdown.page.create": {
-      "description": "markdown.page.create through the pinned Notion 2026-03-11 contract.",
+      "description": "markdown.page.create through the Notion API 2026-12-01.",
       "baseArgv": [
         "markdown.page.create"
       ],
@@ -5317,9 +5695,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "body": {
             "type": "string"
@@ -5355,6 +5731,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -5421,7 +5803,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -5499,11 +5888,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "markdown.page.update": {
-      "description": "markdown.page.update through the pinned Notion 2026-03-11 contract.",
+      "description": "markdown.page.update through the Notion API 2026-12-01.",
       "baseArgv": [
         "markdown.page.update"
       ],
@@ -5515,8 +5911,7 @@
       "inputSchema": {
         "type": "object",
         "required": [
-          "id",
-          "body"
+          "id"
         ],
         "properties": {
           "id": {
@@ -5556,6 +5951,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -5629,7 +6030,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -5707,11 +6115,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "data_source.schema.update": {
-      "description": "data_source.schema.update through the pinned Notion 2026-03-11 contract.",
+      "description": "data_source.schema.update through the Notion API 2026-12-01.",
       "baseArgv": [
         "data_source.schema.update"
       ],
@@ -5723,8 +6138,7 @@
       "inputSchema": {
         "type": "object",
         "required": [
-          "id",
-          "body"
+          "id"
         ],
         "properties": {
           "id": {
@@ -5764,6 +6178,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -5837,7 +6257,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -5915,11 +6342,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "comment.create_page": {
-      "description": "comment.create_page through the pinned Notion 2026-03-11 contract.",
+      "description": "comment.create_page through the Notion API 2026-12-01.",
       "baseArgv": [
         "comment.create_page"
       ],
@@ -5930,9 +6364,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "body": {
             "type": "string"
@@ -5968,6 +6400,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -6034,7 +6472,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -6112,11 +6557,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "comment.create_discussion": {
-      "description": "comment.create_discussion through the pinned Notion 2026-03-11 contract.",
+      "description": "comment.create_discussion through the Notion API 2026-12-01.",
       "baseArgv": [
         "comment.create_discussion"
       ],
@@ -6127,9 +6579,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "body": {
             "type": "string"
@@ -6165,6 +6615,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -6231,7 +6687,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -6309,11 +6772,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "comment.reply": {
-      "description": "comment.reply through the pinned Notion 2026-03-11 contract.",
+      "description": "comment.reply through the Notion API 2026-12-01.",
       "baseArgv": [
         "comment.reply"
       ],
@@ -6324,9 +6794,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "body": {
             "type": "string"
@@ -6362,6 +6830,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -6428,7 +6902,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -6506,11 +6987,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "file_upload.create": {
-      "description": "file_upload.create through the pinned Notion 2026-03-11 contract.",
+      "description": "file_upload.create through the Notion API 2026-12-01.",
       "baseArgv": [
         "file_upload.create"
       ],
@@ -6521,9 +7009,7 @@
       ],
       "inputSchema": {
         "type": "object",
-        "required": [
-          "body"
-        ],
+        "required": [],
         "properties": {
           "body": {
             "type": "string"
@@ -6559,6 +7045,12 @@
             "type": "boolean"
           },
           "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
             "type": "string"
           }
         },
@@ -6625,7 +7117,14 @@
           "type": "option",
           "flag": "--body",
           "valueType": "string",
-          "optional": false
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
         },
         {
           "arg": "pageSize",
@@ -6703,11 +7202,18 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
         }
       ]
     },
     "file_upload.complete": {
-      "description": "file_upload.complete through the pinned Notion 2026-03-11 contract.",
+      "description": "file_upload.complete through the Notion API 2026-12-01.",
       "baseArgv": [
         "file_upload.complete"
       ],
@@ -6760,6 +7266,12 @@
           },
           "confirm": {
             "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -6831,6 +7343,13 @@
           "arg": "body",
           "type": "option",
           "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
           "valueType": "string",
           "optional": true
         },
@@ -6908,6 +7427,13 @@
           "arg": "confirm",
           "type": "option",
           "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
           "valueType": "string",
           "optional": true
         }
@@ -7946,6 +8472,9 @@
           },
           "allowedRoots": {
             "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -8082,13 +8611,2031 @@
           "flag": "--confirm",
           "valueType": "string",
           "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "database.create": {
+      "description": "Create a database with its first data source through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "database.create"
+      ],
+      "safetyClasses": [
+        "writeSafe",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "body",
+          "type": "option",
+          "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allowedRoots",
+          "type": "option",
+          "flag": "--allowed-roots",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "confirm",
+          "type": "option",
+          "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "database.update": {
+      "description": "Update a database: title, icon, cover, parent, trash through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "database.update"
+      ],
+      "safetyClasses": [
+        "writeSafe",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "body",
+          "type": "option",
+          "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allowedRoots",
+          "type": "option",
+          "flag": "--allowed-roots",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "confirm",
+          "type": "option",
+          "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "view.list": {
+      "description": "List the views of a database (id is the database) through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "view.list"
+      ],
+      "safetyClasses": [
+        "readOnly",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "pageSize": {
+            "type": "string"
+          },
+          "startCursor": {
+            "type": "string"
+          },
+          "allPages": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "type": "string"
+          },
+          "maxPages": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "pageSize",
+          "type": "option",
+          "flag": "--page-size",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "startCursor",
+          "type": "option",
+          "flag": "--start-cursor",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allPages",
+          "type": "booleanFlag",
+          "flag": "--all-pages",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "maxItems",
+          "type": "option",
+          "flag": "--max-items",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "maxPages",
+          "type": "option",
+          "flag": "--max-pages",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "view.retrieve": {
+      "description": "Read one view with its filter, sorts and layout through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "view.retrieve"
+      ],
+      "safetyClasses": [
+        "readOnly",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "view.create": {
+      "description": "Create a table, board, calendar, timeline, chart or other view through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "view.create"
+      ],
+      "safetyClasses": [
+        "writeSafe",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "body",
+          "type": "option",
+          "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allowedRoots",
+          "type": "option",
+          "flag": "--allowed-roots",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "confirm",
+          "type": "option",
+          "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "view.update": {
+      "description": "Update a view through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "view.update"
+      ],
+      "safetyClasses": [
+        "writeSafe",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "body",
+          "type": "option",
+          "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allowedRoots",
+          "type": "option",
+          "flag": "--allowed-roots",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "confirm",
+          "type": "option",
+          "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "view.delete": {
+      "description": "Delete a view through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "view.delete"
+      ],
+      "safetyClasses": [
+        "destructive",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allowedRoots",
+          "type": "option",
+          "flag": "--allowed-roots",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "confirm",
+          "type": "option",
+          "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "page.move": {
+      "description": "Move a page under another page or into a data source (body.parent) through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "page.move"
+      ],
+      "safetyClasses": [
+        "writeSafe",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "body",
+          "type": "option",
+          "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allowedRoots",
+          "type": "option",
+          "flag": "--allowed-roots",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "confirm",
+          "type": "option",
+          "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "comment.update": {
+      "description": "Update a comment this connection made (rich_text or markdown) through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "comment.update"
+      ],
+      "safetyClasses": [
+        "writeSafe",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "body",
+          "type": "option",
+          "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allowedRoots",
+          "type": "option",
+          "flag": "--allowed-roots",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "confirm",
+          "type": "option",
+          "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "comment.delete": {
+      "description": "Delete a comment this connection made through the Notion API 2026-12-01.",
+      "baseArgv": [
+        "comment.delete"
+      ],
+      "safetyClasses": [
+        "destructive",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allowedRoots",
+          "type": "option",
+          "flag": "--allowed-roots",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "confirm",
+          "type": "option",
+          "flag": "--confirm",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "api.request": {
+      "description": "Make any call of the Notion REST API: method, path relative to /v1, query and body.",
+      "baseArgv": [
+        "api.request"
+      ],
+      "safetyClasses": [
+        "destructive",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "method",
+          "path"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "pageSize": {
+            "type": "string"
+          },
+          "allPages": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "type": "string"
+          },
+          "maxPages": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "body",
+          "type": "option",
+          "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyPath",
+          "type": "option",
+          "flag": "--body-path",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "pageSize",
+          "type": "option",
+          "flag": "--page-size",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "allPages",
+          "type": "booleanFlag",
+          "flag": "--all-pages",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "maxItems",
+          "type": "option",
+          "flag": "--max-items",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "maxPages",
+          "type": "option",
+          "flag": "--max-pages",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "method",
+          "type": "option",
+          "flag": "--method",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "path",
+          "type": "option",
+          "flag": "--path",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "query",
+          "type": "option",
+          "flag": "--query",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "api.run": {
+      "description": "Carry out a file of API steps in one call; repeating the call goes on after the last finished step.",
+      "baseArgv": [
+        "api.run"
+      ],
+      "safetyClasses": [
+        "destructive",
+        "externalSideEffect",
+        "secretUse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "planPath"
+        ],
+        "properties": {
+          "timeoutMs": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "apiVersion": {
+            "type": "string"
+          },
+          "planPath": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "api_version",
+          "effects",
+          "warnings",
+          "retry",
+          "operation_id",
+          "request_digest"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "request_digest": {
+            "type": "string"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "verification": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      },
+      "argMap": [
+        {
+          "arg": "timeoutMs",
+          "type": "option",
+          "flag": "--timeout-ms",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "operationId",
+          "type": "option",
+          "flag": "--operation-id",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "preview",
+          "type": "booleanFlag",
+          "flag": "--preview",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "apiVersion",
+          "type": "option",
+          "flag": "--api-version",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "planPath",
+          "type": "option",
+          "flag": "--plan-path",
+          "valueType": "string",
+          "optional": false
         }
       ]
     }
   },
   "execution": {
     "cwd": ".",
-    "timeoutMs": 65000,
+    "timeoutMs": 120000,
     "requiresJson": true
   }
 }

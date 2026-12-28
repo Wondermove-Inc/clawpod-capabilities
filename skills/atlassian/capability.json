@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.10",
-  "description": "Route Jira and Confluence reads and writes through the typed Atlassian harness.",
+  "version": "0.3.0",
+  "description": "Use when the user wants something in Jira or Confluence: issues, sprints, boards, assignees, links or worklogs, reports, specs, guides, team pages, comments or attachments made, read, summed up or changed, or an Atlassian site connected. For GitHub use github.",
   "descriptionI18n": {
-    "ko": "Jira 이슈나 Confluence 페이지·스페이스·댓글·첨부파일을 조회·생성·수정하거나 Atlassian 사이트를 연결할 때 사용합니다. GitHub 저장소와 풀 리퀘스트는 github를 사용합니다."
+    "ko": "Jira나 Confluence에서 무언가 원할 때 사용합니다: 이슈, 스프린트, 보드, 담당자, 연결, 작업 시간, 보고서, 기획서, 안내서, 팀 페이지, 댓글, 첨부파일을 만들고, 읽고, 요약하고, 고칠 때와 사이트를 연결할 때. GitHub는 github를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "atlassian",
-    "version": "0.3.10"
+    "version": "0.4.0"
   },
   "descriptionSource": "skill-frontmatter",
   "presentation": {

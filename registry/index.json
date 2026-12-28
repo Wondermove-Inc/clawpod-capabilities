@@ -549,8 +549,8 @@
     {
       "id": "atlassian",
       "type": "skill",
-      "version": "0.2.10",
-      "description": "Use when the user wants Jira issues or Confluence pages, spaces, comments, or attachments read, created, or updated, or an Atlassian site connected. For GitHub repositories and pull requests use github.",
+      "version": "0.3.0",
+      "description": "Use when the user wants something in Jira or Confluence: issues, sprints, boards, assignees, links or worklogs, reports, specs, guides, team pages, comments or attachments made, read, summed up or changed, or an Atlassian site connected. For GitHub use github.",
       "path": "skills/atlassian",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -562,32 +562,112 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "eb675bdc719d7702ce1ece72a1bebe97d7daee18d880bf6e6b33de0d1a7b046f"
+          "sha256": "d660703cfcc874acba5cfee6c32453f64da113c8d3c18aef9f5c09c4b63803a2"
         },
         {
-          "path": "references/commands.md",
-          "sha256": "9e5bde711b0260d81af9e88a52847168c2a2ed3535d17928a8d9918cd9e052ae"
+          "path": "kit/atlassian_kit.py",
+          "sha256": "b81b34da05fba4176fa201a1ca6154be1e18361108df8ddade0ac35b62c9cd18"
         },
         {
-          "path": "references/configuration.md",
-          "sha256": "69a88f95164cc0dd69c45f4b7259c685ffc3973234c6205f36d8d5200efb03a5"
+          "path": "kit/templates/confluence/decision.md",
+          "sha256": "fe33b14871b5cd6b9bc912519ebc1d56b78c5a3e12cac9a4e807d84753c9aae5"
         },
         {
-          "path": "references/formatting.md",
-          "sha256": "9c107fde7032a35ae2f16a6782c93dd92c8c1ee5d2e41e92694e07005964920c"
+          "path": "kit/templates/confluence/howto.md",
+          "sha256": "cd99d02c5e495e22c6c2b1228475b285cbd64bba35072750936a5df2eb6a853e"
+        },
+        {
+          "path": "kit/templates/confluence/incident.md",
+          "sha256": "09e9d3ec80be7e3a861782003c81c2509c566a88faa8e9ac6ca903bd274b7691"
+        },
+        {
+          "path": "kit/templates/confluence/meeting.md",
+          "sha256": "7fad94edb5b5c970f0993d0a3b18f69f5ccff1286130a5c9c5a427de1731d18b"
+        },
+        {
+          "path": "kit/templates/confluence/requirements.md",
+          "sha256": "329bb2d4ae1f8136f5deea8c339865735600ce38fecdbc31f68d15f16b37a5e4"
+        },
+        {
+          "path": "kit/templates/confluence/retro.md",
+          "sha256": "50319794236bddd0fa5a24af9555d6fc22798b654d773aa462b97048408fa408"
+        },
+        {
+          "path": "kit/templates/confluence/team_home.md",
+          "sha256": "85495883fde815e8a78c5c9ad23a4279bff794b074d8d6859090093826236804"
+        },
+        {
+          "path": "kit/templates/confluence/weekly.md",
+          "sha256": "07f432410ca06cf05c2395d37216488e0b2944750c1bd3192db25d828c41d913"
+        },
+        {
+          "path": "kit/templates/jira/bug.md",
+          "sha256": "51b377968013bab9632f49c195ef3ca0524ea79d2d170f164ef806dfbf31260f"
+        },
+        {
+          "path": "kit/templates/jira/story.md",
+          "sha256": "280357672942af4ba496260c0f9936ce0413bd40020b3e15af8b42e85846f305"
+        },
+        {
+          "path": "kit/templates/jira/task.md",
+          "sha256": "a3e71132045a41f7e612c2f3c673874aa80d68fd7a2a904970a2c996dc7d3570"
+        },
+        {
+          "path": "kit/templates/sprint.py",
+          "sha256": "818ae504802c67290cafdeedc2c08f054fa99272db4c0fc280cf312cb82b70e3"
         },
         {
           "path": "references/oauth-onboarding.md",
           "sha256": "6002d0a75292d71d6edba247da072066da25a143026e0955146194b69bbfc036"
+        },
+        {
+          "path": "references/previews/decision.jpg",
+          "sha256": "c0fc21604edb639f95faadd31f3993f5733b35da1de9070021dfe2d5bbbf21c3"
+        },
+        {
+          "path": "references/previews/howto.jpg",
+          "sha256": "465045d37f062eb173134386fa2ffcb1908140a3a509d0bb4027c3b9622d10fe"
+        },
+        {
+          "path": "references/previews/incident.jpg",
+          "sha256": "76bd4c956bf1a85535a05d21c51540ce7ed24d5e7f33d5c0135b967ff149c81a"
+        },
+        {
+          "path": "references/previews/live.jpg",
+          "sha256": "53428dcda862e844f9a3f514ee93b1b72aafa1d84e76375fbaee55389cebdcc4"
+        },
+        {
+          "path": "references/previews/meeting.jpg",
+          "sha256": "abc1374a020903674a6137439a263dbb4684d6ece963be09492f4d9c12bb4932"
+        },
+        {
+          "path": "references/previews/requirements.jpg",
+          "sha256": "06b22920ba3ce71fd82509e86adada9ae69829301c937a8f8ba68a7e83bb966d"
+        },
+        {
+          "path": "references/previews/retro.jpg",
+          "sha256": "9edec5eae6c55a59985eede35cd961fe071cabcc78220cf7fecddf4b8cd7816f"
+        },
+        {
+          "path": "references/previews/team_home.jpg",
+          "sha256": "18dfd891b6fe678dd6f2dd2215fce9f209c7a9747059a97965835da9c1892050"
+        },
+        {
+          "path": "references/previews/weekly.jpg",
+          "sha256": "79db6f30fde31e5cf27999d128648ff86bb9dacde1afe93b824820cf8de48062"
+        },
+        {
+          "path": "references/recipes.md",
+          "sha256": "ebba95541ee3427857d76ecc29f5851d9819c1bb18e2082c4e5a53513e79bd32"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants Jira issues or Confluence pages, spaces, comments, or attachments read, created, or updated, or an Atlassian site connected. For GitHub repositories and pull requests use github.",
-        "ko": "Jira 이슈나 Confluence 페이지·스페이스·댓글·첨부파일을 조회·생성·수정하거나 Atlassian 사이트를 연결할 때 사용합니다. GitHub 저장소와 풀 리퀘스트는 github를 사용합니다."
+        "en": "Use when the user wants something in Jira or Confluence: issues, sprints, boards, assignees, links or worklogs, reports, specs, guides, team pages, comments or attachments made, read, summed up or changed, or an Atlassian site connected. For GitHub use github.",
+        "ko": "Jira나 Confluence에서 무언가 원할 때 사용합니다: 이슈, 스프린트, 보드, 담당자, 연결, 작업 시간, 보고서, 기획서, 안내서, 팀 페이지, 댓글, 첨부파일을 만들고, 읽고, 요약하고, 고칠 때와 사이트를 연결할 때. GitHub는 github를 사용합니다."
       },
       "linkedHarness": {
         "id": "atlassian",
-        "version": "0.3.10"
+        "version": "0.4.0"
       }
     },
     {
@@ -4669,8 +4749,8 @@
     {
       "id": "notion",
       "type": "skill",
-      "version": "0.1.17",
-      "description": "Use when the user wants Notion pages, databases, comments, files, or webhooks read or written, or a Notion workspace connected. For Confluence pages use atlassian.",
+      "version": "0.2.0",
+      "description": "Use when the user wants something in Notion: a page, meeting notes, wiki, database, board, calendar, project or customer tracker built, or existing pages, databases, comments or files read or changed. For Confluence pages use atlassian.",
       "path": "skills/notion",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -4682,28 +4762,136 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3f9bca1b1f716f7800b2d31b42cc831dc3b307ed885dbc790c11cb153b690e25"
+          "sha256": "e83b8a14d2f3ab9f5bb475b29641314be71ff2796d97442a31636d7fa1e71be3"
+        },
+        {
+          "path": "kit/covers/blue.webp",
+          "sha256": "485843337003521723ba2265bbca674bc0b16b38b9dbadc3b5e29383af080616"
+        },
+        {
+          "path": "kit/covers/coral.webp",
+          "sha256": "8f5b42619396e5da0cff2e28f8a58a403c36ae05a229b4a66ead6c21fa478f8a"
+        },
+        {
+          "path": "kit/covers/green.webp",
+          "sha256": "d2328b7b317cb5ab976c7822c81d81395e07c9bef4bd3f629ded27fee34c63e9"
+        },
+        {
+          "path": "kit/covers/rose.webp",
+          "sha256": "4bf2e779caeaa45cae286e4f068d51384500c59e166f3f1fb4b5afbf45c98e63"
+        },
+        {
+          "path": "kit/covers/sand.webp",
+          "sha256": "79a5d26488e1c56a4484e0c74de07e10b49e84485ac7b97558210960f8c1dd80"
+        },
+        {
+          "path": "kit/covers/slate.webp",
+          "sha256": "dc905ba3e58e5146db9ed9a3f51fa7286c831e9adbdedf0cdd5bdd7ce684aada"
+        },
+        {
+          "path": "kit/covers/teal.webp",
+          "sha256": "f087352aa20407544dbcd19773419d8ffcdfa8a3dc91144610ffcfad39097731"
+        },
+        {
+          "path": "kit/covers/violet.webp",
+          "sha256": "41e7cbf3bbdefb28c9c876e02ee708c82ec76a8ccc06d4296573fa2a2889e603"
+        },
+        {
+          "path": "kit/notion_kit.py",
+          "sha256": "098554cb969e10f6099eb495559cb5f54af9eab80376438af1b7c65b1d1139fa"
+        },
+        {
+          "path": "kit/templates/content.py",
+          "sha256": "ee73434d81dfc7911746b3325af3323b9b78757c5337e9c5876ab35b282cb965"
+        },
+        {
+          "path": "kit/templates/crm.py",
+          "sha256": "553dffb4dc7becbedcacbc81b4ca380be678f4622cc57a1b413789c682e6ad7f"
+        },
+        {
+          "path": "kit/templates/goals.py",
+          "sha256": "29dbd8ec12fa63918dee863b70363a29055ddfc90e179f35f4ca68f0d50216c2"
+        },
+        {
+          "path": "kit/templates/hiring.py",
+          "sha256": "0a437a64fc1415557ad7255a0b1a83cbffaadbe5dae3c998e1d4fa9910258a00"
+        },
+        {
+          "path": "kit/templates/inventory.py",
+          "sha256": "20b812715c76da100a5bc6644ca6fdf0347bba7347d27deaf7e5015a1f825dd9"
+        },
+        {
+          "path": "kit/templates/meetings.py",
+          "sha256": "0b2bd50a205b6ccb1ab9a82ddc2f289f7a5cac70d7c6c94de04d63ed54d20dd8"
+        },
+        {
+          "path": "kit/templates/project.py",
+          "sha256": "25c2a67fc97c725851bd24a1bb4dfdd2fef592f7efa10920a9f9b13e2f7efcbf"
+        },
+        {
+          "path": "kit/templates/spending.py",
+          "sha256": "2406af4858a854ec3de74288fb2f7eeef7fb6bf85827bbcf4223cf55a10b32ac"
+        },
+        {
+          "path": "kit/templates/wiki.py",
+          "sha256": "067b3dea4779558d82284a407a5b3a61a970d6afbb51256cf5179c050c27fcb2"
         },
         {
           "path": "references/commands.md",
-          "sha256": "36420cbce08668986781e09cca7bca8268bf7639d74f98d0410041b6a038078f"
+          "sha256": "05040830d93a26d090541583dc5e553be173bb117d6de6e5d399fbad8e09c933"
         },
         {
           "path": "references/onboarding.md",
-          "sha256": "42ed7609c5806419ec2b8d3ca7bf602411508b2584d82fb18a1542e1b8d82a26"
+          "sha256": "2c1783d8fc73ecf87d9bf3bfbb85304a9ccd0a219f031bb597cd8a1dfca8d3f0"
+        },
+        {
+          "path": "references/previews/content.jpg",
+          "sha256": "cf03d74ff8e2efa84e447a693caaada0530cdf1a5b6cbb1a70cd94442f40aeaa"
+        },
+        {
+          "path": "references/previews/crm.jpg",
+          "sha256": "fcc72dbd34d2e1e38ec6ab93d042c4f0e90086caf2908db6baf081bcd75fdc5e"
+        },
+        {
+          "path": "references/previews/goals.jpg",
+          "sha256": "83f935dd8902c19a717f8ee5c84cdd2e31b3c7cacadd83d532a9c99c7fd5616d"
+        },
+        {
+          "path": "references/previews/hiring.jpg",
+          "sha256": "78d8e6fefa2b9f95ee3c1b4ae0aad82eaba59fbf6ae43efc3ae490a403b711c9"
+        },
+        {
+          "path": "references/previews/inventory.jpg",
+          "sha256": "ee9fea778191c32c96b208f9f80a123f7b53c098b6bee5f06839df92bbcf958f"
+        },
+        {
+          "path": "references/previews/meetings.jpg",
+          "sha256": "814caea38a6b45a5882bf39e9774020e725891815eee36f8603e73c3bd386773"
+        },
+        {
+          "path": "references/previews/project.jpg",
+          "sha256": "c7c67a29807b809843df10f29d2028ea503e93beec1fbe60b8bdcad45e62a432"
+        },
+        {
+          "path": "references/previews/spending.jpg",
+          "sha256": "9a09afff4ef353551e86ac528262683284181d037bbafa9fac73d98a2069a113"
+        },
+        {
+          "path": "references/previews/wiki.jpg",
+          "sha256": "0f04b0c9af9b9986551a47b9afdf102ab6090bb4da7ed9c4c2d33da2247ee517"
         },
         {
           "path": "references/writing.md",
-          "sha256": "15fbccd0fc339dd23c931dc119e61ed3975e41f8c1e56476e5d82f796e496238"
+          "sha256": "6b878ac32eb3d7652fbafd6bf79d12ce54233936bfde878fc3c7949293627dba"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants Notion pages, databases, comments, files, or webhooks read or written, or a Notion workspace connected. For Confluence pages use atlassian.",
-        "ko": "Notion 페이지, 데이터베이스, 댓글, 파일, 웹훅을 읽거나 쓰거나 Notion 워크스페이스를 연결할 때 사용합니다. Confluence 페이지는 atlassian을 사용합니다."
+        "en": "Use when the user wants something in Notion: a page, meeting notes, wiki, database, board, calendar, project or customer tracker built, or existing pages, databases, comments or files read or changed. For Confluence pages use atlassian.",
+        "ko": "노션에서 무언가 원할 때 사용합니다: 페이지, 회의록, 위키, 데이터베이스, 보드, 캘린더, 프로젝트·고객 관리판을 만들거나, 이미 있는 페이지와 데이터베이스, 댓글, 파일을 읽고 고칠 때. Confluence 페이지는 atlassian을 사용합니다."
       },
       "linkedHarness": {
         "id": "notion",
-        "version": "0.1.15"
+        "version": "0.2.0"
       }
     },
     {
@@ -6301,7 +6489,7 @@
     {
       "id": "atlassian",
       "type": "harness",
-      "version": "0.3.10",
+      "version": "0.4.0",
       "description": "Execute typed Jira Cloud and Confluence Cloud operations with stable JSON, retries, and one-call mutations.",
       "path": "harnesses/atlassian",
       "compatibility": {
@@ -6314,7 +6502,7 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "7ed0787399fc00c7ee306f48df4a51f3920c5730a4ec78445dcac4ba2a920208"
+          "sha256": "0fb3cab7eef5ac6cb9beec20d10a72d57039ddeeed7eb602f590fba0033e68cf"
         },
         {
           "path": "TEST.md",
@@ -6322,15 +6510,15 @@
         },
         {
           "path": "atlassian.py",
-          "sha256": "41f67c7f5027cadf4ffa2e90a5eedbf4f7f241c4c78a73d3c23ad3cd7ae4db60"
+          "sha256": "aeccfcdd1c97ad216dd5630eea4034af863b9389401749a11a23dc05ba4673e3"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "9baf60bcc8324c41fe0a180a006c4615a299b0331389a759de269c125f4b7161"
+          "sha256": "22b8cd35530e57077c7aaeca3a73826b69f7ef52f834ce62119186ac630671c0"
         },
         {
           "path": "harness.json",
-          "sha256": "1de818144f14e688fdca4f251fe25d9aa925bed5d33d63cdad69a5e20ac29136"
+          "sha256": "2c510c4b7f5738de38875766d7a1629ba8052e0080d0890e2ae017fcf8e9722b"
         },
         {
           "path": "oauth3lo.py",
@@ -6342,7 +6530,11 @@
         },
         {
           "path": "scripts/generate_schemas.py",
-          "sha256": "3511c2e009197e1ba80c10032b9d97ebddfa5f1d21b72e4b8510017d336b2c77"
+          "sha256": "c1ce3717bdd77ef29f7972e8aee1567d48c81fff105adf2b31025077b5920d4a"
+        },
+        {
+          "path": "steps.py",
+          "sha256": "d1cfcc3caee24c697b62a59bf642479fb458fe7538605e7d0701e4cf37bc7c10"
         },
         {
           "path": "test_oauth_async.py",
@@ -6765,7 +6957,7 @@
     {
       "id": "notion",
       "type": "harness",
-      "version": "0.1.15",
+      "version": "0.2.0",
       "description": "Execute typed Notion REST operations in one call with protected-secret onboarding, optional previews, verification, and stable JSON.",
       "path": "harnesses/notion",
       "compatibility": {
@@ -6778,27 +6970,31 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "d060914d4ea74db2f05b4377dc0f3d0d1b25c5a5163292c2ca09a8c0ed95dcd8"
+          "sha256": "5b4b468ee52edb7caa2f96dcd2f703ba0e59b4ab4c8d55d2e31e1dfeb24842df"
         },
         {
           "path": "TEST.md",
-          "sha256": "7a8b6ad3b240e0d8593a8ea956bcea5fb9f863046744ea8313e558f405be9b4d"
+          "sha256": "9ef9b7d46ec58a73054e1c9834254cce0c9aeee8bdbb309637c3afb9047f3187"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "2435327a3627c8ca96250aaba7355a311c4d429364759818ef10f927fa252778"
+          "sha256": "d6e5b714c303bf7c97a4c0be4be0a65c22e2c8ced87e532589c5c2fc22c625c6"
         },
         {
           "path": "harness.json",
-          "sha256": "6b52b7433cf122cd6f2b10ab8968f90411462eb3e15186bfb54c34a807a6b2de"
+          "sha256": "f25daaf9725f31bfad59b7933b479a9b4b9932ec5454debcaa98c7e3741859aa"
         },
         {
           "path": "notion.py",
-          "sha256": "ed2a7cbfb81e26c3e222c32c9c385f62b446e1fa68d49b4b97d9bd7b6611a045"
+          "sha256": "300b5d6925025a66737b2197e73df440f2ff44a0396329194ea0d197bbd44372"
         },
         {
           "path": "onboarding.py",
           "sha256": "d343a42c3a9133a4d40b99e0f284c68b20174bfcec367b1dd38bb3f211b128c6"
+        },
+        {
+          "path": "steps.py",
+          "sha256": "d1cfcc3caee24c697b62a59bf642479fb458fe7538605e7d0701e4cf37bc7c10"
         }
       ],
       "descriptionI18n": {
