@@ -35,8 +35,7 @@ PRESENTATION_EXAMPLE_LIMIT = 120
 FEATURE_TEXT_LIMITS = {"label": 20, "headline": 40}
 # The library opens with one row of two banners.
 FEATURE_COUNT_LIMIT = 2
-# icons/<skill id>.webp, outside the package: it is for people, not installed, and drawing it again needs no new version.
-ICONS_DIR = "icons"
+ICON_NAME = "icon.webp"
 ICON_MAX_BYTES = 16_384
 ICON_SIZE = 512
 IGNORED_PARTS = {"tests", "__pycache__", ".git"}
@@ -183,7 +182,8 @@ def package_files(package: Path) -> list[dict[str, str]]:
         if not path.is_file():
             continue
         relative = path.relative_to(package)
-        if path.name in IGNORED_FILES or path.suffix == ".pyc":
+        # The icon is for people, not agents: it is not installed, so drawing it again needs no new version.
+        if path.name in IGNORED_FILES or path.suffix == ".pyc" or relative.as_posix() == ICON_NAME:
             continue
         if any(part in IGNORED_PARTS or part.startswith(".") for part in relative.parts):
             continue
@@ -263,6 +263,9 @@ def generate_registry(root: Path) -> dict[str, object]:
     available = {(item["type"], item["id"], item["version"]) for item in capabilities}
     for item in capabilities:
         linked = item.get("linkedHarness")
+        # Agents install and remove a harness with its skill, so it belongs to exactly one: the skill of the same name.
+        if linked and linked["id"] != item["id"]:
+            raise SyncError(f"skill {item['id']} links harness {linked['id']}; a linked harness has its skill's name")
         if linked and ("harness", linked["id"], linked["version"]) not in available:
             raise SyncError(f"linked harness {linked['id']}@{linked['version']} is missing for skill {item['id']}")
     return {
@@ -279,9 +282,10 @@ def generate_presentations(root: Path) -> dict[str, object]:
         metadata = validate_package_metadata(path, load_json(path))
         if "presentation" in metadata:
             skills[package.name] = dict(metadata["presentation"])
-            icon = root / ICONS_DIR / f"{package.name}.webp"
-            if icon.exists():
-                skills[package.name]["icon"] = read_icon(icon)
+            if (package / ICON_NAME).exists():
+                skills[package.name]["icon"] = read_icon(package / ICON_NAME)
+        elif (package / ICON_NAME).exists():
+            raise SyncError(f"{package / ICON_NAME} needs a presentation in {path.name}")
     featured = sorted(name for name, shown in skills.items() if "feature" in shown)
     if len(featured) > FEATURE_COUNT_LIMIT:
         raise SyncError(f"at most {FEATURE_COUNT_LIMIT} skills may have a feature: {', '.join(featured)}")
