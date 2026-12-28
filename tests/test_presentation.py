@@ -39,8 +39,7 @@ class PresentationTests(unittest.TestCase):
         self.package = self.root / "skills/word"
         self.package.mkdir(parents=True)
         (self.root / "harnesses").mkdir()
-        (self.root / "icons").mkdir()
-        self.icon = self.root / "icons/word.webp"
+        self.icon = self.package / "icon.webp"
         (self.package / "SKILL.md").write_text("---\nname: word\ndescription: Use when a Word document is needed.\n---\n")
         self.write()
 
@@ -70,11 +69,10 @@ class PresentationTests(unittest.TestCase):
     def test_a_skill_without_a_presentation_is_left_out(self) -> None:
         self.assertEqual(sync.generate_presentations(self.root)["skills"], {})
 
-    def test_the_icon_and_the_texts_may_come_in_either_order(self) -> None:
+    def test_the_icon_may_come_later_but_never_alone(self) -> None:
         self.write(PRESENTATION)
         self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": PRESENTATION})
-        self.write(None, ICON)
-        self.assertEqual(sync.generate_presentations(self.root)["skills"], {})
+        self.rejects(None, ICON)
 
     def test_at_most_two_skills_have_a_banner(self) -> None:
         featured = {**PRESENTATION, "feature": {"label": {"en": "New", "ko": "새로 나온 스킬"}, "headline": {"en": "Reports", "ko": "보고서"}}}
@@ -124,6 +122,22 @@ class PresentationTests(unittest.TestCase):
         for name, icon in icons.items():
             with self.subTest(name):
                 self.rejects(PRESENTATION, icon)
+
+    def test_a_linked_harness_has_its_skills_name(self) -> None:
+        for name in ("word", "other"):
+            harness = self.root / "harnesses" / name
+            harness.mkdir()
+            metadata = json.loads((self.package / "capability.json").read_text())
+            metadata.pop("linkedHarness", None)
+            (harness / "capability.json").write_text(json.dumps(metadata))
+            (harness / "run").write_text("")
+            (harness / "harness.json").write_text(json.dumps({"name": name, "version": "1.0.0", "entrypoint": "run"}))
+        path = self.package / "capability.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "linkedHarness": {"id": "word", "version": "1.0.0"}}))
+        sync.generate_registry(self.root)
+        path.write_text(json.dumps({**json.loads(path.read_text()), "linkedHarness": {"id": "other", "version": "1.0.0"}}))
+        with self.assertRaisesRegex(sync.SyncError, "has its skill's name"):
+            sync.generate_registry(self.root)
 
     def test_harnesses_have_no_presentation(self) -> None:
         self.write(PRESENTATION, ICON)

@@ -88,7 +88,8 @@ packages.
 
 Metadata-only translations do not change installed package files or their
 digests. Bump package versions when distributable files change, and update exact
-`linkedHarness` versions when releasing a changed Harness.
+`linkedHarness` versions when releasing a changed Harness. A linked Harness has
+the same name as its Skill and belongs to that Skill alone.
 
 ### What the skill library shows
 
@@ -104,9 +105,9 @@ read `presentation` in `capability.json` instead:
 
 Every text has `en` and `ko`. Do not promise what `SKILL.md` does not do.
 
-`icons/<skill id>.webp` is its icon; without one the library shows a plain tile.
-`icons/README.md` says how to make one: 512 by 512 pixels, at most 16 KB, square
-corners.
+`icon.webp` beside `capability.json` is its icon; without one the library shows a
+plain tile. Make it a lossy WebP, 512 by 512 pixels, at most 16 KB, with the
+background filled to the edges and square corners: the library rounds them itself.
 
 The generator writes both into `registry/presentation.json`. They are not
 installed on agents, so changing them needs no version bump, and `index.json`
