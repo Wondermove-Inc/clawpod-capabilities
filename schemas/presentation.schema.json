@@ -28,6 +28,7 @@
           "category",
           "name",
           "summary",
+          "headline",
           "examples",
           "about"
         ],
@@ -79,6 +80,26 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 90
+              }
+            }
+          },
+          "headline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "ko"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "ko": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
               }
             }
           },
@@ -156,57 +177,6 @@
             "type": "string",
             "pattern": "^data:image/webp;base64,",
             "maxLength": 21870
-          },
-          "feature": {
-            "description": "A banner at the top of the library. At most two skills have one.",
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "label",
-              "headline"
-            ],
-            "properties": {
-              "label": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "en",
-                  "ko"
-                ],
-                "properties": {
-                  "en": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 20
-                  },
-                  "ko": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 20
-                  }
-                }
-              },
-              "headline": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "en",
-                  "ko"
-                ],
-                "properties": {
-                  "en": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 40
-                  },
-                  "ko": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 40
-                  }
-                }
-              }
-            }
           }
         }
       }

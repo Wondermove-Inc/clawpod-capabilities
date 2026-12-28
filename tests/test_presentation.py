@@ -26,6 +26,7 @@ PRESENTATION = {
     "category": "documents",
     "name": {"en": "Word", "ko": "Word"},
     "summary": {"en": "Writes and edits reports", "ko": "보고서를 쓰고 고쳐요"},
+    "headline": {"en": "Reports from your notes", "ko": "메모만 주면 완성되는 보고서"},
     "examples": {"en": ["Turn these notes into a report"], "ko": ["회의 내용을 보고서로 써 줘"]},
     "about": {"en": "Creates and edits Word documents.", "ko": "Word 문서를 만들고 고쳐요."},
 }
@@ -74,19 +75,6 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": PRESENTATION})
         self.rejects(None, ICON)
 
-    def test_at_most_two_skills_have_a_banner(self) -> None:
-        featured = {**PRESENTATION, "feature": {"label": {"en": "New", "ko": "새로 나온 스킬"}, "headline": {"en": "Reports", "ko": "보고서"}}}
-        self.write(featured)
-        source = (self.package / "capability.json").read_text()
-        for count, name in enumerate(("excel", "pdf"), start=2):
-            other = self.root / "skills" / name
-            other.mkdir()
-            (other / "capability.json").write_text(source)
-            if count == 2:
-                self.assertEqual(len(sync.generate_presentations(self.root)["skills"]), 2)
-        with self.assertRaisesRegex(sync.SyncError, "at most 2"):
-            sync.generate_presentations(self.root)
-
     def test_rejects_invalid_presentations(self) -> None:
         changes = {
             "unknown category": {"category": "other"},
@@ -99,7 +87,7 @@ class PresentationTests(unittest.TestCase):
             "no examples": {"examples": {"en": [], "ko": []}},
             "uneven examples": {"examples": {"en": ["One", "Two"], "ko": ["하나"]}},
             "four examples": {"examples": {"en": ["a"] * 4, "ko": ["가"] * 4}},
-            "banner without a headline": {"feature": {"label": {"en": "New", "ko": "새로"}}},
+            "headline too long for its banner": {"headline": {"en": "W" * 41, "ko": "보고서"}},
             "example is not text": {"examples": {"en": [1], "ko": ["하나"]}},
         }
         for name, change in changes.items():

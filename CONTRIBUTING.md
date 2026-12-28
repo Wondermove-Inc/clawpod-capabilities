@@ -98,10 +98,10 @@ read `presentation` in `capability.json` instead:
 
 - `category`: `documents`, `media`, `tools`, `research`, `security`, or `clawpod`
 - `name`, `summary`: what people call it, and one line on what it does
+- `headline`: the large text of its banner. The library opens with two skills a day, so every Skill needs one that stays true
 - `examples`: 1–3 sentences a person can send an agent unchanged, as many in `en` as in `ko`
 - `about`: 1–3 sentences on what it does and what it works with
 - `requires`: only when something must be connected first, such as an account
-- `feature`: a banner at the top of the library, with a short `label` and a `headline`. At most two Skills have one
 
 Every text has `en` and `ko`. Do not promise what `SKILL.md` does not do.
 
