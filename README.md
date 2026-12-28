@@ -108,6 +108,7 @@ All commands emit machine-readable JSON. Network reads are restricted to this ca
 
 ```text
 skills/<name>/             AgentSkill packages
+icons/                     Icons, short names and categories of the skills for the skill library
 harnesses/<name>/          CLI Harness packages
 registry/index.json        Generated machine-readable capability index
 schemas/                   Registry and package metadata contracts
