@@ -1,9 +1,11 @@
 """What the skill library shows: validation, generation, and staying out of the installed package."""
 from __future__ import annotations
 
+import base64
 import copy
 import importlib.util
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,7 +15,13 @@ spec = importlib.util.spec_from_file_location("presentation_sync", ROOT / "scrip
 sync = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sync)
 
-ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="a"><stop offset="0"/></linearGradient></defs><rect width="48" height="48" fill="url(#a)"/></svg>'
+
+def png(width: int = 256, height: int = 256, extra: int = 0) -> bytes:
+    """A PNG as far as its header goes, which is all the generator reads."""
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", width, height) + b"\x08\x06\0\0\0" + b"\0" * extra
+
+
+ICON = png()
 PRESENTATION = {
     "category": "documents",
     "name": {"en": "Word", "ko": "Word"},
@@ -34,7 +42,7 @@ class PresentationTests(unittest.TestCase):
         (self.package / "SKILL.md").write_text("---\nname: word\ndescription: Use when a Word document is needed.\n---\n")
         self.write()
 
-    def write(self, presentation: object = None, icon: str | None = None) -> None:
+    def write(self, presentation: object = None, icon: bytes | None = None) -> None:
         metadata = {
             "schemaVersion": 1, "version": "1.0.0", "description": "Use when a Word document is needed.",
             "compatibility": {"openclaw": ">=2026.4.0"}, "safety": {"risk": "read-only", "approvalRequired": False},
@@ -42,11 +50,11 @@ class PresentationTests(unittest.TestCase):
         if presentation is not None:
             metadata["presentation"] = presentation
         (self.package / "capability.json").write_text(json.dumps(metadata))
-        (self.package / "icon.svg").unlink(missing_ok=True)
+        (self.package / "icon.png").unlink(missing_ok=True)
         if icon is not None:
-            (self.package / "icon.svg").write_text(icon)
+            (self.package / "icon.png").write_bytes(icon)
 
-    def rejects(self, presentation: object, icon: str | None) -> None:
+    def rejects(self, presentation: object, icon: bytes | None) -> None:
         self.write(presentation, icon)
         with self.assertRaises(sync.SyncError):
             sync.generate_presentations(self.root)
@@ -55,7 +63,7 @@ class PresentationTests(unittest.TestCase):
         before = sync.render_registry(sync.generate_registry(self.root))
         self.write(PRESENTATION, ICON)
         self.assertEqual(sync.render_registry(sync.generate_registry(self.root)), before)
-        self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": {**PRESENTATION, "icon": ICON}})
+        self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": {**PRESENTATION, "icon": "data:image/png;base64," + base64.b64encode(ICON).decode()}})
 
     def test_a_skill_without_a_presentation_is_left_out(self) -> None:
         self.assertEqual(sync.generate_presentations(self.root)["skills"], {})
@@ -100,27 +108,14 @@ class PresentationTests(unittest.TestCase):
             with self.subTest(missing=field):
                 self.rejects({key: value for key, value in PRESENTATION.items() if key != field}, ICON)
 
-    def test_rejects_unsafe_icons(self) -> None:
-        def svg(body: str, attributes: str = 'viewBox="0 0 48 48"') -> str:
-            return f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" {attributes}>{body}</svg>'
-
+    def test_rejects_icons_the_library_cannot_show_well(self) -> None:
         icons = {
-            "script": svg("<script>1</script>"),
-            "foreign object": svg("<foreignObject/>"),
-            "image": svg('<image href="https://example.com/a.png"/>'),
-            "text": svg("<text>W</text>"),
-            "style element": svg("<style>*{}</style>"),
-            "style attribute": svg('<path style="fill:red"/>'),
-            "event": svg('<path onclick="x()"/>'),
-            "link": svg('<path xlink:href="#a"/>'),
-            "outside paint": svg('<path fill="url(https://example.com/#a)"/>'),
-            "doctype": "<!DOCTYPE svg>" + svg(""),
-            "comment": svg("<!-- a -->"),
-            "not square": svg("", 'viewBox="0 0 48 24"'),
-            "no viewBox": svg("", ""),
-            "no namespace": '<svg viewBox="0 0 48 48"/>',
-            "broken": "<svg",
-            "too large": svg(f'<path d="{"M0 0" * 2100}"/>'),
+            "not a PNG": b"<svg xmlns='http://www.w3.org/2000/svg'/>",
+            "empty": b"",
+            "cut off": ICON[:20],
+            "not square": png(256, 128),
+            "blurry on a large screen": png(96, 96),
+            "too large to travel in the list": png(extra=sync.ICON_MAX_BYTES),
         }
         for name, icon in icons.items():
             with self.subTest(name):

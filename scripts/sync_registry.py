@@ -4,12 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import difflib
 import hashlib
 import json
 import re
+import struct
 import sys
-import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -34,13 +35,11 @@ PRESENTATION_EXAMPLE_LIMIT = 120
 FEATURE_TEXT_LIMITS = {"label": 20, "headline": 40}
 # The library opens with one row of two banners.
 FEATURE_COUNT_LIMIT = 2
-ICON_NAME = "icon.svg"
-ICON_MAX_BYTES = 8192
-SVG_NAMESPACE = "http://www.w3.org/2000/svg"
-ICON_ELEMENTS = {
-    "svg", "g", "defs", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
-    "linearGradient", "radialGradient", "stop", "clipPath", "mask",
-}
+ICON_NAME = "icon.png"
+ICON_MAX_BYTES = 16_384
+# The library draws it 64px wide, on screens with twice the pixels.
+ICON_MIN_SIZE = 128
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 IGNORED_PARTS = {"tests", "__pycache__", ".git"}
 IGNORED_FILES = {"capability.json", ".DS_Store"}
 
@@ -167,28 +166,16 @@ def validate_presentation(path: Path, value: object) -> None:
 
 
 def read_icon(path: Path) -> str:
-    """The icon travels inside an API answer and is drawn as an image, so it is small, square, and only shapes."""
-    if path.stat().st_size > ICON_MAX_BYTES:
+    """The icon travels inside the library's list answer as a data URL, so it is one small, square PNG."""
+    data = path.read_bytes()
+    if len(data) > ICON_MAX_BYTES:
         raise SyncError(f"{path} must be at most {ICON_MAX_BYTES} bytes")
-    source = path.read_text(encoding="utf-8").strip()
-    if not source.startswith("<svg") or "<!" in source or "<?" in source:
-        raise SyncError(f"{path} must be a bare <svg> element without comments, doctype, or processing instructions")
-    try:
-        root = ElementTree.fromstring(source)
-    except ElementTree.ParseError as exc:
-        raise SyncError(f"{path} is not valid XML: {exc}") from exc
-    if not re.fullmatch(r"0 0 ([1-9][0-9]*) \1", root.get("viewBox", "")):
-        raise SyncError(f'{path} needs a square viewBox such as "0 0 48 48"')
-    for element in root.iter():
-        namespace, _, name = element.tag.rpartition("}")
-        if namespace != "{" + SVG_NAMESPACE or name not in ICON_ELEMENTS:
-            raise SyncError(f"{path} may not contain <{name}>")
-        for attribute, text in element.attrib.items():
-            if attribute.startswith(("on", "{")) or attribute in {"style", "href", "class"}:
-                raise SyncError(f"{path} may not use the {attribute} attribute")
-            if "url(" in text and not re.fullmatch(r"url\(#[A-Za-z][\w-]*\)", text):
-                raise SyncError(f"{path} may only reference its own gradients, clips, and masks")
-    return source
+    if len(data) < 24 or not data.startswith(PNG_SIGNATURE) or data[12:16] != b"IHDR":
+        raise SyncError(f"{path} is not a PNG")
+    width, height = struct.unpack(">II", data[16:24])
+    if width != height or width < ICON_MIN_SIZE:
+        raise SyncError(f"{path} must be square and at least {ICON_MIN_SIZE}px wide, not {width}x{height}")
+    return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
 
 
 def package_files(package: Path) -> list[dict[str, str]]:

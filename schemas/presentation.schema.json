@@ -154,8 +154,8 @@
           },
           "icon": {
             "type": "string",
-            "pattern": "^<svg",
-            "maxLength": 8192
+            "pattern": "^data:image/png;base64,",
+            "maxLength": 21870
           },
           "feature": {
             "description": "A banner at the top of the library. At most two skills have one.",
