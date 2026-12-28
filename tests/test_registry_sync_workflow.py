@@ -37,8 +37,11 @@ class RegistrySyncWorkflowTests(unittest.TestCase):
         self.assertIn("context=validate", synchronization)
         self.assertIn("[skip ci]", synchronization)
 
-    def test_only_generated_registry_is_committed(self) -> None:
-        self.assertIn("git -C candidate add registry/index.json", self.workflow)
+    def test_only_generated_files_are_committed(self) -> None:
+        # Added before the comparison, so a generated file that is new to the branch counts as a change.
+        self.assertEqual(self.workflow.count("git -C candidate add"), 1)
+        self.assertIn("git -C candidate add registry/index.json registry/presentation.json", self.workflow)
+        self.assertLess(self.workflow.index("git -C candidate add"), self.workflow.index("diff --cached --quiet"))
         self.assertNotIn("git -C candidate add .", self.workflow)
 
     def test_rejects_unauthorized_or_fork_pull_requests(self) -> None:

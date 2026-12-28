@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "registry" / "index.json"
+PRESENTATION = ROOT / "registry" / "presentation.json"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$")
 SHA256 = re.compile(r"^[a-f0-9]{64}$")
@@ -219,7 +220,7 @@ def validate_entry(entry: object, position: int, seen: set[tuple[str, str, str]]
 
 
 def main() -> None:
-    for schema in ("registry.schema.json", "capability.schema.json", "package-metadata.schema.json"):
+    for schema in ("registry.schema.json", "capability.schema.json", "package-metadata.schema.json", "presentation.schema.json"):
         load_json(ROOT / "schemas" / schema)
 
     registry = load_json(INDEX)
@@ -241,6 +242,14 @@ def main() -> None:
         linked=entry.get("linkedHarness")
         if linked and ("harness",linked["id"],linked["version"]) not in available:
             fail(f"linked harness missing for {entry['id']}@{entry['version']}")
+
+    # sync_registry.py --check compares the file with its sources; here it only has to describe published skills.
+    presentation = load_json(PRESENTATION)
+    if not isinstance(presentation, dict) or presentation.get("schemaVersion") != 1 or not isinstance(presentation.get("skills"), dict):
+        fail("registry/presentation.json must contain schemaVersion 1 and a skills object")
+    unknown = presentation["skills"].keys() - {entry["id"] for entry in capabilities if entry["type"] == "skill"}
+    if unknown:
+        fail(f"registry/presentation.json describes unknown skills: {', '.join(sorted(unknown))}")
 
     print(f"OK: validated {len(capabilities)} capability entries")
 

@@ -23,6 +23,140 @@
         "ko": {"type": "string", "minLength": 10, "maxLength": 500, "pattern": "^\\S(?:[\\s\\S]*\\S)?$"}
       }
     },
+    "presentation": {
+      "description": "Skills only. What the skill library shows people; needs icon.svg beside this file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "name",
+        "summary",
+        "examples",
+        "about"
+      ],
+      "properties": {
+        "category": {
+          "enum": [
+            "documents",
+            "media",
+            "tools",
+            "research",
+            "security",
+            "clawpod"
+          ]
+        },
+        "name": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            }
+          }
+        },
+        "examples": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "ko": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "about": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        },
+        "requires": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            }
+          }
+        }
+      }
+    },
     "compatibility": {
       "type": "object",
       "additionalProperties": false,

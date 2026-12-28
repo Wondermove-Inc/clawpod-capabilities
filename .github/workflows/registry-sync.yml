@@ -106,14 +106,14 @@ jobs:
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if git -C candidate diff --quiet -- registry/index.json; then
+          git -C candidate add registry/index.json registry/presentation.json
+          if git -C candidate diff --cached --quiet; then
             echo "Registry is already synchronized."
             exit 0
           fi
 
           git -C candidate config user.name "clawpod-registry-bot"
           git -C candidate config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C candidate add registry/index.json
           git -C candidate commit -m "chore: synchronize capability registry [skip ci]"
           generated_sha="$(git -C candidate rev-parse HEAD)"
           git -C candidate remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${HEAD_REPOSITORY}.git"

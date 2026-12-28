@@ -1,0 +1,126 @@
+"""What the skill library shows: validation, generation, and staying out of the installed package."""
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("presentation_sync", ROOT / "scripts/sync_registry.py")
+sync = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(sync)
+
+ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="a"><stop offset="0"/></linearGradient></defs><rect width="48" height="48" fill="url(#a)"/></svg>'
+PRESENTATION = {
+    "category": "documents",
+    "name": {"en": "Word", "ko": "Word"},
+    "summary": {"en": "Writes and edits reports", "ko": "보고서를 쓰고 고쳐요"},
+    "examples": {"en": ["Turn these notes into a report"], "ko": ["회의 내용을 보고서로 써 줘"]},
+    "about": {"en": "Creates and edits Word documents.", "ko": "Word 문서를 만들고 고쳐요."},
+}
+
+
+class PresentationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.package = self.root / "skills/word"
+        self.package.mkdir(parents=True)
+        (self.root / "harnesses").mkdir()
+        (self.package / "SKILL.md").write_text("---\nname: word\ndescription: Use when a Word document is needed.\n---\n")
+        self.write()
+
+    def write(self, presentation: object = None, icon: str | None = None) -> None:
+        metadata = {
+            "schemaVersion": 1, "version": "1.0.0", "description": "Use when a Word document is needed.",
+            "compatibility": {"openclaw": ">=2026.4.0"}, "safety": {"risk": "read-only", "approvalRequired": False},
+        }
+        if presentation is not None:
+            metadata["presentation"] = presentation
+        (self.package / "capability.json").write_text(json.dumps(metadata))
+        (self.package / "icon.svg").unlink(missing_ok=True)
+        if icon is not None:
+            (self.package / "icon.svg").write_text(icon)
+
+    def rejects(self, presentation: object, icon: str | None) -> None:
+        self.write(presentation, icon)
+        with self.assertRaises(sync.SyncError):
+            sync.generate_presentations(self.root)
+
+    def test_presentation_and_icon_leave_the_index_unchanged(self) -> None:
+        before = sync.render_registry(sync.generate_registry(self.root))
+        self.write(PRESENTATION, ICON)
+        self.assertEqual(sync.render_registry(sync.generate_registry(self.root)), before)
+        self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": {**PRESENTATION, "icon": ICON}})
+
+    def test_a_skill_without_a_presentation_is_left_out(self) -> None:
+        self.assertEqual(sync.generate_presentations(self.root)["skills"], {})
+
+    def test_presentation_and_icon_come_together(self) -> None:
+        self.rejects(PRESENTATION, None)
+        self.rejects(None, ICON)
+
+    def test_rejects_invalid_presentations(self) -> None:
+        changes = {
+            "unknown category": {"category": "other"},
+            "unknown field": {"output": {"en": "DOCX", "ko": "DOCX"}},
+            "missing language": {"name": {"en": "Word"}},
+            "empty text": {"summary": {"en": "", "ko": "요약"}},
+            "surrounding space": {"summary": {"en": " Writes", "ko": "요약"}},
+            "two lines": {"about": {"en": "One\ntwo", "ko": "하나"}},
+            "too long": {"name": {"en": "W" * 41, "ko": "Word"}},
+            "no examples": {"examples": {"en": [], "ko": []}},
+            "uneven examples": {"examples": {"en": ["One", "Two"], "ko": ["하나"]}},
+            "four examples": {"examples": {"en": ["a"] * 4, "ko": ["가"] * 4}},
+            "example is not text": {"examples": {"en": [1], "ko": ["하나"]}},
+        }
+        for name, change in changes.items():
+            with self.subTest(name):
+                self.rejects({**copy.deepcopy(PRESENTATION), **change}, ICON)
+        for field in PRESENTATION:
+            with self.subTest(missing=field):
+                self.rejects({key: value for key, value in PRESENTATION.items() if key != field}, ICON)
+
+    def test_rejects_unsafe_icons(self) -> None:
+        def svg(body: str, attributes: str = 'viewBox="0 0 48 48"') -> str:
+            return f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" {attributes}>{body}</svg>'
+
+        icons = {
+            "script": svg("<script>1</script>"),
+            "foreign object": svg("<foreignObject/>"),
+            "image": svg('<image href="https://example.com/a.png"/>'),
+            "text": svg("<text>W</text>"),
+            "style element": svg("<style>*{}</style>"),
+            "style attribute": svg('<path style="fill:red"/>'),
+            "event": svg('<path onclick="x()"/>'),
+            "link": svg('<path xlink:href="#a"/>'),
+            "outside paint": svg('<path fill="url(https://example.com/#a)"/>'),
+            "doctype": "<!DOCTYPE svg>" + svg(""),
+            "comment": svg("<!-- a -->"),
+            "not square": svg("", 'viewBox="0 0 48 24"'),
+            "no viewBox": svg("", ""),
+            "no namespace": '<svg viewBox="0 0 48 48"/>',
+            "broken": "<svg",
+            "too large": svg(f'<path d="{"M0 0" * 2100}"/>'),
+        }
+        for name, icon in icons.items():
+            with self.subTest(name):
+                self.rejects(PRESENTATION, icon)
+
+    def test_harnesses_have_no_presentation(self) -> None:
+        self.write(PRESENTATION, ICON)
+        harness = self.root / "harnesses/word"
+        harness.mkdir()
+        (harness / "capability.json").write_text((self.package / "capability.json").read_text())
+        (harness / "run").write_text("")
+        (harness / "harness.json").write_text(json.dumps({"name": "word", "version": "1.0.0", "entrypoint": "run"}))
+        with self.assertRaisesRegex(sync.SyncError, "only for skills"):
+            sync.generate_registry(self.root)
+
+
+if __name__ == "__main__":
+    unittest.main()

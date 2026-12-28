@@ -49,7 +49,7 @@ Every package must include `capability.json` beside `SKILL.md` or `harness.json`
 - `compatibility`
 - `safety`
 
-Do not edit `registry/index.json` by hand. The package folders and their metadata are the source of truth. Generate the Registry locally with:
+Do not edit `registry/index.json` or `registry/presentation.json` by hand. The package folders and their metadata are the source of truth. Generate the Registry locally with:
 
 ```bash
 python3 scripts/sync_registry.py
@@ -89,6 +89,29 @@ packages.
 Metadata-only translations do not change installed package files or their
 digests. Bump package versions when distributable files change, and update exact
 `linkedHarness` versions when releasing a changed Harness.
+
+### What the skill library shows
+
+`description` tells an agent when to pick a Skill. People browsing the library
+read `presentation` in `capability.json` instead:
+
+- `category`: `documents`, `media`, `tools`, `research`, `security`, or `clawpod`
+- `name`, `summary`: what people call it, and one line on what it does
+- `examples`: 1–3 sentences a person can send an agent unchanged, as many in `en` as in `ko`
+- `about`: 1–3 sentences on what it does and what it works with
+- `requires`: only when something must be connected first, such as an account
+
+Every text has `en` and `ko`. Do not promise what `SKILL.md` does not do.
+
+Put `icon.svg` beside `capability.json`. Draw it as an app icon, background
+included, so it looks the same on light and dark pages: a square `viewBox`
+starting at `0 0`, at most 8 KB, shapes and gradients only, no text, styles,
+scripts, or links. For another company's product use its published logo and follow
+its brand rules.
+
+The generator writes both into `registry/presentation.json`. They are not
+installed on agents, so changing them needs no version bump, and `index.json`
+stays as it is.
 
 ### Generator format changes
 
