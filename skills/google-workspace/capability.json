@@ -28,6 +28,10 @@
       "en": "Mail, calendar, Drive and Docs",
       "ko": "메일, 일정, 드라이브, 문서"
     },
+    "headline": {
+      "en": "From inbox cleanup to booking meetings",
+      "ko": "메일 정리부터 회의 잡기까지"
+    },
     "examples": {
       "en": [
         "Sort my unread mail",

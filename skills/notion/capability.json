@@ -28,6 +28,10 @@
       "en": "Read and write pages and databases",
       "ko": "페이지와 데이터베이스 읽고 쓰기"
     },
+    "headline": {
+      "en": "Leave the Notion upkeep to your agent",
+      "ko": "노션 정리는 에이전트에게"
+    },
     "examples": {
       "en": [
         "Summarize our project page",

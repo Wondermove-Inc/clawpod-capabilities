@@ -28,6 +28,10 @@
       "en": "Act on events from other services",
       "ko": "다른 서비스의 알림을 받아 처리"
     },
+    "headline": {
+      "en": "An alert comes in, your agent acts",
+      "ko": "알림이 오면 에이전트가 움직여요"
+    },
     "examples": {
       "en": [
         "Make a webhook for payment notices",

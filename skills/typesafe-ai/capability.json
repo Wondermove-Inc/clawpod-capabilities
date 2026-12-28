@@ -24,6 +24,10 @@
       "en": "Classify and score many items",
       "ko": "많은 자료를 기준대로 분류하고 채점"
     },
+    "headline": {
+      "en": "Sort any amount of data by one standard",
+      "ko": "수많은 자료도 같은 기준으로 분류"
+    },
     "examples": {
       "en": [
         "Sort customer questions by type",

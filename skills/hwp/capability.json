@@ -24,6 +24,10 @@
       "en": "Korean official letters, forms and reports",
       "ko": "공문, 신청서, 보고서 작성과 변환"
     },
+    "headline": {
+      "en": "Korean official letters, ready to sign",
+      "ko": "결재란까지 갖춘 한글 공문"
+    },
     "examples": {
       "en": [
         "Fill in this official letter form",

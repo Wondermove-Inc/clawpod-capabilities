@@ -12,6 +12,10 @@
         "en": "Finished 3D pictures and films",
         "ko": "완성된 3D 이미지와 영상"
       },
+      "headline": {
+        "en": "Product shots without a studio",
+        "ko": "스튜디오 없이 찍는 제품 사진"
+      },
       "examples": {
         "en": [
           "Make a video of our product turning once",
@@ -41,6 +45,10 @@
       "summary": {
         "en": "Find and update issues and pages",
         "ko": "이슈와 문서 찾고 고치기"
+      },
+      "headline": {
+        "en": "Issues and pages, handled by asking",
+        "ko": "말로 처리하는 이슈와 문서"
       },
       "examples": {
         "en": [
@@ -72,6 +80,10 @@
         "en": "Floor plans, layouts and wiring",
         "ko": "평면도, 배치도, 배선도"
       },
+      "headline": {
+        "en": "Drawings to scale, from one request",
+        "ko": "축척까지 맞는 도면을 말 한마디로"
+      },
       "examples": {
         "en": [
           "Draw a desk layout for our office",
@@ -97,6 +109,10 @@
       "summary": {
         "en": "Parts, cases and assemblies",
         "ko": "부품, 케이스, 조립품 설계"
+      },
+      "headline": {
+        "en": "Give the sizes, get the 3D part",
+        "ko": "치수만 말하면 나오는 3D 부품"
       },
       "examples": {
         "en": [
@@ -124,6 +140,10 @@
         "en": "Find, install and update skills",
         "ko": "스킬 찾기, 설치, 업데이트"
       },
+      "headline": {
+        "en": "Let agents find the skills they need",
+        "ko": "필요한 스킬은 에이전트가 찾아와요"
+      },
       "examples": {
         "en": [
           "Find a skill for working with Excel",
@@ -149,6 +169,10 @@
       "summary": {
         "en": "Act on events from other services",
         "ko": "다른 서비스의 알림을 받아 처리"
+      },
+      "headline": {
+        "en": "An alert comes in, your agent acts",
+        "ko": "알림이 오면 에이전트가 움직여요"
       },
       "examples": {
         "en": [
@@ -180,6 +204,10 @@
         "en": "Review clips, dubbing and sound effects",
         "ko": "후기 영상, 더빙, 효과음"
       },
+      "headline": {
+        "en": "Videos with voices and sound effects",
+        "ko": "목소리와 효과음까지 만드는 영상"
+      },
       "examples": {
         "en": [
           "Dub this video into English",
@@ -210,6 +238,10 @@
         "en": "Photos, posters and thumbnails",
         "ko": "사진 보정, 포스터, 썸네일"
       },
+      "headline": {
+        "en": "Posters with every word right",
+        "ko": "글자까지 정확한 포스터 한 장"
+      },
       "examples": {
         "en": [
           "Remove the background from this product photo",
@@ -237,6 +269,10 @@
       "summary": {
         "en": "Let agents work on your computer",
         "ko": "내 컴퓨터를 ClawPod에 연결"
+      },
+      "headline": {
+        "en": "Agents that work on your computer too",
+        "ko": "내 컴퓨터에서도 일하는 에이전트"
       },
       "examples": {
         "en": [
@@ -268,6 +304,10 @@
         "en": "Text and tables from photos and scans",
         "ko": "사진과 스캔에서 글과 표 읽기"
       },
+      "headline": {
+        "en": "From receipt photos to a spreadsheet",
+        "ko": "영수증 사진이 엑셀 표로"
+      },
       "examples": {
         "en": [
           "Make an expense sheet from these receipts",
@@ -293,6 +333,10 @@
       "summary": {
         "en": "Ads, shorts and interview videos",
         "ko": "광고, 쇼츠, 인터뷰 영상"
+      },
+      "headline": {
+        "en": "A whole video, from story to subtitles",
+        "ko": "기획부터 자막까지, 영상 한 편"
       },
       "examples": {
         "en": [
@@ -322,6 +366,10 @@
         "en": "Compare products, prices and reviews",
         "ko": "상품, 가격, 상품평 비교"
       },
+      "headline": {
+        "en": "Compare the reviews before you buy",
+        "ko": "상품평까지 비교하고 고르세요"
+      },
       "examples": {
         "en": [
           "Compare monitors for the meeting room",
@@ -348,6 +396,10 @@
         "en": "From org charts to system maps",
         "ko": "조직도부터 인프라 구성도까지"
       },
+      "headline": {
+        "en": "Describe a diagram, then edit it",
+        "ko": "말로 그리고 직접 고치는 구성도"
+      },
       "examples": {
         "en": [
           "Draw our team's org chart",
@@ -364,16 +416,6 @@
         "en": "Draws org charts, processes, schedules, system maps and ERDs. You can edit the result in PowerPoint or draw.io.",
         "ko": "조직도, 업무 절차, 일정, 시스템 구성도, ERD를 그려요. 결과는 파워포인트나 draw.io에서 고칠 수 있어요."
       },
-      "feature": {
-        "label": {
-          "en": "New skill",
-          "ko": "새로 나온 스킬"
-        },
-        "headline": {
-          "en": "System maps you can edit, from one line",
-          "ko": "말 한마디로 고칠 수 있는 구성도"
-        }
-      },
       "icon": "data:image/webp;base64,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"
     },
     "enterprise-newsletter": {
@@ -385,6 +427,10 @@
       "summary": {
         "en": "Company news and announcement emails",
         "ko": "사내 소식지와 안내 메일 디자인"
+      },
+      "headline": {
+        "en": "Newsletters that look right on phones",
+        "ko": "휴대폰에서도 반듯한 사내 소식지"
       },
       "examples": {
         "en": [
@@ -411,6 +457,10 @@
       "summary": {
         "en": "Workbooks with live formulas and charts",
         "ko": "표, 수식, 차트가 살아 있는 통합 문서"
+      },
+      "headline": {
+        "en": "From messy data to a clean report",
+        "ko": "뒤섞인 데이터를 보고서로"
       },
       "examples": {
         "en": [
@@ -440,6 +490,10 @@
         "en": "App screens, prototypes and wireframes",
         "ko": "앱 화면, 프로토타입, 와이어프레임"
       },
+      "headline": {
+        "en": "Describe an app, get its screens",
+        "ko": "말로 설명하면 나오는 앱 화면"
+      },
       "examples": {
         "en": [
           "Draw a wireframe for a login screen",
@@ -466,6 +520,10 @@
         "en": "Animated talks that open in a browser",
         "ko": "브라우저에서 여는 움직이는 발표"
       },
+      "headline": {
+        "en": "Slides that move, right in the browser",
+        "ko": "브라우저에서 살아 움직이는 발표"
+      },
       "examples": {
         "en": [
           "Turn this PPT into web slides",
@@ -491,6 +549,10 @@
       "summary": {
         "en": "Issues, pull requests and CI",
         "ko": "이슈, 풀 리퀘스트, CI"
+      },
+      "headline": {
+        "en": "Ask why your CI failed",
+        "ko": "CI가 왜 실패했는지 물어보세요"
       },
       "examples": {
         "en": [
@@ -521,6 +583,10 @@
       "summary": {
         "en": "Mail, calendar, Drive and Docs",
         "ko": "메일, 일정, 드라이브, 문서"
+      },
+      "headline": {
+        "en": "From inbox cleanup to booking meetings",
+        "ko": "메일 정리부터 회의 잡기까지"
       },
       "examples": {
         "en": [
@@ -554,6 +620,10 @@
         "en": "Weak areas and goals from a score report",
         "ko": "성적표로 보는 약한 영역과 목표"
       },
+      "headline": {
+        "en": "Find the next goal in a score report",
+        "ko": "성적표에서 찾는 다음 목표"
+      },
       "examples": {
         "en": [
           "Analyze this score report",
@@ -579,6 +649,10 @@
       "summary": {
         "en": "Korean official letters, forms and reports",
         "ko": "공문, 신청서, 보고서 작성과 변환"
+      },
+      "headline": {
+        "en": "Korean official letters, ready to sign",
+        "ko": "결재란까지 갖춘 한글 공문"
       },
       "examples": {
         "en": [
@@ -606,6 +680,10 @@
         "en": "Why something was decided, and by whom",
         "ko": "지난 결정의 이유와 흐름"
       },
+      "headline": {
+        "en": "Find out why you decided that",
+        "ko": "그때 왜 그렇게 정했는지 찾아 줘요"
+      },
       "examples": {
         "en": [
           "Why did we choose this supplier?",
@@ -631,6 +709,10 @@
       "summary": {
         "en": "Read and write pages and databases",
         "ko": "페이지와 데이터베이스 읽고 쓰기"
+      },
+      "headline": {
+        "en": "Leave the Notion upkeep to your agent",
+        "ko": "노션 정리는 에이전트에게"
       },
       "examples": {
         "en": [
@@ -662,6 +744,10 @@
         "en": "Plan, review and hand out work",
         "ko": "계획하고, 검토하고, 나누기"
       },
+      "headline": {
+        "en": "Give your team of agents a leader",
+        "ko": "에이전트 팀에 리더를 세워 보세요"
+      },
       "examples": {
         "en": [
           "Break this goal down for the team",
@@ -676,16 +762,6 @@
         "en": "Guides an agent that leads others: it looks at the situation, sets a goal, has the plan reviewed, then hands out the work.",
         "ko": "다른 에이전트를 이끄는 에이전트를 위한 지침이에요. 상황을 살피고 목표를 세우고, 계획을 검토한 뒤 일을 나눠요."
       },
-      "feature": {
-        "label": {
-          "en": "Get started",
-          "ko": "시작하기"
-        },
-        "headline": {
-          "en": "Give your team of agents a leader",
-          "ko": "에이전트 팀에 리더를 세워 보세요"
-        }
-      },
       "icon": "data:image/webp;base64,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"
     },
     "pdf": {
@@ -697,6 +773,10 @@
       "summary": {
         "en": "Merge, split, fill in and design PDFs",
         "ko": "합치기, 나누기, 양식 채우기, 새로 만들기"
+      },
+      "headline": {
+        "en": "Merge, fill in and design PDFs",
+        "ko": "합치고 채우고 새로 만드는 PDF"
       },
       "examples": {
         "en": [
@@ -726,6 +806,10 @@
         "en": "Editable decks with charts and tables",
         "ko": "차트와 표를 바로 고칠 수 있는 발표 자료"
       },
+      "headline": {
+        "en": "Turn your notes into a finished deck",
+        "ko": "메모만 주면 완성되는 발표 자료"
+      },
       "examples": {
         "en": [
           "Make a 10-slide deck from last month's results",
@@ -752,6 +836,10 @@
         "en": "Show work in progress to anyone",
         "ko": "만든 화면을 임시 링크로 공유"
       },
+      "headline": {
+        "en": "Show what you built with one link",
+        "ko": "만든 화면을 링크 하나로 보여 주세요"
+      },
       "examples": {
         "en": [
           "I want to see this screen on my phone",
@@ -777,6 +865,10 @@
       "summary": {
         "en": "Send notices and newsletters to many",
         "ko": "여러 사람에게 알림과 소식지 발송"
+      },
+      "headline": {
+        "en": "One send, a different email for each",
+        "ko": "받는 사람마다 다른 메일을 한 번에"
       },
       "examples": {
         "en": [
@@ -808,6 +900,10 @@
         "en": "Scattered alerts into one incident",
         "ko": "흩어진 경보를 하나의 사고로"
       },
+      "headline": {
+        "en": "See the whole incident behind alerts",
+        "ko": "흩어진 경보에서 사고의 전말을"
+      },
       "examples": {
         "en": [
           "Find the attack path in these logs",
@@ -833,6 +929,10 @@
       "summary": {
         "en": "Keep finished files on your NAS",
         "ko": "결과물을 회사 NAS에 보관"
+      },
+      "headline": {
+        "en": "Finished work, filed on your NAS",
+        "ko": "결과물이 회사 NAS에 차곡차곡"
       },
       "examples": {
         "en": [
@@ -864,6 +964,10 @@
         "en": "Classify and score many items",
         "ko": "많은 자료를 기준대로 분류하고 채점"
       },
+      "headline": {
+        "en": "Sort any amount of data by one standard",
+        "ko": "수많은 자료도 같은 기준으로 분류"
+      },
       "examples": {
         "en": [
           "Sort customer questions by type",
@@ -894,6 +998,10 @@
         "en": "Answers with sources you can open",
         "ko": "출처를 열어 볼 수 있는 조사"
       },
+      "headline": {
+        "en": "Research with sources you can open",
+        "ko": "출처까지 확인하는 조사를 맡겨 보세요"
+      },
       "examples": {
         "en": [
           "Research the size of the Korean market",
@@ -922,6 +1030,10 @@
         "en": "Security test results as a report",
         "ko": "진단 결과를 보고서와 조치 표로"
       },
+      "headline": {
+        "en": "From test findings to a full report",
+        "ko": "진단 결과만 주면 나오는 보고서"
+      },
       "examples": {
         "en": [
           "Write a report from these pentest results",
@@ -948,6 +1060,10 @@
         "en": "Reports, letters and tracked changes",
         "ko": "보고서, 서신, 변경 내용 추적"
       },
+      "headline": {
+        "en": "From rough notes to a finished report",
+        "ko": "메모에서 완성된 보고서까지"
+      },
       "examples": {
         "en": [
           "Turn these meeting notes into a report",
@@ -973,6 +1089,10 @@
       "summary": {
         "en": "Summaries and notes from videos",
         "ko": "영상과 녹음을 요약과 노트로"
+      },
+      "headline": {
+        "en": "Read the long video as notes first",
+        "ko": "긴 영상, 노트로 먼저 읽어 보세요"
       },
       "examples": {
         "en": [

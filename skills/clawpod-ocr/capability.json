@@ -24,6 +24,10 @@
       "en": "Text and tables from photos and scans",
       "ko": "사진과 스캔에서 글과 표 읽기"
     },
+    "headline": {
+      "en": "From receipt photos to a spreadsheet",
+      "ko": "영수증 사진이 엑셀 표로"
+    },
     "examples": {
       "en": [
         "Make an expense sheet from these receipts",

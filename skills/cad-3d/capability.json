@@ -24,6 +24,10 @@
       "en": "Parts, cases and assemblies",
       "ko": "부품, 케이스, 조립품 설계"
     },
+    "headline": {
+      "en": "Give the sizes, get the 3D part",
+      "ko": "치수만 말하면 나오는 3D 부품"
+    },
     "examples": {
       "en": [
         "Design a case that fits this circuit board",

@@ -24,6 +24,10 @@
       "en": "Ads, shorts and interview videos",
       "ko": "광고, 쇼츠, 인터뷰 영상"
     },
+    "headline": {
+      "en": "A whole video, from story to subtitles",
+      "ko": "기획부터 자막까지, 영상 한 편"
+    },
     "examples": {
       "en": [
         "Cut this interview into a one-minute short",

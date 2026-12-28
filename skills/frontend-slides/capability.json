@@ -24,6 +24,10 @@
       "en": "Animated talks that open in a browser",
       "ko": "브라우저에서 여는 움직이는 발표"
     },
+    "headline": {
+      "en": "Slides that move, right in the browser",
+      "ko": "브라우저에서 살아 움직이는 발표"
+    },
     "examples": {
       "en": [
         "Turn this PPT into web slides",

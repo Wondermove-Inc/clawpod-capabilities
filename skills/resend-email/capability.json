@@ -28,6 +28,10 @@
       "en": "Send notices and newsletters to many",
       "ko": "여러 사람에게 알림과 소식지 발송"
     },
+    "headline": {
+      "en": "One send, a different email for each",
+      "ko": "받는 사람마다 다른 메일을 한 번에"
+    },
     "examples": {
       "en": [
         "Send this report to the team",

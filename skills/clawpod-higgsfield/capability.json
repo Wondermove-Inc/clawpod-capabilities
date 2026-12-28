@@ -24,6 +24,10 @@
       "en": "Review clips, dubbing and sound effects",
       "ko": "후기 영상, 더빙, 효과음"
     },
+    "headline": {
+      "en": "Videos with voices and sound effects",
+      "ko": "목소리와 효과음까지 만드는 영상"
+    },
     "examples": {
       "en": [
         "Dub this video into English",

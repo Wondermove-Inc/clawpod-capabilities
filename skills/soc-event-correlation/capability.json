@@ -24,6 +24,10 @@
       "en": "Scattered alerts into one incident",
       "ko": "흩어진 경보를 하나의 사고로"
     },
+    "headline": {
+      "en": "See the whole incident behind alerts",
+      "ko": "흩어진 경보에서 사고의 전말을"
+    },
     "examples": {
       "en": [
         "Find the attack path in these logs",

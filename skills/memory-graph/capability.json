@@ -28,6 +28,10 @@
       "en": "Why something was decided, and by whom",
       "ko": "지난 결정의 이유와 흐름"
     },
+    "headline": {
+      "en": "Find out why you decided that",
+      "ko": "그때 왜 그렇게 정했는지 찾아 줘요"
+    },
     "examples": {
       "en": [
         "Why did we choose this supplier?",

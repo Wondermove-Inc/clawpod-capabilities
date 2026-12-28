@@ -24,6 +24,10 @@
       "en": "Floor plans, layouts and wiring",
       "ko": "평면도, 배치도, 배선도"
     },
+    "headline": {
+      "en": "Drawings to scale, from one request",
+      "ko": "축척까지 맞는 도면을 말 한마디로"
+    },
     "examples": {
       "en": [
         "Draw a desk layout for our office",

@@ -28,6 +28,10 @@
       "en": "Find and update issues and pages",
       "ko": "이슈와 문서 찾고 고치기"
     },
+    "headline": {
+      "en": "Issues and pages, handled by asking",
+      "ko": "말로 처리하는 이슈와 문서"
+    },
     "examples": {
       "en": [
         "Which of my issues are late?",

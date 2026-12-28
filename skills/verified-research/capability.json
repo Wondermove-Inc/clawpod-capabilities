@@ -24,6 +24,10 @@
       "en": "Answers with sources you can open",
       "ko": "출처를 열어 볼 수 있는 조사"
     },
+    "headline": {
+      "en": "Research with sources you can open",
+      "ko": "출처까지 확인하는 조사를 맡겨 보세요"
+    },
     "examples": {
       "en": [
         "Research the size of the Korean market",

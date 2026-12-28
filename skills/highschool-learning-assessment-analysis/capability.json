@@ -24,6 +24,10 @@
       "en": "Weak areas and goals from a score report",
       "ko": "성적표로 보는 약한 영역과 목표"
     },
+    "headline": {
+      "en": "Find the next goal in a score report",
+      "ko": "성적표에서 찾는 다음 목표"
+    },
     "examples": {
       "en": [
         "Analyze this score report",

@@ -24,6 +24,10 @@
       "en": "Workbooks with live formulas and charts",
       "ko": "표, 수식, 차트가 살아 있는 통합 문서"
     },
+    "headline": {
+      "en": "From messy data to a clean report",
+      "ko": "뒤섞인 데이터를 보고서로"
+    },
     "examples": {
       "en": [
         "Merge these two files by customer name",

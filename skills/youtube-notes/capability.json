@@ -24,6 +24,10 @@
       "en": "Summaries and notes from videos",
       "ko": "영상과 녹음을 요약과 노트로"
     },
+    "headline": {
+      "en": "Read the long video as notes first",
+      "ko": "긴 영상, 노트로 먼저 읽어 보세요"
+    },
     "examples": {
       "en": [
         "Summarize this YouTube lecture",

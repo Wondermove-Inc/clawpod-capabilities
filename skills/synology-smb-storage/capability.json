@@ -28,6 +28,10 @@
       "en": "Keep finished files on your NAS",
       "ko": "결과물을 회사 NAS에 보관"
     },
+    "headline": {
+      "en": "Finished work, filed on your NAS",
+      "ko": "결과물이 회사 NAS에 차곡차곡"
+    },
     "examples": {
       "en": [
         "Put the finished file in the shared folder",

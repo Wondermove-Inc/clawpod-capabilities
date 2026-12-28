@@ -24,6 +24,10 @@
       "en": "Editable decks with charts and tables",
       "ko": "차트와 표를 바로 고칠 수 있는 발표 자료"
     },
+    "headline": {
+      "en": "Turn your notes into a finished deck",
+      "ko": "메모만 주면 완성되는 발표 자료"
+    },
     "examples": {
       "en": [
         "Make a 10-slide deck from last month's results",

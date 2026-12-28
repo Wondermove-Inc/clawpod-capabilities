@@ -28,6 +28,10 @@
       "en": "Find, install and update skills",
       "ko": "스킬 찾기, 설치, 업데이트"
     },
+    "headline": {
+      "en": "Let agents find the skills they need",
+      "ko": "필요한 스킬은 에이전트가 찾아와요"
+    },
     "examples": {
       "en": [
         "Find a skill for working with Excel",

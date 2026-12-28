@@ -24,6 +24,10 @@
       "en": "Photos, posters and thumbnails",
       "ko": "사진 보정, 포스터, 썸네일"
     },
+    "headline": {
+      "en": "Posters with every word right",
+      "ko": "글자까지 정확한 포스터 한 장"
+    },
     "examples": {
       "en": [
         "Remove the background from this product photo",

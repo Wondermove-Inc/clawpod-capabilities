@@ -24,6 +24,10 @@
       "en": "Compare products, prices and reviews",
       "ko": "상품, 가격, 상품평 비교"
     },
+    "headline": {
+      "en": "Compare the reviews before you buy",
+      "ko": "상품평까지 비교하고 고르세요"
+    },
     "examples": {
       "en": [
         "Compare monitors for the meeting room",

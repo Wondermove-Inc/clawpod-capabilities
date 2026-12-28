@@ -28,6 +28,10 @@
       "en": "Let agents work on your computer",
       "ko": "내 컴퓨터를 ClawPod에 연결"
     },
+    "headline": {
+      "en": "Agents that work on your computer too",
+      "ko": "내 컴퓨터에서도 일하는 에이전트"
+    },
     "examples": {
       "en": [
         "Connect my MacBook",

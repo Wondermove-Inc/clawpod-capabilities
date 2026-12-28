@@ -24,6 +24,10 @@
       "en": "App screens, prototypes and wireframes",
       "ko": "앱 화면, 프로토타입, 와이어프레임"
     },
+    "headline": {
+      "en": "Describe an app, get its screens",
+      "ko": "말로 설명하면 나오는 앱 화면"
+    },
     "examples": {
       "en": [
         "Draw a wireframe for a login screen",

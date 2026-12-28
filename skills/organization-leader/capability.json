@@ -24,6 +24,10 @@
       "en": "Plan, review and hand out work",
       "ko": "계획하고, 검토하고, 나누기"
     },
+    "headline": {
+      "en": "Give your team of agents a leader",
+      "ko": "에이전트 팀에 리더를 세워 보세요"
+    },
     "examples": {
       "en": [
         "Break this goal down for the team",
@@ -37,16 +41,6 @@
     "about": {
       "en": "Guides an agent that leads others: it looks at the situation, sets a goal, has the plan reviewed, then hands out the work.",
       "ko": "다른 에이전트를 이끄는 에이전트를 위한 지침이에요. 상황을 살피고 목표를 세우고, 계획을 검토한 뒤 일을 나눠요."
-    },
-    "feature": {
-      "label": {
-        "en": "Get started",
-        "ko": "시작하기"
-      },
-      "headline": {
-        "en": "Give your team of agents a leader",
-        "ko": "에이전트 팀에 리더를 세워 보세요"
-      }
     }
   }
 }

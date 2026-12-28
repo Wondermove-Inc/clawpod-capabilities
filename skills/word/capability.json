@@ -24,6 +24,10 @@
       "en": "Reports, letters and tracked changes",
       "ko": "보고서, 서신, 변경 내용 추적"
     },
+    "headline": {
+      "en": "From rough notes to a finished report",
+      "ko": "메모에서 완성된 보고서까지"
+    },
     "examples": {
       "en": [
         "Turn these meeting notes into a report",

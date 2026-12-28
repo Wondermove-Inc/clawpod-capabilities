@@ -24,6 +24,10 @@
       "en": "Merge, split, fill in and design PDFs",
       "ko": "합치기, 나누기, 양식 채우기, 새로 만들기"
     },
+    "headline": {
+      "en": "Merge, fill in and design PDFs",
+      "ko": "합치고 채우고 새로 만드는 PDF"
+    },
     "examples": {
       "en": [
         "Merge these three contracts into one",

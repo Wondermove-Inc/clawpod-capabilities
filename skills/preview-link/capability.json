@@ -24,6 +24,10 @@
       "en": "Show work in progress to anyone",
       "ko": "만든 화면을 임시 링크로 공유"
     },
+    "headline": {
+      "en": "Show what you built with one link",
+      "ko": "만든 화면을 링크 하나로 보여 주세요"
+    },
     "examples": {
       "en": [
         "I want to see this screen on my phone",

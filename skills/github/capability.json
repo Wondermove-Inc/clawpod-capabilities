@@ -28,6 +28,10 @@
       "en": "Issues, pull requests and CI",
       "ko": "이슈, 풀 리퀘스트, CI"
     },
+    "headline": {
+      "en": "Ask why your CI failed",
+      "ko": "CI가 왜 실패했는지 물어보세요"
+    },
     "examples": {
       "en": [
         "Go through the open pull requests",
