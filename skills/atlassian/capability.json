@@ -25,26 +25,28 @@
       "ko": "Jira, Confluence"
     },
     "summary": {
-      "en": "Find and update issues and pages",
-      "ko": "이슈와 문서 찾고 고치기"
+      "en": "Issues, sprints and polished pages",
+      "ko": "이슈, 스프린트, 보기 좋은 문서"
     },
     "headline": {
-      "en": "Issues and pages, handled by asking",
-      "ko": "말로 처리하는 이슈와 문서"
+      "en": "From meeting notes to pages and issues",
+      "ko": "회의록 하나로 문서와 이슈까지"
     },
     "examples": {
       "en": [
-        "Which of my issues are late?",
-        "Put these minutes on Confluence"
+        "Turn these minutes into a page and issues",
+        "Write an incident report on Confluence",
+        "Which of my issues are late?"
       ],
       "ko": [
-        "내 이슈 중 밀린 것을 알려 줘",
-        "회의록을 Confluence에 올려 줘"
+        "이 회의록을 문서와 이슈로 만들어 줘",
+        "장애 보고서를 Confluence에 써 줘",
+        "내 이슈 중 밀린 것을 알려 줘"
       ]
     },
     "about": {
-      "en": "Finds, creates and edits Jira issues and Confluence pages, comments and attachments.",
-      "ko": "Jira 이슈와 Confluence 페이지, 댓글, 첨부파일을 찾고 만들고 고쳐요."
+      "en": "Writes Confluence pages such as incident reports, specs and decisions, and creates Jira issues, epics and sprints. Also finds, assigns, moves and comments on the ones you have.",
+      "ko": "장애 보고서, 기획서, 결정 기록을 Confluence 문서로 쓰고 Jira 이슈, 에픽, 스프린트를 만들어요. 있는 이슈를 찾아 담당자와 상태를 바꾸고 댓글도 달아요."
     },
     "requires": {
       "en": "An Atlassian account",

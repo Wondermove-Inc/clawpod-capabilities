@@ -25,26 +25,28 @@
       "ko": "노션"
     },
     "summary": {
-      "en": "Read and write pages and databases",
-      "ko": "페이지와 데이터베이스 읽고 쓰기"
+      "en": "Workspaces, pages and databases, built",
+      "ko": "업무 공간과 문서를 통째로 완성"
     },
     "headline": {
-      "en": "Leave the Notion upkeep to your agent",
-      "ko": "노션 정리는 에이전트에게"
+      "en": "One line, and your project board is up",
+      "ko": "한마디면 완성되는 프로젝트 보드"
     },
     "examples": {
       "en": [
-        "Summarize our project page",
-        "Add this to the task table"
+        "Build a place to run our new project",
+        "Make a database for meeting notes",
+        "Summarize our project page"
       ],
       "ko": [
-        "프로젝트 페이지를 요약해 줘",
-        "할 일 표에 이 내용을 추가해 줘"
+        "새 프로젝트를 관리할 공간을 만들어 줘",
+        "회의록 데이터베이스를 만들어 줘",
+        "프로젝트 페이지를 요약해 줘"
       ]
     },
     "about": {
-      "en": "Reads and writes pages, databases, comments and files in your Notion workspace.",
-      "ko": "노션 워크스페이스의 페이지, 데이터베이스, 댓글, 파일을 읽고 써요."
+      "en": "Builds places for projects, meetings, a wiki or hiring, with their databases, boards and calendars. Also finds, sums up and edits the pages you already have.",
+      "ko": "프로젝트, 회의록, 위키, 채용 같은 업무 공간을 데이터베이스, 보드, 캘린더까지 갖춰 만들어요. 이미 있는 페이지를 찾아 요약하고 고치기도 해요."
     },
     "requires": {
       "en": "A Notion workspace",
