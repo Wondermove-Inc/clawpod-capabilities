@@ -9,8 +9,8 @@
         "ko": "3D 렌더"
       },
       "summary": {
-        "en": "Finished 3D pictures and films",
-        "ko": "완성된 3D 이미지와 영상"
+        "en": "Turn products and spaces into 3D pictures and films",
+        "ko": "제품과 공간을 3D로 보여 줘요"
       },
       "headline": {
         "en": "Product shots without a studio",
@@ -43,8 +43,8 @@
         "ko": "Jira, Confluence"
       },
       "summary": {
-        "en": "Issues, sprints and polished pages",
-        "ko": "이슈, 스프린트, 보기 좋은 문서"
+        "en": "Write and organize issues and pages",
+        "ko": "이슈와 문서를 만들고 정리해요"
       },
       "headline": {
         "en": "From meeting notes to pages and issues",
@@ -79,8 +79,8 @@
         "ko": "2D 도면"
       },
       "summary": {
-        "en": "Floor plans, layouts and wiring",
-        "ko": "평면도, 배치도, 배선도"
+        "en": "Draw floor plans and wiring to scale",
+        "ko": "평면도와 배선도를 축척에 맞게 그려요"
       },
       "headline": {
         "en": "Drawings to scale, from one request",
@@ -109,8 +109,8 @@
         "ko": "3D 설계"
       },
       "summary": {
-        "en": "Parts, cases and assemblies",
-        "ko": "부품, 케이스, 조립품 설계"
+        "en": "Design parts and cases to your measurements",
+        "ko": "치수에 맞는 부품과 케이스를 설계해요"
       },
       "headline": {
         "en": "Give the sizes, get the 3D part",
@@ -139,8 +139,8 @@
         "ko": "스킬 관리"
       },
       "summary": {
-        "en": "Find, install and update skills",
-        "ko": "스킬 찾기, 설치, 업데이트"
+        "en": "Find and install the skills you need",
+        "ko": "필요한 스킬을 찾아 설치해요"
       },
       "headline": {
         "en": "Let agents find the skills they need",
@@ -169,8 +169,8 @@
         "ko": "웹훅"
       },
       "summary": {
-        "en": "Act on events from other services",
-        "ko": "다른 서비스의 알림을 받아 처리"
+        "en": "Start work when another service sends an event",
+        "ko": "다른 서비스의 알림을 받아 일해요"
       },
       "headline": {
         "en": "An alert comes in, your agent acts",
@@ -203,8 +203,8 @@
         "ko": "힉스필드"
       },
       "summary": {
-        "en": "Review clips, dubbing and sound effects",
-        "ko": "후기 영상, 더빙, 효과음"
+        "en": "Add voices and sound effects to videos",
+        "ko": "영상에 목소리와 효과음을 입혀요"
       },
       "headline": {
         "en": "Videos with voices and sound effects",
@@ -237,8 +237,8 @@
         "ko": "이미지 스튜디오"
       },
       "summary": {
-        "en": "Photos, posters and thumbnails",
-        "ko": "사진 보정, 포스터, 썸네일"
+        "en": "Edit photos and make posters",
+        "ko": "사진을 고치고 포스터를 만들어요"
       },
       "headline": {
         "en": "Posters with every word right",
@@ -269,8 +269,8 @@
         "ko": "컴퓨터 연결"
       },
       "summary": {
-        "en": "Let agents work on your computer",
-        "ko": "내 컴퓨터를 ClawPod에 연결"
+        "en": "Connect your computer so agents can work on it",
+        "ko": "내 컴퓨터에서도 일하게 연결해요"
       },
       "headline": {
         "en": "Agents that work on your computer too",
@@ -303,8 +303,8 @@
         "ko": "OCR"
       },
       "summary": {
-        "en": "Text and tables from photos and scans",
-        "ko": "사진과 스캔에서 글과 표 읽기"
+        "en": "Copy text and tables out of photos and scans",
+        "ko": "사진과 스캔에서 글과 표를 옮겨 적어요"
       },
       "headline": {
         "en": "From receipt photos to a spreadsheet",
@@ -333,8 +333,8 @@
         "ko": "비디오 스튜디오"
       },
       "summary": {
-        "en": "Ads, shorts and interview videos",
-        "ko": "광고, 쇼츠, 인터뷰 영상"
+        "en": "Make ads and cut long footage into shorts",
+        "ko": "광고를 만들고 긴 영상을 쇼츠로 줄여요"
       },
       "headline": {
         "en": "A whole video, from story to subtitles",
@@ -365,8 +365,8 @@
         "ko": "쿠팡"
       },
       "summary": {
-        "en": "Compare products, prices and reviews",
-        "ko": "상품, 가격, 상품평 비교"
+        "en": "Compare prices and reviews on Coupang",
+        "ko": "쿠팡 상품의 가격과 상품평을 비교해요"
       },
       "headline": {
         "en": "Compare the reviews before you buy",
@@ -395,8 +395,8 @@
         "ko": "다이어그램"
       },
       "summary": {
-        "en": "From org charts to system maps",
-        "ko": "조직도부터 인프라 구성도까지"
+        "en": "Draw org charts, processes and system maps",
+        "ko": "조직도, 절차, 시스템 구성도를 그려요"
       },
       "headline": {
         "en": "Describe a diagram, then edit it",
@@ -427,8 +427,8 @@
         "ko": "뉴스레터"
       },
       "summary": {
-        "en": "Company news and announcement emails",
-        "ko": "사내 소식지와 안내 메일 디자인"
+        "en": "Design company news and announcement emails",
+        "ko": "사내 소식지와 안내 메일을 디자인해요"
       },
       "headline": {
         "en": "Newsletters that look right on phones",
@@ -457,8 +457,8 @@
         "ko": "엑셀"
       },
       "summary": {
-        "en": "Workbooks with live formulas and charts",
-        "ko": "표, 수식, 차트가 살아 있는 통합 문서"
+        "en": "Clean up tables and add formulas and charts",
+        "ko": "표를 정리하고 수식과 차트를 넣어요"
       },
       "headline": {
         "en": "From messy data to a clean report",
@@ -489,8 +489,8 @@
         "ko": "화면 디자인"
       },
       "summary": {
-        "en": "App screens, prototypes and wireframes",
-        "ko": "앱 화면, 프로토타입, 와이어프레임"
+        "en": "Design app screens and prototypes",
+        "ko": "앱 화면과 프로토타입을 디자인해요"
       },
       "headline": {
         "en": "Describe an app, get its screens",
@@ -519,8 +519,8 @@
         "ko": "웹 슬라이드"
       },
       "summary": {
-        "en": "Animated talks that open in a browser",
-        "ko": "브라우저에서 여는 움직이는 발표"
+        "en": "Make animated talks that open in a browser",
+        "ko": "브라우저에서 움직이는 발표를 만들어요"
       },
       "headline": {
         "en": "Slides that move, right in the browser",
@@ -549,8 +549,8 @@
         "ko": "GitHub"
       },
       "summary": {
-        "en": "Issues, pull requests and CI",
-        "ko": "이슈, 풀 리퀘스트, CI"
+        "en": "Review and organize issues and pull requests",
+        "ko": "이슈와 풀 리퀘스트를 살피고 정리해요"
       },
       "headline": {
         "en": "Ask why your CI failed",
@@ -583,8 +583,8 @@
         "ko": "구글 워크스페이스"
       },
       "summary": {
-        "en": "Mail, calendar, Drive and Docs",
-        "ko": "메일, 일정, 드라이브, 문서"
+        "en": "Sort mail and look after your calendar and docs",
+        "ko": "메일을 정리하고 일정과 문서를 챙겨요"
       },
       "headline": {
         "en": "From inbox cleanup to booking meetings",
@@ -619,8 +619,8 @@
         "ko": "모의고사 분석"
       },
       "summary": {
-        "en": "Weak areas and goals from a score report",
-        "ko": "성적표로 보는 약한 영역과 목표"
+        "en": "Find weak areas in a score report",
+        "ko": "성적표에서 약한 영역을 찾아요"
       },
       "headline": {
         "en": "Find the next goal in a score report",
@@ -649,8 +649,8 @@
         "ko": "한글"
       },
       "summary": {
-        "en": "Korean official letters, forms and reports",
-        "ko": "공문, 신청서, 보고서 작성과 변환"
+        "en": "Write official letters and forms as Hancom files",
+        "ko": "공문과 신청서를 한글 파일로 써요"
       },
       "headline": {
         "en": "Korean official letters, ready to sign",
@@ -679,8 +679,8 @@
         "ko": "기억 그래프"
       },
       "summary": {
-        "en": "Why something was decided, and by whom",
-        "ko": "지난 결정의 이유와 흐름"
+        "en": "Find out why and how something was decided",
+        "ko": "지난 결정의 이유와 과정을 찾아요"
       },
       "headline": {
         "en": "Find out why you decided that",
@@ -709,8 +709,8 @@
         "ko": "노션"
       },
       "summary": {
-        "en": "Workspaces, pages and databases, built",
-        "ko": "업무 공간과 문서를 통째로 완성"
+        "en": "Build and organize workspaces and pages",
+        "ko": "업무 공간과 문서를 만들고 정리해요"
       },
       "headline": {
         "en": "One line, and your project board is up",
@@ -745,8 +745,8 @@
         "ko": "조직 리더"
       },
       "summary": {
-        "en": "Plan, review and hand out work",
-        "ko": "계획하고, 검토하고, 나누기"
+        "en": "Set goals and share out the work",
+        "ko": "목표를 세우고 팀에 일을 나눠요"
       },
       "headline": {
         "en": "Give your team of agents a leader",
@@ -775,8 +775,8 @@
         "ko": "PDF"
       },
       "summary": {
-        "en": "Merge, split, fill in and design PDFs",
-        "ko": "합치기, 나누기, 양식 채우기, 새로 만들기"
+        "en": "Merge, split and fill in PDFs",
+        "ko": "PDF를 합치고 나누고 빈칸을 채워요"
       },
       "headline": {
         "en": "Merge, fill in and design PDFs",
@@ -807,8 +807,8 @@
         "ko": "파워포인트"
       },
       "summary": {
-        "en": "Editable decks with charts and tables",
-        "ko": "차트와 표를 바로 고칠 수 있는 발표 자료"
+        "en": "Make slide decks from notes and data",
+        "ko": "메모와 데이터로 발표 자료를 만들어요"
       },
       "headline": {
         "en": "Turn your notes into a finished deck",
@@ -837,8 +837,8 @@
         "ko": "미리보기 링크"
       },
       "summary": {
-        "en": "Show work in progress to anyone",
-        "ko": "만든 화면을 임시 링크로 공유"
+        "en": "Show what you made through a temporary link",
+        "ko": "만든 화면을 임시 링크로 보여 줘요"
       },
       "headline": {
         "en": "Show what you built with one link",
@@ -867,8 +867,8 @@
         "ko": "메일 보내기"
       },
       "summary": {
-        "en": "Send notices and newsletters to many",
-        "ko": "여러 사람에게 알림과 소식지 발송"
+        "en": "Send notices and newsletters to many people",
+        "ko": "알림과 소식지를 여러 사람에게 보내요"
       },
       "headline": {
         "en": "One send, a different email for each",
@@ -901,8 +901,8 @@
         "ko": "보안 경보 분석"
       },
       "summary": {
-        "en": "Scattered alerts into one incident",
-        "ko": "흩어진 경보를 하나의 사고로"
+        "en": "Tie scattered security alerts into one incident",
+        "ko": "흩어진 경보를 한 사고로 묶어요"
       },
       "headline": {
         "en": "See the whole incident behind alerts",
@@ -931,8 +931,8 @@
         "ko": "시놀로지 NAS"
       },
       "summary": {
-        "en": "Keep finished files on your NAS",
-        "ko": "결과물을 회사 NAS에 보관"
+        "en": "Save finished files to your company NAS",
+        "ko": "완성한 파일을 회사 NAS에 저장해요"
       },
       "headline": {
         "en": "Finished work, filed on your NAS",
@@ -965,8 +965,8 @@
         "ko": "TypeSafe"
       },
       "summary": {
-        "en": "Classify and score many items",
-        "ko": "많은 자료를 기준대로 분류하고 채점"
+        "en": "Sort and score many items by your criteria",
+        "ko": "자료를 기준대로 분류하고 채점해요"
       },
       "headline": {
         "en": "Sort any amount of data by one standard",
@@ -999,8 +999,8 @@
         "ko": "검증된 조사"
       },
       "summary": {
-        "en": "Answers with sources you can open",
-        "ko": "출처를 열어 볼 수 있는 조사"
+        "en": "Research a question and answer with sources",
+        "ko": "자료를 조사하고 출처를 붙여 답해요"
       },
       "headline": {
         "en": "Research with sources you can open",
@@ -1031,8 +1031,8 @@
         "ko": "취약점 보고서"
       },
       "summary": {
-        "en": "Security test results as a report",
-        "ko": "진단 결과를 보고서와 조치 표로"
+        "en": "Turn security test results into a report",
+        "ko": "보안 진단 결과를 보고서로 정리해요"
       },
       "headline": {
         "en": "From test findings to a full report",
@@ -1061,8 +1061,8 @@
         "ko": "워드"
       },
       "summary": {
-        "en": "Reports, letters and tracked changes",
-        "ko": "보고서, 서신, 변경 내용 추적"
+        "en": "Write reports and edit documents",
+        "ko": "보고서를 쓰고 받은 문서를 고쳐요"
       },
       "headline": {
         "en": "From rough notes to a finished report",
@@ -1091,8 +1091,8 @@
         "ko": "영상 노트"
       },
       "summary": {
-        "en": "Summaries and notes from videos",
-        "ko": "영상과 녹음을 요약과 노트로"
+        "en": "Turn videos and recordings into notes",
+        "ko": "영상과 녹음을 노트로 정리해요"
       },
       "headline": {
         "en": "Read the long video as notes first",

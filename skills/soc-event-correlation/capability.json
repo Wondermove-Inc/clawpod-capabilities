@@ -21,8 +21,8 @@
       "ko": "보안 경보 분석"
     },
     "summary": {
-      "en": "Scattered alerts into one incident",
-      "ko": "흩어진 경보를 하나의 사고로"
+      "en": "Tie scattered security alerts into one incident",
+      "ko": "흩어진 경보를 한 사고로 묶어요"
     },
     "headline": {
       "en": "See the whole incident behind alerts",

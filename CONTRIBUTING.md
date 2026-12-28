@@ -97,7 +97,8 @@ the same name as its Skill and belongs to that Skill alone.
 read `presentation` in `capability.json` instead:
 
 - `category`: `documents`, `media`, `tools`, `research`, `security`, or `clawpod`
-- `name`, `summary`: what people call it, and one line on what it does
+- `name`, `summary`: what people call it, and one line on what it does.
+  Write the line as a short sentence with a verb, not a list of nouns
 - `headline`: the large text of its banner. The library opens with two skills a day, so every Skill needs one that stays true
 - `examples`: 1–3 sentences a person can send an agent unchanged, as many in `en` as in `ko`
 - `about`: 1–3 sentences on what it does and what it works with

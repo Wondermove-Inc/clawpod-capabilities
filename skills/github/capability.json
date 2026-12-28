@@ -25,8 +25,8 @@
       "ko": "GitHub"
     },
     "summary": {
-      "en": "Issues, pull requests and CI",
-      "ko": "이슈, 풀 리퀘스트, CI"
+      "en": "Review and organize issues and pull requests",
+      "ko": "이슈와 풀 리퀘스트를 살피고 정리해요"
     },
     "headline": {
       "en": "Ask why your CI failed",

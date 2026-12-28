@@ -25,8 +25,8 @@
       "ko": "웹훅"
     },
     "summary": {
-      "en": "Act on events from other services",
-      "ko": "다른 서비스의 알림을 받아 처리"
+      "en": "Start work when another service sends an event",
+      "ko": "다른 서비스의 알림을 받아 일해요"
     },
     "headline": {
       "en": "An alert comes in, your agent acts",
