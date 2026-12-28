@@ -13,5 +13,30 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "research",
+    "name": {
+      "en": "Mock Exam Analysis",
+      "ko": "모의고사 분석"
+    },
+    "summary": {
+      "en": "Weak areas and goals from a score report",
+      "ko": "성적표로 보는 약한 영역과 목표"
+    },
+    "examples": {
+      "en": [
+        "Analyze this score report",
+        "Set a goal for the next exam"
+      ],
+      "ko": [
+        "이 성적표를 분석해 줘",
+        "다음 시험 목표를 세워 줘"
+      ]
+    },
+    "about": {
+      "en": "Reads a Korean high school mock exam or CSAT score report and makes slides and a PDF with weak areas and the next goal.",
+      "ko": "고등학교 학력평가, 모의평가, 수능 성적표를 읽고 약한 영역과 다음 목표를 발표 자료와 PDF로 만들어요."
+    }
+  }
 }

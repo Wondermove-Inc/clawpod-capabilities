@@ -13,5 +13,30 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "Word",
+      "ko": "워드"
+    },
+    "summary": {
+      "en": "Reports, letters and tracked changes",
+      "ko": "보고서, 서신, 변경 내용 추적"
+    },
+    "examples": {
+      "en": [
+        "Turn these meeting notes into a report",
+        "Edit this contract with tracked changes"
+      ],
+      "ko": [
+        "회의 내용을 보고서로 써 줘",
+        "수정한 곳이 보이게 이 계약서를 고쳐 줘"
+      ]
+    },
+    "about": {
+      "en": "Writes new Word documents and edits the ones you have, with a table of contents, charts, comments and tracked changes.",
+      "ko": "워드 문서를 새로 쓰거나 받은 문서를 고쳐요. 목차, 차트, 메모, 변경 내용 추적까지 다뤄요."
+    }
+  }
 }

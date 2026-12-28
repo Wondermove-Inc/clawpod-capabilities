@@ -17,5 +17,36 @@
     "id": "google-workspace",
     "version": "0.4.11"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "tools",
+    "name": {
+      "en": "Google Workspace",
+      "ko": "구글 워크스페이스"
+    },
+    "summary": {
+      "en": "Mail, calendar, Drive and Docs",
+      "ko": "메일, 일정, 드라이브, 문서"
+    },
+    "examples": {
+      "en": [
+        "Sort my unread mail",
+        "Set up a meeting for next week",
+        "Make meeting minutes in Google Docs"
+      ],
+      "ko": [
+        "안 읽은 메일을 정리해 줘",
+        "다음 주 회의를 잡아 줘",
+        "구글 문서로 회의록을 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Reads and handles Gmail, Calendar and Drive, and makes Docs, Sheets and Slides in your account.",
+      "ko": "Gmail, 캘린더, 드라이브를 찾아보고 정리해요. 문서, 스프레드시트, 프레젠테이션은 내 계정에 만들어 둬요."
+    },
+    "requires": {
+      "en": "A Google account",
+      "ko": "구글 계정 연결"
+    }
+  }
 }

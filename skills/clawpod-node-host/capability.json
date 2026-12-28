@@ -17,5 +17,34 @@
   "linkedHarness": {
     "id": "clawpod-node-host",
     "version": "0.7.23"
+  },
+  "presentation": {
+    "category": "clawpod",
+    "name": {
+      "en": "Connect a Computer",
+      "ko": "컴퓨터 연결"
+    },
+    "summary": {
+      "en": "Let agents work on your computer",
+      "ko": "내 컴퓨터를 ClawPod에 연결"
+    },
+    "examples": {
+      "en": [
+        "Connect my MacBook",
+        "Fix the computer that disconnected"
+      ],
+      "ko": [
+        "내 맥북을 연결해 줘",
+        "연결이 끊긴 컴퓨터를 고쳐 줘"
+      ]
+    },
+    "about": {
+      "en": "Walks you through connecting a Linux, macOS or Windows computer to ClawPod, and repairs or removes the connection later.",
+      "ko": "Linux, macOS, Windows 컴퓨터를 ClawPod에 연결하는 과정을 차례로 안내해요. 나중에 연결을 고치거나 지울 때도 도와요."
+    },
+    "requires": {
+      "en": "A Tailscale account",
+      "ko": "Tailscale 계정"
+    }
   }
 }

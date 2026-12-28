@@ -17,5 +17,34 @@
     "id": "atlassian",
     "version": "0.3.10"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "tools",
+    "name": {
+      "en": "Jira and Confluence",
+      "ko": "Jira, Confluence"
+    },
+    "summary": {
+      "en": "Find and update issues and pages",
+      "ko": "이슈와 문서 찾고 고치기"
+    },
+    "examples": {
+      "en": [
+        "Which of my issues are late?",
+        "Put these minutes on Confluence"
+      ],
+      "ko": [
+        "내 이슈 중 밀린 것을 알려 줘",
+        "회의록을 Confluence에 올려 줘"
+      ]
+    },
+    "about": {
+      "en": "Finds, creates and edits Jira issues and Confluence pages, comments and attachments.",
+      "ko": "Jira 이슈와 Confluence 페이지, 댓글, 첨부파일을 찾고 만들고 고쳐요."
+    },
+    "requires": {
+      "en": "An Atlassian account",
+      "ko": "Atlassian 계정 연결"
+    }
+  }
 }

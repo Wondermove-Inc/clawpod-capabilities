@@ -17,5 +17,34 @@
     "id": "clawpod-cloud-webhooks",
     "version": "0.2.12"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "clawpod",
+    "name": {
+      "en": "Webhooks",
+      "ko": "웹훅"
+    },
+    "summary": {
+      "en": "Act on events from other services",
+      "ko": "다른 서비스의 알림을 받아 처리"
+    },
+    "examples": {
+      "en": [
+        "Make a webhook for payment notices",
+        "Show me the latest events"
+      ],
+      "ko": [
+        "결제 알림을 받을 웹훅을 만들어 줘",
+        "최근 들어온 이벤트를 확인해 줘"
+      ]
+    },
+    "about": {
+      "en": "Sets up ClawPod webhooks, with their sources, playbooks and rules, and checks the events that came in.",
+      "ko": "ClawPod 웹훅의 소스, 플레이북, 규칙을 만들고 바꿔요. 들어온 이벤트도 확인해요."
+    },
+    "requires": {
+      "en": "Tenant admin or Webhook Manager permission",
+      "ko": "관리자 계정 또는 Webhook Manager 권한"
+    }
+  }
 }

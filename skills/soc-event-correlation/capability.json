@@ -13,5 +13,30 @@
     "risk": "read-only",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "security",
+    "name": {
+      "en": "Alert Correlation",
+      "ko": "보안 경보 분석"
+    },
+    "summary": {
+      "en": "Scattered alerts into one incident",
+      "ko": "흩어진 경보를 하나의 사고로"
+    },
+    "examples": {
+      "en": [
+        "Find the attack path in these logs",
+        "List what to do first"
+      ],
+      "ko": [
+        "이 로그에서 공격 흐름을 찾아 줘",
+        "대응 순서를 정리해 줘"
+      ]
+    },
+    "about": {
+      "en": "Links alerts and logs from several devices into one incident, and shows what happened, how far it went and what to do next.",
+      "ko": "여러 기기의 경보와 로그를 하나의 사고로 묶어요. 무슨 일이 있었고 어디까지 갔는지, 무엇을 해야 하는지 정리해요."
+    }
+  }
 }

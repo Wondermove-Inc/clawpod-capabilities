@@ -13,5 +13,42 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "Diagram",
+      "ko": "다이어그램"
+    },
+    "summary": {
+      "en": "From org charts to system maps",
+      "ko": "조직도부터 인프라 구성도까지"
+    },
+    "examples": {
+      "en": [
+        "Draw our team's org chart",
+        "Make a Gantt chart of the launch plan",
+        "Draw the approval process step by step"
+      ],
+      "ko": [
+        "우리 팀 조직도를 그려 줘",
+        "출시 일정을 간트 차트로 만들어 줘",
+        "결재 절차를 순서대로 그려 줘"
+      ]
+    },
+    "about": {
+      "en": "Draws org charts, processes, schedules, system maps and ERDs. You can edit the result in PowerPoint or draw.io.",
+      "ko": "조직도, 업무 절차, 일정, 시스템 구성도, ERD를 그려요. 결과는 파워포인트나 draw.io에서 고칠 수 있어요."
+    },
+    "feature": {
+      "label": {
+        "en": "New skill",
+        "ko": "새로 나온 스킬"
+      },
+      "headline": {
+        "en": "System maps you can edit, from one line",
+        "ko": "말 한마디로 고칠 수 있는 구성도"
+      }
+    }
+  }
 }

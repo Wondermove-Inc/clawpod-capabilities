@@ -13,5 +13,30 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "PowerPoint",
+      "ko": "파워포인트"
+    },
+    "summary": {
+      "en": "Editable decks with charts and tables",
+      "ko": "차트와 표를 바로 고칠 수 있는 발표 자료"
+    },
+    "examples": {
+      "en": [
+        "Make a 10-slide deck from last month's results",
+        "Move this deck onto our company template"
+      ],
+      "ko": [
+        "지난달 실적으로 발표 자료 10장 만들어 줘",
+        "이 PPT를 우리 회사 양식으로 바꿔 줘"
+      ]
+    },
+    "about": {
+      "en": "Builds decks from your notes and data, or edits a deck and template you already have. Charts, tables and text stay editable in PowerPoint.",
+      "ko": "메모와 데이터로 발표 자료를 만들고, 가지고 있는 PPT나 양식도 고쳐요. 차트, 표, 글은 파워포인트에서 그대로 수정할 수 있어요."
+    }
+  }
 }

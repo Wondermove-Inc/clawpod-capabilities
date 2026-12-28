@@ -17,5 +17,30 @@
     "id": "memory-graph",
     "version": "0.12.1"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "research",
+    "name": {
+      "en": "Memory Graph",
+      "ko": "기억 그래프"
+    },
+    "summary": {
+      "en": "Why something was decided, and by whom",
+      "ko": "지난 결정의 이유와 흐름"
+    },
+    "examples": {
+      "en": [
+        "Why did we choose this supplier?",
+        "How has this project changed over time?"
+      ],
+      "ko": [
+        "이 업체를 고른 이유가 뭐였지?",
+        "프로젝트가 어떻게 바뀌어 왔는지 알려 줘"
+      ]
+    },
+    "about": {
+      "en": "Connects what the agent remembers, so it can trace reasons, people and results over time. It checks the original note before it answers.",
+      "ko": "에이전트의 기억을 이어서 결정의 이유, 관련된 사람, 결과를 시간 순서로 찾아요. 답하기 전에 원래 기록을 다시 확인해요."
+    }
+  }
 }

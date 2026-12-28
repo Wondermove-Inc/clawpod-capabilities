@@ -13,5 +13,30 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "2D CAD",
+      "ko": "2D 도면"
+    },
+    "summary": {
+      "en": "Floor plans, layouts and wiring",
+      "ko": "평면도, 배치도, 배선도"
+    },
+    "examples": {
+      "en": [
+        "Draw a desk layout for our office",
+        "Correct the dimensions in this DWG file"
+      ],
+      "ko": [
+        "사무실 책상 배치도를 그려 줘",
+        "이 DWG 파일에서 치수를 고쳐 줘"
+      ]
+    },
+    "about": {
+      "en": "Draws floor plans, site plans, wiring, evacuation maps and part drawings to scale. It also reads, edits and converts DWG and DXF files.",
+      "ko": "평면도, 배치도, 배선도, 피난안내도, 부품도를 축척에 맞게 그려요. 받은 DWG와 DXF도 읽고 고치고 변환해요."
+    }
+  }
 }

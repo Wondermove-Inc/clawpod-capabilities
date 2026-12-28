@@ -13,5 +13,30 @@
     "risk": "externally-visible",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "Web Slides",
+      "ko": "웹 슬라이드"
+    },
+    "summary": {
+      "en": "Animated talks that open in a browser",
+      "ko": "브라우저에서 여는 움직이는 발표"
+    },
+    "examples": {
+      "en": [
+        "Turn this PPT into web slides",
+        "Make an animated product introduction"
+      ],
+      "ko": [
+        "이 PPT를 웹 슬라이드로 바꿔 줘",
+        "움직임이 있는 제품 소개를 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Makes a presentation as one HTML file, with animation and a design of its own. It also converts PowerPoint files.",
+      "ko": "발표를 HTML 파일 하나로 만들어요. 애니메이션과 고유한 디자인이 들어가고, 파워포인트 파일도 바꿔 줘요."
+    }
+  }
 }

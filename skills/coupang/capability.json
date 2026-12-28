@@ -13,5 +13,30 @@
     "risk": "read-only",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "tools",
+    "name": {
+      "en": "Coupang",
+      "ko": "쿠팡"
+    },
+    "summary": {
+      "en": "Compare products, prices and reviews",
+      "ko": "상품, 가격, 상품평 비교"
+    },
+    "examples": {
+      "en": [
+        "Compare monitors for the meeting room",
+        "Collect the complaints in these reviews"
+      ],
+      "ko": [
+        "회의실용 모니터를 비교해 줘",
+        "이 상품의 단점 후기를 모아 줘"
+      ]
+    },
+    "about": {
+      "en": "Searches Coupang in a browser and compares products, prices and reviews.",
+      "ko": "쿠팡을 브라우저로 열어 상품을 찾고 가격과 상품평을 비교해요."
+    }
+  }
 }

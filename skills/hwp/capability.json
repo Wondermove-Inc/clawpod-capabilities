@@ -13,5 +13,30 @@
   "safety": {
     "risk": "destructive",
     "approvalRequired": false
+  },
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "Hangul (HWP)",
+      "ko": "한글"
+    },
+    "summary": {
+      "en": "Korean official letters, forms and reports",
+      "ko": "공문, 신청서, 보고서 작성과 변환"
+    },
+    "examples": {
+      "en": [
+        "Fill in this official letter form",
+        "Convert this HWP file to PDF"
+      ],
+      "ko": [
+        "이 공문 양식에 내용을 채워 줘",
+        "한글 파일을 PDF로 바꿔 줘"
+      ]
+    },
+    "about": {
+      "en": "Makes HWP and HWPX documents with approval boxes, tables and charts, fills in forms you receive, and converts them to PDF or images.",
+      "ko": "결재란, 표, 차트가 있는 한글 문서를 만들고, 받은 양식을 채워요. PDF나 이미지로도 바꿔요."
+    }
   }
 }

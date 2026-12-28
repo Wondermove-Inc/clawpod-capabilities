@@ -17,5 +17,34 @@
     "id": "github",
     "version": "0.3.9"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "tools",
+    "name": {
+      "en": "GitHub",
+      "ko": "GitHub"
+    },
+    "summary": {
+      "en": "Issues, pull requests and CI",
+      "ko": "이슈, 풀 리퀘스트, CI"
+    },
+    "examples": {
+      "en": [
+        "Go through the open pull requests",
+        "Open an issue for this bug"
+      ],
+      "ko": [
+        "열린 풀 리퀘스트를 정리해 줘",
+        "이 버그로 이슈를 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Handles repositories, issues, pull requests, Actions runs and releases on GitHub.",
+      "ko": "GitHub의 저장소, 이슈, 풀 리퀘스트, Actions 실행, 릴리스를 다뤄요."
+    },
+    "requires": {
+      "en": "A GitHub account",
+      "ko": "GitHub 계정 연결"
+    }
+  }
 }

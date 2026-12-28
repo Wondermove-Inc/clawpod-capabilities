@@ -17,5 +17,30 @@
     "id": "clawpod-capability-registry",
     "version": "0.3.10"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "clawpod",
+    "name": {
+      "en": "Skill Manager",
+      "ko": "스킬 관리"
+    },
+    "summary": {
+      "en": "Find, install and update skills",
+      "ko": "스킬 찾기, 설치, 업데이트"
+    },
+    "examples": {
+      "en": [
+        "Find a skill for working with Excel",
+        "Update the skills you have"
+      ],
+      "ko": [
+        "엑셀 작업에 쓸 스킬을 찾아 줘",
+        "설치한 스킬을 업데이트해 줘"
+      ]
+    },
+    "about": {
+      "en": "Lets an agent find the skills it needs, install and update them, and go back to an earlier version.",
+      "ko": "에이전트가 필요한 스킬을 찾아 설치하고 업데이트해요. 이전 버전으로 되돌릴 수도 있어요."
+    }
+  }
 }

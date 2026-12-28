@@ -13,5 +13,32 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "Excel",
+      "ko": "엑셀"
+    },
+    "summary": {
+      "en": "Workbooks with live formulas and charts",
+      "ko": "표, 수식, 차트가 살아 있는 통합 문서"
+    },
+    "examples": {
+      "en": [
+        "Merge these two files by customer name",
+        "Add a monthly sales chart",
+        "Make a budget sheet I fill in every month"
+      ],
+      "ko": [
+        "두 파일을 거래처 이름으로 합쳐 줘",
+        "월별 매출 차트를 넣어 줘",
+        "매달 채워 쓰는 예산표를 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Makes reports, dashboards and forms, cleans up messy spreadsheets and CSV files, and answers questions about a file you send.",
+      "ko": "보고서, 대시보드, 입력 양식을 만들고, 뒤섞인 엑셀과 CSV를 정리해요. 받은 파일에서 궁금한 값을 찾아 답하기도 해요."
+    }
+  }
 }

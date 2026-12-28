@@ -13,5 +13,32 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "PDF",
+      "ko": "PDF"
+    },
+    "summary": {
+      "en": "Merge, split, fill in and design PDFs",
+      "ko": "합치기, 나누기, 양식 채우기, 새로 만들기"
+    },
+    "examples": {
+      "en": [
+        "Merge these three contracts into one",
+        "Fill in the blanks of this application",
+        "Remove the personal data from this PDF"
+      ],
+      "ko": [
+        "계약서 세 개를 하나로 합쳐 줘",
+        "이 신청서 빈칸을 채워 줘",
+        "이 PDF에서 개인정보를 지워 줘"
+      ]
+    },
+    "about": {
+      "en": "Reads, merges, splits, rotates and encrypts PDFs, fills in forms, and moves tables into Excel. It also designs new brochures, quotes and certificates.",
+      "ko": "PDF를 읽고 합치고 나누고 암호를 걸고, 양식을 채우고 표를 엑셀로 옮겨요. 소개서, 견적서, 수료증도 새로 디자인해요."
+    }
+  }
 }

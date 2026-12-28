@@ -13,5 +13,30 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "OCR",
+      "ko": "OCR"
+    },
+    "summary": {
+      "en": "Text and tables from photos and scans",
+      "ko": "사진과 스캔에서 글과 표 읽기"
+    },
+    "examples": {
+      "en": [
+        "Make an expense sheet from these receipts",
+        "Turn this scanned contract into Word"
+      ],
+      "ko": [
+        "이 영수증들로 경비 정산 표를 만들어 줘",
+        "스캔한 계약서를 워드로 옮겨 줘"
+      ]
+    },
+    "about": {
+      "en": "Reads Korean and English from receipts, contracts and screenshots, and checks numbers a second time. You get Excel, Word or a searchable PDF.",
+      "ko": "영수증, 계약서, 화면 사진의 한국어와 영어를 읽고 숫자는 한 번 더 확인해요. 엑셀, 워드, 검색되는 PDF로 돌려줘요."
+    }
+  }
 }

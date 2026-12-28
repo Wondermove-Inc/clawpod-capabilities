@@ -13,5 +13,32 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "research",
+    "name": {
+      "en": "Verified Research",
+      "ko": "검증된 조사"
+    },
+    "summary": {
+      "en": "Answers with sources you can open",
+      "ko": "출처를 열어 볼 수 있는 조사"
+    },
+    "examples": {
+      "en": [
+        "Research the size of the Korean market",
+        "Compare these three suppliers",
+        "Check whether this claim is true"
+      ],
+      "ko": [
+        "국내 시장 규모를 조사해 줘",
+        "공급사 세 곳을 비교해 줘",
+        "이 말이 사실인지 확인해 줘"
+      ]
+    },
+    "about": {
+      "en": "Researches markets, products, laws and facts. It gives the conclusion first, cites its sources, and says what is uncertain. Longer work comes as Word, PDF or Excel.",
+      "ko": "시장, 제품, 법령, 사실 여부를 조사해요. 결론부터 말하고 출처를 붙이며 불확실한 점도 알려 줘요. 긴 조사는 워드, PDF, 엑셀로 줘요."
+    }
+  }
 }

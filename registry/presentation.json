@@ -1,5 +1,959 @@
 {
   "$schema": "../schemas/presentation.schema.json",
   "schemaVersion": 1,
-  "skills": {}
+  "skills": {
+    "3d-render": {
+      "category": "media",
+      "name": {
+        "en": "3D Render",
+        "ko": "3D 렌더"
+      },
+      "summary": {
+        "en": "Finished 3D pictures and films",
+        "ko": "완성된 3D 이미지와 영상"
+      },
+      "examples": {
+        "en": [
+          "Make a video of our product turning once",
+          "Show our exhibition booth in 3D"
+        ],
+        "ko": [
+          "제품이 한 바퀴 도는 영상을 만들어 줘",
+          "전시 부스를 3D로 보여 줘"
+        ]
+      },
+      "about": {
+        "en": "Makes product shots, turntables, logo animation, interiors and booths in 3D. Blender does the work on your computer.",
+        "ko": "제품 사진, 회전 영상, 로고 애니메이션, 인테리어, 전시 부스를 3D로 만들어요. 작업은 내 컴퓨터의 Blender로 해요."
+      },
+      "requires": {
+        "en": "Blender on a connected computer",
+        "ko": "연결된 컴퓨터의 Blender"
+      }
+    },
+    "atlassian": {
+      "category": "tools",
+      "name": {
+        "en": "Jira and Confluence",
+        "ko": "Jira, Confluence"
+      },
+      "summary": {
+        "en": "Find and update issues and pages",
+        "ko": "이슈와 문서 찾고 고치기"
+      },
+      "examples": {
+        "en": [
+          "Which of my issues are late?",
+          "Put these minutes on Confluence"
+        ],
+        "ko": [
+          "내 이슈 중 밀린 것을 알려 줘",
+          "회의록을 Confluence에 올려 줘"
+        ]
+      },
+      "about": {
+        "en": "Finds, creates and edits Jira issues and Confluence pages, comments and attachments.",
+        "ko": "Jira 이슈와 Confluence 페이지, 댓글, 첨부파일을 찾고 만들고 고쳐요."
+      },
+      "requires": {
+        "en": "An Atlassian account",
+        "ko": "Atlassian 계정 연결"
+      }
+    },
+    "cad-2d": {
+      "category": "media",
+      "name": {
+        "en": "2D CAD",
+        "ko": "2D 도면"
+      },
+      "summary": {
+        "en": "Floor plans, layouts and wiring",
+        "ko": "평면도, 배치도, 배선도"
+      },
+      "examples": {
+        "en": [
+          "Draw a desk layout for our office",
+          "Correct the dimensions in this DWG file"
+        ],
+        "ko": [
+          "사무실 책상 배치도를 그려 줘",
+          "이 DWG 파일에서 치수를 고쳐 줘"
+        ]
+      },
+      "about": {
+        "en": "Draws floor plans, site plans, wiring, evacuation maps and part drawings to scale. It also reads, edits and converts DWG and DXF files.",
+        "ko": "평면도, 배치도, 배선도, 피난안내도, 부품도를 축척에 맞게 그려요. 받은 DWG와 DXF도 읽고 고치고 변환해요."
+      }
+    },
+    "cad-3d": {
+      "category": "media",
+      "name": {
+        "en": "3D CAD",
+        "ko": "3D 설계"
+      },
+      "summary": {
+        "en": "Parts, cases and assemblies",
+        "ko": "부품, 케이스, 조립품 설계"
+      },
+      "examples": {
+        "en": [
+          "Design a case that fits this circuit board",
+          "Change the hole size in this STEP file"
+        ],
+        "ko": [
+          "이 기판에 맞는 케이스를 설계해 줘",
+          "받은 STEP 파일의 구멍 크기를 바꿔 줘"
+        ]
+      },
+      "about": {
+        "en": "Designs parts, brackets, sheet metal and assemblies to exact sizes, with files for 3D printing and drawings for a workshop.",
+        "ko": "부품, 브래킷, 판금, 조립품을 치수에 맞게 설계해요. 3D 프린트용 파일과 제작 도면까지 만들어요."
+      }
+    },
+    "clawpod-capability-registry": {
+      "category": "clawpod",
+      "name": {
+        "en": "Skill Manager",
+        "ko": "스킬 관리"
+      },
+      "summary": {
+        "en": "Find, install and update skills",
+        "ko": "스킬 찾기, 설치, 업데이트"
+      },
+      "examples": {
+        "en": [
+          "Find a skill for working with Excel",
+          "Update the skills you have"
+        ],
+        "ko": [
+          "엑셀 작업에 쓸 스킬을 찾아 줘",
+          "설치한 스킬을 업데이트해 줘"
+        ]
+      },
+      "about": {
+        "en": "Lets an agent find the skills it needs, install and update them, and go back to an earlier version.",
+        "ko": "에이전트가 필요한 스킬을 찾아 설치하고 업데이트해요. 이전 버전으로 되돌릴 수도 있어요."
+      }
+    },
+    "clawpod-cloud-webhooks": {
+      "category": "clawpod",
+      "name": {
+        "en": "Webhooks",
+        "ko": "웹훅"
+      },
+      "summary": {
+        "en": "Act on events from other services",
+        "ko": "다른 서비스의 알림을 받아 처리"
+      },
+      "examples": {
+        "en": [
+          "Make a webhook for payment notices",
+          "Show me the latest events"
+        ],
+        "ko": [
+          "결제 알림을 받을 웹훅을 만들어 줘",
+          "최근 들어온 이벤트를 확인해 줘"
+        ]
+      },
+      "about": {
+        "en": "Sets up ClawPod webhooks, with their sources, playbooks and rules, and checks the events that came in.",
+        "ko": "ClawPod 웹훅의 소스, 플레이북, 규칙을 만들고 바꿔요. 들어온 이벤트도 확인해요."
+      },
+      "requires": {
+        "en": "Tenant admin or Webhook Manager permission",
+        "ko": "관리자 계정 또는 Webhook Manager 권한"
+      }
+    },
+    "clawpod-higgsfield": {
+      "category": "media",
+      "name": {
+        "en": "Higgsfield",
+        "ko": "힉스필드"
+      },
+      "summary": {
+        "en": "Review clips, dubbing and sound effects",
+        "ko": "후기 영상, 더빙, 효과음"
+      },
+      "examples": {
+        "en": [
+          "Dub this video into English",
+          "Make a product review clip"
+        ],
+        "ko": [
+          "이 영상을 영어로 더빙해 줘",
+          "제품 후기 영상을 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Makes review clips, dubbing, voices, sound effects and color looks with Higgsfield. It uses your own account and credits.",
+        "ko": "힉스필드로 후기 영상, 더빙, 목소리, 효과음, 색감을 만들어요. 내 계정과 크레딧을 써요."
+      },
+      "requires": {
+        "en": "A Higgsfield account and credits",
+        "ko": "힉스필드 계정과 크레딧"
+      }
+    },
+    "clawpod-image-studio": {
+      "category": "media",
+      "name": {
+        "en": "Image Studio",
+        "ko": "이미지 스튜디오"
+      },
+      "summary": {
+        "en": "Photos, posters and thumbnails",
+        "ko": "사진 보정, 포스터, 썸네일"
+      },
+      "examples": {
+        "en": [
+          "Remove the background from this product photo",
+          "Make a poster for our event",
+          "Give these photos the same look"
+        ],
+        "ko": [
+          "제품 사진 배경을 지워 줘",
+          "행사 포스터를 만들어 줘",
+          "사진들의 색감을 하나로 맞춰 줘"
+        ]
+      },
+      "about": {
+        "en": "Makes new pictures and edits yours: retouching, background removal, compositing and exact text. You can get a layered PSD.",
+        "ko": "그림을 새로 만들고 가진 사진을 고쳐요. 보정, 배경 지우기, 합성, 정확한 글자 넣기를 하고 레이어가 있는 PSD로도 줘요."
+      }
+    },
+    "clawpod-node-host": {
+      "category": "clawpod",
+      "name": {
+        "en": "Connect a Computer",
+        "ko": "컴퓨터 연결"
+      },
+      "summary": {
+        "en": "Let agents work on your computer",
+        "ko": "내 컴퓨터를 ClawPod에 연결"
+      },
+      "examples": {
+        "en": [
+          "Connect my MacBook",
+          "Fix the computer that disconnected"
+        ],
+        "ko": [
+          "내 맥북을 연결해 줘",
+          "연결이 끊긴 컴퓨터를 고쳐 줘"
+        ]
+      },
+      "about": {
+        "en": "Walks you through connecting a Linux, macOS or Windows computer to ClawPod, and repairs or removes the connection later.",
+        "ko": "Linux, macOS, Windows 컴퓨터를 ClawPod에 연결하는 과정을 차례로 안내해요. 나중에 연결을 고치거나 지울 때도 도와요."
+      },
+      "requires": {
+        "en": "A Tailscale account",
+        "ko": "Tailscale 계정"
+      }
+    },
+    "clawpod-ocr": {
+      "category": "documents",
+      "name": {
+        "en": "OCR",
+        "ko": "OCR"
+      },
+      "summary": {
+        "en": "Text and tables from photos and scans",
+        "ko": "사진과 스캔에서 글과 표 읽기"
+      },
+      "examples": {
+        "en": [
+          "Make an expense sheet from these receipts",
+          "Turn this scanned contract into Word"
+        ],
+        "ko": [
+          "이 영수증들로 경비 정산 표를 만들어 줘",
+          "스캔한 계약서를 워드로 옮겨 줘"
+        ]
+      },
+      "about": {
+        "en": "Reads Korean and English from receipts, contracts and screenshots, and checks numbers a second time. You get Excel, Word or a searchable PDF.",
+        "ko": "영수증, 계약서, 화면 사진의 한국어와 영어를 읽고 숫자는 한 번 더 확인해요. 엑셀, 워드, 검색되는 PDF로 돌려줘요."
+      }
+    },
+    "clawpod-video-studio": {
+      "category": "media",
+      "name": {
+        "en": "Video Studio",
+        "ko": "비디오 스튜디오"
+      },
+      "summary": {
+        "en": "Ads, shorts and interview videos",
+        "ko": "광고, 쇼츠, 인터뷰 영상"
+      },
+      "examples": {
+        "en": [
+          "Cut this interview into a one-minute short",
+          "Add subtitles to this lecture",
+          "Make an ad for our tumbler"
+        ],
+        "ko": [
+          "인터뷰 영상을 1분 쇼츠로 줄여 줘",
+          "이 강의에 자막을 넣어 줘",
+          "텀블러 광고를 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Plans the story, makes the shots, edits, and adds color and sound. It also cuts and subtitles footage you already have, and gives you a project you can open.",
+        "ko": "이야기를 짜고 장면을 만들어 편집하고 색과 소리까지 입혀요. 찍어 둔 영상도 자르고 자막을 넣고, 열어서 고칠 수 있는 프로젝트를 함께 줘요."
+      }
+    },
+    "coupang": {
+      "category": "tools",
+      "name": {
+        "en": "Coupang",
+        "ko": "쿠팡"
+      },
+      "summary": {
+        "en": "Compare products, prices and reviews",
+        "ko": "상품, 가격, 상품평 비교"
+      },
+      "examples": {
+        "en": [
+          "Compare monitors for the meeting room",
+          "Collect the complaints in these reviews"
+        ],
+        "ko": [
+          "회의실용 모니터를 비교해 줘",
+          "이 상품의 단점 후기를 모아 줘"
+        ]
+      },
+      "about": {
+        "en": "Searches Coupang in a browser and compares products, prices and reviews.",
+        "ko": "쿠팡을 브라우저로 열어 상품을 찾고 가격과 상품평을 비교해요."
+      }
+    },
+    "diagram": {
+      "category": "documents",
+      "name": {
+        "en": "Diagram",
+        "ko": "다이어그램"
+      },
+      "summary": {
+        "en": "From org charts to system maps",
+        "ko": "조직도부터 인프라 구성도까지"
+      },
+      "examples": {
+        "en": [
+          "Draw our team's org chart",
+          "Make a Gantt chart of the launch plan",
+          "Draw the approval process step by step"
+        ],
+        "ko": [
+          "우리 팀 조직도를 그려 줘",
+          "출시 일정을 간트 차트로 만들어 줘",
+          "결재 절차를 순서대로 그려 줘"
+        ]
+      },
+      "about": {
+        "en": "Draws org charts, processes, schedules, system maps and ERDs. You can edit the result in PowerPoint or draw.io.",
+        "ko": "조직도, 업무 절차, 일정, 시스템 구성도, ERD를 그려요. 결과는 파워포인트나 draw.io에서 고칠 수 있어요."
+      },
+      "feature": {
+        "label": {
+          "en": "New skill",
+          "ko": "새로 나온 스킬"
+        },
+        "headline": {
+          "en": "System maps you can edit, from one line",
+          "ko": "말 한마디로 고칠 수 있는 구성도"
+        }
+      }
+    },
+    "enterprise-newsletter": {
+      "category": "documents",
+      "name": {
+        "en": "Newsletter",
+        "ko": "뉴스레터"
+      },
+      "summary": {
+        "en": "Company news and announcement emails",
+        "ko": "사내 소식지와 안내 메일 디자인"
+      },
+      "examples": {
+        "en": [
+          "Make this month's company newsletter",
+          "Write a launch announcement email"
+        ],
+        "ko": [
+          "이번 달 사내 소식지를 만들어 줘",
+          "신제품 출시 안내 메일을 써 줘"
+        ]
+      },
+      "about": {
+        "en": "Writes and designs email newsletters from ten templates, and shows how they look on a computer, on a phone and in dark mode. Sending is done with Resend Email.",
+        "ko": "열 가지 견본으로 이메일 소식지를 쓰고 디자인해요. 컴퓨터, 휴대폰, 어두운 화면에서 어떻게 보이는지도 보여 줘요. 발송은 메일 보내기 스킬이 해요."
+      }
+    },
+    "excel": {
+      "category": "documents",
+      "name": {
+        "en": "Excel",
+        "ko": "엑셀"
+      },
+      "summary": {
+        "en": "Workbooks with live formulas and charts",
+        "ko": "표, 수식, 차트가 살아 있는 통합 문서"
+      },
+      "examples": {
+        "en": [
+          "Merge these two files by customer name",
+          "Add a monthly sales chart",
+          "Make a budget sheet I fill in every month"
+        ],
+        "ko": [
+          "두 파일을 거래처 이름으로 합쳐 줘",
+          "월별 매출 차트를 넣어 줘",
+          "매달 채워 쓰는 예산표를 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Makes reports, dashboards and forms, cleans up messy spreadsheets and CSV files, and answers questions about a file you send.",
+        "ko": "보고서, 대시보드, 입력 양식을 만들고, 뒤섞인 엑셀과 CSV를 정리해요. 받은 파일에서 궁금한 값을 찾아 답하기도 해요."
+      }
+    },
+    "figma-design": {
+      "category": "media",
+      "name": {
+        "en": "Screen Design",
+        "ko": "화면 디자인"
+      },
+      "summary": {
+        "en": "App screens, prototypes and wireframes",
+        "ko": "앱 화면, 프로토타입, 와이어프레임"
+      },
+      "examples": {
+        "en": [
+          "Draw a wireframe for a login screen",
+          "Design a proposal where the look matters"
+        ],
+        "ko": [
+          "로그인 화면 와이어프레임을 그려 줘",
+          "디자인이 중요한 제안서를 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Designs app and web screens, prototypes, design systems, posters and decks as editable Figma-style files, and works on .fig files you send.",
+        "ko": "앱과 웹 화면, 프로토타입, 디자인 시스템, 포스터, 발표 자료를 고칠 수 있는 피그마 방식 파일로 만들어요. 받은 .fig 파일도 다뤄요."
+      }
+    },
+    "frontend-slides": {
+      "category": "documents",
+      "name": {
+        "en": "Web Slides",
+        "ko": "웹 슬라이드"
+      },
+      "summary": {
+        "en": "Animated talks that open in a browser",
+        "ko": "브라우저에서 여는 움직이는 발표"
+      },
+      "examples": {
+        "en": [
+          "Turn this PPT into web slides",
+          "Make an animated product introduction"
+        ],
+        "ko": [
+          "이 PPT를 웹 슬라이드로 바꿔 줘",
+          "움직임이 있는 제품 소개를 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Makes a presentation as one HTML file, with animation and a design of its own. It also converts PowerPoint files.",
+        "ko": "발표를 HTML 파일 하나로 만들어요. 애니메이션과 고유한 디자인이 들어가고, 파워포인트 파일도 바꿔 줘요."
+      }
+    },
+    "github": {
+      "category": "tools",
+      "name": {
+        "en": "GitHub",
+        "ko": "GitHub"
+      },
+      "summary": {
+        "en": "Issues, pull requests and CI",
+        "ko": "이슈, 풀 리퀘스트, CI"
+      },
+      "examples": {
+        "en": [
+          "Go through the open pull requests",
+          "Open an issue for this bug"
+        ],
+        "ko": [
+          "열린 풀 리퀘스트를 정리해 줘",
+          "이 버그로 이슈를 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Handles repositories, issues, pull requests, Actions runs and releases on GitHub.",
+        "ko": "GitHub의 저장소, 이슈, 풀 리퀘스트, Actions 실행, 릴리스를 다뤄요."
+      },
+      "requires": {
+        "en": "A GitHub account",
+        "ko": "GitHub 계정 연결"
+      }
+    },
+    "google-workspace": {
+      "category": "tools",
+      "name": {
+        "en": "Google Workspace",
+        "ko": "구글 워크스페이스"
+      },
+      "summary": {
+        "en": "Mail, calendar, Drive and Docs",
+        "ko": "메일, 일정, 드라이브, 문서"
+      },
+      "examples": {
+        "en": [
+          "Sort my unread mail",
+          "Set up a meeting for next week",
+          "Make meeting minutes in Google Docs"
+        ],
+        "ko": [
+          "안 읽은 메일을 정리해 줘",
+          "다음 주 회의를 잡아 줘",
+          "구글 문서로 회의록을 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Reads and handles Gmail, Calendar and Drive, and makes Docs, Sheets and Slides in your account.",
+        "ko": "Gmail, 캘린더, 드라이브를 찾아보고 정리해요. 문서, 스프레드시트, 프레젠테이션은 내 계정에 만들어 둬요."
+      },
+      "requires": {
+        "en": "A Google account",
+        "ko": "구글 계정 연결"
+      }
+    },
+    "highschool-learning-assessment-analysis": {
+      "category": "research",
+      "name": {
+        "en": "Mock Exam Analysis",
+        "ko": "모의고사 분석"
+      },
+      "summary": {
+        "en": "Weak areas and goals from a score report",
+        "ko": "성적표로 보는 약한 영역과 목표"
+      },
+      "examples": {
+        "en": [
+          "Analyze this score report",
+          "Set a goal for the next exam"
+        ],
+        "ko": [
+          "이 성적표를 분석해 줘",
+          "다음 시험 목표를 세워 줘"
+        ]
+      },
+      "about": {
+        "en": "Reads a Korean high school mock exam or CSAT score report and makes slides and a PDF with weak areas and the next goal.",
+        "ko": "고등학교 학력평가, 모의평가, 수능 성적표를 읽고 약한 영역과 다음 목표를 발표 자료와 PDF로 만들어요."
+      }
+    },
+    "hwp": {
+      "category": "documents",
+      "name": {
+        "en": "Hangul (HWP)",
+        "ko": "한글"
+      },
+      "summary": {
+        "en": "Korean official letters, forms and reports",
+        "ko": "공문, 신청서, 보고서 작성과 변환"
+      },
+      "examples": {
+        "en": [
+          "Fill in this official letter form",
+          "Convert this HWP file to PDF"
+        ],
+        "ko": [
+          "이 공문 양식에 내용을 채워 줘",
+          "한글 파일을 PDF로 바꿔 줘"
+        ]
+      },
+      "about": {
+        "en": "Makes HWP and HWPX documents with approval boxes, tables and charts, fills in forms you receive, and converts them to PDF or images.",
+        "ko": "결재란, 표, 차트가 있는 한글 문서를 만들고, 받은 양식을 채워요. PDF나 이미지로도 바꿔요."
+      }
+    },
+    "memory-graph": {
+      "category": "research",
+      "name": {
+        "en": "Memory Graph",
+        "ko": "기억 그래프"
+      },
+      "summary": {
+        "en": "Why something was decided, and by whom",
+        "ko": "지난 결정의 이유와 흐름"
+      },
+      "examples": {
+        "en": [
+          "Why did we choose this supplier?",
+          "How has this project changed over time?"
+        ],
+        "ko": [
+          "이 업체를 고른 이유가 뭐였지?",
+          "프로젝트가 어떻게 바뀌어 왔는지 알려 줘"
+        ]
+      },
+      "about": {
+        "en": "Connects what the agent remembers, so it can trace reasons, people and results over time. It checks the original note before it answers.",
+        "ko": "에이전트의 기억을 이어서 결정의 이유, 관련된 사람, 결과를 시간 순서로 찾아요. 답하기 전에 원래 기록을 다시 확인해요."
+      }
+    },
+    "notion": {
+      "category": "tools",
+      "name": {
+        "en": "Notion",
+        "ko": "노션"
+      },
+      "summary": {
+        "en": "Read and write pages and databases",
+        "ko": "페이지와 데이터베이스 읽고 쓰기"
+      },
+      "examples": {
+        "en": [
+          "Summarize our project page",
+          "Add this to the task table"
+        ],
+        "ko": [
+          "프로젝트 페이지를 요약해 줘",
+          "할 일 표에 이 내용을 추가해 줘"
+        ]
+      },
+      "about": {
+        "en": "Reads and writes pages, databases, comments and files in your Notion workspace.",
+        "ko": "노션 워크스페이스의 페이지, 데이터베이스, 댓글, 파일을 읽고 써요."
+      },
+      "requires": {
+        "en": "A Notion workspace",
+        "ko": "노션 워크스페이스 연결"
+      }
+    },
+    "organization-leader": {
+      "category": "clawpod",
+      "name": {
+        "en": "Organization Leader",
+        "ko": "조직 리더"
+      },
+      "summary": {
+        "en": "Plan, review and hand out work",
+        "ko": "계획하고, 검토하고, 나누기"
+      },
+      "examples": {
+        "en": [
+          "Break this goal down for the team",
+          "Check how the work is going"
+        ],
+        "ko": [
+          "이 목표를 팀원에게 나눠 줘",
+          "진행 상황을 점검해 줘"
+        ]
+      },
+      "about": {
+        "en": "Guides an agent that leads others: it looks at the situation, sets a goal, has the plan reviewed, then hands out the work.",
+        "ko": "다른 에이전트를 이끄는 에이전트를 위한 지침이에요. 상황을 살피고 목표를 세우고, 계획을 검토한 뒤 일을 나눠요."
+      },
+      "feature": {
+        "label": {
+          "en": "Get started",
+          "ko": "시작하기"
+        },
+        "headline": {
+          "en": "Give your team of agents a leader",
+          "ko": "에이전트 팀에 리더를 세워 보세요"
+        }
+      }
+    },
+    "pdf": {
+      "category": "documents",
+      "name": {
+        "en": "PDF",
+        "ko": "PDF"
+      },
+      "summary": {
+        "en": "Merge, split, fill in and design PDFs",
+        "ko": "합치기, 나누기, 양식 채우기, 새로 만들기"
+      },
+      "examples": {
+        "en": [
+          "Merge these three contracts into one",
+          "Fill in the blanks of this application",
+          "Remove the personal data from this PDF"
+        ],
+        "ko": [
+          "계약서 세 개를 하나로 합쳐 줘",
+          "이 신청서 빈칸을 채워 줘",
+          "이 PDF에서 개인정보를 지워 줘"
+        ]
+      },
+      "about": {
+        "en": "Reads, merges, splits, rotates and encrypts PDFs, fills in forms, and moves tables into Excel. It also designs new brochures, quotes and certificates.",
+        "ko": "PDF를 읽고 합치고 나누고 암호를 걸고, 양식을 채우고 표를 엑셀로 옮겨요. 소개서, 견적서, 수료증도 새로 디자인해요."
+      }
+    },
+    "powerpoint": {
+      "category": "documents",
+      "name": {
+        "en": "PowerPoint",
+        "ko": "파워포인트"
+      },
+      "summary": {
+        "en": "Editable decks with charts and tables",
+        "ko": "차트와 표를 바로 고칠 수 있는 발표 자료"
+      },
+      "examples": {
+        "en": [
+          "Make a 10-slide deck from last month's results",
+          "Move this deck onto our company template"
+        ],
+        "ko": [
+          "지난달 실적으로 발표 자료 10장 만들어 줘",
+          "이 PPT를 우리 회사 양식으로 바꿔 줘"
+        ]
+      },
+      "about": {
+        "en": "Builds decks from your notes and data, or edits a deck and template you already have. Charts, tables and text stay editable in PowerPoint.",
+        "ko": "메모와 데이터로 발표 자료를 만들고, 가지고 있는 PPT나 양식도 고쳐요. 차트, 표, 글은 파워포인트에서 그대로 수정할 수 있어요."
+      }
+    },
+    "preview-link": {
+      "category": "clawpod",
+      "name": {
+        "en": "Preview Link",
+        "ko": "미리보기 링크"
+      },
+      "summary": {
+        "en": "Show work in progress to anyone",
+        "ko": "만든 화면을 임시 링크로 공유"
+      },
+      "examples": {
+        "en": [
+          "I want to see this screen on my phone",
+          "Make a temporary link for a client"
+        ],
+        "ko": [
+          "이 화면을 휴대폰에서 보고 싶어",
+          "고객에게 보여 줄 임시 링크를 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Opens a web page or app running on the agent's computer through a temporary public link. It closes after 24 hours unless you ask for longer.",
+        "ko": "에이전트 컴퓨터에서 실행 중인 웹페이지나 앱을 임시 공개 링크로 열어요. 따로 말하지 않으면 24시간 뒤에 닫혀요."
+      }
+    },
+    "resend-email": {
+      "category": "tools",
+      "name": {
+        "en": "Resend Email",
+        "ko": "메일 보내기"
+      },
+      "summary": {
+        "en": "Send notices and newsletters to many",
+        "ko": "여러 사람에게 알림과 소식지 발송"
+      },
+      "examples": {
+        "en": [
+          "Send this report to the team",
+          "Email everyone on this customer list"
+        ],
+        "ko": [
+          "이 보고서를 팀원들에게 보내 줘",
+          "고객 목록으로 안내 메일을 보내 줘"
+        ]
+      },
+      "about": {
+        "en": "Sends notices, reports and newsletters with Resend, with attachments and a different text for each person.",
+        "ko": "Resend로 알림, 보고서, 소식지를 보내요. 파일을 붙이고 받는 사람마다 다른 내용을 넣을 수 있어요."
+      },
+      "requires": {
+        "en": "A Resend account and a verified domain",
+        "ko": "Resend 계정과 인증한 도메인"
+      }
+    },
+    "soc-event-correlation": {
+      "category": "security",
+      "name": {
+        "en": "Alert Correlation",
+        "ko": "보안 경보 분석"
+      },
+      "summary": {
+        "en": "Scattered alerts into one incident",
+        "ko": "흩어진 경보를 하나의 사고로"
+      },
+      "examples": {
+        "en": [
+          "Find the attack path in these logs",
+          "List what to do first"
+        ],
+        "ko": [
+          "이 로그에서 공격 흐름을 찾아 줘",
+          "대응 순서를 정리해 줘"
+        ]
+      },
+      "about": {
+        "en": "Links alerts and logs from several devices into one incident, and shows what happened, how far it went and what to do next.",
+        "ko": "여러 기기의 경보와 로그를 하나의 사고로 묶어요. 무슨 일이 있었고 어디까지 갔는지, 무엇을 해야 하는지 정리해요."
+      }
+    },
+    "synology-smb-storage": {
+      "category": "tools",
+      "name": {
+        "en": "Synology NAS",
+        "ko": "시놀로지 NAS"
+      },
+      "summary": {
+        "en": "Keep finished files on your NAS",
+        "ko": "결과물을 회사 NAS에 보관"
+      },
+      "examples": {
+        "en": [
+          "Put the finished file in the shared folder",
+          "Fix the NAS connection that dropped"
+        ],
+        "ko": [
+          "완성한 파일을 공유 폴더에 넣어 줘",
+          "끊어진 NAS 연결을 복구해 줘"
+        ]
+      },
+      "about": {
+        "en": "Connects a shared folder on a Synology NAS and saves finished work there. It can restore a connection that dropped.",
+        "ko": "시놀로지 NAS의 공유 폴더를 연결하고 결과물을 저장해요. 연결이 끊기면 다시 이어요."
+      },
+      "requires": {
+        "en": "NAS address and account",
+        "ko": "NAS 주소와 계정"
+      }
+    },
+    "typesafe-ai": {
+      "category": "research",
+      "name": {
+        "en": "TypeSafe",
+        "ko": "TypeSafe"
+      },
+      "summary": {
+        "en": "Classify and score many items",
+        "ko": "많은 자료를 기준대로 분류하고 채점"
+      },
+      "examples": {
+        "en": [
+          "Sort customer questions by type",
+          "Score these applications with our rubric"
+        ],
+        "ko": [
+          "고객 문의를 유형별로 분류해 줘",
+          "지원서를 기준표로 채점해 줘"
+        ]
+      },
+      "about": {
+        "en": "Sorts, picks or scores items by the choices you set, and gives a probability for each answer. One item or a whole spreadsheet, mailbox or folder.",
+        "ko": "정한 선택지나 단계로 자료를 분류하고 채점하며, 답마다 확률을 줘요. 한 건도, 엑셀이나 메일함, 폴더 전체도 돼요."
+      },
+      "requires": {
+        "en": "A TypeSafe API key",
+        "ko": "TypeSafe API 키"
+      }
+    },
+    "verified-research": {
+      "category": "research",
+      "name": {
+        "en": "Verified Research",
+        "ko": "검증된 조사"
+      },
+      "summary": {
+        "en": "Answers with sources you can open",
+        "ko": "출처를 열어 볼 수 있는 조사"
+      },
+      "examples": {
+        "en": [
+          "Research the size of the Korean market",
+          "Compare these three suppliers",
+          "Check whether this claim is true"
+        ],
+        "ko": [
+          "국내 시장 규모를 조사해 줘",
+          "공급사 세 곳을 비교해 줘",
+          "이 말이 사실인지 확인해 줘"
+        ]
+      },
+      "about": {
+        "en": "Researches markets, products, laws and facts. It gives the conclusion first, cites its sources, and says what is uncertain. Longer work comes as Word, PDF or Excel.",
+        "ko": "시장, 제품, 법령, 사실 여부를 조사해요. 결론부터 말하고 출처를 붙이며 불확실한 점도 알려 줘요. 긴 조사는 워드, PDF, 엑셀로 줘요."
+      }
+    },
+    "vulnerability-assessment-report": {
+      "category": "security",
+      "name": {
+        "en": "Vulnerability Report",
+        "ko": "취약점 보고서"
+      },
+      "summary": {
+        "en": "Security test results as a report",
+        "ko": "진단 결과를 보고서와 조치 표로"
+      },
+      "examples": {
+        "en": [
+          "Write a report from these pentest results",
+          "Make a table to track the fixes"
+        ],
+        "ko": [
+          "모의해킹 결과로 보고서를 써 줘",
+          "조치 관리 표를 만들어 줘"
+        ]
+      },
+      "about": {
+        "en": "Turns results of a security test or a recheck into a report, a closing presentation and a table for tracking fixes.",
+        "ko": "취약점 진단, 모의해킹, 이행점검 결과를 보고서, 발표 자료, 조치관리 표로 만들어요."
+      }
+    },
+    "word": {
+      "category": "documents",
+      "name": {
+        "en": "Word",
+        "ko": "워드"
+      },
+      "summary": {
+        "en": "Reports, letters and tracked changes",
+        "ko": "보고서, 서신, 변경 내용 추적"
+      },
+      "examples": {
+        "en": [
+          "Turn these meeting notes into a report",
+          "Edit this contract with tracked changes"
+        ],
+        "ko": [
+          "회의 내용을 보고서로 써 줘",
+          "수정한 곳이 보이게 이 계약서를 고쳐 줘"
+        ]
+      },
+      "about": {
+        "en": "Writes new Word documents and edits the ones you have, with a table of contents, charts, comments and tracked changes.",
+        "ko": "워드 문서를 새로 쓰거나 받은 문서를 고쳐요. 목차, 차트, 메모, 변경 내용 추적까지 다뤄요."
+      }
+    },
+    "youtube-notes": {
+      "category": "research",
+      "name": {
+        "en": "Video Notes",
+        "ko": "영상 노트"
+      },
+      "summary": {
+        "en": "Summaries and notes from videos",
+        "ko": "영상과 녹음을 요약과 노트로"
+      },
+      "examples": {
+        "en": [
+          "Summarize this YouTube lecture",
+          "Write notes from this meeting recording"
+        ],
+        "ko": [
+          "이 유튜브 강의를 요약해 줘",
+          "회의 녹음을 노트로 정리해 줘"
+        ]
+      },
+      "about": {
+        "en": "Turns YouTube links, video, audio and transcripts into summaries, lecture notes and comparisons. Each point has the time it was said.",
+        "ko": "유튜브 링크, 영상, 음성, 대본을 요약, 강의 노트, 비교 글로 정리해요. 내용마다 나온 시간을 붙여요."
+      }
+    }
+  }
 }

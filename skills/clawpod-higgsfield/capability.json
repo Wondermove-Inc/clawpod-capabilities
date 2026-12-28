@@ -13,5 +13,34 @@
     "risk": "credential-related",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "Higgsfield",
+      "ko": "힉스필드"
+    },
+    "summary": {
+      "en": "Review clips, dubbing and sound effects",
+      "ko": "후기 영상, 더빙, 효과음"
+    },
+    "examples": {
+      "en": [
+        "Dub this video into English",
+        "Make a product review clip"
+      ],
+      "ko": [
+        "이 영상을 영어로 더빙해 줘",
+        "제품 후기 영상을 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Makes review clips, dubbing, voices, sound effects and color looks with Higgsfield. It uses your own account and credits.",
+      "ko": "힉스필드로 후기 영상, 더빙, 목소리, 효과음, 색감을 만들어요. 내 계정과 크레딧을 써요."
+    },
+    "requires": {
+      "en": "A Higgsfield account and credits",
+      "ko": "힉스필드 계정과 크레딧"
+    }
+  }
 }
