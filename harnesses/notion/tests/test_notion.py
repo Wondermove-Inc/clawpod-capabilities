@@ -14,7 +14,7 @@ def test_resolve_and_invalid():
 def test_onboarding_disconnected():
  rc,o,_=run("auth.onboarding.plan");assert rc==0 and not o["data"]["connected"] and "internal" in o["data"]["modes"]
 def test_redaction():
- x=n.redact({"Authorization":"Bearer fake_secret_value","url":"https://x.amazonaws.com/a?X-Amz-Signature=fake"});assert x["Authorization"]=="[REDACTED]" and "fake" not in json.dumps(x)
+ url="https://x.amazonaws.com/a?X-Amz-Signature=needed";x=n.redact({"Authorization":"Bearer fake_secret_value","url":url});assert x=={"Authorization":"[REDACTED]","url":url}
 def test_markdown_choice():
  _,o,_=run("markdown.validate","--markdown","hello");assert o["data"]["recommendation"]=="markdown"
  _,o,_=run("markdown.validate","--markdown","<unknown block_id=x>");assert o["data"]["recommendation"]=="blocks"
@@ -126,7 +126,7 @@ def test_gateway_arg_map_contract_and_structured_transport():
    else:assert "pathRole" not in entry
    if entry["arg"] in json.loads((P.parent/"command_contracts.json").read_text())["commands"][name].get("jsonStringTransport",[]):
     structured+=1;assert entry["valueType"]=="string" and properties[entry["arg"]]["type"]=="string"
- assert structured==39
+ assert structured==57
  contracts=json.loads((P.parent/"command_contracts.json").read_text())
  assert contracts["commands"]["page.create"]["jsonStringTransport"]==["allowedRoots","body"]
 
@@ -145,7 +145,7 @@ def test_gateway_arg_map_contract_and_structured_transport():
    else:assert "pathRole" not in entry
    if entry["arg"] in transported:
     structured+=1;assert properties[entry["arg"]]=={"type":"string"} and entry["valueType"]=="string"
- assert structured==39
+ assert structured==57
  assert contracts["commands"]["page.create"]["jsonStringTransport"]==["allowedRoots","body"]
 
 def test_write_runs_in_one_call_without_preview_or_confirm():
@@ -255,11 +255,10 @@ def test_file_upload_send_preview_and_authenticated_multipart(tmp_path,monkeypat
   def __enter__(self):return self
   def __exit__(self,*x):pass
   def read(self,n=-1):return json.dumps({"id":uid,"status":"uploaded"}).encode()
- def fake(req,timeout):seen.update(headers=dict(req.header_items()),body=req.data,url=req.full_url);return R()
- class T:
-  def __init__(self,a):self.attempts=1
-  def request(self,*x,**y):return {"id":uid,"status":"uploaded"},{}
- monkeypatch.setattr(n.urllib.request,"urlopen",fake);monkeypatch.setattr(n,"Transport",T);monkeypatch.setenv("NOTION_TOKEN","fixture-token")
+ def fake(req,timeout):
+  if req.get_method()=="POST":seen.update(headers=dict(req.header_items()),body=req.data,url=req.full_url)
+  return R()
+ R.headers={};monkeypatch.setattr(n.urllib.request,"urlopen",fake);monkeypatch.setenv("NOTION_TOKEN","fixture-token")
  out=n.send_upload(a,source,intent)
  assert out["ok"] and out["verification"]["status"]=="uploaded" and out["data"]["source_size"]==5
  assert seen["url"].endswith(f"/v1/file_uploads/{uid}/send")

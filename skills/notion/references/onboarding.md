@@ -21,9 +21,17 @@ Use PAT for an owner's personal workspace or direct personal-account automation:
 
 After delivery, move the credential into the secret store when supported and use it; do not echo the plaintext in replies, logs, or reports.
 
-## Internal Integration creation
+## Connection for a team or a few pages (API token)
 
-Use Internal Integration for team/service automation. Explain how to open the developer portal, create a connection, choose the exact workspace, select capabilities, share the roots, and submit the final permission. OAuth can automate planning and authorization navigation, but provider client registration, redirect configuration, exchange, refresh, and revoke require a separately configured client.
+The narrower choice: it sees only the pages it is given.
+
+1. Notion → **Settings → Connections → Go to developer portal** (`app.notion.com/developers/connections`), **New connection**.
+2. Name it, look at the workspace, keep **API token**, choose the expiry, **Create connection**.
+3. **Configuration → Capabilities**: read, update and insert content are on; switch on read and insert comments.
+4. **Content access → Edit access**: tick the pages it may work in, **Save**. Everything below a ticked page is included. Such a connection cannot make a page at the top level of the workspace, so there has to be at least one page to work in.
+5. **API token → Copy** goes into the secret store.
+
+OAuth can automate planning and authorization navigation, but provider client registration, redirect configuration, exchange, refresh, and revoke require a separately configured client.
 
 ## Resumable flow
 

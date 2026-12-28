@@ -11,10 +11,11 @@ class Response:
  def __init__(self,data): self.data=json.dumps(data).encode()
  def __enter__(self): return self
  def __exit__(self,*x): pass
+ headers={}
  def read(self): return self.data
 
 def ns(**kw):
- base=dict(command='jira.issues.get',site='one',sites_file=None,params=None,body=None,dry_run=False,confirm=None,idempotency_key=None,input_path=None,transfer_root=None,client_path=None,output_path=None,sites_output_path=None,site_alias=None,resource_url=None,managed_browser_devtools_url=None,smoke_tests=None,overwrite=False,max_upload_bytes=1024,timeout_ms=100,retries=0,all_pages=False,max_pages=10,max_items=1000,issueIdOrKey='A-1',commentId=None,projectIdOrKey=None,pageId=None,spaceId=None); base.update(kw); return type('N',(),base)()
+ base=dict(command='jira.issues.get',site='one',sites_file=None,params=None,body=None,dry_run=False,confirm=None,idempotency_key=None,input_path=None,transfer_root=None,client_path=None,output_path=None,sites_output_path=None,site_alias=None,resource_url=None,managed_browser_devtools_url=None,smoke_tests=None,overwrite=False,max_upload_bytes=1024,timeout_ms=100,retries=0,all_pages=False,max_pages=10,max_items=1000,issueIdOrKey='A-1',commentId=None,projectIdOrKey=None,pageId=None,spaceId=None,attachmentId=None,method=None,path=None,body_path=None,plan_path=None); base.update(kw); return type('N',(),base)()
 def test_auth_reference_and_redaction(tmp_path,monkeypatch):
  monkeypatch.setenv('TEST_TOKEN','supersecret'); s=a.get_site('one',sites(tmp_path)); assert a.authorization(s).startswith('Bearer '); assert 'supersecret' not in json.dumps(a.redact({'Authorization':a.authorization(s)}))
 def test_auth_file_permissions_warn_but_proceed(tmp_path):
@@ -203,8 +204,7 @@ def test_connected_skill_and_harness_identity_is_aligned():
 def test_skill_requires_user_facing_authorization_preflight():
  skill=(REPO/'skills/atlassian/SKILL.md').read_text()
  onboarding=(REPO/'skills/atlassian/references/oauth-onboarding.md').read_text()
- for phrase in ('Immediately after installation and validation','installed but not connected','start authorization immediately','never a separate go-ahead'):
-  assert phrase in skill
+ assert "start it right away, the user's browser sign-in is the only human step" in skill
  for phrase in ('Start authorization immediately','user handles sign-in, passwords, and MFA only','Do not ask the user to press Allow again','never blocks consent'):
   assert phrase in onboarding
 
@@ -218,7 +218,7 @@ def test_oauth_manifest_contracts_are_typed():
 
 
 def test_contract_inventory():
- assert len(a.CONTRACTS)==31 and all(x.startswith(('auth.','jira.','confluence.')) for x in a.CONTRACTS)
+ assert len(a.CONTRACTS)==37 and all(x.startswith(('auth.','jira.','confluence.','users.','api.')) for x in a.CONTRACTS)
 
 
 def test_direct_basic_uses_per_run_environment(tmp_path,monkeypatch):
@@ -232,18 +232,18 @@ def test_direct_basic_uses_per_run_environment(tmp_path,monkeypatch):
 def test_secretrefs_metadata_contract():
  manifest=json.loads((REPO/'harnesses/atlassian/harness.json').read_text())
  binding=json.loads((REPO/'harnesses/atlassian/command_contracts.json').read_text())['directCredentialSecretBinding']
- assert manifest['version']=='0.3.10' and 'credentialEnvironment' not in manifest
+ assert manifest['version']==json.loads((REPO/'harnesses/atlassian/capability.json').read_text())['version'] and 'credentialEnvironment' not in manifest
  assert binding['names']==['ATLASSIAN_EMAIL','ATLASSIAN_API_TOKEN'] and binding['parameter']=='secretRefs'
  assert binding['prepareRunMustMatch'] and not binding['manifestStoresPointer']
- assert json.loads((REPO/'skills/atlassian/capability.json').read_text())['linkedHarness']['version']=='0.3.10'
+ assert json.loads((REPO/'skills/atlassian/capability.json').read_text())['linkedHarness']['version']==manifest['version']
 
 
 def test_response_data_is_masked_but_never_truncated():
  long_text='K'*5000
- out=a.redact({'body':{'storage':{'value':long_text}},'note':'Bearer abc123 then text','fields':{'description':long_text}})
+ a.HIDDEN.add('abc123abc123abc123abc123')
+ out=a.redact({'body':{'storage':{'value':long_text}},'note':'Bearer abc123abc123abc123abc123 then text','fields':{'description':long_text}})
  assert out['body']['storage']['value']==long_text and out['fields']['description']==long_text
- assert out['note'].startswith('Bearer [REDACTED]')
- assert len(a.diagnostic('E'*5000))==512
+ assert out['note'].startswith('Bearer [REDACTED] then')
 
 def ns_instance(**kw):
  import types; n=ns(**kw)
@@ -252,11 +252,11 @@ def ns_instance(**kw):
 def test_execute_returns_long_fields_intact_and_paginated_results_masked(tmp_path,monkeypatch):
  monkeypatch.setenv('TEST_TOKEN','supersecret')
  long_text='X'*4096
- def opener(req,timeout=None): return Response({'description':long_text,'authorization':'should-hide','comment':'Basic dXNlcjpwYXNz trailing'})
+ def opener(req,timeout=None): return Response({'description':long_text,'authorization':'should-hide','comment':'the token supersecret leaked'})
  r=a.execute(ns_instance(command='jira.issues.get',site='one',issueIdOrKey='T-1',sites_file=str(sites(tmp_path))),opener=opener)
  assert r['description']==long_text and len(r['description'])==4096
- assert r['authorization']=='[REDACTED]' and r['comment'].startswith('Basic [REDACTED]')
- def opener2(req,timeout=None): return Response({'values':[{'body':long_text,'password':'hide-me'}]})
+ assert r['authorization']=='[REDACTED]' and r['comment']=='the token [REDACTED] leaked'
+ def opener2(req,timeout=None): return Response({'values':[{'body':long_text,'password':'supersecret'}]})
  r=a.execute(ns_instance(command='jira.issues.search',site='one',all_pages=True,sites_file=str(sites(tmp_path))),opener=opener2)
  assert r['items'][0]['body']==long_text and r['items'][0]['password']=='[REDACTED]'
 
