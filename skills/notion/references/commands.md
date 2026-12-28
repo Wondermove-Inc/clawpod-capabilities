@@ -1,12 +1,44 @@
-# Command routing
+# Commands
 
-- Local/no credential: `auth.status`, `auth.onboarding.plan`, `diagnostics.doctor`, `operation.plan`, `resolve.id`, `resolve.url`, `markdown.validate`.
-- Approved credential verification: `auth.onboarding.verify` normalizes identity/workspace and checks typed roots with actionable sharing/capability diagnostics.
-- Discovery/read: `search.query`, page/property/Markdown retrieval, full block trees (optional `maxDepth`/`maxItems`), database/data-source/template retrieval, comments, users, and file-upload status.
-- Writes (one call; `preview` is an optional dry run): page create/update/archive/restore, Markdown create/update, block append/update/delete, schema update, typed page/discussion/reply comments, and the file-upload sequence `file_upload.create` → `file_upload.send` → `file_upload.complete`.
-- Webhooks: `webhook.signature.verify` reports whether the HMAC matches (advisory); `webhook.event.parse` parses any payload; dedupe by event id.
+| To | Command |
+|---|---|
+| Find | `search.query` (titles only; content of an entry with `page.retrieve_markdown`), `resolve.url` |
+| Read a page | `page.retrieve_markdown`, properties with `page.retrieve` |
+| Read a database | `database.retrieve` gives its `data_sources`; columns with `data_source.retrieve`; entries with `data_source.query` (`allPages`, filters and sorts in `body`) |
+| Make | `markdown.page.create`, `database.create`, `view.create`, `api.run` for several things at once |
+| Change text | `markdown.page.update` |
+| Change an entry | `page.properties.update`; columns with `data_source.schema.update`; view with `view.update` |
+| Move, remove, bring back | `page.move`, `page.archive`, `page.restore` |
+| Talk | `comment.list` (`id`), `comment.create_page`, `comment.reply`, `comment.update`, `comment.delete` |
+| Files | `api.run` with a step `{"name":"file","upload":"/abs/report.pdf"}`, then `{"type":"file_upload","file_upload":{"id":"${file.id}"}}` in a files column, cover, icon or picture block; as large as the workspace plan allows |
+| Webhooks | `webhook.signature.verify`, `webhook.event.parse` |
+| Anything else | `api.request {"method","path","query","body"}` |
 
-Enhanced Markdown is preferred for normal prose. `markdown.page.create` requires a string `markdown` field. `markdown.page.update` requires an official operation discriminator (`replace_content`, `update_content`, `insert_content`, or `replace_content_range`) and its matching nested payload; malformed shapes fail locally because Notion would reject them too. Use blocks when exact nesting, unsupported content, or block identity matters. Database IDs are containers; data-source IDs are query/schema targets. `allowedRoots` is optional and advisory: a target outside it adds a warning and the write is still sent; Notion's sharing decides access. Payload sizes are not capped locally; Notion's own limit errors are passed through. Preserve `operation_id` and `request_digest` in caller-owned protected journal state, never the token or an unredacted sensitive body.
+## Change an entry the user names
+`search.query` or `database.retrieve` → `data_source.query` with a filter on the title (`{"property":"품목","title":{"contains":"버터"}}`) → `page.properties.update`. When something is replaced (another supplier, another person) and old entries still belong to the former one, add a new entry and move only the open ones; rename only when it is the same thing under a new name.
 
+## Many changes at once
+Write a plan and hand it to `api.run` instead of one call for each entry:
 
-For `file_upload.send`, pass the file-upload ID and `sourcePath` (absolute, or relative to the optional `transferRoot`). The Harness reads the regular file (symlinks are followed), applies a size limit only if you set `maxUploadBytes`, and sends multipart field `file` to the authenticated Notion endpoint `/v1/file_uploads/{id}/send`. It emits digest/size/name/content-type and response evidence, runs in one call, and verifies `uploaded` status with `file_upload.retrieve` before `file_upload.complete`. Mutations are attempted once. A timeout or 5xx after transmission may have started is reported with unknown effects and must be reconciled before retry. Notion's single-part size limit is enforced by Notion and its error is passed through; multi-part uploads are not implemented.
+```json
+{"steps":[
+ {"name":"a","method":"PATCH","path":"/pages/<id>","body":{"properties":{"상태":{"status":{"name":"완료"}}}}},
+ {"name":"n","method":"POST","path":"/pages","body":{"parent":{"data_source_id":"<id>"},"properties":{"할 일":{"title":[{"text":{"content":"공지 올리기"}}]}}}},
+ {"name":"c","method":"POST","path":"/comments","body":{"parent":{"page_id":"${n.id}"},"rich_text":[{"text":{"content":"회의에서 나온 일입니다"}}]}}
+]}
+```
+`${step.path.0.id}` takes a value from an earlier answer, `$${…}` is the text itself. The progress is in `<plan>.state.json`.
+
+## Filters
+```json
+{"and":[{"property":"마감","date":{"on_or_before":"2027-01-08"}},{"property":"상태","status":{"group_does_not_equal":"Complete"}}]}
+```
+`select`/`status` `equals` (also a list), `relation` `contains`, `people` `contains` (`"me"`), `rich_text` `contains`, `number` `greater_than`, `date` `this_week` `next_week` `past_month` `{}`. Status groups are `To-do`, `In progress`, `Complete`.
+
+## Views
+Names of columns are accepted in `properties`, filters and sorts; `group_by`, `date_property_id` and chart axes want the id from `data_source.retrieve` (the kit looks it up). A new database has one view, "Default view"; the last view cannot be removed.
+
+## Good to know
+- A connection sees only the pages it was given ("could not find" usually means that): the user adds it at the page, ••• → Connections, or in the developer portal under Content access.
+- About three requests a second; the Harness waits when Notion asks for it.
+- Dates with time carry the offset: `2027-01-04T14:00:00+09:00`.

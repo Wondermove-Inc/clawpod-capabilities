@@ -1,71 +1,67 @@
-# Writing pages: meeting notes example
+# 보기 좋은 페이지 쓰기
 
-Write ordinary pages with `markdown.page.create`; reading back with `page.retrieve_markdown` is optional. Put the title in `properties`, not as a `#` line in the Markdown. Use Notion-supported Markdown only: `##`/`###` headings, `-` and `1.` lists, `- [ ]` to-dos, `**bold**`, `> quote`, `---`, links. Use blocks (`block.children.append`) for tables, callouts, toggles, and other content Notion Markdown cannot express.
+`markdown.page.create`, 견본의 `본문`, `p.write(...)`가 모두 같은 글(Notion-flavored Markdown)을 받는다. 제목은 `properties`에 넣고 본문에 `#` 줄로 다시 쓰지 않는다.
 
-## Content
+## 한 페이지의 모양
+1. **맨 위 색 상자 하나**: 결론이나 이 페이지가 답하는 것. 한두 문장.
+2. `##` 제목 서너 개. 제목만 읽어도 이야기가 이어진다.
+3. 견줄 것은 표, 할 것은 `- [ ]`(담당, 날짜), 순서는 `1.`, 궁금한 사람만 볼 것은 접는 글.
+4. 사실만 쓴다. 모르는 담당이나 날짜는 "담당 미정"으로 두고 답에서 말한다.
 
-- Title: date, meeting name, and the main decision: `2026-12-17 주간 제품 회의: 1월 배포일 확정`.
-- First line: the conclusion in bold-labelled one sentence, so the page preview shows it.
-- Then 일시·참석·자료, 결정 사항(numbered, each with the condition that would change it), 논의 내용(by topic, who said what in one line), 할 일(to-do with owner and date, weekday checked against the calendar), 다음 회의.
-- Write facts from the meeting only. Unknown owner or date: write `담당 미정` and say so in the reply, never invent one.
-
-## Example
-
-`meeting.md`:
-
+## 꾸미는 글
 ```markdown
-**결론:** 1월 배포는 1/12(화) 10:00 KST로 확정했고, 결제 화면 개편은 2월로 미룹니다.
+<callout icon="✅" color="green_bg">
+**결론** 1월 배포는 12일(화) 오전 10시로 정했습니다.
+</callout>
 
-- 일시: 2026-12-17(목) 14:00~15:00 KST
-- 참석: 김민수(PM), 이지은(디자인), 박준호(백엔드), 최서연(QA)
-- 자료: 12월 3주차 운영 점검 결과, 1월 배포 후보 목록
+| 결정 | 이유 |
+| --- | --- |
+| 배포는 12일 10:00 | 이용이 가장 적은 시간 |
 
-## 결정 사항
+<table fit-page-width="true" header-row="true">
+<colgroup><col width="260" /><col width="240" /></colgroup>
+<tr color="gray_bg"><th>결정</th><th>이유</th></tr>
+<tr><td>배포는 12일 10:00</td><td>이용이 가장 적은 시간</td></tr>
+</table>
 
-1. 1월 배포일은 2027-01-12(화) 10:00 KST로 정한다. 1/11(월)까지 QA 승인이 없으면 1/14(목)로 미룬다.
-2. 결제 화면 개편은 디자인 검토가 끝나지 않아 2월 배포로 넘긴다.
-3. 배포 전 부하 시험 기준은 p95 300ms 이하로 유지한다.
+<toggle heading="h3">시험 결과
 
-## 논의 내용
+142건 가운데 138건이 통과했습니다.
+</toggle>
 
-### 배포 범위
+<columns>
+<column ratio="50">
+### 이번에 합니다
+- 간편 결제
+</column>
+<column ratio="50">
+### 다음에 합니다
+- 정기 결제
+</column>
+</columns>
 
-- 박준호: 알림 설정 API는 개발과 단위 시험을 마쳤다. 남은 일은 운영 환경 설정 1건이다.
-- 최서연: 회귀 시험 142건 중 138건 통과, 4건은 시험 데이터 문제로 재실행 예정이다.
-
-### 결제 화면 개편
-
-- 이지은: 모바일 390px 화면에서 결제 버튼이 접히는 문제가 남아 있다.
-- 김민수: 연말 결제량이 많아 1월 배포는 위험하다고 판단했다.
-
-## 할 일
-
-- [ ] 운영 환경 알림 API 설정 적용 — 박준호, 12/18(금)
-- [ ] 회귀 시험 4건 재실행과 결과 공유 — 최서연, 12/22(화)
-- [ ] 결제 화면 모바일 시안 수정 — 이지은, 12/24(목)
-- [ ] 1월 배포 공지 초안 작성 — 김민수, 2027-01-06(수)
-
-## 다음 회의
-
-2026-12-24(목) 14:00 KST, 같은 회의실. 안건: QA 결과 확인, 배포 공지 검토.
+- [ ] 배포 공지 초안: 김민수, <date start="2027-01-06" />
+<mention url="https://app.notion.com/p/..." />
+![주문 흐름](https://...)
 ```
+- **접는 글과 색 상자의 안쪽:** 접는 글은 제목 다음에 **빈 줄**이 있어야 안쪽 글이 접힌다. 표 칸 안의 줄바꿈은 `<br />`.
+- 색: `blue_bg` 알림, `green_bg` 결론, `yellow_bg` 주의, `red_bg` 막힘, `gray_bg` 참고. 한 페이지에 색 상자는 두셋까지.
+- `<div>`, `<details>` 같은 HTML은 글자 그대로 보인다.
 
-Build the input with code so the Markdown is escaped exactly:
-
+## 만들기
 ```bash
-python3 -c 'import json,sys; print(json.dumps({"parent":{"page_id":sys.argv[1]},"properties":{"title":{"title":[{"text":{"content":"2026-12-17 주간 제품 회의: 1월 배포일 확정"}}]}},"markdown":open("meeting.md",encoding="utf-8").read()},ensure_ascii=False))' 3c4d5e6f-7a8b-4902-8bcd-ef1234567890 > body.json
+python3 - <<'P'
+import json
+json.dump({"parent": {"page_id": "<부모 페이지>"}, "icon": {"type": "external", "external": {"url": "https://www.notion.so/icons/meeting_blue.svg"}},
+           "properties": {"title": {"title": [{"text": {"content": "2027-01-04 주간 회의: 배포일 확정"}}]}},
+           "markdown": open("/workspace/out/meeting.md", encoding="utf-8").read()}, open("/workspace/out/page.json", "w"), ensure_ascii=False)
+P
 ```
+`markdown.page.create {"bodyPath":"/workspace/out/page.json"}`. 답의 `url`이 새 페이지다. 데이터베이스에 넣을 때는 `parent`를 `{"data_source_id":"..."}`로 하고 `properties`에 열을 채운다.
 
-```text
-markdown.page.create  {"body":"<contents of body.json>"}
-```
+## 고치기
+- 말만 바꾸기: `update_content`에 바꿀 글(`old_str`, 그 페이지에 한 번만 나오게 길게)과 새 글.
+- 이어 쓰기: `{"type":"insert_content","insert_content":{"content":"...","position":{"type":"end"}}}` (`start`, `after_content`와 `anchor`도 된다).
+- 통째로 바꾸기: `replace_content`. 하위 페이지와 데이터베이스의 줄(`<page …>`, `<database …>`)을 그대로 남겨야 사라지지 않는다. 먼저 `page.retrieve_markdown`으로 읽는다.
 
-This creates the page in one call. The result's `id` is the new page.
-
-## Optional readback
-
-```text
-page.retrieve_markdown  {"id":"<new page id>"}
-```
-
-Optionally read the page back once. If a section obviously came back as `<unknown>` or escaped text (`\*\*`, `\#`), rewrite that part as blocks with `block.children.append`. Then report the page URL.
+완성된 본문의 예: `kit/templates/meetings.py`(회의록), `wiki.py`(첫 주 안내, 경비), `project.py`(프로젝트 개요), `content.py`(콘텐츠 기획), `hiring.py`(채용 공고와 면접 기록).
