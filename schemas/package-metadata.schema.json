@@ -51,7 +51,7 @@
       }
     },
     "presentation": {
-      "description": "Skills only. What the skill library shows people; icon.png beside this file is its icon.",
+      "description": "Skills only. What the skill library shows people; icons/<skill id>.webp is its icon.",
       "type": "object",
       "additionalProperties": false,
       "required": [

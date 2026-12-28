@@ -104,12 +104,9 @@ read `presentation` in `capability.json` instead:
 
 Every text has `en` and `ko`. Do not promise what `SKILL.md` does not do.
 
-`icon.png` beside `capability.json` is its icon; without one the library shows a
-plain tile. Make it a square PNG, 256 by 256 pixels, at most 16 KB, with the
-background filled to the edges, so it looks the same on light and dark pages. The
-library rounds the corners itself, and shows it as small as 24 pixels, so leave out
-text and fine detail. For another company's product use its published logo and
-follow its brand rules.
+`icons/<skill id>.webp` is its icon; without one the library shows a plain tile.
+`icons/README.md` says how to make one: 512 by 512 pixels, at most 16 KB, square
+corners.
 
 The generator writes both into `registry/presentation.json`. They are not
 installed on agents, so changing them needs no version bump, and `index.json`

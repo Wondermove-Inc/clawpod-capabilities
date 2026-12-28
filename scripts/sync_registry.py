@@ -35,11 +35,10 @@ PRESENTATION_EXAMPLE_LIMIT = 120
 FEATURE_TEXT_LIMITS = {"label": 20, "headline": 40}
 # The library opens with one row of two banners.
 FEATURE_COUNT_LIMIT = 2
-ICON_NAME = "icon.png"
+# icons/<skill id>.webp, outside the package: it is for people, not installed, and drawing it again needs no new version.
+ICONS_DIR = "icons"
 ICON_MAX_BYTES = 16_384
-# The library draws it 64px wide, on screens with twice the pixels.
-ICON_MIN_SIZE = 128
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+ICON_SIZE = 512
 IGNORED_PARTS = {"tests", "__pycache__", ".git"}
 IGNORED_FILES = {"capability.json", ".DS_Store"}
 
@@ -166,16 +165,16 @@ def validate_presentation(path: Path, value: object) -> None:
 
 
 def read_icon(path: Path) -> str:
-    """The icon travels inside the library's list answer as a data URL, so it is one small, square PNG."""
+    """The icon travels inside the library's list answer as a data URL, so it is one small, square, lossy WebP."""
     data = path.read_bytes()
     if len(data) > ICON_MAX_BYTES:
         raise SyncError(f"{path} must be at most {ICON_MAX_BYTES} bytes")
-    if len(data) < 24 or not data.startswith(PNG_SIGNATURE) or data[12:16] != b"IHDR":
-        raise SyncError(f"{path} is not a PNG")
-    width, height = struct.unpack(">II", data[16:24])
-    if width != height or width < ICON_MIN_SIZE:
-        raise SyncError(f"{path} must be square and at least {ICON_MIN_SIZE}px wide, not {width}x{height}")
-    return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+    if len(data) < 30 or data[:4] != b"RIFF" or data[8:16] != b"WEBPVP8 ":
+        raise SyncError(f"{path} is not a lossy WebP")
+    width, height = struct.unpack("<HH", data[26:30])
+    if (width, height) != (ICON_SIZE, ICON_SIZE):
+        raise SyncError(f"{path} must be {ICON_SIZE}x{ICON_SIZE}, not {width}x{height}")
+    return "data:image/webp;base64," + base64.b64encode(data).decode("ascii")
 
 
 def package_files(package: Path) -> list[dict[str, str]]:
@@ -184,8 +183,7 @@ def package_files(package: Path) -> list[dict[str, str]]:
         if not path.is_file():
             continue
         relative = path.relative_to(package)
-        # The icon is for people, not agents: it is not installed, so drawing it again needs no new version.
-        if path.name in IGNORED_FILES or path.suffix == ".pyc" or relative.as_posix() == ICON_NAME:
+        if path.name in IGNORED_FILES or path.suffix == ".pyc":
             continue
         if any(part in IGNORED_PARTS or part.startswith(".") for part in relative.parts):
             continue
@@ -281,10 +279,9 @@ def generate_presentations(root: Path) -> dict[str, object]:
         metadata = validate_package_metadata(path, load_json(path))
         if "presentation" in metadata:
             skills[package.name] = dict(metadata["presentation"])
-            if (package / ICON_NAME).exists():
-                skills[package.name]["icon"] = read_icon(package / ICON_NAME)
-        elif (package / ICON_NAME).exists():
-            raise SyncError(f"{package / ICON_NAME} needs a presentation in {path.name}")
+            icon = root / ICONS_DIR / f"{package.name}.webp"
+            if icon.exists():
+                skills[package.name]["icon"] = read_icon(icon)
     featured = sorted(name for name, shown in skills.items() if "feature" in shown)
     if len(featured) > FEATURE_COUNT_LIMIT:
         raise SyncError(f"at most {FEATURE_COUNT_LIMIT} skills may have a feature: {', '.join(featured)}")

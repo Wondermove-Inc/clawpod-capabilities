@@ -154,7 +154,7 @@
           },
           "icon": {
             "type": "string",
-            "pattern": "^data:image/png;base64,",
+            "pattern": "^data:image/webp;base64,",
             "maxLength": 21870
           },
           "feature": {

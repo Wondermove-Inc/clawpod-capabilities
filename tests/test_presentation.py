@@ -16,12 +16,12 @@ sync = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sync)
 
 
-def png(width: int = 256, height: int = 256, extra: int = 0) -> bytes:
-    """A PNG as far as its header goes, which is all the generator reads."""
-    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", width, height) + b"\x08\x06\0\0\0" + b"\0" * extra
+def webp(width: int = 512, height: int = 512, extra: int = 0, codec: bytes = b"VP8 ") -> bytes:
+    """A WebP as far as its header goes, which is all the generator reads."""
+    return b"RIFF" + b"\0" * 4 + b"WEBP" + codec + b"\0" * 10 + struct.pack("<HH", width, height) + b"\0" * extra
 
 
-ICON = png()
+ICON = webp()
 PRESENTATION = {
     "category": "documents",
     "name": {"en": "Word", "ko": "Word"},
@@ -39,6 +39,8 @@ class PresentationTests(unittest.TestCase):
         self.package = self.root / "skills/word"
         self.package.mkdir(parents=True)
         (self.root / "harnesses").mkdir()
+        (self.root / "icons").mkdir()
+        self.icon = self.root / "icons/word.webp"
         (self.package / "SKILL.md").write_text("---\nname: word\ndescription: Use when a Word document is needed.\n---\n")
         self.write()
 
@@ -50,9 +52,9 @@ class PresentationTests(unittest.TestCase):
         if presentation is not None:
             metadata["presentation"] = presentation
         (self.package / "capability.json").write_text(json.dumps(metadata))
-        (self.package / "icon.png").unlink(missing_ok=True)
+        self.icon.unlink(missing_ok=True)
         if icon is not None:
-            (self.package / "icon.png").write_bytes(icon)
+            self.icon.write_bytes(icon)
 
     def rejects(self, presentation: object, icon: bytes | None) -> None:
         self.write(presentation, icon)
@@ -63,15 +65,16 @@ class PresentationTests(unittest.TestCase):
         before = sync.render_registry(sync.generate_registry(self.root))
         self.write(PRESENTATION, ICON)
         self.assertEqual(sync.render_registry(sync.generate_registry(self.root)), before)
-        self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": {**PRESENTATION, "icon": "data:image/png;base64," + base64.b64encode(ICON).decode()}})
+        self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": {**PRESENTATION, "icon": "data:image/webp;base64," + base64.b64encode(ICON).decode()}})
 
     def test_a_skill_without_a_presentation_is_left_out(self) -> None:
         self.assertEqual(sync.generate_presentations(self.root)["skills"], {})
 
-    def test_the_icon_may_come_later_but_never_alone(self) -> None:
+    def test_the_icon_and_the_texts_may_come_in_either_order(self) -> None:
         self.write(PRESENTATION)
         self.assertEqual(sync.generate_presentations(self.root)["skills"], {"word": PRESENTATION})
-        self.rejects(None, ICON)
+        self.write(None, ICON)
+        self.assertEqual(sync.generate_presentations(self.root)["skills"], {})
 
     def test_at_most_two_skills_have_a_banner(self) -> None:
         featured = {**PRESENTATION, "feature": {"label": {"en": "New", "ko": "새로 나온 스킬"}, "headline": {"en": "Reports", "ko": "보고서"}}}
@@ -110,12 +113,13 @@ class PresentationTests(unittest.TestCase):
 
     def test_rejects_icons_the_library_cannot_show_well(self) -> None:
         icons = {
-            "not a PNG": b"<svg xmlns='http://www.w3.org/2000/svg'/>",
+            "not a WebP": b"\x89PNG\r\n\x1a\n" + b"\0" * 40,
+            "lossless": webp(codec=b"VP8L"),
             "empty": b"",
             "cut off": ICON[:20],
-            "not square": png(256, 128),
-            "blurry on a large screen": png(96, 96),
-            "too large to travel in the list": png(extra=sync.ICON_MAX_BYTES),
+            "not square": webp(512, 256),
+            "another size": webp(256, 256),
+            "too large to travel in the list": webp(extra=sync.ICON_MAX_BYTES),
         }
         for name, icon in icons.items():
             with self.subTest(name):
