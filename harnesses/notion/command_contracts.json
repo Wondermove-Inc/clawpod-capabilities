@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "apiVersion": "2026-03-11",
+  "apiVersion": "2026-12-01",
   "commands": {
     "auth.status": {
       "method": null,
@@ -124,7 +124,7 @@
       "paged": false,
       "verify": null,
       "requiredInputs": [
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "body"
@@ -190,11 +190,18 @@
       "verify": null,
       "requiredInputs": [],
       "jsonStringTransport": [
-        "body"
+        "body",
+        "filterProperties"
       ],
       "structuredInputSchemas": {
         "body": {
           "type": "object"
+        },
+        "filterProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "integerStringTransport": [
@@ -369,11 +376,18 @@
         "id"
       ],
       "jsonStringTransport": [
-        "body"
+        "body",
+        "filterProperties"
       ],
       "structuredInputSchemas": {
         "body": {
           "type": "object"
+        },
+        "filterProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "integerStringTransport": [
@@ -457,7 +471,7 @@
       "paged": false,
       "verify": "page",
       "requiredInputs": [
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -510,7 +524,7 @@
       "verify": "page",
       "requiredInputs": [
         "id",
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -667,7 +681,7 @@
       "verify": "block",
       "requiredInputs": [
         "id",
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -720,7 +734,7 @@
       "verify": "block",
       "requiredInputs": [
         "id",
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -824,7 +838,7 @@
       "paged": false,
       "verify": "page",
       "requiredInputs": [
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -877,7 +891,7 @@
       "verify": "page",
       "requiredInputs": [
         "id",
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -930,7 +944,7 @@
       "verify": "data_source",
       "requiredInputs": [
         "id",
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -982,7 +996,7 @@
       "paged": false,
       "verify": null,
       "requiredInputs": [
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -1034,7 +1048,7 @@
       "paged": false,
       "verify": null,
       "requiredInputs": [
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -1086,7 +1100,7 @@
       "paged": false,
       "verify": null,
       "requiredInputs": [
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -1138,7 +1152,7 @@
       "paged": false,
       "verify": "file_upload",
       "requiredInputs": [
-        "body"
+        "body or bodyPath"
       ],
       "jsonStringTransport": [
         "allowedRoots",
@@ -1503,7 +1517,473 @@
             "additionalProperties": false
           }
         }
-      }
+      },
+      "integerStringTransport": [
+        "timeoutMs"
+      ]
+    },
+    "database.create": {
+      "method": "POST",
+      "path": "/databases",
+      "safety": "externalSideEffect",
+      "paged": false,
+      "verify": "database",
+      "requiredInputs": [
+        "body or bodyPath"
+      ],
+      "jsonStringTransport": [
+        "allowedRoots",
+        "body"
+      ],
+      "structuredInputSchemas": {
+        "body": {
+          "type": "object"
+        },
+        "allowedRoots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "database",
+                  "data_source",
+                  "block"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{32,36}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "database.update": {
+      "method": "PATCH",
+      "path": "/databases/{id}",
+      "safety": "externalSideEffect",
+      "paged": false,
+      "verify": "database",
+      "requiredInputs": [
+        "id",
+        "body or bodyPath"
+      ],
+      "jsonStringTransport": [
+        "allowedRoots",
+        "body"
+      ],
+      "structuredInputSchemas": {
+        "body": {
+          "type": "object"
+        },
+        "allowedRoots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "database",
+                  "data_source",
+                  "block"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{32,36}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "view.list": {
+      "method": "GET",
+      "path": "/views",
+      "safety": "readOnly",
+      "paged": true,
+      "verify": null,
+      "requiredInputs": [
+        "id"
+      ],
+      "integerStringTransport": [
+        "pageSize",
+        "maxItems",
+        "maxPages",
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "view.retrieve": {
+      "method": "GET",
+      "path": "/views/{id}",
+      "safety": "readOnly",
+      "paged": false,
+      "verify": null,
+      "requiredInputs": [
+        "id"
+      ],
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "view.create": {
+      "method": "POST",
+      "path": "/views",
+      "safety": "externalSideEffect",
+      "paged": false,
+      "verify": "view",
+      "requiredInputs": [
+        "body or bodyPath"
+      ],
+      "jsonStringTransport": [
+        "allowedRoots",
+        "body"
+      ],
+      "structuredInputSchemas": {
+        "body": {
+          "type": "object"
+        },
+        "allowedRoots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "database",
+                  "data_source",
+                  "block"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{32,36}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "view.update": {
+      "method": "PATCH",
+      "path": "/views/{id}",
+      "safety": "externalSideEffect",
+      "paged": false,
+      "verify": "view",
+      "requiredInputs": [
+        "id",
+        "body or bodyPath"
+      ],
+      "jsonStringTransport": [
+        "allowedRoots",
+        "body"
+      ],
+      "structuredInputSchemas": {
+        "body": {
+          "type": "object"
+        },
+        "allowedRoots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "database",
+                  "data_source",
+                  "block"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{32,36}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "view.delete": {
+      "method": "DELETE",
+      "path": "/views/{id}",
+      "safety": "destructive",
+      "paged": false,
+      "verify": null,
+      "requiredInputs": [
+        "id"
+      ],
+      "jsonStringTransport": [
+        "allowedRoots"
+      ],
+      "structuredInputSchemas": {
+        "allowedRoots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "database",
+                  "data_source",
+                  "block"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{32,36}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "page.move": {
+      "method": "POST",
+      "path": "/pages/{id}/move",
+      "safety": "externalSideEffect",
+      "paged": false,
+      "verify": "page",
+      "requiredInputs": [
+        "id",
+        "body or bodyPath"
+      ],
+      "jsonStringTransport": [
+        "allowedRoots",
+        "body"
+      ],
+      "structuredInputSchemas": {
+        "body": {
+          "type": "object"
+        },
+        "allowedRoots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "database",
+                  "data_source",
+                  "block"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{32,36}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "comment.update": {
+      "method": "PATCH",
+      "path": "/comments/{id}",
+      "safety": "externalSideEffect",
+      "paged": false,
+      "verify": "comment",
+      "requiredInputs": [
+        "id",
+        "body or bodyPath"
+      ],
+      "jsonStringTransport": [
+        "allowedRoots",
+        "body"
+      ],
+      "structuredInputSchemas": {
+        "body": {
+          "type": "object"
+        },
+        "allowedRoots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "database",
+                  "data_source",
+                  "block"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{32,36}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "comment.delete": {
+      "method": "DELETE",
+      "path": "/comments/{id}",
+      "safety": "destructive",
+      "paged": false,
+      "verify": null,
+      "requiredInputs": [
+        "id"
+      ],
+      "jsonStringTransport": [
+        "allowedRoots"
+      ],
+      "structuredInputSchemas": {
+        "allowedRoots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "database",
+                  "data_source",
+                  "block"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{32,36}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "api.request": {
+      "method": null,
+      "path": null,
+      "safety": "externalSideEffect",
+      "paged": true,
+      "verify": null,
+      "requiredInputs": [
+        "method",
+        "path"
+      ],
+      "jsonStringTransport": [
+        "body",
+        "query"
+      ],
+      "structuredInputSchemas": {
+        "body": {
+          "type": "object"
+        },
+        "query": {
+          "type": "object"
+        }
+      },
+      "integerStringTransport": [
+        "pageSize",
+        "maxItems",
+        "maxPages",
+        "timeoutMs",
+        "retries"
+      ]
+    },
+    "api.run": {
+      "method": null,
+      "path": null,
+      "safety": "externalSideEffect",
+      "paged": false,
+      "verify": null,
+      "requiredInputs": [
+        "planPath"
+      ],
+      "integerStringTransport": [
+        "timeoutMs",
+        "retries"
+      ]
     }
   },
   "directCredentialSecretBinding": {

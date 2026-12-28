@@ -6,6 +6,7 @@ Run:
 
 ```text
 python3 -m pytest -q harnesses/notion/tests
+python3 -m unittest harnesses/notion/tests/test_api.py
 python3 harnesses/notion/tests/onboarding_smoke.py
 python3 scripts/sync_registry.py --check
 python3 scripts/validate.py

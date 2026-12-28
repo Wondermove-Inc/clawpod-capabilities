@@ -2,6 +2,36 @@
 
 Dependency-free typed Jira and Confluence commands, one-call mutations (optional `--dry-run` preview), and agent-local OAuth 3LO.
 
+## Any call: `api.request`
+
+`method` and `path` with `params` and `body` as JSON strings: `{"site":"work","method":"GET","path":"/rest/agile/1.0/board","params":"{\"projectKeyOrId\":\"OPS\"}","allPages":true}`. The path starts with `/rest/` (Jira v3, Agile, Service Management) or `/wiki/` (Confluence); it picks the base URL, so OAuth sites work the same way. `inputPath` uploads a file as multipart, `outputPath` saves the answer to a file (`overwrite` replaces an existing one). A download follows redirects and never sends the credential to another host. `dryRun` shows the request. Every command that takes `body` also takes `bodyPath`, the absolute path of a JSON file.
+
+`allPages` works with `GET` lists: `nextPageToken`, `startAt` with `total` or `isLast`, `next` links, and plain lists such as users.
+
+## Many steps in one call: `api.run`
+
+`planPath` is an absolute path of a JSON file. The steps run in order:
+
+```json
+{"steps": [
+  {"name": "home", "method": "POST", "path": "/wiki/api/v2/pages", "body": {"spaceId": "123", "title": "Project", "body": {"representation": "storage", "value": "<p>Start</p>"}}},
+  {"name": "epic", "method": "POST", "path": "/rest/api/3/issue", "body": {"fields": {"project": {"key": "OPS"}, "issuetype": {"name": "Epic"}, "summary": "Project"}}},
+  {"name": "task", "method": "POST", "path": "/rest/api/3/issue", "body": {"fields": {"project": {"key": "OPS"}, "issuetype": {"name": "Task"}, "summary": "First task", "parent": {"key": "${epic.key}"}}}},
+  {"name": "plan", "path": "/rest/api/3/issue/${epic.key}/attachments", "upload": "/work/plan.pdf"}
+]}
+```
+
+- A step has `name`, `method`, `path`, and optionally `query` and one of `body`, `bodyPath` (a JSON file) or `upload` (a file). Without `name` a step is called by its position, from `0`.
+- `${name.some.path.0.id}` anywhere in `path`, `query` or the body (also from `bodyPath`, also in keys) is taken from the answer of an earlier step. A string that is only the placeholder keeps the type of the value. `$${...}` sends a literal `${...}`. Environment variables are not available. An unknown step name stops the run before anything is sent, an unknown path before its step is sent.
+- `dryRun` lists the steps and checks files and placeholders without sending anything.
+- Progress and the full answers are kept in `<planPath>.state.json`. The same call again goes on after the last finished step and makes nothing twice. It also stops with `complete: false` about 80 seconds into a call: repeat it until `complete` is `true`.
+- When a finished step was edited, removed or renamed, the call stops and says so; delete the state file to make everything anew.
+- When a write was sent and its answer never came, the step is `unknown` and is not sent again by itself. `data.next` says how to go on: remove its entry from the state file if nothing was made, or set `status` to `done` and `answer` to the object if it was.
+
+## Retries (0.4.0)
+
+Reads are repeated after 429, 502, 503 and 504. Writes only after 429 and after 503 with `Retry-After`; after any other 5xx the error has `ambiguousCommit: true`, because the change may have been made. `Retry-After` is honoured as long as it fits into the call (110 seconds).
+
 ## Asynchronous OAuth onboarding
 
 The preferred Gateway-safe flow is `auth.oauth.start`. It validates inputs, creates a private job, starts a detached worker, and returns immediately with only a random job ID and relative status path. The worker runs for `workerTimeout` seconds (default 300, any positive value).
@@ -55,4 +85,4 @@ Per-run Gateway credential contract: select owner-authorized pointers and pass t
 
 ## Output bounds (0.3.5)
 
-Response data is masked for secrets (sensitive keys, `Basic`/`Bearer` values) but **never truncated** — Confluence page bodies, Jira descriptions, and comments round-trip at full length, on both single requests and `--all-pages` pagination (which previously skipped masking entirely). Only error/diagnostic messages remain bounded at 512 characters. Before 0.3.5 every string field in every response was silently cut at 512 characters.
+Response data is masked for secrets (whole key names of credentials such as `Authorization`, `access_token`, `password`; long `Basic`/`Bearer` values) but **never truncated** — Confluence page bodies, Jira descriptions, and comments round-trip at full length, on both single requests and `--all-pages` pagination. Since 0.4.0 keys such as `errorCode` or `postalCode` are left alone, and errors show everything Jira (`errorMessages`, `errors`) or Confluence (`errors[].title`, `detail`) says, at full length. Before 0.3.5 every string field in every response was silently cut at 512 characters.

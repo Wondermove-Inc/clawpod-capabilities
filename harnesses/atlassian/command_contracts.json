@@ -31,10 +31,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -201,10 +216,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -371,10 +401,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -531,10 +576,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -691,10 +751,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -851,10 +926,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -1009,10 +1099,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -1167,10 +1272,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -1327,10 +1447,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -1485,10 +1620,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -1645,10 +1795,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -1805,10 +1970,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -1965,10 +2145,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -2125,10 +2320,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -2285,10 +2495,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -2445,10 +2670,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -2607,10 +2847,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -2769,10 +3024,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -2929,10 +3199,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -3087,10 +3372,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -3247,10 +3547,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -3405,10 +3720,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -3565,10 +3895,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -3723,10 +4068,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -3883,10 +4243,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -4043,10 +4418,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -4201,10 +4591,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -4361,10 +4766,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -4519,10 +4939,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -4679,10 +5114,25 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
@@ -4839,10 +5289,1075 @@
           "spaceId": {
             "type": "string"
           },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
           "params": {
             "type": "string"
           },
           "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "inputPath": {
+            "type": "string"
+          },
+          "transferRoot": {
+            "type": "string"
+          },
+          "clientPath": {
+            "type": "string"
+          },
+          "outputPath": {
+            "type": "string"
+          },
+          "sitesOutputPath": {
+            "type": "string"
+          },
+          "siteAlias": {
+            "type": "string"
+          },
+          "resourceUrl": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          },
+          "workerTimeout": {
+            "type": "integer"
+          },
+          "managedBrowserDevtoolsUrl": {
+            "type": "string"
+          },
+          "smokeTests": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "maxUploadBytes": {
+            "type": "integer"
+          },
+          "timeoutMs": {
+            "type": "integer"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "allPages": {
+            "type": "boolean"
+          },
+          "maxPages": {
+            "type": "integer"
+          },
+          "maxItems": {
+            "type": "integer"
+          },
+          "batch": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "schemaVersion",
+          "command",
+          "requestId",
+          "effects",
+          "provenance"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "command": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {},
+          "effects": {
+            "type": "array"
+          },
+          "page": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "users.search": {
+      "method": "GET",
+      "path": "/rest/api/3/user/search",
+      "mutation": false,
+      "required": [
+        "site"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "site"
+        ],
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "sitesFile": {
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "projectIdOrKey": {
+            "type": "string"
+          },
+          "pageId": {
+            "type": "string"
+          },
+          "spaceId": {
+            "type": "string"
+          },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "params": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "inputPath": {
+            "type": "string"
+          },
+          "transferRoot": {
+            "type": "string"
+          },
+          "clientPath": {
+            "type": "string"
+          },
+          "outputPath": {
+            "type": "string"
+          },
+          "sitesOutputPath": {
+            "type": "string"
+          },
+          "siteAlias": {
+            "type": "string"
+          },
+          "resourceUrl": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          },
+          "workerTimeout": {
+            "type": "integer"
+          },
+          "managedBrowserDevtoolsUrl": {
+            "type": "string"
+          },
+          "smokeTests": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "maxUploadBytes": {
+            "type": "integer"
+          },
+          "timeoutMs": {
+            "type": "integer"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "allPages": {
+            "type": "boolean"
+          },
+          "maxPages": {
+            "type": "integer"
+          },
+          "maxItems": {
+            "type": "integer"
+          },
+          "batch": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "schemaVersion",
+          "command",
+          "requestId",
+          "effects",
+          "provenance"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "command": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {},
+          "effects": {
+            "type": "array"
+          },
+          "page": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "jira.issues.attachments.get": {
+      "method": "GET",
+      "path": "/rest/api/3/attachment/content/{attachmentId}",
+      "mutation": false,
+      "required": [
+        "site",
+        "attachmentId",
+        "outputPath"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "site",
+          "attachmentId",
+          "outputPath"
+        ],
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "sitesFile": {
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "projectIdOrKey": {
+            "type": "string"
+          },
+          "pageId": {
+            "type": "string"
+          },
+          "spaceId": {
+            "type": "string"
+          },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "params": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "inputPath": {
+            "type": "string"
+          },
+          "transferRoot": {
+            "type": "string"
+          },
+          "clientPath": {
+            "type": "string"
+          },
+          "outputPath": {
+            "type": "string"
+          },
+          "sitesOutputPath": {
+            "type": "string"
+          },
+          "siteAlias": {
+            "type": "string"
+          },
+          "resourceUrl": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          },
+          "workerTimeout": {
+            "type": "integer"
+          },
+          "managedBrowserDevtoolsUrl": {
+            "type": "string"
+          },
+          "smokeTests": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "maxUploadBytes": {
+            "type": "integer"
+          },
+          "timeoutMs": {
+            "type": "integer"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "allPages": {
+            "type": "boolean"
+          },
+          "maxPages": {
+            "type": "integer"
+          },
+          "maxItems": {
+            "type": "integer"
+          },
+          "batch": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "schemaVersion",
+          "command",
+          "requestId",
+          "effects",
+          "provenance"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "command": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {},
+          "effects": {
+            "type": "array"
+          },
+          "page": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "confluence.comments.list": {
+      "method": "GET",
+      "path": "/wiki/api/v2/pages/{pageId}/footer-comments",
+      "mutation": false,
+      "required": [
+        "site",
+        "pageId"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "site",
+          "pageId"
+        ],
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "sitesFile": {
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "projectIdOrKey": {
+            "type": "string"
+          },
+          "pageId": {
+            "type": "string"
+          },
+          "spaceId": {
+            "type": "string"
+          },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "params": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "inputPath": {
+            "type": "string"
+          },
+          "transferRoot": {
+            "type": "string"
+          },
+          "clientPath": {
+            "type": "string"
+          },
+          "outputPath": {
+            "type": "string"
+          },
+          "sitesOutputPath": {
+            "type": "string"
+          },
+          "siteAlias": {
+            "type": "string"
+          },
+          "resourceUrl": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          },
+          "workerTimeout": {
+            "type": "integer"
+          },
+          "managedBrowserDevtoolsUrl": {
+            "type": "string"
+          },
+          "smokeTests": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "maxUploadBytes": {
+            "type": "integer"
+          },
+          "timeoutMs": {
+            "type": "integer"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "allPages": {
+            "type": "boolean"
+          },
+          "maxPages": {
+            "type": "integer"
+          },
+          "maxItems": {
+            "type": "integer"
+          },
+          "batch": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "schemaVersion",
+          "command",
+          "requestId",
+          "effects",
+          "provenance"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "command": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {},
+          "effects": {
+            "type": "array"
+          },
+          "page": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "confluence.comments.create": {
+      "method": "POST",
+      "path": "/wiki/api/v2/footer-comments",
+      "mutation": true,
+      "required": [
+        "site"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "site"
+        ],
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "sitesFile": {
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "projectIdOrKey": {
+            "type": "string"
+          },
+          "pageId": {
+            "type": "string"
+          },
+          "spaceId": {
+            "type": "string"
+          },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "params": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "inputPath": {
+            "type": "string"
+          },
+          "transferRoot": {
+            "type": "string"
+          },
+          "clientPath": {
+            "type": "string"
+          },
+          "outputPath": {
+            "type": "string"
+          },
+          "sitesOutputPath": {
+            "type": "string"
+          },
+          "siteAlias": {
+            "type": "string"
+          },
+          "resourceUrl": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          },
+          "workerTimeout": {
+            "type": "integer"
+          },
+          "managedBrowserDevtoolsUrl": {
+            "type": "string"
+          },
+          "smokeTests": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "maxUploadBytes": {
+            "type": "integer"
+          },
+          "timeoutMs": {
+            "type": "integer"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "allPages": {
+            "type": "boolean"
+          },
+          "maxPages": {
+            "type": "integer"
+          },
+          "maxItems": {
+            "type": "integer"
+          },
+          "batch": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "schemaVersion",
+          "command",
+          "requestId",
+          "effects",
+          "provenance"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "command": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {},
+          "effects": {
+            "type": "array"
+          },
+          "page": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "api.request": {
+      "method": "ANY",
+      "path": "",
+      "mutation": true,
+      "required": [
+        "site",
+        "method",
+        "path"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "site",
+          "method",
+          "path"
+        ],
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "sitesFile": {
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "projectIdOrKey": {
+            "type": "string"
+          },
+          "pageId": {
+            "type": "string"
+          },
+          "spaceId": {
+            "type": "string"
+          },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "params": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "inputPath": {
+            "type": "string"
+          },
+          "transferRoot": {
+            "type": "string"
+          },
+          "clientPath": {
+            "type": "string"
+          },
+          "outputPath": {
+            "type": "string"
+          },
+          "sitesOutputPath": {
+            "type": "string"
+          },
+          "siteAlias": {
+            "type": "string"
+          },
+          "resourceUrl": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          },
+          "workerTimeout": {
+            "type": "integer"
+          },
+          "managedBrowserDevtoolsUrl": {
+            "type": "string"
+          },
+          "smokeTests": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "maxUploadBytes": {
+            "type": "integer"
+          },
+          "timeoutMs": {
+            "type": "integer"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "allPages": {
+            "type": "boolean"
+          },
+          "maxPages": {
+            "type": "integer"
+          },
+          "maxItems": {
+            "type": "integer"
+          },
+          "batch": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "schemaVersion",
+          "command",
+          "requestId",
+          "effects",
+          "provenance"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "command": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {},
+          "effects": {
+            "type": "array"
+          },
+          "page": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "api.run": {
+      "method": "PLAN",
+      "path": "",
+      "mutation": true,
+      "required": [
+        "site",
+        "planPath"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "site",
+          "planPath"
+        ],
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "sitesFile": {
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "projectIdOrKey": {
+            "type": "string"
+          },
+          "pageId": {
+            "type": "string"
+          },
+          "spaceId": {
+            "type": "string"
+          },
+          "attachmentId": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "params": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "bodyPath": {
+            "type": "string"
+          },
+          "planPath": {
             "type": "string"
           },
           "dryRun": {
