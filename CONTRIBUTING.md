@@ -109,9 +109,23 @@ Every text has `en` and `ko`. Do not promise what `SKILL.md` does not do.
 plain tile. Make it a lossy WebP, 512 by 512 pixels, at most 16 KB, with the
 background filled to the edges and square corners: the library rounds them itself.
 
+Icons say what a skill does and carry no logos of other companies.
+
 The generator writes both into `registry/presentation.json`. They are not
 installed on agents, so changing them needs no version bump, and `index.json`
 stays as it is.
+
+#### Making an icon
+
+Made with the image model `gemini-nano-banana-3`, one picture at a time, 1024 × 1024. Fill in the three braces and keep the rest, so that the icons stay one family:
+
+```
+App icon artwork, full-bleed square image, the background reaches all four edges, no rounded corners, no border, no frame. Background: a smooth deep gradient of {two colours, e.g. bright blue #3D8BFF to deep blue #123E9E}, lighter at the upper left, darker at the lower right, nothing else on it. In the exact centre one single chunky 3D object that fills about 72 percent of the square: {the object, e.g. a thick document sheet with a folded corner and three bold text bars, with one fat pencil lying across it}. The object is mainly warm ivory white, with {one accent, e.g. sunny yellow for the pencil} as the one accent colour, so it stands out strongly from the background. Soft matte material with a satin sheen, thick rounded forms, big simple parts, at most four parts. One soft key light from the upper left, a short soft contact shadow below, slight three-quarter view from above. Polished macOS app icon quality, one consistent family of icons, instantly readable at 48 pixels. No text, no letters, no numbers, no logos, no tiny details, no thin lines, no scene, no extra objects.
+```
+
+- The object says what the skill does, not which program it uses. The background differs from its neighbours in the same category.
+- Look at it at 48 pixels: what cannot be told there is too small or one part too many.
+- Save it with Pillow: `Image.open("new.png").convert("RGB").resize((512, 512), Image.LANCZOS).save("skills/<id>/icon.webp", quality=85, method=6)`. A new icon does not change a skill's version.
 
 ### Generator format changes
 
