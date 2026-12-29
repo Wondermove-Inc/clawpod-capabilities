@@ -14,7 +14,8 @@ Agent runtime version.
    installer wrapper and setup app. The public release tag targets the reviewed
    capabilities-repository commit instead; these are separate histories.
    Record actual signing and native verification status; do not infer it from the
-   presence of an installer.
+   presence of an installer. `highlights` (`ko` and `en`, plain text, up to 600
+   characters each) is what the ClawPod desktop app shows as what is new.
 2. Run `python3 node/prepare_release.py sync` to copy that manifest into the
    standalone `clawpod-node-host` Harness. Bump the capability version and linked
    Skill version for changed package contents, then regenerate the Registry.
@@ -49,14 +50,16 @@ installers intact.
 
 Commit and push the reviewed branch. Submit the documentation and capability
 changes through the repository's normal PR flow; never push a merge directly to
-`main`. Publish the exact reviewed commit, not a moving default branch:
+`main`. Publish the release first and merge after it: from the merge on, every
+ClawPod desktop app offers this version. Publish the exact reviewed commit, not a
+moving default branch:
 
 ```sh
 gh release create node-v0.2.3 node/releases/0.2.3/* \
   --repo Wondermove-Inc/clawpod-capabilities \
   --target REVIEWED_COMMIT_SHA \
-  --title 'ClawPod Node 0.2.3 preview' \
-  --notes-file node/RELEASE-NOTES-0.2.3.md --prerelease --latest=false
+  --title 'ClawPod Node 0.2.3' \
+  --notes-file node/RELEASE-NOTES-0.2.3.md --latest=false
 ```
 
 Both final 0.2.3 Mac installers passed Developer ID signature, Apple notarization,

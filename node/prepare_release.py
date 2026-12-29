@@ -32,8 +32,8 @@ def load_manifest(path: Path = MANIFEST) -> dict:
     tag = "node-v" + version
     if data.get("releaseTag") != tag or data.get("releaseUrl") != f"{RELEASES}/tag/{tag}":
         raise ValueError("Release tag/URL differs from installer version")
-    if data.get("channel") != "preview" or data.get("signed") is not False:
-        raise ValueError("This staging flow requires a preview with release-wide signed=false; per-artifact signing is supported")
+    if data.get("channel") not in {"preview", "stable"} or data.get("signed") is not False:
+        raise ValueError("This staging flow requires channel preview or stable and release-wide signed=false; per-artifact signing is supported")
     if not re.fullmatch(r"[a-f0-9]{40}", data.get("sourceCommit", "")):
         raise ValueError("Missing bundled Agent source commit")
     if "installerSourceCommit" in data and (
