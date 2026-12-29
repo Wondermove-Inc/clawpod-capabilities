@@ -13,5 +13,34 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "Screen Design",
+      "ko": "화면 디자인"
+    },
+    "summary": {
+      "en": "Design app screens and prototypes",
+      "ko": "앱 화면과 프로토타입을 디자인해요"
+    },
+    "headline": {
+      "en": "Describe an app, get its screens",
+      "ko": "말로 설명하면 나오는 앱 화면"
+    },
+    "examples": {
+      "en": [
+        "Draw a wireframe for a login screen",
+        "Design a proposal where the look matters"
+      ],
+      "ko": [
+        "로그인 화면 와이어프레임을 그려 줘",
+        "디자인이 중요한 제안서를 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Designs app and web screens, prototypes, design systems, posters and decks as editable Figma-style files, and works on .fig files you send.",
+      "ko": "앱과 웹 화면, 프로토타입, 디자인 시스템, 포스터, 발표 자료를 고칠 수 있는 피그마 방식 파일로 만들어요. 받은 .fig 파일도 다뤄요."
+    }
+  }
 }

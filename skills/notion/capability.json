@@ -17,5 +17,40 @@
     "id": "notion",
     "version": "0.2.0"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "tools",
+    "name": {
+      "en": "Notion",
+      "ko": "노션"
+    },
+    "summary": {
+      "en": "Build and organize workspaces and pages",
+      "ko": "업무 공간과 문서를 만들고 정리해요"
+    },
+    "headline": {
+      "en": "One line, and your project board is up",
+      "ko": "한마디면 완성되는 프로젝트 보드"
+    },
+    "examples": {
+      "en": [
+        "Build a place to run our new project",
+        "Make a database for meeting notes",
+        "Summarize our project page"
+      ],
+      "ko": [
+        "새 프로젝트를 관리할 공간을 만들어 줘",
+        "회의록 데이터베이스를 만들어 줘",
+        "프로젝트 페이지를 요약해 줘"
+      ]
+    },
+    "about": {
+      "en": "Builds places for projects, meetings, a wiki or hiring, with their databases, boards and calendars. Also finds, sums up and edits the pages you already have.",
+      "ko": "프로젝트, 회의록, 위키, 채용 같은 업무 공간을 데이터베이스, 보드, 캘린더까지 갖춰 만들어요. 이미 있는 페이지를 찾아 요약하고 고치기도 해요."
+    },
+    "requires": {
+      "en": "A Notion workspace",
+      "ko": "노션 워크스페이스 연결"
+    }
+  }
 }

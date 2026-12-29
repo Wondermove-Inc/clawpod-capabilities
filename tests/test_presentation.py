@@ -137,6 +137,10 @@ class PresentationTests(unittest.TestCase):
         with self.assertRaisesRegex(sync.SyncError, "only for skills"):
             sync.generate_registry(self.root)
 
+    def test_every_skill_says_what_people_can_ask_for(self) -> None:
+        described = sync.generate_presentations(ROOT)["skills"]
+        self.assertEqual(sorted(described), [path.name for path in sync.package_directories(ROOT, "skills")])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,5 +13,34 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "documents",
+    "name": {
+      "en": "Newsletter",
+      "ko": "뉴스레터"
+    },
+    "summary": {
+      "en": "Design company news and announcement emails",
+      "ko": "사내 소식지와 안내 메일을 디자인해요"
+    },
+    "headline": {
+      "en": "Newsletters that look right on phones",
+      "ko": "휴대폰에서도 반듯한 사내 소식지"
+    },
+    "examples": {
+      "en": [
+        "Make this month's company newsletter",
+        "Write a launch announcement email"
+      ],
+      "ko": [
+        "이번 달 사내 소식지를 만들어 줘",
+        "신제품 출시 안내 메일을 써 줘"
+      ]
+    },
+    "about": {
+      "en": "Writes and designs email newsletters from ten templates, and shows how they look on a computer, on a phone and in dark mode. Sending is done with Resend Email.",
+      "ko": "열 가지 견본으로 이메일 소식지를 쓰고 디자인해요. 컴퓨터, 휴대폰, 어두운 화면에서 어떻게 보이는지도 보여 줘요. 발송은 메일 보내기 스킬이 해요."
+    }
+  }
 }

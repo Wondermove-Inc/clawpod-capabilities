@@ -13,5 +13,36 @@
     "risk": "externally-visible",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "Image Studio",
+      "ko": "이미지 스튜디오"
+    },
+    "summary": {
+      "en": "Edit photos and make posters",
+      "ko": "사진을 고치고 포스터를 만들어요"
+    },
+    "headline": {
+      "en": "Posters with every word right",
+      "ko": "글자까지 정확한 포스터 한 장"
+    },
+    "examples": {
+      "en": [
+        "Remove the background from this product photo",
+        "Make a poster for our event",
+        "Give these photos the same look"
+      ],
+      "ko": [
+        "제품 사진 배경을 지워 줘",
+        "행사 포스터를 만들어 줘",
+        "사진들의 색감을 하나로 맞춰 줘"
+      ]
+    },
+    "about": {
+      "en": "Makes new pictures and edits yours: retouching, background removal, compositing and exact text. You can get a layered PSD.",
+      "ko": "그림을 새로 만들고 가진 사진을 고쳐요. 보정, 배경 지우기, 합성, 정확한 글자 넣기를 하고 레이어가 있는 PSD로도 줘요."
+    }
+  }
 }

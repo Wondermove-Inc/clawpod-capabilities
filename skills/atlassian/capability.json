@@ -17,5 +17,40 @@
     "id": "atlassian",
     "version": "0.4.0"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "tools",
+    "name": {
+      "en": "Jira and Confluence",
+      "ko": "Jira, Confluence"
+    },
+    "summary": {
+      "en": "Write and organize issues and pages",
+      "ko": "이슈와 문서를 만들고 정리해요"
+    },
+    "headline": {
+      "en": "From meeting notes to pages and issues",
+      "ko": "회의록 하나로 문서와 이슈까지"
+    },
+    "examples": {
+      "en": [
+        "Turn these minutes into a page and issues",
+        "Write an incident report on Confluence",
+        "Which of my issues are late?"
+      ],
+      "ko": [
+        "이 회의록을 문서와 이슈로 만들어 줘",
+        "장애 보고서를 Confluence에 써 줘",
+        "내 이슈 중 밀린 것을 알려 줘"
+      ]
+    },
+    "about": {
+      "en": "Writes Confluence pages such as incident reports, specs and decisions, and creates Jira issues, epics and sprints. Also finds, assigns, moves and comments on the ones you have.",
+      "ko": "장애 보고서, 기획서, 결정 기록을 Confluence 문서로 쓰고 Jira 이슈, 에픽, 스프린트를 만들어요. 있는 이슈를 찾아 담당자와 상태를 바꾸고 댓글도 달아요."
+    },
+    "requires": {
+      "en": "An Atlassian account",
+      "ko": "Atlassian 계정 연결"
+    }
+  }
 }

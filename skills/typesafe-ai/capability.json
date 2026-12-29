@@ -13,5 +13,38 @@
     "risk": "credential-related",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "research",
+    "name": {
+      "en": "TypeSafe",
+      "ko": "TypeSafe"
+    },
+    "summary": {
+      "en": "Sort and score many items by your criteria",
+      "ko": "자료를 기준대로 분류하고 채점해요"
+    },
+    "headline": {
+      "en": "Sort any amount of data by one standard",
+      "ko": "수많은 자료도 같은 기준으로 분류"
+    },
+    "examples": {
+      "en": [
+        "Sort customer questions by type",
+        "Score these applications with our rubric"
+      ],
+      "ko": [
+        "고객 문의를 유형별로 분류해 줘",
+        "지원서를 기준표로 채점해 줘"
+      ]
+    },
+    "about": {
+      "en": "Sorts, picks or scores items by the choices you set, and gives a probability for each answer. One item or a whole spreadsheet, mailbox or folder.",
+      "ko": "정한 선택지나 단계로 자료를 분류하고 채점하며, 답마다 확률을 줘요. 한 건도, 엑셀이나 메일함, 폴더 전체도 돼요."
+    },
+    "requires": {
+      "en": "A TypeSafe API key",
+      "ko": "TypeSafe API 키"
+    }
+  }
 }

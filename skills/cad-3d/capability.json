@@ -13,5 +13,34 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "3D CAD",
+      "ko": "3D 설계"
+    },
+    "summary": {
+      "en": "Design parts and cases to your measurements",
+      "ko": "치수에 맞는 부품과 케이스를 설계해요"
+    },
+    "headline": {
+      "en": "Give the sizes, get the 3D part",
+      "ko": "치수만 말하면 나오는 3D 부품"
+    },
+    "examples": {
+      "en": [
+        "Design a case that fits this circuit board",
+        "Change the hole size in this STEP file"
+      ],
+      "ko": [
+        "이 기판에 맞는 케이스를 설계해 줘",
+        "받은 STEP 파일의 구멍 크기를 바꿔 줘"
+      ]
+    },
+    "about": {
+      "en": "Designs parts, brackets, sheet metal and assemblies to exact sizes, with files for 3D printing and drawings for a workshop.",
+      "ko": "부품, 브래킷, 판금, 조립품을 치수에 맞게 설계해요. 3D 프린트용 파일과 제작 도면까지 만들어요."
+    }
+  }
 }

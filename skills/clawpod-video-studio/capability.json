@@ -13,5 +13,36 @@
     "risk": "externally-visible",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "Video Studio",
+      "ko": "비디오 스튜디오"
+    },
+    "summary": {
+      "en": "Make ads and cut long footage into shorts",
+      "ko": "광고를 만들고 긴 영상을 쇼츠로 줄여요"
+    },
+    "headline": {
+      "en": "A whole video, from story to subtitles",
+      "ko": "기획부터 자막까지, 영상 한 편"
+    },
+    "examples": {
+      "en": [
+        "Cut this interview into a one-minute short",
+        "Add subtitles to this lecture",
+        "Make an ad for our tumbler"
+      ],
+      "ko": [
+        "인터뷰 영상을 1분 쇼츠로 줄여 줘",
+        "이 강의에 자막을 넣어 줘",
+        "텀블러 광고를 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Plans the story, makes the shots, edits, and adds color and sound. It also cuts and subtitles footage you already have, and gives you a project you can open.",
+      "ko": "이야기를 짜고 장면을 만들어 편집하고 색과 소리까지 입혀요. 찍어 둔 영상도 자르고 자막을 넣고, 열어서 고칠 수 있는 프로젝트를 함께 줘요."
+    }
+  }
 }

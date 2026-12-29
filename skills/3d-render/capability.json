@@ -13,5 +13,38 @@
     "risk": "write-safe",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "3D Render",
+      "ko": "3D 렌더"
+    },
+    "summary": {
+      "en": "Turn products and spaces into 3D pictures and films",
+      "ko": "제품과 공간을 3D로 보여 줘요"
+    },
+    "headline": {
+      "en": "Product shots without a studio",
+      "ko": "스튜디오 없이 찍는 제품 사진"
+    },
+    "examples": {
+      "en": [
+        "Make a video of our product turning once",
+        "Show our exhibition booth in 3D"
+      ],
+      "ko": [
+        "제품이 한 바퀴 도는 영상을 만들어 줘",
+        "전시 부스를 3D로 보여 줘"
+      ]
+    },
+    "about": {
+      "en": "Makes product shots, turntables, logo animation, interiors and booths in 3D. Blender does the work on your computer.",
+      "ko": "제품 사진, 회전 영상, 로고 애니메이션, 인테리어, 전시 부스를 3D로 만들어요. 작업은 내 컴퓨터의 Blender로 해요."
+    },
+    "requires": {
+      "en": "Blender on a connected computer",
+      "ko": "연결된 컴퓨터의 Blender"
+    }
+  }
 }

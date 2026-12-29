@@ -17,5 +17,38 @@
     "id": "synology-smb-storage",
     "version": "0.1.11"
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "tools",
+    "name": {
+      "en": "Synology NAS",
+      "ko": "시놀로지 NAS"
+    },
+    "summary": {
+      "en": "Save finished files to your company NAS",
+      "ko": "완성한 파일을 회사 NAS에 저장해요"
+    },
+    "headline": {
+      "en": "Finished work, filed on your NAS",
+      "ko": "결과물이 회사 NAS에 차곡차곡"
+    },
+    "examples": {
+      "en": [
+        "Put the finished file in the shared folder",
+        "Fix the NAS connection that dropped"
+      ],
+      "ko": [
+        "완성한 파일을 공유 폴더에 넣어 줘",
+        "끊어진 NAS 연결을 복구해 줘"
+      ]
+    },
+    "about": {
+      "en": "Connects a shared folder on a Synology NAS and saves finished work there. It can restore a connection that dropped.",
+      "ko": "시놀로지 NAS의 공유 폴더를 연결하고 결과물을 저장해요. 연결이 끊기면 다시 이어요."
+    },
+    "requires": {
+      "en": "NAS address and account",
+      "ko": "NAS 주소와 계정"
+    }
+  }
 }

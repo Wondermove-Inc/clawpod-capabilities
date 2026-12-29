@@ -13,5 +13,34 @@
     "risk": "externally-visible",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "clawpod",
+    "name": {
+      "en": "Preview Link",
+      "ko": "미리보기 링크"
+    },
+    "summary": {
+      "en": "Show what you made through a temporary link",
+      "ko": "만든 화면을 임시 링크로 보여 줘요"
+    },
+    "headline": {
+      "en": "Show what you built with one link",
+      "ko": "만든 화면을 링크 하나로 보여 주세요"
+    },
+    "examples": {
+      "en": [
+        "I want to see this screen on my phone",
+        "Make a temporary link for a client"
+      ],
+      "ko": [
+        "이 화면을 휴대폰에서 보고 싶어",
+        "고객에게 보여 줄 임시 링크를 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Opens a web page or app running on the agent's computer through a temporary public link. It closes after 24 hours unless you ask for longer.",
+      "ko": "에이전트 컴퓨터에서 실행 중인 웹페이지나 앱을 임시 공개 링크로 열어요. 따로 말하지 않으면 24시간 뒤에 닫혀요."
+    }
+  }
 }

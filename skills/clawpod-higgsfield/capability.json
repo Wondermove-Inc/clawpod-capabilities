@@ -13,5 +13,38 @@
     "risk": "credential-related",
     "approvalRequired": false
   },
-  "descriptionSource": "skill-frontmatter"
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "Higgsfield",
+      "ko": "힉스필드"
+    },
+    "summary": {
+      "en": "Add voices and sound effects to videos",
+      "ko": "영상에 목소리와 효과음을 입혀요"
+    },
+    "headline": {
+      "en": "Videos with voices and sound effects",
+      "ko": "목소리와 효과음까지 만드는 영상"
+    },
+    "examples": {
+      "en": [
+        "Dub this video into English",
+        "Make a product review clip"
+      ],
+      "ko": [
+        "이 영상을 영어로 더빙해 줘",
+        "제품 후기 영상을 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Makes review clips, dubbing, voices, sound effects and color looks with Higgsfield. It uses your own account and credits.",
+      "ko": "힉스필드로 후기 영상, 더빙, 목소리, 효과음, 색감을 만들어요. 내 계정과 크레딧을 써요."
+    },
+    "requires": {
+      "en": "A Higgsfield account and credits",
+      "ko": "힉스필드 계정과 크레딧"
+    }
+  }
 }
