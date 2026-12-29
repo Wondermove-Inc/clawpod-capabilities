@@ -258,6 +258,21 @@ class CoreTests(unittest.TestCase):
             self.assertIn("--harnesses-root",result["warnings"][0])
             self.assertEqual([item["type"] for item in cap.validate_unit(skill,sroot,None)["unit"]],["skill"])
 
+    def test_a_skill_is_recorded_the_way_the_platform_records_it(self) -> None:
+        # The ClawPod platform reads this file and these names (openclaw-cloud agent/activity-sidecar): it shows a skill's
+        # version, updates it, and removes its Harness with it by them.
+        entry={**fixture_entry("0.1.0",b"x"),"linkedHarness":{"id":"example-skill","version":"0.2.0"}}
+        harness={**fixture_entry("0.2.0",b"x"),"type":"harness"}
+        with_harness={"source":"registry","version":"0.1.0","harnessId":"example-skill","harnessVersion":"0.2.0"}
+        without={**with_harness,"harnessId":None,"harnessVersion":None}
+        for name,skill,harnesses,expected in [("linked Harness installed too",entry,True,with_harness),("linked Harness skipped",entry,False,without),("no Harness",fixture_entry("0.1.0",b"x"),True,without)]:
+            with self.subTest(name), tempfile.TemporaryDirectory() as sroot, tempfile.TemporaryDirectory() as hroot, patch.object(cap,"entries",return_value=[skill,harness]), patch.object(cap,"fetch_bytes",return_value=b"x"), patch.object(cap,"ensure_harness_entrypoint_executable"):
+                for replace in (False,True):
+                    cap.install_unit(skill,sroot,hroot if harnesses else None,replace=replace)
+                    folder=Path(sroot)/"example-skill"
+                    self.assertEqual(json.loads((folder/".clawpod-capability.json").read_text()),expected)
+                    self.assertEqual(sorted(path.name for path in folder.iterdir()),[".clawpod-capability.json","SKILL.md"])
+
     def test_rejects_unsafe_package_path(self) -> None:
         with self.assertRaises(cap.CapabilityError):
             cap.validate_relative_path("../secret")

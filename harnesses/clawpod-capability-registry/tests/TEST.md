@@ -11,6 +11,7 @@ Validated locally without network, installation into live roots, publication, or
 - Linked Skill plus Harness transactional install and validation using explicit roots.
 - Digest mismatch and partial-failure rollback.
 - Linked install/validate with one root installs that part and warns; install over an existing copy, update of a missing copy, advisory validate drift, rollback from any backup directory, WORKFLOW creation and marker repair, uncapped search limit, and registry install without `--workflow-path` all proceed (regression tests per removed refusal).
+- Skill install record in the ClawPod platform's format, with and without a linked Harness.
 - Harness entrypoint executable mode and provenance secret-field exclusion.
 - Deterministic local list and not-found behavior without canonical-registry network access.
 - Repository synchronization enforces exact linked Harness existence for every currently paired Skill, including pairs whose Skill and Harness versions differ.

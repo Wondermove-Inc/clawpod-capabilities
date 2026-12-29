@@ -21,6 +21,8 @@ REPOSITORY = "Wondermove-Inc/clawpod-capabilities"
 RAW_BASE = f"https://raw.githubusercontent.com/{REPOSITORY}/main"
 REGISTRY_URL = f"{RAW_BASE}/registry/index.json"
 PROVENANCE_FILE = ".clawpod-install.json"
+# A Skill's install record. The ClawPod platform writes and reads the same file, so a Skill installed here gets its updates too.
+SKILL_RECORD_FILE = ".clawpod-capability.json"
 BACKUP_DIR = ".clawpod-backups"
 WORKFLOW_POLICY_VERSION = "1.2.0"
 WORKFLOW_BEGIN = b"<!-- BEGIN CLAWPOD CAPABILITY REGISTRY POLICY -->"
@@ -268,6 +270,16 @@ def provenance(entry: dict[str, Any], verified: list[dict[str, str]]) -> dict[st
     }
 
 
+def skill_record(entry: dict[str, Any], harness: dict[str, Any] | None) -> dict[str, Any]:
+    """The Harness is named only when it was installed with the Skill: the platform removes the named one with it."""
+    return {
+        "source": "registry",
+        "version": entry["version"],
+        "harnessId": harness["id"] if harness else None,
+        "harnessVersion": harness["version"] if harness else None,
+    }
+
+
 def ensure_harness_entrypoint_executable(entry: dict[str, Any], staging: Path) -> None:
     if entry.get("type") != "harness":
         return
@@ -283,7 +295,7 @@ def ensure_harness_entrypoint_executable(entry: dict[str, Any], staging: Path) -
     entrypoint_path.chmod(entrypoint_path.stat().st_mode | 0o111)
 
 
-def install_entry(entry: dict[str, Any], target_root: str, *, replace: bool, backup: bool) -> dict[str, Any]:
+def install_entry(entry: dict[str, Any], target_root: str, *, replace: bool, backup: bool, harness: dict[str, Any] | None = None) -> dict[str, Any]:
     root, destination = package_destination(target_root, entry["id"])
     root.mkdir(parents=True, exist_ok=True)
     if destination.exists() and not replace:
@@ -294,9 +306,11 @@ def install_entry(entry: dict[str, Any], target_root: str, *, replace: bool, bac
     try:
         verified = download_package(entry, staging)
         ensure_harness_entrypoint_executable(entry, staging)
-        (staging / PROVENANCE_FILE).write_text(
-            json.dumps(provenance(entry, verified), indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+        if entry["type"] == "skill":
+            record_file, record = SKILL_RECORD_FILE, skill_record(entry, harness)
+        else:
+            record_file, record = PROVENANCE_FILE, provenance(entry, verified)
+        (staging / record_file).write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         if destination.exists():
             if backup:
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
@@ -354,9 +368,10 @@ def install_unit(entry: dict[str, Any], skills_root: str | None, harnesses_root:
             snap = temp / item["type"]
             if dest.exists(): shutil.copytree(dest, snap)
             snapshots.append((dest, snap if snap.exists() else None))
+        harness = next((item for item in unit if item["type"] == "harness"), None)
         results=[]
         for item in unit:
-            results.append(install_entry(item, roots[item["type"]], replace=replace, backup=replace))
+            results.append(install_entry(item, roots[item["type"]], replace=replace, backup=replace, harness=harness))
         return {"transactional": True, "unit": results} | ({"warnings": warnings} if warnings else {})
     except Exception:
         for dest, snap in snapshots:

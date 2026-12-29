@@ -1013,7 +1013,7 @@
     {
       "id": "clawpod-capability-registry",
       "type": "skill",
-      "version": "0.3.10",
+      "version": "0.3.11",
       "description": "Use when a ClawPod capability must be found, installed, updated, validated, or rolled back, or before building a new skill or harness, to check the registry first. It manages packages; the installed capability does the actual work.",
       "path": "skills/clawpod-capability-registry",
       "compatibility": {
@@ -1035,7 +1035,7 @@
       },
       "linkedHarness": {
         "id": "clawpod-capability-registry",
-        "version": "0.3.10"
+        "version": "0.3.11"
       }
     },
     {
@@ -6549,7 +6549,7 @@
     {
       "id": "clawpod-capability-registry",
       "type": "harness",
-      "version": "0.3.10",
+      "version": "0.3.11",
       "description": "Canonical capability registry lifecycle with digest verification and transactional registry-first WORKFLOW onboarding.",
       "path": "harnesses/clawpod-capability-registry",
       "compatibility": {
@@ -6562,15 +6562,15 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "7e2eed4afcb66d58d6123e6617e73e5d7c59962f3b14707ffbb06648be7f9305"
+          "sha256": "a84163860c053db606d899059ddb44d3c32c7f9bad86fa206d6948b4ce4b1278"
         },
         {
           "path": "clawpod_capability_registry.py",
-          "sha256": "ebebaf59bba854a616159d2f33150a817bed101b75e7a69c1ccfabf6c0ce43cb"
+          "sha256": "756459005ce0ce1dfbc9770f1ab66189f98b6c4800e3a872adf96f8401f73729"
         },
         {
           "path": "harness.json",
-          "sha256": "063c062f1506b4263ccfb6112a379d3426f59914077f5e6ed4ca1aa00b31191e"
+          "sha256": "57593cbf16b0c271e6d5b40481e4d878aec8536536e913393ce9df4f26aacdc7"
         }
       ],
       "descriptionI18n": {

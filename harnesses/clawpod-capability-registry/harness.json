@@ -4,7 +4,7 @@
   "name": "clawpod-capability-registry",
   "title": "ClawPod Capability Registry",
   "description": "Use when a ClawPod capability must be found, installed, updated, validated, or rolled back, or before building a new skill or harness, to check the registry first. It manages packages; the installed capability does the actual work.",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "entrypoint": "./clawpod_capability_registry.py",
   "packageRoot": ".",
   "whenToUse": [
