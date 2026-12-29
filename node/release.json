@@ -1,13 +1,17 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.17",
+  "version": "0.3.18",
   "runtimeVersion": "2026.4.11",
   "nodeVersion": "24.15.0",
-  "sourceCommit": "df6ca2071124c167cd8ceaae1d99734532b4b6fc",
-  "installerSourceCommit": "df6ca2071124c167cd8ceaae1d99734532b4b6fc",
-  "releaseTag": "node-v0.3.17",
-  "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.17",
-  "channel": "preview",
+  "sourceCommit": "0224e200641610f3ef113e4304ad57934fccfcc2",
+  "installerSourceCommit": "0224e200641610f3ef113e4304ad57934fccfcc2",
+  "releaseTag": "node-v0.3.18",
+  "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.18",
+  "channel": "stable",
+  "highlights": {
+    "ko": "· 에이전트가 보는 화면에서 ClawPod 통화 창을 뺍니다(macOS)\n· 연결을 끊거나 Node를 끌 때 에이전트가 누르고 있던 키와 버튼을 놓습니다\n· 업데이트가 실패하면 바로 알려 주고, 다시 할 수 있습니다(Windows)",
+    "en": "· Leaves the ClawPod call window out of what the agent sees (macOS)\n· Releases the keys and buttons an agent holds when it disconnects or the node stops\n· Says at once when an update fails, and lets you try again (Windows)"
+  },
   "signed": false,
   "validation": {
     "linuxOfflineUpgrade": "passed",
@@ -21,7 +25,7 @@
     "nativeMacOSTypePerCharacter": "not-run"
   },
   "validationDetails": {
-    "nodeTests": 144,
+    "nodeTests": 145,
     "nodeDefaultSkippedTests": 22,
     "packagedBrowserTests": 14,
     "linuxOfflineFreshInstallAndRemoval": "passed",
@@ -64,19 +68,19 @@
     {
       "platform": "linux",
       "arch": "x64",
-      "filename": "ClawPod-Node-0.3.17-linux-x64.deb",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.17/ClawPod-Node-0.3.17-linux-x64.deb",
-      "sha256": "2cfacfcf5a26f1a7a1d4933629f79151b6a02e23ef95572d03c12d92594a2149",
-      "bytes": 58017104,
+      "filename": "ClawPod-Node-0.3.18-linux-x64.deb",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-linux-x64.deb",
+      "sha256": "ad49be335579bb30f4b1fc659086aa99bb17d3f0e190e4878876a966b9aa7716",
+      "bytes": 58017292,
       "signed": false
     },
     {
       "platform": "macos",
       "arch": "arm64",
-      "filename": "ClawPod-Node-0.3.17-darwin-arm64.pkg",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.17/ClawPod-Node-0.3.17-darwin-arm64.pkg",
-      "sha256": "1595822fc035d8c4adc46ef8046cb01f41a1dbbcc4e856c039df47cf1c71048c",
-      "bytes": 70344863,
+      "filename": "ClawPod-Node-0.3.18-darwin-arm64.pkg",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-darwin-arm64.pkg",
+      "sha256": "3057bf2c832c1e29e0d663951791c5dde07620a51c4d439347f8e7f578d7f248",
+      "bytes": 70344939,
       "signed": true,
       "notarized": true,
       "stapled": true
@@ -84,10 +88,10 @@
     {
       "platform": "windows",
       "arch": "x64",
-      "filename": "ClawPod-Node-0.3.17-win32-x64.exe",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.17/ClawPod-Node-0.3.17-win32-x64.exe",
-      "sha256": "f270df4742c57475a45b6d7377ee2c49f151323036f0cb88b784fb3015d65ff7",
-      "bytes": 98231112,
+      "filename": "ClawPod-Node-0.3.18-win32-x64.exe",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-win32-x64.exe",
+      "sha256": "5b33f17736f10a0a9397ad7e92da680f9a3f8af84bc44bd235d01a4e72a50344",
+      "bytes": 98231200,
       "signed": true
     }
   ]
