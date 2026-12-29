@@ -306,11 +306,11 @@ def install_entry(entry: dict[str, Any], target_root: str, *, replace: bool, bac
     try:
         verified = download_package(entry, staging)
         ensure_harness_entrypoint_executable(entry, staging)
+        records = {PROVENANCE_FILE: provenance(entry, verified)}
         if entry["type"] == "skill":
-            record_file, record = SKILL_RECORD_FILE, skill_record(entry, harness)
-        else:
-            record_file, record = PROVENANCE_FILE, provenance(entry, verified)
-        (staging / record_file).write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            records[SKILL_RECORD_FILE] = skill_record(entry, harness)
+        for record_file, record in records.items():
+            (staging / record_file).write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         if destination.exists():
             if backup:
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")

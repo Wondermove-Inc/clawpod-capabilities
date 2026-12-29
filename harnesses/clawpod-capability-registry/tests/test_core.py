@@ -271,7 +271,9 @@ class CoreTests(unittest.TestCase):
                     cap.install_unit(skill,sroot,hroot if harnesses else None,replace=replace)
                     folder=Path(sroot)/"example-skill"
                     self.assertEqual(json.loads((folder/".clawpod-capability.json").read_text()),expected)
-                    self.assertEqual(sorted(path.name for path in folder.iterdir()),[".clawpod-capability.json","SKILL.md"])
+                    # The ClawPod runtime reads a skill's version from this one (clawpod-agent src/agents/capabilities/registry.ts).
+                    provenance=json.loads((folder/".clawpod-install.json").read_text())
+                    self.assertEqual([provenance[key] for key in ("repository","id","type","version")],["https://github.com/Wondermove-Inc/clawpod-capabilities","example-skill","skill","0.1.0"])
 
     def test_rejects_unsafe_package_path(self) -> None:
         with self.assertRaises(cap.CapabilityError):

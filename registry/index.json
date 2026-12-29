@@ -6562,11 +6562,11 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "a84163860c053db606d899059ddb44d3c32c7f9bad86fa206d6948b4ce4b1278"
+          "sha256": "d0a9ee563b33fec578b9dbfe7ab09153e025a422928e809d418c0bd71585d258"
         },
         {
           "path": "clawpod_capability_registry.py",
-          "sha256": "756459005ce0ce1dfbc9770f1ab66189f98b6c4800e3a872adf96f8401f73729"
+          "sha256": "84ec21db030faf29727dcad610de59311a81948ddd8f3109ab950066980841bd"
         },
         {
           "path": "harness.json",
