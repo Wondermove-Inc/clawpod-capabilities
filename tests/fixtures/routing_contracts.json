@@ -13,7 +13,8 @@
     ],
     "adjacent": [
       "github",
-      "notion"
+      "notion",
+      "knowledge-graph"
     ]
   },
   "clawpod-capability-registry": {
@@ -80,7 +81,8 @@
       "verified-research",
       "hwp",
       "vulnerability-assessment-report",
-      "pdf"
+      "pdf",
+      "knowledge-graph"
     ]
   },
   "clawpod-video-studio": {
@@ -146,7 +148,8 @@
       "Coordinate durable coding sessions"
     ],
     "adjacent": [
-      "atlassian"
+      "atlassian",
+      "knowledge-graph"
     ]
   },
   "google-workspace": {
@@ -166,7 +169,8 @@
       "resend-email",
       "notion",
       "synology-smb-storage",
-      "excel"
+      "excel",
+      "knowledge-graph"
     ]
   },
   "clawpod-node-host": {
@@ -205,7 +209,8 @@
     ],
     "adjacent": [
       "atlassian",
-      "google-workspace"
+      "google-workspace",
+      "knowledge-graph"
     ]
   },
   "resend-email": {
@@ -257,7 +262,8 @@
       "typesafe-ai",
       "vulnerability-assessment-report",
       "coupang",
-      "organization-leader"
+      "organization-leader",
+      "knowledge-graph"
     ]
   },
   "youtube-notes": {
@@ -586,7 +592,8 @@
       "powerpoint",
       "figma-design",
       "3d-render",
-      "organization-leader"
+      "organization-leader",
+      "knowledge-graph"
     ]
   },
   "organization-leader": {
@@ -605,6 +612,30 @@
     "adjacent": [
       "verified-research",
       "diagram"
+    ]
+  },
+  "knowledge-graph": {
+    "positive": [
+      "이 폴더의 계약서 300개를 지식 그래프로 만들어 줘",
+      "If this supplier fails, which contracts across these documents are affected?",
+      "회의록이랑 메일을 이어서 이 결정이 왜 바뀌었는지 찾아줘",
+      "Which of these reports contradict each other?",
+      "논문 80편이 서로 어떻게 이어지는지 지도로 보여줘",
+      "이 저장소에서 이 함수를 바꾸면 어떤 API와 화면이 깨지는지 알려줘"
+    ],
+    "negative": [
+      "Look up one simple remembered fact",
+      "Summarize this one PDF",
+      "Draw our org chart in PowerPoint"
+    ],
+    "adjacent": [
+      "verified-research",
+      "diagram",
+      "clawpod-ocr",
+      "notion",
+      "google-workspace",
+      "github",
+      "atlassian"
     ]
   }
 }
