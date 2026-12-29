@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Wondermove-Inc/clawpod-capabilities/schemas/presentation.schema.json",
+  "title": "ClawPod Skill Library Presentation",
+  "description": "What the skill library shows people. Readers ignore fields they do not know.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "skills"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "skills": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "name",
+          "summary",
+          "headline",
+          "examples",
+          "about"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "documents",
+              "media",
+              "tools",
+              "research",
+              "security",
+              "clawpod"
+            ]
+          },
+          "name": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "ko"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "ko": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "ko"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90
+              },
+              "ko": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90
+              }
+            }
+          },
+          "headline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "ko"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "ko": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            }
+          },
+          "examples": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "ko"
+            ],
+            "properties": {
+              "en": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              "ko": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            }
+          },
+          "about": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "ko"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "ko": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            }
+          },
+          "requires": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "ko"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90
+              },
+              "ko": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90
+              }
+            }
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^data:image/webp;base64,",
+            "maxLength": 21870
+          }
+        }
+      }
+    }
+  }
+}

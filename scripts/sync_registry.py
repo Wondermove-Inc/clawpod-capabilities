@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Generate registry/index.json from package-local metadata and package files."""
+"""Generate registry/index.json and registry/presentation.json from package-local metadata and files."""
 
 from __future__ import annotations
 
 import argparse
+import base64
 import difflib
 import hashlib
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -24,7 +26,15 @@ PACKAGE_METADATA_KEYS = {
     "compatibility",
     "safety",
     "linkedHarness",
+    "presentation",
 }
+# What the skill library shows people. Kept out of index.json: deployed servers reject an index with unknown fields.
+PRESENTATION_CATEGORIES = ("documents", "media", "tools", "research", "security", "clawpod")
+PRESENTATION_TEXT_LIMITS = {"name": 40, "summary": 90, "headline": 40, "about": 500, "requires": 90}
+PRESENTATION_EXAMPLE_LIMIT = 120
+ICON_NAME = "icon.webp"
+ICON_MAX_BYTES = 16_384
+ICON_SIZE = 512
 IGNORED_PARTS = {"tests", "__pycache__", ".git"}
 IGNORED_FILES = {"capability.json", ".DS_Store"}
 
@@ -112,7 +122,49 @@ def validate_package_metadata(path: Path, value: object) -> dict[str, object]:
         or not isinstance(linked.get("version"), str) or not SEMVER.fullmatch(linked["version"])
     ):
         raise SyncError(f"{path} linkedHarness must contain valid id and version")
+    if "presentation" in value:
+        validate_presentation(path, value["presentation"])
     return value
+
+
+def validate_localized(label: str, value: object, limit: int) -> None:
+    if not isinstance(value, dict) or set(value) != {"en", "ko"}:
+        raise SyncError(f"{label} requires only en and ko")
+    for language, text in value.items():
+        if not isinstance(text, str) or not 1 <= len(text) <= limit or text != text.strip() or "\n" in text:
+            raise SyncError(f"{label}.{language} must be one line of 1-{limit} characters without surrounding whitespace")
+
+
+def validate_presentation(path: Path, value: object) -> None:
+    label = f"{path} presentation"
+    required = {"category", "name", "summary", "headline", "examples", "about"}
+    if not isinstance(value, dict) or required - value.keys() or value.keys() - required - {"requires"}:
+        raise SyncError(f"{label} requires {', '.join(sorted(required))} and allows only requires besides")
+    if value["category"] not in PRESENTATION_CATEGORIES:
+        raise SyncError(f"{label}.category must be one of {', '.join(PRESENTATION_CATEGORIES)}")
+    for field, limit in PRESENTATION_TEXT_LIMITS.items():
+        if field in value:
+            validate_localized(f"{label}.{field}", value[field], limit)
+    examples = value["examples"]
+    if not isinstance(examples, dict) or set(examples) != {"en", "ko"} or not all(isinstance(items, list) for items in examples.values()):
+        raise SyncError(f"{label}.examples requires an en and a ko array")
+    if len(examples["en"]) != len(examples["ko"]) or not 1 <= len(examples["en"]) <= 3:
+        raise SyncError(f"{label}.examples requires 1-3 sentences, as many in en as in ko")
+    for position, (english, korean) in enumerate(zip(examples["en"], examples["ko"])):
+        validate_localized(f"{label}.examples[{position}]", {"en": english, "ko": korean}, PRESENTATION_EXAMPLE_LIMIT)
+
+
+def read_icon(path: Path) -> str:
+    """The icon travels inside the library's list answer as a data URL, so it is one small, square, lossy WebP."""
+    data = path.read_bytes()
+    if len(data) > ICON_MAX_BYTES:
+        raise SyncError(f"{path} must be at most {ICON_MAX_BYTES} bytes")
+    if len(data) < 30 or data[:4] != b"RIFF" or data[8:16] != b"WEBPVP8 ":
+        raise SyncError(f"{path} is not a lossy WebP")
+    width, height = struct.unpack("<HH", data[26:30])
+    if (width, height) != (ICON_SIZE, ICON_SIZE):
+        raise SyncError(f"{path} must be {ICON_SIZE}x{ICON_SIZE}, not {width}x{height}")
+    return "data:image/webp;base64," + base64.b64encode(data).decode("ascii")
 
 
 def package_files(package: Path) -> list[dict[str, str]]:
@@ -121,7 +173,8 @@ def package_files(package: Path) -> list[dict[str, str]]:
         if not path.is_file():
             continue
         relative = path.relative_to(package)
-        if path.name in IGNORED_FILES or path.suffix == ".pyc":
+        # The icon is for people, not agents: it is not installed, so drawing it again needs no new version.
+        if path.name in IGNORED_FILES or path.suffix == ".pyc" or relative.as_posix() == ICON_NAME:
             continue
         if any(part in IGNORED_PARTS or part.startswith(".") for part in relative.parts):
             continue
@@ -162,6 +215,8 @@ def build_entry(root: Path, capability_type: str, package: Path) -> dict[str, ob
 
     if capability_type != "skill" and metadata.get("linkedHarness") is not None:
         raise SyncError(f"{metadata_path} linkedHarness is valid only for skills")
+    if capability_type != "skill" and "presentation" in metadata:
+        raise SyncError(f"{metadata_path} presentation is valid only for skills")
     description_source = metadata.get("descriptionSource", "package-metadata")
     if capability_type != "skill" and description_source != "package-metadata":
         raise SyncError(f"{metadata_path} descriptionSource=skill-frontmatter is valid only for skills")
@@ -199,6 +254,9 @@ def generate_registry(root: Path) -> dict[str, object]:
     available = {(item["type"], item["id"], item["version"]) for item in capabilities}
     for item in capabilities:
         linked = item.get("linkedHarness")
+        # Agents install and remove a harness with its skill, so it belongs to exactly one: the skill of the same name.
+        if linked and linked["id"] != item["id"]:
+            raise SyncError(f"skill {item['id']} links harness {linked['id']}; a linked harness has its skill's name")
         if linked and ("harness", linked["id"], linked["version"]) not in available:
             raise SyncError(f"linked harness {linked['id']}@{linked['version']} is missing for skill {item['id']}")
     return {
@@ -208,6 +266,20 @@ def generate_registry(root: Path) -> dict[str, object]:
     }
 
 
+def generate_presentations(root: Path) -> dict[str, object]:
+    skills: dict[str, object] = {}
+    for package in package_directories(root, "skills"):
+        path = package / "capability.json"
+        metadata = validate_package_metadata(path, load_json(path))
+        if "presentation" in metadata:
+            skills[package.name] = dict(metadata["presentation"])
+            if (package / ICON_NAME).exists():
+                skills[package.name]["icon"] = read_icon(package / ICON_NAME)
+        elif (package / ICON_NAME).exists():
+            raise SyncError(f"{package / ICON_NAME} needs a presentation in {path.name}")
+    return {"$schema": "../schemas/presentation.schema.json", "schemaVersion": 1, "skills": skills}
+
+
 def render_registry(registry: dict[str, object]) -> str:
     return json.dumps(registry, ensure_ascii=False, indent=2) + "\n"
 
@@ -215,41 +287,40 @@ def render_registry(registry: dict[str, object]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--check", action="store_true", help="fail when registry/index.json is stale")
-    parser.add_argument("--stdout", action="store_true", help="print generated registry without writing")
+    parser.add_argument("--check", action="store_true", help="fail when a generated file is stale")
+    parser.add_argument("--stdout", action="store_true", help="print the generated index without writing")
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
-    index = root / "registry" / "index.json"
     try:
-        rendered = render_registry(generate_registry(root))
+        generated = {
+            "registry/index.json": render_registry(generate_registry(root)),
+            "registry/presentation.json": render_registry(generate_presentations(root)),
+        }
     except (OSError, SyncError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
     if args.stdout:
-        print(rendered, end="")
+        print(generated["registry/index.json"], end="")
         return 0
 
-    current = index.read_text(encoding="utf-8") if index.exists() else ""
-    if args.check:
+    stale = False
+    for name, rendered in generated.items():
+        target = root / name
+        current = target.read_text(encoding="utf-8") if target.exists() else ""
         if current == rendered:
-            print("OK: registry/index.json is synchronized")
-            return 0
-        print("ERROR: registry/index.json is stale; run python3 scripts/sync_registry.py", file=sys.stderr)
-        diff = difflib.unified_diff(
-            current.splitlines(), rendered.splitlines(), fromfile="registry/index.json", tofile="generated"
-        )
-        print("\n".join(diff), file=sys.stderr)
-        return 1
-
-    index.parent.mkdir(parents=True, exist_ok=True)
-    if current == rendered:
-        print("OK: registry/index.json already synchronized")
-    else:
-        index.write_text(rendered, encoding="utf-8")
-        print(f"UPDATED: {index.relative_to(root)}")
-    return 0
+            print(f"OK: {name} is synchronized")
+        elif args.check:
+            stale = True
+            print(f"ERROR: {name} is stale; run python3 scripts/sync_registry.py", file=sys.stderr)
+            diff = difflib.unified_diff(current.splitlines(), rendered.splitlines(), fromfile=name, tofile="generated")
+            print("\n".join(diff), file=sys.stderr)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(rendered, encoding="utf-8")
+            print(f"UPDATED: {name}")
+    return 1 if stale else 0
 
 
 if __name__ == "__main__":

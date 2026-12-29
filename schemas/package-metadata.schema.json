@@ -4,51 +4,258 @@
   "title": "ClawPod Capability Package Metadata",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "version", "description", "compatibility", "safety"],
+  "required": [
+    "schemaVersion",
+    "version",
+    "description",
+    "compatibility",
+    "safety"
+  ],
   "properties": {
-    "$schema": {"type": "string", "minLength": 1},
-    "schemaVersion": {"const": 1},
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": 1
+    },
     "version": {
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
     },
-    "description": {"type": "string", "minLength": 10, "maxLength": 500},
-    "descriptionSource": {"enum": ["package-metadata", "skill-frontmatter"]},
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "descriptionSource": {
+      "enum": [
+        "package-metadata",
+        "skill-frontmatter"
+      ]
+    },
     "descriptionI18n": {
       "description": "Author the Korean translation here; English is generated from the resolved descriptionSource.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["ko"],
+      "required": [
+        "ko"
+      ],
       "properties": {
-        "ko": {"type": "string", "minLength": 10, "maxLength": 500, "pattern": "^\\S(?:[\\s\\S]*\\S)?$"}
+        "ko": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      }
+    },
+    "presentation": {
+      "description": "Skills only. What the skill library shows people; icon.webp beside this file is its icon.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "name",
+        "summary",
+        "headline",
+        "examples",
+        "about"
+      ],
+      "properties": {
+        "category": {
+          "enum": [
+            "documents",
+            "media",
+            "tools",
+            "research",
+            "security",
+            "clawpod"
+          ]
+        },
+        "name": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            }
+          }
+        },
+        "headline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "examples": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "ko": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "about": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        },
+        "requires": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            }
+          }
+        }
       }
     },
     "compatibility": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["openclaw"],
+      "required": [
+        "openclaw"
+      ],
       "properties": {
-        "openclaw": {"type": "string", "minLength": 1}
+        "openclaw": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "linkedHarness": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "version"],
+      "required": [
+        "id",
+        "version"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
-        "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"}
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
+        }
       }
     },
     "safety": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["risk", "approvalRequired"],
+      "required": [
+        "risk",
+        "approvalRequired"
+      ],
       "properties": {
         "risk": {
-          "enum": ["read-only", "write-safe", "externally-visible", "destructive", "credential-related"]
+          "enum": [
+            "read-only",
+            "write-safe",
+            "externally-visible",
+            "destructive",
+            "credential-related"
+          ]
         },
-        "approvalRequired": {"type": "boolean"}
+        "approvalRequired": {
+          "type": "boolean"
+        }
       }
     }
   }
