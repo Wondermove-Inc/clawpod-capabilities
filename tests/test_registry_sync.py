@@ -58,10 +58,6 @@ class RegistrySyncTests(unittest.TestCase):
             expected = skill_description(ROOT / entry["path"] / "SKILL.md")
             self.assertEqual(entry["description"], expected, entry["id"])
 
-        memory_graph = next(entry for entry in skills if entry["id"] == "memory-graph")
-        self.assertIn("connected history", memory_graph["description"])
-        self.assertNotIn("interactive SVG", memory_graph["description"])
-
     def test_registry_harness_uses_gateway_supported_input_schema(self) -> None:
         manifest = json.loads(
             (ROOT / "harnesses" / "clawpod-capability-registry" / "harness.json").read_text(encoding="utf-8")

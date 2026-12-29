@@ -77,10 +77,6 @@ class ReleaseVersionIntegrityTests(unittest.TestCase):
             if capability_id == "clawpod-cloud-webhooks":
                 runtime_name = "__version__"
                 entrypoint = harness_dir / "cli_anything/clawpod_cloud_webhooks/__init__.py"
-            elif capability_id == "memory-graph":
-                # CONTRACT_VERSION is the legacy release identifier.  The explicitly
-                # named semantic/inference/assertion contract versions are excluded.
-                runtime_name = "CONTRACT_VERSION"
             try:
                 runtime = assigned_string(entrypoint, runtime_name)
             except AssertionError:
