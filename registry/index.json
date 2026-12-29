@@ -5454,15 +5454,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "766be40c99407e1040329e2ececf5af0f4f639dad440af01fd936ef2ea96c61b"
+          "sha256": "670dea27793cd6e4c063addc566f25c0a6c64af8bce07822add1eb3b200788db"
         },
         {
           "path": "kit/mailkit.py",
-          "sha256": "be94a79ddd7499c02f166e8f264bd7856454afbe4251766639ab2f3da72a120d"
+          "sha256": "df69fcba05f202dae909bc57f5e65e2bdc53276cee4929691a5fabe7828536a2"
         },
         {
           "path": "references/compose.md",
-          "sha256": "2007c6d0b929b713c58a2761b35ddf01dd986dc3bb316fab6ba51583d2dc61d2"
+          "sha256": "c657064ef5e351f878abb14998964749bfa3f0aca7af43364812515b719b9a05"
         },
         {
           "path": "references/domain.md",

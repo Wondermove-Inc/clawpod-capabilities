@@ -271,7 +271,7 @@ class Mail:
     def person(self, name, role="", *lines):
         """Who signs: person("서지안", "영업팀 매니저", "02-000-0000", "seo@example.com")."""
         body = self._p(f'<b style="font-weight:700">{self._t(name)}</b>' + (f' <span style="color:{SOFT}">{self._t(role)}</span>' if role else ""), 15, lh=1.6) + self._p("<br>".join(self._t(x) for x in lines), 14, SOFT, lh=1.6)
-        return self._put(self._table(f'<tr><td style="border-top:1px solid {LINE};padding-top:16px">{body}</td></tr>') if self.look in ("plain", "formal") else body, "\n".join([_plain(f"{name} {role}".strip()), *map(_plain, lines)]))
+        return self._put(self._table(f'<tr><td style="border-top:1px solid {LINE};padding-top:16px">{body}</td></tr>') if self.look in ("plain", "formal") else body, "\n".join([", ".join(x for x in (_plain(name), _plain(role)) if x), *map(_plain, lines)]))
 
     def signed(self, date, name, role=""):
         """Closing of an official letter: date, then organisation or office in the middle."""

@@ -57,10 +57,10 @@ description: "Use when business email has to be written, designed, sent or sched
 S=<이 스킬 폴더>; mkdir -p /workspace/out && cp $S/samples/sales_quote.py /workspace/out/quote.py
 # 내용을 바꾼 뒤
 PYTHONPATH=$S/kit python3 /workspace/out/quote.py /workspace/out/quote     # mail.html, mail.txt, send.json
-chromium --headless --no-sandbox --hide-scrollbars --window-size=640,1600 --screenshot=/workspace/out/quote/look.png file:///workspace/out/quote/mail.html
+chromium --headless --no-sandbox --hide-scrollbars --window-size=640,1600 --screenshot=/workspace/out/quote/look.png file:///workspace/out/quote/mail.html      # 폰 너비는 390
 ```
 
-한 번 열어 보고 눈에 띄는 것만 고친다. `send.json`이 그대로 하네스 입력이다. 블록과 여섯 가지 디자인, 글 쓰는 법은 [compose.md](references/compose.md)에 있다.
+한 번 열어 보고 눈에 띄는 것만 고친다. `send.json`이 그대로 하네스 입력이다. 초안만 만드는 일이면 `from_`과 `to`를 비워 두고, 보내기 전에 받아야 할 것을 답에 적는다. 블록과 여섯 가지 디자인, 글 쓰는 법은 [compose.md](references/compose.md)에 있다.
 
 - **지어내지 않는다.** 견본의 회사, 금액, 날짜, 주소는 전부 예시다. 모르는 값은 사용자에게 묻거나 뺀다. 요일은 계산해서 맞춘다.
 - 제목에 결과를 쓴다: `[운영] 12월 4주차: 가용성 99.97%, 장애 1건 조치 완료`. `주간 보고`, `안내드립니다`는 안 된다.
