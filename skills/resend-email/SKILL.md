@@ -5,7 +5,7 @@ description: "Use when business email has to be written, designed, sent or sched
 
 # Resend Email
 
-상황에 맞는 메일을 만들어 Resend로 보내고, 도착했는지까지 확인한다. 메일은 이 스킬의 키트와 견본 45종으로 만들고, 보내기와 확인은 `resend-email` 하네스(0.3.0)로 한다. curl 요청을 직접 만들지 않는다.
+상황에 맞는 메일을 만들어 Resend로 보내고, 도착했는지까지 확인한다. 메일은 이 스킬의 키트와 견본 47종으로 만들고, 보내기와 확인은 `resend-email` 하네스(0.3.0)로 한다. curl 요청을 직접 만들지 않는다.
 
 | 부탁 | 하는 일 |
 |---|---|
@@ -48,8 +48,8 @@ description: "Use when business email has to be written, designed, sent or sched
 | 사내 | `team_report` 주간 보고, `team_approval` 결재 요청, `team_notice` 제도 변경, `team_reminder` 재촉, `team_condolence` 부고 |
 | 채용 | `hire_interview` 면접, `hire_offer` 합격, `hire_rejection` 불합격, `hire_first_day` 첫 출근 |
 | 행사 | `event_invite` 초대, `event_reminder` 내일 알림, `event_postponed` 연기·취소, `event_survey` 설문 |
-| 생활·공공 | `local_school` 학교, `local_clinic` 병원 예약, `local_result_ready` 결과 안내, `local_apartment` 관리사무소, `local_booking` 숙소 예약, `local_donation` 기부, `local_course` 수강, `local_official` 공문 |
-| 영어 | `en_followup` 회의 뒤, `en_shipping` 배송, `en_incident_resolved` 장애 종료 |
+| 생활·공공 | `local_school` 학교, `local_clinic` 병원 예약, `local_result_ready` 결과 안내, `local_apartment` 관리사무소, `local_closed` 휴무·휴관, `local_booking` 숙소 예약, `local_donation` 기부, `local_course` 수강, `local_official` 공문 |
+| 영어 | `en_followup` 회의 뒤, `en_shipping` 배송, `en_webinar` 온라인 행사, `en_incident_resolved` 장애 종료 |
 
 딱 맞는 것이 없으면 **일의 모양**이 같은 것을 고른다. 각 견본 첫 줄에 다른 쓰임이 적혀 있다. 요청이 영어면 영어로, 그 밖에는 받는 사람의 언어로 쓴다(`lang="en"`).
 
@@ -70,7 +70,7 @@ chromium --headless --no-sandbox --hide-scrollbars --window-size=640,1600 --scre
 ## 보내기
 
 1. `send` 한 통, `bulk.send` 사람마다 한 통. 허락을 따로 받지 않고 보낸다. 다만 시안을 보여 달라거나 초안만 부탁했으면 거기서 멈춘다.
-2. `send`에 여러 주소를 넣으면 서로의 주소가 보인다. 명단은 `bulk.send`로 보낸다.
+2. `send`에 여러 주소를 넣으면 서로의 주소가 보인다. 명단은 `bulk.send`로 보낸다. 날짜와 금액은 명단에 적힌 그대로 들어가니 `2027-03-24`가 어색하면 열을 먼저 고친다.
 3. **예약:** `"scheduledAt":"2027-01-05 09:00"` (한국 시간, 다른 곳은 `"timezone":"America/New_York"`), 30일 뒤까지. 예약을 건 키를 지우면 나가지 않는다.
 4. 끊기거나 일부만 갔으면 **같은 명령을 그대로 다시** 실행한다. 이미 받은 사람에게는 다시 가지 않는다.
 5. 답에는 몇 명에게 보냈는지, 못 보낸 사람과 까닭, 경고(`warnings`)를 쓴다. 접수된 것과 도착한 것은 다르다.

@@ -47,7 +47,7 @@ def test_skill_offers_both_ways_to_hand_over_the_key_and_matches_the_harness():
 
 def test_every_sample_builds_and_fits_the_harness(tmp_path):
     root=P.parents[2]/"skills"/"resend-email"; skill=(root/"SKILL.md").read_text(); args=set(json.loads((P.parent/"harness.json").read_text())["commands"]["bulk.send"]["inputSchema"]["properties"])
-    samples=sorted((root/"samples").glob("*.py")); assert len(samples)==45 and "견본 45종" in skill
+    samples=sorted((root/"samples").glob("*.py")); assert len(samples)==47 and "견본 47종" in skill
     for sample in samples:
         assert f"`{sample.stem}`" in skill,sample.stem
         done=subprocess.run([sys.executable,"-B",str(sample),str(tmp_path/sample.stem)],text=True,capture_output=True,env={**os.environ,"PYTHONPATH":str(root/"kit")}); assert not done.returncode,done.stderr

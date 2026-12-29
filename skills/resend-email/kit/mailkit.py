@@ -55,7 +55,10 @@ def _pairs(rows): return list(rows.items()) if isinstance(rows, dict) else [tupl
 
 
 def _plain(s):
-    s = LINK.sub(lambda m: m[1] if re.sub(r"^(mailto|tel):", "", m[2]) == m[1] or m[1] == m[2] else f"{m[1]} ({re.sub('^(mailto|tel):', '', m[2])})", str(s))
+    def link(m):
+        to = re.sub(r"^(mailto|tel):", "", m[2]); same = m[1] in (to, m[2]) or m[2].startswith("tel:") and re.sub(r"\D", "", m[1]) == re.sub(r"\D", "", to)
+        return m[1] if same else f"{m[1]} ({to})"
+    s = LINK.sub(link, str(s))
     return s.replace("**", "")
 
 
@@ -143,19 +146,22 @@ class Mail:
         return self._put(inner, "\n".join(f"{_plain(k)}: {_plain(v)}".replace("\n", ", ") for k, v in rows))
 
     def table(self, head, rows, total=None, title="", note=""):
-        """A small table (up to 5 columns read well on a phone); columns of numbers align right. total: last row, as a list or as one amount."""
+        """A small table (up to 5 columns read well on a phone); columns of numbers align right. total: one amount, or the last rows as [(name, amount)] with the grand total last."""
         n = len(head); rows = [list(map(str, r)) for r in rows]
-        if total is not None and not isinstance(total, (list, tuple)): total = [self.w["total"], *[""] * (n - 2), total]
+        total = [] if total is None else [(self.w["total"], total)] if not isinstance(total, (list, tuple)) else list(total)
+        total = [[str(k), *[""] * (n - 2), str(v)] for k, v in total] if total and isinstance(total[0], (list, tuple)) else [list(map(str, total))] if total else []
         right = [bool(rows) and all(NUMBER.match(r[i].replace("*", "").strip()) or not r[i].strip() or r[i].strip() == "-" for r in rows) for i in range(n)]
         cell = lambda x, i, style, tag="td": f'<{tag} align="{"right" if right[i] else "left"}" valign="top" style="padding:10px {0 if i == n - 1 and self.look != "formal" else 10}px 10px {0 if not i and self.look != "formal" else 10}px;font-size:14px;line-height:1.55;{style}{"white-space:nowrap;" if right[i] else ""}">{self._t(x)}</{tag}>'
         ground = f"background:{self.tint};" if self.look == "formal" else ""
         out = "<tr>" + "".join(cell(x, i, f"color:{SOFT};font-weight:700;font-size:13px;border-bottom:1px solid {'#9aa4b0' if self.look == 'formal' else INK};{ground}", "th") for i, x in enumerate(head)) + "</tr>"
         out += "".join("<tr>" + "".join(cell(x, i, f"color:{INK};border-bottom:1px solid {LINE};") for i, x in enumerate(r)) + "</tr>" for r in rows)
-        if total: out += "<tr>" + "".join(cell(x, i, f"color:{INK};font-weight:700;font-size:15px;border-top:1px solid {INK};{ground}") for i, x in enumerate(map(str, total))) + "</tr>"
+        for t, r in enumerate(total, 1):
+            css = f"color:{INK};font-weight:700;font-size:15px;{ground}" if t == len(total) else f"color:{SOFT};"
+            out += "<tr>" + "".join(cell(x, i, css + (f"border-top:1px solid {INK};" if t == 1 else "")) for i, x in enumerate(r)) + "</tr>"
         if title: self.heading(title)
         if note: out += f'<tr><td colspan="{n}" style="padding:10px 0 0;font-size:13px;line-height:1.6;color:{SOFT}">{self._t(note)}</td></tr>'
         line = lambda r: " / ".join(_plain(x).replace("\n", " ") for x in r if str(x).strip())
-        return self._put(self._table(out).replace(' role="presentation"', "", 1), "\n".join([line(head), *map(line, rows), *([line(total)] if total else []), *([_plain(note)] if note else [])]))
+        return self._put(self._table(out).replace(' role="presentation"', "", 1), "\n".join([line(head), *map(line, rows), *map(line, total), *([_plain(note)] if note else [])]))
 
     def items(self, rows, totals=(), title=""):
         """Ordered goods: [(name, detail, price)] or [(name, detail, price, picture)]; totals: [(name, amount)], the last one is what was paid."""
@@ -229,7 +235,7 @@ class Mail:
         ko = self.lang == "ko"; wd = lambda x: self.w["days"][x.weekday()]
         date = lambda x: f"{x.year}년 {x.month}월 {x.day}일({wd(x)})" if ko else f"{wd(x)}, {x.day} {MONTHS[x.month - 1]} {x.year}"
         zname = {"Asia/Seoul": "KST"}.get(tz) or a.tzname()
-        when = date(a) + (f" ~ {date(b)}" if day and b.date() > a.date() else "") if day else f"{date(a)} {a:%H:%M}~" + (f"{b:%H:%M}" if b.date() == a.date() else f" {date(b).removeprefix(f'{a.year}년 ')} {b:%H:%M}") + ("" if ko and tz == "Asia/Seoul" else f" {zname}")
+        when = date(a) + (f" ~ {date(b)}" if day and b.date() > a.date() else "") if day else f"{date(a)} {a:%H:%M}{'~' if ko else '–'}" + (f"{b:%H:%M}" if b.date() == a.date() else f" {date(b).removeprefix(f'{a.year}년 ')} {b:%H:%M}") + ("" if ko and tz == "Asia/Seoul" else f" {zname}" + (f" ({a.astimezone(datetime.timezone.utc):%H:%M} UTC)" if a.utcoffset() else ""))
         last = b + datetime.timedelta(days=1) if day else b
         stamp = lambda x: f"{x:%Y%m%d}" if day else f"{x.astimezone(datetime.timezone.utc):%Y%m%dT%H%M%SZ}"
         where = ", ".join(x for x in (place, address) if x)
@@ -287,16 +293,17 @@ class Mail:
         big = lambda color, size=0, extra="": f'<h1 class="h" style="margin:0;font-size:{size or k["h"]}px;line-height:1.35;font-weight:800;letter-spacing:-.02em;color:{color};{extra}">{self._t(title, color)}</h1>' if title else ""
         lab = lambda color, extra="": f'<div style="font-size:14px;line-height:1.5;font-weight:700;color:{color};padding-bottom:6px;{extra}">{self._t(label, color)}</div>' if label else ""
         subt = lambda color, extra="": f'<div style="font-size:16px;line-height:1.65;color:{color};padding-top:10px;{extra}">{self._t(sub, color)}</div>' if sub else ""
+        mark = self.sender or self.logo; gap = lambda h: f'<tr><td style="height:{h}px;line-height:{h}px;font-size:0">&nbsp;</td></tr>'
         row = lambda inner, css: f'<tr><td class="p" style="{css}">{inner}</td></tr>' if inner else ""
         corner = f"border-radius:{k['r']}px {k['r']}px 0 0"
         if self.look == "plain": top = row(self._mark(self.accent), f"padding:0 {pad}px 20px") + row(lab(SOFT) + big(INK) + subt(SOFT), f"padding:0 {pad}px 18px")
-        elif self.look == "clean": top = row(self._mark(self.accent, 17), f"padding:32px {pad}px 26px") + row(lab(self.accent) + big(INK) + subt(SOFT), f"padding:0 {pad}px 24px")
+        elif self.look == "clean": top = row(self._mark(self.accent, 17), f"padding:32px {pad}px 26px") + (row(lab(self.accent) + big(INK) + subt(SOFT), f"padding:{0 if mark else 34}px {pad}px 24px") or ("" if mark else gap(32)))
         elif self.look == "formal":
             meta = "".join(f'<div style="font-size:13px;line-height:1.7;color:{SOFT}">{self._t(a)}&nbsp; <span style="color:{INK}">{self._t(b)}</span></div>' for a, b in self.meta)
             top = row(self._table(f'<tr><td valign="bottom" style="padding-bottom:14px">{self._mark(INK, 18)}</td><td align="right" valign="bottom" style="padding-bottom:12px">{meta}</td></tr>', f"border-bottom:3px solid {self.fill}"), f"padding:8px {pad}px 28px") + row(lab(self.accent) + big(INK) + subt(SOFT), f"padding:0 {pad}px 22px")
-        elif self.look == "warm": top = row(f'<div style="text-align:center">{self._mark(self.on_tint, 15, True)}<div style="height:14px;line-height:14px;font-size:0">&nbsp;</div>{lab(self.on_tint)}{big(INK)}{subt(SOFT)}</div>', f"padding:34px {pad}px 32px;background:{self.band};{corner}") + '<tr><td style="height:30px;line-height:30px;font-size:0">&nbsp;</td></tr>'
+        elif self.look == "warm": top = row(f'<div style="text-align:center">{self._mark(self.on_tint, 15, True) + '<div style="height:14px;line-height:14px;font-size:0">&nbsp;</div>' if mark else ""}{lab(self.on_tint)}{big(INK)}{subt(SOFT)}</div>', f"padding:34px {pad}px 32px;background:{self.band};{corner}") + '<tr><td style="height:30px;line-height:30px;font-size:0">&nbsp;</td></tr>'
         elif self.look == "alert": top = row(self._table(f'<tr><td style="font-size:15px;line-height:1.5;font-weight:700;color:{self.on}">{self._t(self.status or label, self.on)}</td><td align="right" style="font-size:14px;line-height:1.5;color:{self.on}">{html.escape(self.sender)}</td></tr>'), f"padding:14px {pad}px;background:{self.fill};{corner}") + row((lab(self.accent) if self.status else "") + big(INK) + subt(SOFT), f"padding:28px {pad}px 22px")
-        else: top = row(self._mark(self.on, 16) + f'<div class="q" style="height:44px;line-height:44px;font-size:0">&nbsp;</div>' + lab(self.on, "opacity:.92;") + big(self.on, 0, "line-height:1.25;") + subt(self.on, "padding-top:14px;"), f"padding:32px {pad}px 40px;background:{self.fill};{corner}") + '<tr><td style="height:34px;line-height:34px;font-size:0">&nbsp;</td></tr>'
+        else: top = row((self._mark(self.on, 16) + '<div class="q" style="height:44px;line-height:44px;font-size:0">&nbsp;</div>' if mark else "") + lab(self.on, "opacity:.92;") + big(self.on, 0, "line-height:1.25;") + subt(self.on, "padding-top:14px;"), f"padding:32px {pad}px 40px;background:{self.fill};{corner}") + '<tr><td style="height:34px;line-height:34px;font-size:0">&nbsp;</td></tr>'
         inside = self.look in ("plain", "formal"); foot = f'<div style="font-size:13px;line-height:1.7;color:{SOFT}">{self.foot}</div>' if self.foot else ""
         if foot and inside: foot_in, foot_out = f'<tr><td class="p" style="padding:8px {pad}px 8px"><div style="border-top:1px solid {LINE};padding-top:14px">{foot}</div></td></tr>', ""
         else: foot_in, foot_out = f'<tr><td style="height:16px;line-height:16px;font-size:0">&nbsp;</td></tr>', f'<tr><td class="p" align="{"center" if self.look == "warm" else "left"}" style="padding:20px {pad}px 8px">{foot}</td></tr>' if foot else ""
