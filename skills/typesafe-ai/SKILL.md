@@ -32,8 +32,8 @@ description: "Use when many items need the same judgment: sort, tag, score, scre
 
 TypeSafe는 키가 있어야 쓴다. 설치 직후, 또는 키가 없을 때:
 
-1. 사용자에게 알린다: “TypeSafe 키가 필요합니다. https://console.typesafe.ai/keys 에서 키를 만들어 보내 주세요. 1만 건 분류에 몇백 원쯤 듭니다.”
-2. 받은 키는 곧바로 `memory_secret`에 넣고 포인터만 기억한다. 키를 답이나 파일, 명령에 다시 적지 않는다.
+1. 사용자에게 알린다: “TypeSafe 키가 필요합니다. https://console.typesafe.ai/keys 에서 키를 만들어, 이 채팅에 붙여 주셔도 되고 에이전트 페이지의 시크릿 매니저에 넣어 주셔도 됩니다. 1만 건 분류에 몇백 원쯤 듭니다.” 두 방법은 똑같이 괜찮다. 한쪽을 권하거나 말리지 않는다.
+2. 채팅으로 받은 키는 곧바로 `memory_secret`에 넣고, 시크릿 매니저에 넣었다고 하면 `memory_secret_search`로 찾는다. 포인터만 기억한다. 키를 답이나 파일, 명령에 다시 적지 않는다.
 3. 그 포인터를 `exec.useSecrets`로 `env:TYPESAFE_API_KEY`에 넣고 확인한다: `python3 scripts/classify.py connect` → `연결됨`. 아니면 나온 까닭대로 한다.
 4. 준비됐다고 알리고, 부탁할 수 있는 일을 사용자의 업무에 맞춰 세 가지 든다. 그 뒤로는 묻지 않고 이 키를 쓴다.
 

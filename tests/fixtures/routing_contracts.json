@@ -215,9 +215,10 @@
   },
   "resend-email": {
     "positive": [
-      "Verify a Resend sender",
-      "Preview a transactional email",
-      "Send this report email retry-safely"
+      "Send this quote to the customer by email",
+      "Mail an invitation to everyone on this list tomorrow at 9",
+      "Which of yesterday's mails did not arrive?",
+      "Connect our company domain so we can send mail from it"
     ],
     "negative": [
       "Manage my Gmail inbox",
