@@ -5,22 +5,25 @@ Download just the installer matching **that computer's** operating system and CP
 You do not need access to the Agent source repository, npm, or a separate Node.js
 installation. Installation is offline; connecting requires access to your Gateway.
 
-## Download 0.3.18
+## Download 0.3.19
 
 | Computer | Installer |
 | --- | --- |
-| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-linux-x64.deb) |
-| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-darwin-arm64.pkg) |
-| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-win32-x64.exe) |
+| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.19/ClawPod-Node-0.3.19-linux-x64.deb) |
+| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.19/ClawPod-Node-0.3.19-darwin-arm64.pkg) |
+| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.19/ClawPod-Node-0.3.19-win32-x64.exe) |
 
-[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.18)
-· [Release notes](RELEASE-NOTES-0.3.18.md)
+[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.19)
+· [Release notes](RELEASE-NOTES-0.3.19.md)
 
 Final installer hashes and exact byte sizes are recorded in
 [release.json](release.json). See [validation scope](VALIDATION.md) for execution
 coverage and remaining limits.
 
-Version 0.3.18 is what the ClawPod desktop app 0.1.20 updates to: the app offers a newer Node in its
+Version 0.3.19 changes the macOS app icon only: it no longer shows as colored noise at small sizes on
+standard-resolution displays. Everything else is the same as in 0.3.18.
+
+Since version 0.3.18 the ClawPod desktop app 0.1.20 updates the Node: the app offers a newer Node in its
 panel and tray, and downloads and installs it. On Windows, an update that fails ends with an error at
 once instead of waiting behind a message window, and a half-finished install can be run again. Node
 commands, the browser, `remote_computer` actions, notifications, the setup page, saved settings, and
@@ -229,8 +232,8 @@ text-only observations. Do not rescale or add monitor offsets. Zoom attachment
 pixels are not input coordinates. Release desktop
 control before handing it to the user or another agent session.
 
-Use ClawPod Node **0.2.4 or later** (0.3.18 current) and an updated controlling
-Agent. Skill/Harness **0.7.25** supplies the updated guidance; installing it alone
+Use ClawPod Node **0.2.4 or later** (0.3.19 current) and an updated controlling
+Agent. Skill/Harness **0.7.26** supplies the updated guidance; installing it alone
 updates neither app.
 
 ## Connect one computer to several Agents

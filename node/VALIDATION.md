@@ -1,4 +1,38 @@
-# ClawPod Node 0.3.18 validation scope
+# ClawPod Node 0.3.19 validation scope
+
+Only the macOS app icon changed from 0.3.18: the three entries that macOS misread at 16 to 32 points on
+standard-resolution displays are gone, and it scales a larger one down. Node commands, the browser,
+`remote_computer` actions, notifications, the setup page, saved settings, and the Agent tools are
+unchanged. Agent runtime and installers built from `d876dafe77f9d026cf8cbf2020f6c25dafc36536`, Node.js 24.15.0. Skill/Harness version:
+`0.7.26`. Recorded from `release.json`; `prepare_release.py check` matched the three installers' bytes
+and SHA-256 values.
+
+- Shipped targets: Linux x64 (DEB, 9,296 payload files), macOS Apple Silicon (PKG, 9,238), Windows
+  x64 (EXE, 9,251). Intel Macs are not supported.
+- Icon: drawn through macOS 27.3's icon service from the signed app of the final PKG at 16, 20, 24, 32,
+  48 and 64 points, standard and Retina, without noise. A test app that showed the 0.3.18 icon showed the
+  new one after its files and folder date were replaced, as the macOS Installer does.
+- The build's excluded-edge, load-site, package-exemption, closed-world, node-pty and sharp/libvips
+  checks passed for the three targets. The release trace gate matched the reviewed record on the
+  Linux payload (13 scenarios).
+- Node tests: 145 passed (22 default skips). Browser UI tests against the packaged Linux payload: 14
+  passed.
+- Linux: offline fresh install, reinstall and removal; offline 0.3.18 -> 0.3.19 upgrade while running
+  with saved settings, authentication and `notifications.json` preserved byte for byte.
+- Extracted Linux and Windows installers equal their payloads. License notices match
+  `agent/dependency-inventory.json` for the three payloads.
+- Windows: installer, uninstaller, notification identity package and desktop helper are Authenticode
+  signed by Wondermove Co.,Ltd (DigiCert, timestamped).
+- macOS Apple Silicon: Developer ID signature with hardened runtime, Apple notarization of the app
+  and the PKG, stapling, Gatekeeper, `codesign --verify --deep --strict`. The signed runtime, native
+  modules, a node-pty spawn, a sharp resize and the Agent CLI ran in place.
+
+Not tested in this release: installation, upgrade, removal, app launch and login startup on a real
+Mac or Windows device; the icon on macOS before 27.3; every node command, element actions,
+notifications and the browser on real macOS and Windows desktops; production Gateway pairing; the full
+monorepo test suite.
+
+# ClawPod Node 0.3.18 validation scope (previous release)
 
 Only the Windows installer changed from 0.3.17: a silent install that fails ends with an error instead
 of a message window, `version.json` is copied last, so a half-finished install is not taken for the
@@ -31,7 +65,7 @@ Not tested in this release: installation, upgrade, removal, app launch and login
 Mac; every node command, element actions, notifications and the browser on real macOS and Windows
 desktops; production Gateway pairing; the full monorepo test suite.
 
-# ClawPod Node 0.3.17 validation scope (previous release)
+# ClawPod Node 0.3.17 validation scope
 
 macOS screenshots leave out the call window of the ClawPod desktop app; keys and mouse buttons that
 an agent holds are released when its connection stops or the node quits (Linux, Windows). Node
