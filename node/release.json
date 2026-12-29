@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.18",
+  "version": "0.3.19",
   "runtimeVersion": "2026.4.11",
   "nodeVersion": "24.15.0",
-  "sourceCommit": "0224e200641610f3ef113e4304ad57934fccfcc2",
-  "installerSourceCommit": "0224e200641610f3ef113e4304ad57934fccfcc2",
-  "releaseTag": "node-v0.3.18",
-  "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.18",
+  "sourceCommit": "d876dafe77f9d026cf8cbf2020f6c25dafc36536",
+  "installerSourceCommit": "d876dafe77f9d026cf8cbf2020f6c25dafc36536",
+  "releaseTag": "node-v0.3.19",
+  "releaseUrl": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.19",
   "channel": "stable",
   "highlights": {
-    "ko": "· 에이전트가 보는 화면에서 ClawPod 통화 창을 뺍니다(macOS)\n· 연결을 끊거나 Node를 끌 때 에이전트가 누르고 있던 키와 버튼을 놓습니다\n· 업데이트가 실패하면 바로 알려 주고, 다시 할 수 있습니다(Windows)",
-    "en": "· Leaves the ClawPod call window out of what the agent sees (macOS)\n· Releases the keys and buttons an agent holds when it disconnects or the node stops\n· Says at once when an update fails, and lets you try again (Windows)"
+    "ko": "· 시스템 설정 같은 곳에서 작은 앱 아이콘이 깨져 보이던 문제를 고쳤습니다(macOS)",
+    "en": "· The app icon no longer looks broken at small sizes, for example in System Settings (macOS)"
   },
   "signed": false,
   "validation": {
@@ -68,19 +68,19 @@
     {
       "platform": "linux",
       "arch": "x64",
-      "filename": "ClawPod-Node-0.3.18-linux-x64.deb",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-linux-x64.deb",
-      "sha256": "ad49be335579bb30f4b1fc659086aa99bb17d3f0e190e4878876a966b9aa7716",
-      "bytes": 58017292,
+      "filename": "ClawPod-Node-0.3.19-linux-x64.deb",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.19/ClawPod-Node-0.3.19-linux-x64.deb",
+      "sha256": "f3911c9ba6bb28cef2dd91e1214feac4afd9f3609ee40f5f4ee2646ca5dc7375",
+      "bytes": 58016828,
       "signed": false
     },
     {
       "platform": "macos",
       "arch": "arm64",
-      "filename": "ClawPod-Node-0.3.18-darwin-arm64.pkg",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-darwin-arm64.pkg",
-      "sha256": "3057bf2c832c1e29e0d663951791c5dde07620a51c4d439347f8e7f578d7f248",
-      "bytes": 70344939,
+      "filename": "ClawPod-Node-0.3.19-darwin-arm64.pkg",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.19/ClawPod-Node-0.3.19-darwin-arm64.pkg",
+      "sha256": "5320c60eb7c21c17594a848ff151a718494f8154b851217f09ca184e04c096e0",
+      "bytes": 70336140,
       "signed": true,
       "notarized": true,
       "stapled": true
@@ -88,10 +88,10 @@
     {
       "platform": "windows",
       "arch": "x64",
-      "filename": "ClawPod-Node-0.3.18-win32-x64.exe",
-      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.18/ClawPod-Node-0.3.18-win32-x64.exe",
-      "sha256": "5b33f17736f10a0a9397ad7e92da680f9a3f8af84bc44bd235d01a4e72a50344",
-      "bytes": 98231200,
+      "filename": "ClawPod-Node-0.3.19-win32-x64.exe",
+      "url": "https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.19/ClawPod-Node-0.3.19-win32-x64.exe",
+      "sha256": "939e59245b985eed974e1491078fca603628389deb6eeaf9d6c8949ff1ad7e1e",
+      "bytes": 98210288,
       "signed": true
     }
   ]
