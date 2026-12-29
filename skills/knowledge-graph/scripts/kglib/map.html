@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지식 그래프</title>
+<style>
+:root{--paper:#FBFAF7;--ink:#1F2933;--sub:#66727F;--line:#E6E3DC;--card:#FFFFFF;--soft:#F3F1EB;--focus:#2F5FD0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:14px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas.on{cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+aside{position:fixed;top:16px;bottom:16px;background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(31,41,51,.05),0 10px 30px rgba(31,41,51,.08);display:flex;flex-direction:column;overflow:hidden}
+#left{left:16px;width:272px}
+#right{right:16px;width:372px;transform:translateX(calc(100% + 24px));transition:transform .22s ease;visibility:hidden}
+#right.open{transform:none;visibility:visible}
+@media (prefers-reduced-motion:reduce){#right{transition:none}}
+.pad{padding:18px 18px 12px}
+h1{font-size:19px;line-height:1.35;margin:0 0 4px;letter-spacing:-.01em;word-break:keep-all}
+h2{font-size:19px;line-height:1.35;margin:0;word-break:keep-all}
+h3{font-size:12px;font-weight:600;color:var(--sub);margin:18px 0 6px}
+p{margin:0}.sub{color:var(--sub);font-size:12.5px}
+input{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#D5D0C5 transparent;padding:0 18px 18px;flex:1}
+.row{display:flex;gap:9px;align-items:baseline;width:100%;padding:6px 8px;margin:0 -8px;border-radius:8px}
+.row:hover{background:var(--soft)}.row.off{opacity:.38}
+.row b{font-weight:500;flex:1;word-break:keep-all}.row i{font-style:normal;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border-radius:99px;background:var(--soft);font-size:12.5px}.chip.off{opacity:.4;text-decoration:line-through}
+.act{padding:6px 12px;border-radius:9px;background:var(--soft);font-size:13px;font-weight:500}.act:hover{background:#E9E6DD}.act.on{background:var(--focus);color:#fff}
+.fact{padding:10px 0;border-top:1px solid var(--line)}
+.fact .say{font-weight:500;word-break:keep-all}.fact .say button{color:var(--focus);font-weight:600}
+.fact .say button:hover{text-decoration:underline}
+.fact q{display:block;margin:5px 0 4px;color:#414C57;font-size:13px;quotes:none;padding-left:10px;border-left:2px solid var(--line);word-break:keep-all;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:0 7px;border-radius:5px;background:var(--soft);font-size:11.5px;font-weight:500;color:var(--sub);margin-left:4px}
+.x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:8px;text-align:center;font-size:19px;line-height:28px;color:var(--sub)}.x:hover{background:var(--soft)}
+#zoom{position:fixed;bottom:20px;left:304px;display:flex;gap:4px;background:var(--card);border-radius:10px;padding:4px;box-shadow:0 1px 2px rgba(31,41,51,.06),0 4px 14px rgba(31,41,51,.07)}
+#zoom button{min-width:32px;height:30px;border-radius:7px;text-align:center;padding:0 9px}#zoom button:hover{background:var(--soft)}
+#cap{display:none;position:fixed;left:44px;top:34px}#cap h1{font-size:30px;margin:0}#cap p{font-size:15px;color:var(--sub)}
+.picture aside,.picture #zoom{display:none}.picture #cap{display:block}
+@media (max-width:760px){#left{left:8px;right:8px;top:8px;bottom:auto;width:auto}#left .scroll{display:none}#right{left:8px;right:8px;top:45%;bottom:8px;width:auto;transform:translateY(calc(100% + 24px))}#zoom{left:12px}#right.open~#zoom{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="지식 그래프 지도. 이름은 왼쪽 찾기에서도 고를 수 있습니다."></canvas>
+<div id="cap"><h1></h1><p></p></div>
+<aside id="left">
+  <div class="pad"><h1 id="title"></h1><p class="sub" id="sum"></p>
+  <p style="margin-top:12px"><input id="find" type="search" placeholder="이름 찾기" aria-label="이름 찾기" autocomplete="off"></p></div>
+  <div class="scroll" id="list"></div>
+</aside>
+<aside id="right" aria-live="polite"><button class="x" id="close" aria-label="닫기">×</button><div class="pad" id="head"></div><div class="scroll" id="body"></div></aside>
+<div id="zoom"><button id="out" aria-label="작게">−</button><button id="fit">전체</button><button id="in" aria-label="크게">+</button></div>
+<script>
+const D = /*DATA*/null;
+const $ = (id) => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const HUES = ['#4A74C9', '#3C8F84', '#C47B3A', '#8570C2', '#BF6079', '#6B9150', '#4C94B8', '#9A7A55', '#5E6FB0', '#A8783F', '#4F9A72', '#A764A0'];
+const GRAY = '#8A939C', INK = '#1F2933', PAPER = '#FBFAF7';
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * k)).join(',')})`; };
+const hue = (g) => (g < 0 ? GRAY : HUES[g % HUES.length]);
+const picture = location.hash === '#picture';
+if (picture) document.body.classList.add('picture');
+
+const N = D.nodes, E = [], pair = new Map();
+N.forEach((n, i) => { n.i = i; n.near = new Set(); n.f = []; });
+D.facts.forEach((f) => {
+  N[f.s].f.push(f); if (f.o == null) return;
+  if (f.o !== f.s) N[f.o].f.push(f);
+  N[f.s].near.add(f.o); N[f.o].near.add(f.s);
+  const k = Math.min(f.s, f.o) + ':' + Math.max(f.s, f.o);
+  if (!pair.has(k)) { const e = { a: Math.min(f.s, f.o), b: Math.max(f.s, f.o), f: [] }; pair.set(k, e); E.push(e); }
+  pair.get(k).f.push(f);
+});
+
+// ---- placing: groups first, then names inside them; label boxes push each other away
+const cv = $('c'), cx = cv.getContext('2d'), FONT = getComputedStyle(document.body).fontFamily;
+// a long name stands in two lines, cut where the halves are most alike
+function split(s) {
+  const cut = (x) => (x.length > 18 ? x.slice(0, 17) + '…' : x); if (s.length <= 11) return [s];
+  let best = -1; for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (best < 0 || Math.abs(i - s.length / 2) < Math.abs(best - s.length / 2))) best = i;
+  return best < 0 ? [cut(s)] : [cut(s.slice(0, best)), cut(s.slice(best + 1))];
+}
+const top1 = Math.max(...N.map((n) => n.w), 1);
+N.forEach((n) => {
+  n.s = Math.sqrt(n.w / top1); n.r = 4.5 + 15 * n.s; n.px = 11.5 + 8 * n.s;
+  cx.font = `600 ${n.px}px ${FONT}`; n.lines = split(n.n); n.tw = Math.max(...n.lines.map((l) => cx.measureText(l).width)); n.lh = n.lines.length * 1.18;
+});
+const G = new Map(); N.forEach((n) => { const g = n.g; if (!G.has(g)) G.set(g, []); G.get(g).push(n); });
+const groups = [...G.entries()].sort((a, b) => b[1].length - a[1].length).map(([g, m]) => ({ g, m, r: 30 + Math.sqrt(m.reduce((a, n) => a + (n.tw + 26) * (2 * n.r + n.px * n.lh + 22), 0) / 3.14 / 1.35) * 1.18, x: 0, y: 0 }));
+const at = new Map(groups.map((g) => [g.g, g]));
+(function () {
+  groups.forEach((g, k) => { const a = k * 2.4, r = k ? 260 * Math.sqrt(k) : 0; g.x = Math.cos(a) * r * 1.5; g.y = Math.sin(a) * r; });
+  const tie = new Map(); E.forEach((e) => { const p = N[e.a].g, q = N[e.b].g; if (p !== q) { const k = p + ':' + q; tie.set(k, (tie.get(k) || 0) + 1); } });
+  for (let t = 0; t < 400; t++) {
+    tie.forEach((v, k) => { const [p, q] = k.split(':').map((x) => at.get(+x)); const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, f = (d - p.r - q.r) * 0.006 * Math.min(4, v) / d; p.x += dx * f; p.y += dy * f; q.x -= dx * f; q.y -= dy * f; });
+    for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) {
+      const p = groups[i], q = groups[j]; let dx = (q.x - p.x) / 1.35, dy = q.y - p.y; const d = Math.hypot(dx, dy) || 1, need = p.r + q.r + 40;
+      if (d < need) { const f = (need - d) / d / 2; p.x -= dx * f * 1.35; p.y -= dy * f; q.x += dx * f * 1.35; q.y += dy * f; }
+    }
+    groups.forEach((p) => { p.x *= 0.996; p.y *= 0.99; });
+  }
+  groups.forEach((g) => g.m.sort((a, b) => b.w - a.w).forEach((n, i) => { const a = i * 2.39996, r = g.r * 0.85 * Math.sqrt(i / g.m.length); n.x = g.x + Math.cos(a) * r * 1.35; n.y = g.y + Math.sin(a) * r; }));
+  const cell = 120;
+  for (let t = 0; t < 320; t++) {
+    const heat = 1 - t / 320; N.forEach((n) => { n.dx = 0; n.dy = 0; });
+    E.forEach((e) => { const p = N[e.a], q = N[e.b], same = p.g === q.g; const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, f = (d - (same ? 85 : 210)) / d * (same ? 0.05 : 0.004); p.dx += dx * f; p.dy += dy * f; q.dx -= dx * f; q.dy -= dy * f; });
+    const grid = new Map(); N.forEach((n) => { const k = Math.floor(n.x / cell) + ':' + Math.floor(n.y / cell); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(n); });
+    N.forEach((n) => {
+      const gx = Math.floor(n.x / cell), gy = Math.floor(n.y / cell);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const m of grid.get((gx + i) + ':' + (gy + j)) || []) {
+        if (m === n) continue; let dx = n.x - m.x, dy = n.y - m.y; const d2 = dx * dx + dy * dy + 1; dx /= Math.sqrt(d2); dy /= Math.sqrt(d2);
+        n.dx += dx * 420 / d2 * 6; n.dy += dy * 420 / d2 * 6;
+        const ox = (n.tw + m.tw) / 2 + 10 - Math.abs(n.x - m.x), cy = n.y + n.px * n.lh / 2 - m.y - m.px * m.lh / 2, oy = n.r + m.r + (n.px * n.lh + m.px * m.lh) / 2 + 9 - Math.abs(cy);
+        if (ox > 0 && oy > 0) { if (oy < ox) n.dy += Math.sign(cy || n.i - m.i) * oy * 0.4; else n.dx += Math.sign(n.x - m.x || n.i - m.i) * ox * 0.4; }
+      }
+      const g = at.get(n.g); n.dx += (g.x - n.x) * 0.012; n.dy += (g.y - n.y) * 0.02;
+    });
+    const cap = 4 + 26 * heat; N.forEach((n) => { const d = Math.hypot(n.dx, n.dy) || 1, k = Math.min(1, cap / d); n.x += n.dx * k; n.y += n.dy * k; });
+  }
+  // last: no name covers another
+  const half = N.map((n) => [Math.max(n.r, n.tw / 2) + 5, (2 * n.r + n.px * n.lh) / 2 + 5, n.px * n.lh / 2]), byX = N.slice();
+  for (let t = 0, hit = 1; t < 260 && hit; t++) {
+    hit = 0; byX.sort((a, b) => a.x - b.x);
+    for (let i = 0; i < byX.length; i++) for (let j = i + 1; j < byX.length; j++) {
+      const p = byX[i], q = byX[j], [pw, ph, pc] = half[p.i], [qw, qh, qc] = half[q.i]; if (q.x - p.x > 260) break;
+      const ox = pw + qw - (q.x - p.x), dy = q.y + qc - p.y - pc, oy = ph + qh - Math.abs(dy); if (ox <= 0 || oy <= 0) continue;
+      hit++; if (oy * 1.3 < ox) { const m = Math.sign(dy || 1) * oy * 0.52; p.y -= m; q.y += m; } else { p.x -= ox * 0.52; q.x += ox * 0.52; }
+    }
+  }
+})();
+
+// ---- a soft shape round every group
+const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+function hull(pts) {
+  pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (pts.length < 3) return pts;
+  const half = (ps) => { const h = []; for (const p of ps) { while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+  return half(pts).concat(half(pts.reverse()));
+}
+groups.forEach((g) => {
+  if (g.g < 0) return;
+  // a name that was pulled far away does not stretch the shape of its group
+  const mx = g.m.reduce((s, n) => s + n.x, 0) / g.m.length, my = g.m.reduce((s, n) => s + n.y, 0) / g.m.length;
+  const far = g.m.map((n) => Math.hypot(n.x - mx, n.y - my)).sort((a, b) => a - b), lim = (far[Math.floor(far.length * 0.75)] || 60) * 1.7 + 40;
+  const near = g.m.filter((n) => Math.hypot(n.x - mx, n.y - my) <= lim);
+  const pts = near.flatMap((n) => { const w = Math.max(n.r, n.tw / 2) + 16, up = n.r + 16, dn = n.r + n.px * n.lh + 16; return [[n.x - w, n.y - up * 0.5], [n.x + w, n.y - up * 0.5], [n.x - w * 0.6, n.y - up], [n.x + w * 0.6, n.y - up], [n.x - w, n.y + dn * 0.6], [n.x + w, n.y + dn * 0.6], [n.x - w * 0.6, n.y + dn], [n.x + w * 0.6, n.y + dn]]; });
+  const h = hull(pts), p = new Path2D(), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const s = mid(h[h.length - 1], h[0]); p.moveTo(...s); h.forEach((q, i) => p.quadraticCurveTo(q[0], q[1], ...mid(q, h[(i + 1) % h.length]))); p.closePath();
+  g.path = p; g.top = Math.min(...h.map((q) => q[1])); g.cx = h.filter((q) => q[1] < g.top + 30).reduce((a, q, i, l) => a + q[0] / l.length, 0);
+});
+
+// ---- drawing
+let W, H, view = { x: 0, y: 0, k: 1 }, hover = null, sel = null, way = null, want = null;
+const offG = new Set(), offK = new Set();
+const shown = (n) => !offG.has(n.g) && !offK.has(n.k);
+const box = () => { const v = N.filter(shown); const l = v.length ? v : N; return [Math.min(...l.map((n) => n.x - n.tw / 2)) - 40, Math.min(...l.map((n) => n.y - n.r)) - 70, Math.max(...l.map((n) => n.x + n.tw / 2)) + 40, Math.max(...l.map((n) => n.y + n.r + n.px * n.lh)) + 30]; };
+function fit(list) {
+  let [a, b, c, d] = box(); if (list) { a = Math.min(...list.map((n) => n.x)) - 130; c = Math.max(...list.map((n) => n.x)) + 130; b = Math.min(...list.map((n) => n.y)) - 100; d = Math.max(...list.map((n) => n.y)) + 100; }
+  const small = W < 760, l = picture || small ? 24 : 300, r = !picture && !small && $('right').classList.contains('open') ? 400 : 24, t = picture ? 110 : small ? 150 : 16, low = small && $('right').classList.contains('open') ? H * 0.55 + 12 : 24;
+  const k = Math.min((W - l - r) / (c - a), (H - t - low) / (d - b), list ? 1.6 : 2.2); go({ k, x: l + (W - l - r) / 2 - (a + c) / 2 * k, y: t + (H - t - low) / 2 - (b + d) / 2 * k });
+}
+let anim; function go(to) {
+  cancelAnimationFrame(anim); if (picture || matchMedia('(prefers-reduced-motion:reduce)').matches || !view.done) { view = { ...to, done: 1 }; draw(); return; }
+  const from = { ...view }, t0 = performance.now(); (function step(t) { const p = Math.min(1, (t - t0) / 320), e = 1 - (1 - p) ** 3; for (const i of ['x', 'y', 'k']) view[i] = from[i] + (to[i] - from[i]) * e; draw(); if (p < 1) anim = requestAnimationFrame(step); })(t0);
+}
+function curve(p, q) { const dx = q.x - p.x, dy = q.y - p.y; return [(p.x + q.x) / 2 - dy * 0.1, (p.y + q.y) / 2 + dx * 0.1]; }
+function draw() {
+  const dpr = devicePixelRatio || 1; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = PAPER; cx.fillRect(0, 0, W, H);
+  cx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
+  const f = way ? new Set(way.nodes) : (hover ?? sel) != null ? new Set([hover ?? sel, ...N[hover ?? sel].near]) : null, focus = way ? null : hover ?? sel;
+  groups.forEach((g) => { if (!g.path || offG.has(g.g)) return; cx.globalAlpha = f ? 0.5 : 1; cx.fillStyle = mix(hue(g.g), PAPER, 0.9); cx.fill(g.path); });
+  cx.lineCap = 'round';
+  E.forEach((e) => {
+    const p = N[e.a], q = N[e.b]; if (!shown(p) || !shown(q)) return;
+    const on = way ? way.edges.has(e) : focus != null && (e.a === focus || e.b === focus); const [mx, my] = curve(p, q);
+    cx.globalAlpha = f ? (on ? 0.95 : 0.1) : p.g === q.g ? 0.55 : 0.3; cx.strokeStyle = on ? mix(hue(N[way ? e.a : focus].g), INK, 0.12) : p.g === q.g ? mix(hue(p.g), PAPER, 0.35) : '#A7AFB7';
+    cx.lineWidth = (on ? 1.8 : 0.9) + Math.min(2.2, 0.35 * (e.f.length - 1)); cx.beginPath(); cx.moveTo(p.x, p.y); cx.quadraticCurveTo(mx, my, q.x, q.y); cx.stroke();
+  });
+  cx.globalAlpha = 1; cx.textAlign = 'center';
+  const taken = [], free = (x, y, w, h, pad = 2) => { const b = [x - w / 2 - pad, y - h / 2 - pad, x + w / 2 + pad, y + h / 2 + pad]; if (taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return false; taken.push(b); return true; };
+  const min = 9.5 / view.k, titles = [];                       // titles of the groups take their place before the names
+  if (!f) groups.forEach((g) => {
+    if (!g.path || offG.has(g.g) || !D.themes[g.g]) return; const px = Math.max(15, 13 / view.k), font = `700 ${px}px ${FONT}`, s = D.themes[g.g].n; cx.font = font; const w = cx.measureText(s).width;
+    for (const up of [0, 1.3, 2.6]) if (free(g.cx, g.top - px * (0.4 + up), w, px)) { titles.push({ s, px, font, x: g.cx, y: g.top - px * up, c: mix(hue(g.g), INK, 0.25) }); break; }
+  });
+  const order = N.filter(shown).sort((a, b) => (f ? (f.has(b.i) - f.has(a.i)) : 0) || b.w - a.w);
+  order.forEach((n) => { cx.globalAlpha = f && !f.has(n.i) ? 0.22 : 1; const c = hue(n.g); cx.beginPath(); cx.arc(n.x, n.y, n.r, 0, 7); cx.fillStyle = n.i === (focus ?? -1) ? c : mix(c, '#FFFFFF', 0.28); cx.fill(); cx.lineWidth = 1.6; cx.strokeStyle = PAPER; cx.stroke(); if (!f || f.has(n.i)) taken.push([n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]); });
+  order.forEach((n) => {
+    if (f && !f.has(n.i)) return; const px = Math.max(n.px, f ? 12.5 / view.k : min); if (!f && n.px * view.k < 7.4) return;
+    cx.font = `600 ${px}px ${FONT}`; const w = n.tw * px / n.px, y = n.y + n.r + px * (0.24 + n.lh / 2); if (!free(n.x, y, w, px * n.lh * 0.95, 0) && !(f && f.size < 10)) return;
+    cx.lineWidth = px * 0.3; cx.lineJoin = 'round'; cx.strokeStyle = f || n.g < 0 ? PAPER : mix(hue(n.g), PAPER, 0.9); cx.fillStyle = INK; n.lines.forEach((l, i) => { const ly = n.y + n.r + px * (1.12 + i * 1.18); cx.globalAlpha = 0.92; cx.strokeText(l, n.x, ly); cx.globalAlpha = 1; cx.fillText(l, n.x, ly); });
+  });
+  if (f) E.forEach((e) => {
+    const on = way ? way.edges.has(e) : e.a === focus || e.b === focus; if (!on || !shown(N[e.a]) || !shown(N[e.b])) return;
+    const p = N[e.a], q = N[e.b], [mx, my] = curve(p, q), x = (p.x + q.x) / 4 + mx / 2, y = (p.y + q.y) / 4 + my / 2, px = Math.max(10.5, 11.5 / view.k), names = [...new Set(e.f.map((z) => z.r))], s = names[0] + (names.length > 1 ? ` +${names.length - 1}` : '');
+    cx.font = `500 ${px}px ${FONT}`; const w = cx.measureText(s).width; if (!free(x, y, w + 8, px + 5)) return; cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(x - w / 2 - 6, y - px * 0.85, w + 12, px * 1.7, px * 0.85); cx.fill(); cx.fillStyle = mix(hue(N[way ? e.a : focus].g), INK, 0.35); cx.fillText(s, x, y + px * 0.35);
+  });
+  titles.forEach((t) => { cx.font = t.font; cx.lineWidth = t.px * 0.28; cx.strokeStyle = PAPER; cx.strokeText(t.s, t.x, t.y); cx.fillStyle = t.c; cx.fillText(t.s, t.x, t.y); });
+  cx.globalAlpha = 1;
+}
+
+// ---- panels
+function goTo(i) { way = null; want = null; sel = i; hover = null; if (!shown(N[i])) { offG.delete(N[i].g); offK.delete(N[i].k); lists(); } detail(); const s = [N[i], ...[...N[i].near].map((j) => N[j])]; fit(s); }
+function factRow(f, me) {
+  const d = el('div', 'fact'), s = el('div', 'say'); const link = (i) => { if (i === me) return document.createTextNode(N[i].n); const b = el('button', '', N[i].n); b.onclick = () => goTo(i); return b; };
+  s.append(link(f.s), ` — ${f.r} → `, f.o != null ? link(f.o) : document.createTextNode(f.v)); if (f.t) s.append(el('span', 'tag', f.t)); if (f.m) s.append(el('span', 'tag', f.m)); d.append(s);
+  if (f.q) d.append(el('q', '', f.q)); if (f.src.length) d.append(el('p', 'sub', f.src.slice(0, 2).join(' / ') + (f.c > 2 ? ` 외 ${f.c - 2}곳` : ''))); return d;
+}
+function detail() {
+  const h = $('head'), b = $('body'); h.replaceChildren(); b.replaceChildren(); b.scrollTop = 0; $('right').classList.toggle('open', sel != null || !!way);
+  if (way) { h.append(el('h2', '', `${N[way.nodes[0]].n}에서 ${N[way.nodes[way.nodes.length - 1]].n}까지`), el('p', 'sub', `${way.nodes.length - 1}단계로 이어집니다`)); way.steps.forEach((e) => b.append(factRow(e.f[0], -1))); return; }
+  if (sel == null) return; const n = N[sel], t = D.themes[n.g];
+  h.append(el('h2', '', n.n)); const m = [n.k, t && t.n].filter(Boolean).join(' · '); if (m) h.append(el('p', 'sub', m)); if (n.a.length) h.append(el('p', 'sub', '다른 이름: ' + n.a.join(', '))); if (n.d) { const p = el('p', '', n.d); p.style.marginTop = '8px'; h.append(p); }
+  const a = el('button', 'act' + (want != null ? ' on' : ''), want != null ? '이제 도착할 이름을 누르세요' : '다른 이름까지 길 찾기'); a.style.marginTop = '12px'; a.onclick = () => { want = want != null ? null : sel; detail(); }; h.append(a);
+  const by = new Map(); n.f.slice().sort((x, y) => (x.t || '9').localeCompare(y.t || '9')).forEach((f) => { if (!by.has(f.r)) by.set(f.r, []); by.get(f.r).push(f); });
+  [...by].sort((x, y) => y[1].length - x[1].length).forEach(([r, l]) => { b.append(el('h3', '', `${r} ${l.length}`)); l.forEach((f) => b.append(factRow(f, sel))); });
+  if (n.more) b.append(el('p', 'sub', `이 지도에 없는 이름과 이어진 사실이 ${n.more}개 더 있습니다.`));
+}
+function route(a, b) {
+  const back = new Map([[a, null]]), q = [a]; while (q.length && !back.has(b)) { const x = q.shift(); [...N[x].near].sort((p, r) => N[p].near.size - N[r].near.size).forEach((y) => { if (!back.has(y)) { back.set(y, x); q.push(y); } }); }
+  want = null; if (!back.has(b)) { sel = a; detail(); $('head').append(el('p', 'sub', `${N[b].n}까지 이어지는 길이 이 지도에는 없습니다.`)); return; }
+  const nodes = [b]; while (back.get(nodes[0]) != null) nodes.unshift(back.get(nodes[0])); const steps = nodes.slice(1).map((y, i) => pair.get(Math.min(nodes[i], y) + ':' + Math.max(nodes[i], y)));
+  way = { nodes, steps, edges: new Set(steps) }; sel = null; detail(); fit(nodes.map((i) => N[i]));
+}
+function lists() {
+  const l = $('list'), q = $('find').value.trim().toLowerCase().replace(/\s/g, ''); l.replaceChildren();
+  if (q) { const hit = N.filter((n) => [n.n, ...n.a].some((x) => x.toLowerCase().replace(/\s/g, '').includes(q))).slice(0, 40); if (!hit.length) l.append(el('p', 'sub', '이 지도에 없는 이름입니다.')); hit.forEach((n) => { const r = el('button', 'row'), d = el('span', 'dot'); d.style.background = hue(n.g); r.append(d, el('b', '', n.n), el('i', '', n.k)); r.onclick = () => (want != null ? route(want, n.i) : goTo(n.i)); l.append(r); }); return; }
+  if (D.themes.length) { l.append(el('h3', '', '묶음')); groups.filter((g) => g.g >= 0).forEach((g) => { const r = el('button', 'row' + (offG.has(g.g) ? ' off' : '')), d = el('span', 'dot'); d.style.background = hue(g.g); r.title = D.themes[g.g].d || '누르면 가리거나 다시 보입니다'; r.append(d, el('b', '', D.themes[g.g].n), el('i', '', g.m.length)); r.onclick = () => { offG.has(g.g) ? offG.delete(g.g) : offG.add(g.g); lists(); draw(); }; l.append(r); }); }
+  const kinds = new Map(); N.forEach((n) => kinds.set(n.k, (kinds.get(n.k) || 0) + 1)); l.append(el('h3', '', '종류')); const c = el('div', 'chips');
+  [...kinds].sort((a, b) => b[1] - a[1]).slice(0, 14).forEach(([k, v]) => { const b = el('button', 'chip' + (offK.has(k) ? ' off' : ''), `${k || '기타'} ${v}`); b.onclick = () => { offK.has(k) ? offK.delete(k) : offK.add(k); lists(); draw(); }; c.append(b); }); l.append(c);
+  l.append(el('h3', '', '많이 이어진 이름')); N.slice().sort((a, b) => b.w - a.w).slice(0, 12).forEach((n) => { const r = el('button', 'row'), d = el('span', 'dot'); d.style.background = hue(n.g); r.append(d, el('b', '', n.n), el('i', '', n.f.length)); r.onclick = () => (want != null ? route(want, n.i) : goTo(n.i)); l.append(r); });
+}
+const T = D.total, sum = `문서 ${T.docs.toLocaleString()}개에서 이름 ${T.things.toLocaleString()}개, 사실 ${T.facts.toLocaleString()}개` + (T.read < T.passages ? ` (문단 ${Math.round(T.read / T.passages * 100)}% 읽음)` : '');
+document.title = D.title; $('title').textContent = D.title; $('sum').textContent = sum + (N.length < T.things ? `. 많이 이어진 ${N.length}개를 보여 줍니다.` : ''); $('cap').firstChild.textContent = D.title; $('cap').lastChild.textContent = sum;
+
+// ---- hands
+const hit = (e) => { const x = (e.clientX - view.x) / view.k, y = (e.clientY - view.y) / view.k; let best = null, d = 1e9; N.forEach((n) => { if (!shown(n)) return; const a = Math.hypot(n.x - x, n.y - y) - n.r, lab = Math.abs(x - n.x) < n.tw / 2 && y > n.y && y < n.y + n.r + n.px * (n.lh + 0.2) ? 0 : 1e9, v = Math.min(a, lab); if (v < 7 / view.k && v < d) { d = v; best = n.i; } }); return best; };
+const down = new Map(); let moved = 0, gap = 0;
+cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; gap = 0; cancelAnimationFrame(anim); };
+cv.onpointermove = (e) => {
+  const p = down.get(e.pointerId); if (!p) { const h = hit(e); if (h !== hover) { hover = h; cv.classList.toggle('on', h != null); draw(); } return; }
+  const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); down.set(e.pointerId, [e.clientX, e.clientY]);
+  if (down.size === 2) { const [a, b] = [...down.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(g / gap, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); gap = g; } else { view.x += dx; view.y += dy; draw(); }
+};
+cv.onpointerup = cv.onpointercancel = (e) => { down.delete(e.pointerId); if (moved > 5 || e.type === 'pointercancel') return; const h = hit(e); if (h == null) { sel = null; way = null; want = null; detail(); draw(); } else if (want != null && h !== want) route(want, h); else goTo(h); };
+cv.onpointerleave = () => { if (hover != null) { hover = null; draw(); } };
+function zoom(f, x, y) { const k = Math.min(6, Math.max(0.12, view.k * f)); f = k / view.k; view.x = x - (x - view.x) * f; view.y = y - (y - view.y) * f; view.k = k; draw(); }
+cv.onwheel = (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY); };
+$('in').onclick = () => zoom(1.35, W / 2, H / 2); $('out').onclick = () => zoom(1 / 1.35, W / 2, H / 2); $('fit').onclick = () => fit(); $('close').onclick = () => { sel = null; way = null; want = null; detail(); draw(); }; $('find').oninput = lists;
+addEventListener('keydown', (e) => { if (e.key === 'Escape') $('close').onclick(); });
+const size = () => { W = picture ? 1600 : innerWidth; H = picture ? 1000 : innerHeight; if (picture) cv.style.cssText = 'width:1600px;height:1000px'; const d = devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; }; addEventListener('resize', () => { size(); draw(); });
+size(); lists(); fit();
+// 지식그래프.html#이름 opens at that name, #이름~이름 at the way between two
+if (!picture && location.hash) { const [a, b] = decodeURIComponent(location.hash.slice(1)).split('~').map((x) => N.findIndex((n) => n.n === x || n.a.includes(x))); if (a >= 0) (b >= 0 ? route(a, b) : goTo(a)); }
+</script>
+</body>
+</html>

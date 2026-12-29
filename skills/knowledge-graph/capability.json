@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "description": "Use when a pile of documents or a code repository has to be connected and asked across: a knowledge graph of contracts, minutes, mails, papers, tickets, reports or source code; who and what is linked, what a change breaks, why, contradictions, a map.",
+  "descriptionI18n": {
+    "ko": "많은 문서나 코드 저장소를 지식 그래프로 이어 두고 가로질러 물을 때 사용합니다. 계약서, 회의록, 메일, 논문, 문의 기록, 보고서, 소스 코드에서 누가 무엇과 이어지는지, 무엇을 바꾸면 어디가 영향을 받는지, 왜 그랬는지, 어긋난 기록을 출처와 함께 찾고 지도로 보여 줍니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "write-safe",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "research",
+    "name": {
+      "en": "Knowledge Graph",
+      "ko": "지식 그래프"
+    },
+    "summary": {
+      "en": "Connect documents or code and ask across it",
+      "ko": "자료와 코드를 이어 두고 물어봐요"
+    },
+    "headline": {
+      "en": "Answers no single document holds",
+      "ko": "문서 하나로는 안 보이던 답"
+    },
+    "examples": {
+      "en": [
+        "Turn this folder of contracts into a knowledge graph",
+        "What breaks if I change this function?",
+        "Which documents contradict each other?"
+      ],
+      "ko": [
+        "이 계약서 폴더를 지식 그래프로 만들어 줘",
+        "이 함수를 바꾸면 어디가 영향을 받아?",
+        "서로 말이 다른 문서를 찾아 줘"
+      ]
+    },
+    "about": {
+      "en": "Reads contracts, minutes, mails, papers and source code, and connects the people, companies, events and functions in them. Answers come with their sources, and the connections with a map you can click through.",
+      "ko": "계약서, 회의록, 메일, 논문, 소스 코드를 읽고 그 안의 사람, 회사, 사건, 함수를 이어요. 답에는 출처가 붙고, 연결은 눌러 보는 지도로 볼 수 있어요."
+    }
+  }
+}
