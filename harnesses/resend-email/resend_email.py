@@ -2,15 +2,15 @@
 """Resend HTTPS API harness; stdout is always one redacted JSON object. Resend decides what it accepts; the harness only warns."""
 from __future__ import annotations
 
-import argparse, base64, csv, datetime, hashlib, html as htmllib, http.client, io, json, mimetypes, os, re, socket, stat, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, base64, csv, datetime, hashlib, html as htmllib, http.client, io, json, mimetypes, os, re, socket, stat, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, uuid, zoneinfo
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 SCHEMA = "1.0"
 DEFAULT_BASE = "https://api.resend.com"
-SECRET_KEYS = {"authorization", "api_key", "apikey", "token", "secret", "credential"}
+SECRET_KEYS = {"authorization", "api_key", "apikey", "token", "secret", "signing_secret", "credential"}
 SECRET_RE = re.compile(r"(?i)(bearer\s+\S+|re_[A-Za-z0-9_-]{8,})")
 EMAIL_RE = re.compile(r"^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$")
 ONBOARDING_STATE_FIELDS = {"provider_accepted", "message_id", "accepted_at", "sender_domain", "test_recipient_sha256"}
@@ -20,6 +20,8 @@ TEST_RECIPIENT = "delivered@resend.dev"
 TEST_MODE_REACH = "the Resend account owner's own email address and resend.dev test addresses (delivered@, bounced@, complained@resend.dev)"
 LISTED = 100             # longer lists report only the people who still need attention
 BULK_SECONDS = 90        # stop starting requests before the 120 s Gateway timeout would drop the report
+SEND_ONLY = "the key may only send mail; delivery results, domains, the exclusion list and received mail need a key with Full access"
+TROUBLE = {"bounced":"no such address or the mailbox refused it","complained":"the reader marked it as spam","suppressed":"not sent: this address bounced or complained before","failed":"Resend could not send it","delivery_delayed":"the receiving server is slow or full; Resend keeps trying","canceled":"taken back before it went out"}
 KEY_SECONDS = 23*3600    # Resend forgets an idempotency key after 24 hours; an hour of margin
 WAIT_MAX = 30            # longest Retry-After worth waiting for inside one run
 FIELD_RE = re.compile(r"\{\{\s*([^{}|]+?)\s*(?:\|([^{}]*))?\}\}")
@@ -132,6 +134,23 @@ def attachment(item: str | dict) -> dict:
     if spec.get("content_id"): out["content_id"]=str(spec["content_id"])
     return out
 
+def when(raw: str | None, zone: str) -> str | None:
+    """A date and time as people write it, with its time zone; anything else ("in 1 hour") is left to Resend."""
+    if not raw: return None
+    text=raw.strip(); m=re.fullmatch(r"(\d{4})[-/.] ?(\d{1,2})[-/.] ?(\d{1,2})\.?(?:[T ]+(\d{1,2}):(\d{2}))?( ?KST)?",text)
+    if m and m[6]: zone="Asia/Seoul"
+    if m: text=f"{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}T{int(m[4] or 0):02d}:{m[5] or '00'}"
+    if m and not m[4]: warn(f"scheduledAt {raw} has no time of day; it goes out at 00:00")
+    try: at=datetime.datetime.fromisoformat(text.replace("Z","+00:00"))
+    except ValueError: warn(f"scheduledAt '{raw}' is passed on for Resend to understand, in its own time zone unless the text names one; write it like 2027-01-05 09:00 to use {zone}"); return text
+    if at.tzinfo is None:
+        try: at=at.replace(tzinfo=zoneinfo.ZoneInfo(zone))
+        except (zoneinfo.ZoneInfoNotFoundError,ValueError): raise HarnessError("invalid_input",f"timezone {zone} is unknown; use a name such as Asia/Seoul") from None
+    left=(at-datetime.datetime.now(datetime.timezone.utc)).total_seconds()
+    if left<0: warn(f"{at.isoformat()} has already passed; Resend sends such mail at once or refuses it")
+    if left>30*86400: warn(f"{at.isoformat()} is more than 30 days away, the furthest Resend schedules")
+    return at.isoformat()
+
 def json_arg(raw: str, field: str) -> Any:
     try: return json.loads(raw)
     except json.JSONDecodeError as exc: raise HarnessError("invalid_input",f"{field} is not valid JSON: {exc}") from None
@@ -187,6 +206,8 @@ def message_from_args(a, recipient: str | None = None) -> dict:
     if cc: msg["cc"]=cc
     if bcc: msg["bcc"]=bcc
     if reply: msg["reply_to"]=reply
+    at=when(getattr(a,"scheduled_at",None),getattr(a,"timezone",None) or "Asia/Seoul")
+    if at: msg["scheduled_at"]=at
     headers=message_headers(getattr(a,"headers",None))
     if headers: msg["headers"]=headers
     more=json_arg(a.attachments,"attachments") if getattr(a,"attachments",None) else []
@@ -236,8 +257,9 @@ def recipients_from_args(a) -> list[tuple[str,dict]]:
         out={}
         for x in items:
             values={str(k).strip():"" if v is None else str(v) for k,v in x.items()} if isinstance(x,dict) else {}
-            named=next((v for k,v in values.items() if k.casefold() in {"email","e-mail","email address","이메일","메일","이메일 주소","이메일주소"} and v),None)
-            raw=named or next((v for v in values.values() if address_of(v)),"") if values else str(x)
+            named=[v for k,v in values.items() if k.casefold() in {"email","e-mail","email address","이메일","메일","이메일 주소","이메일주소"}]
+            # a blank mail column means no address, never the one of somebody else in the row (a referrer, a manager)
+            raw=next(filter(None,named),"") if named else next((v for v in values.values() if address_of(v)),"") if values else str(x)
             address=address_of(raw)
             if address in out: repeated+=1
             elif address: out[address]=values
@@ -247,6 +269,12 @@ def recipients_from_args(a) -> list[tuple[str,dict]]:
     result=[(k,v or known.get(k,{})) for k,v in picked.items()] if picked else list(known.items()) if not listed else []
     if bad: warn(f"skipped {len(bad)} entries without a valid address: "+", ".join(bad[:10]))
     if repeated: warn(f"{repeated} repeated addresses get one mail each")
+    if getattr(a,"exclude_file",None):
+        out=set(re.findall(r"""[^\s<>@,;:"'\\()\[\]]+@[^\s<>@,;:"'\\()\[\]]+\.[^\s<>@,;:"'\\()\[\]]+""",json.dumps(read_rows(a.exclude_file),ensure_ascii=False).lower()))
+        copied=sorted(out&{address_of(x) for x in emails(getattr(a,"cc",None),"cc")+emails(getattr(a,"bcc",None),"bcc")})
+        if copied: warn("cc/bcc still copies people of the exclude file: "+", ".join(copied))
+        kept=[x for x in result if x[0] not in out]
+        warn(f"{len(result)-len(kept)} of {len(result)} people are in the exclude file ({len(out)} addresses) and get nothing"); result=kept
     strangers=[k for k,v in picked.items() if rows and not v and k not in known]
     if strangers: warn(f"{len(strangers)} addresses in to are not in the recipients file and have no merge values: "+", ".join(strangers[:10]))
     if not result: raise HarnessError("invalid_input","at least one recipient with a valid email address is required")
@@ -263,7 +291,7 @@ def merge(base: dict, address: str, values: dict, known: set[str]) -> dict:
             if not value: out+=m[2] or ""; continue
             if line: value=re.sub(r"[\r\n]+"," ",value)
             url=re.search(r"""(?i)(?:https?://|mailto:)[^\s"'<>]+$""",out[-2000:])      # inside an address, not the start of one
-            if url: value=urllib.parse.quote(value,safe=("" if re.search("[?#]",url[0]) else "/")+("%" if re.search("%[0-9A-Fa-f]{2}",value) else ""))
+            if url and url[0][-1] not in "),": value=urllib.parse.quote(value,safe=("" if re.search("[?#]",url[0]) else "/")+("%" if re.search("%[0-9A-Fa-f]{2}",value) else ""))
             out+=htmllib.escape(value,quote=True) if html else value
         return out+text[end:]
     msg={**base,"to":[address],"subject":fill(base["subject"],line=True)}
@@ -391,6 +419,120 @@ def write_preview(msg: dict, directory: str) -> str:
         if x.get("content_id"): page=page.replace("cid:"+x["content_id"],x.get("path") or f"data:{x['content_type']};base64,{x['content']}")
     out=d/"preview.html"; out.write_text(page,encoding="utf-8"); return str(out)
 
+def paged(client: Client, path: str, **query):
+    """Every item of a list, newest first."""
+    query={k:v for k,v in {"limit":100,**query}.items() if v}
+    while True:
+        page,_,_=client.request("GET",path+"?"+urllib.parse.urlencode(query)); items=page.get("data") or []
+        yield from items
+        if not items or not page.get("has_more"): return
+        query["after"]=items[-1]["id"]
+
+def mailing(a) -> dict[str,float]:
+    """Message id -> when it was handed over: from ids, or everything sent under an idempotencyKey."""
+    if a.ids:
+        try: listed=json.loads(a.ids)
+        except json.JSONDecodeError: listed=re.split(r"[,\s]+",a.ids)
+        return {str(x).strip():0.0 for x in (listed if isinstance(listed,list) else [listed]) if str(x).strip()}
+    if not a.idempotency_key: return {}
+    found={x["id"]:float(x["at"]) for key in (a.idempotency_key,"send:"+a.idempotency_key) for x in SendLog(key).sent.values() if x.get("id")}
+    if not found: raise HarnessError("not_found","nothing was sent from here under this idempotencyKey; give the message ids instead")
+    return found
+
+def slug(url: str) -> str: return urllib.parse.quote(url,safe="")
+
+def look_up(client: Client, wanted: dict[str,float]) -> list[dict]:
+    """The mails behind the ids: one request each for a few, page by page for a whole mailing."""
+    if len(wanted)<=20:
+        out=[]
+        for i in wanted:
+            try: out.append(client.request("GET","/emails/"+slug(i))[0])
+            except HarnessError as exc:
+                if exc.status not in {404,422}: raise
+        return out
+    oldest=min(wanted.values()); out=[]
+    for x in paged(client,"/emails"):
+        if x.get("id") in wanted: out.append(x)
+        if len(out)==len(wanted): break
+        try: made=datetime.datetime.fromisoformat(re.sub(r"([+-]\d\d)$",r"\1:00",str(x.get("created_at")).replace("Z","+00:00"))).timestamp()
+        except ValueError: continue
+        if oldest and made<oldest-600 or time.monotonic()>client.deadline: break
+    return out
+
+def report(client: Client, a) -> dict:
+    wanted=mailing(a)
+    if wanted: mails=look_up(client,wanted)
+    else: mails=[x for _,x in zip(range(a.limit or 100),paged(client,"/emails"))]
+    count: dict[str,int]={}
+    for x in mails: count[x.get("last_event") or "queued"]=count.get(x.get("last_event") or "queued",0)+1
+    row=lambda x:{"id":x.get("id"),"to":", ".join(x.get("to") or []),"subject":x.get("subject"),"status":x.get("last_event") or "queued","created_at":x.get("created_at")}
+    rows=[row(x) for x in mails]; bad=[{**x,"meaning":TROUBLE[x["status"]]} for x in rows if x["status"] in TROUBLE]
+    data={"total":len(wanted) or len(mails),"arrived":sum(count.get(k,0) for k in ("delivered","opened","clicked","complained")),"on_the_way":sum(count.get(k,0) for k in ("queued","sent","delivery_delayed")),"scheduled":count.get("scheduled",0),"by_status":count,"trouble":bad[:LISTED]}
+    if len(bad)>LISTED: warn(f"{len(bad)} mails had trouble, the first {LISTED} are listed; outFile gets all of them")
+    if len(wanted)>len(mails): data["not_found"]=len(wanted)-len(mails); warn(f"{data['not_found']} of {len(wanted)} mails were not found (yet) in this Resend account")
+    if a.out_file:
+        with open(a.out_file,"w",encoding="utf-8-sig",newline="") as f: w=csv.DictWriter(f,["to","status","meaning","subject","created_at","id"]); w.writeheader(); w.writerows({**x,"meaning":TROUBLE.get(x["status"],"")} for x in rows)
+        data["file"]=a.out_file
+    elif len(rows)<=LISTED: data["mails"]=rows
+    if data["on_the_way"]: data["next"]="most mail arrives within a few minutes; ask again later for the rest"
+    return data
+
+def each(client: Client, ids, work) -> tuple[int,list[dict]]:
+    """One paced request per mail; what Resend refuses is listed."""
+    pacer=Pacer(8); client.pause=pacer.pause
+    def one(i):
+        if time.monotonic()>client.deadline: return {"id":i,"error":"the time of one run was up; run it again"}
+        pacer.wait()
+        try: work(i)
+        except HarnessError as exc: return {"id":i,"error":str(exc)}
+    with ThreadPoolExecutor(max_workers=4) as pool: failed=[x for x in pool.map(one,ids) if x]
+    return len(ids)-len(failed),failed
+
+def can_send(client: Client, x: dict) -> bool:
+    """Receiving or tracking records may still be open; sending needs SPF and DKIM only."""
+    if x.get("status")=="verified": return True
+    if not str(x.get("status")).startswith("partially_"): return False
+    needed=[y.get("status") for y in (x if x.get("records") else client.request("GET","/domains/"+x["id"])[0]).get("records") or [] if y.get("record") in {"SPF","DKIM"}]
+    return bool(needed) and all(y=="verified" for y in needed)
+
+def find_domain(client: Client, name: str) -> dict | None:
+    name=name.strip().lower().rsplit("@",1)[-1]
+    return next((x for x in client.request("GET","/domains")[0].get("data") or [] if name in {x.get("name"),x.get("id")}),None)
+
+def domain_data(client: Client, x: dict) -> dict:
+    """What has to be entered at the DNS provider, as its form asks for it."""
+    name=x["name"]; records=[]
+    for y in x.get("records") or []:
+        host=str(y.get("name") or "").removesuffix(".").removesuffix("."+name)
+        # Resend names records relative to the registered domain; for a subdomain the provider's form wants that part too.
+        records.append({"for":y.get("record"),"type":y.get("type"),"host":"@" if host in {"",name} else host,"value":y.get("value"),**({"priority":y["priority"]} if y.get("priority") is not None else {}),"ttl":y.get("ttl"),"status":y.get("status")})
+    data={"id":x.get("id"),"domain":name,"status":x.get("status"),"ready":can_send(client,x),"region":x.get("region"),"records":records,"missing":[y for y in records if y["status"]!="verified"]}
+    if not data["ready"]:
+        try: link=client.request("GET",f"/domains/{x['id']}/connect-link")[0]
+        except HarnessError: link={}
+        if link.get("supported"): data["connect_link"]={k:v for k,v in link.items() if v and k not in {"object","supported"}}
+        data["advice"]={"optional_record":{"type":"TXT","host":"_dmarc","value":"v=DMARC1; p=none;","why":"Gmail and Yahoo expect it from bulk senders; leave it out if the domain already has one"},"next":"enter the records at the company the domain was bought from (or open connect_link and approve), then run domains.verify; it can take minutes to a day"}
+    return data
+
+def received(client: Client, a) -> dict:
+    x=client.request("GET","/emails/receiving/"+slug(a.id))[0]
+    out={k:x.get(k) for k in ("id","from","to","cc","reply_to","subject","created_at","message_id","authentication") if x.get(k)}
+    text=x.get("text") or re.sub(r"\n\s*\n+","\n\n",htmllib.unescape(re.sub(r"<[^>]+>","",re.sub(r"(?is)<(style|script|head)\b.*?</\1>|<br\s*/?>|</(p|div|tr|li|h\d)>",lambda m:"\n" if not m[1] else "",x.get("html") or "")))).strip()
+    out["text"]=text[:20000]; out["attachments"]=[{k:y.get(k) for k in ("id","filename","content_type","size")} for y in x.get("attachments") or []]
+    if a.out_dir:
+        folder=Path(a.out_dir); folder.mkdir(parents=True,exist_ok=True); files=[]
+        for name,body in (("mail.txt",text),("mail.html",x.get("html"))):
+            if body: (folder/name).write_text(body,encoding="utf-8"); files.append(str(folder/name))
+        for n,y in enumerate(paged(client,f"/emails/receiving/{slug(a.id)}/attachments") if out["attachments"] else [],1):
+            name=re.sub(r"[/\\\0-\x1f]+","_",y.get("filename") or "").lstrip(".") or f"attachment-{n}"; path=folder/name
+            if str(path) in files: path=folder/f"{n}-{name}"
+            try:
+                with urllib.request.urlopen(y["download_url"],timeout=60) as answer: path.write_bytes(answer.read())
+                files.append(str(path))
+            except (OSError,KeyError,ValueError) as exc: warn(f"attachment {name} could not be fetched: {exc}")
+        out["files"]=files
+    return out
+
 def explain_test_rejection(exc: HarnessError, msg: dict) -> HarnessError:
     if exc.code=="provider_rejected" and sender_mode(msg["from"])=="test" and "testing email" in str(exc).lower():
         return HarnessError("test_recipient_restricted",f"{TEST_SENDER} can only reach {TEST_MODE_REACH}; verify a sending domain in Resend to email anyone else ({exc})",status=exc.status)
@@ -401,22 +543,87 @@ def post_email(client: Client, msg: dict, key: str) -> tuple[dict,int]:
     except HarnessError as exc: raise explain_test_rejection(exc,msg) from None
     return result,attempts
 
+MANAGE = {"emails.report","emails.cancel","emails.reschedule","domains.add","domains.verify","suppressions.list","suppressions.add","suppressions.remove","inbox.list","inbox.get","inbox.reply","api.request"}
+
+def manage(client: Client, a) -> dict:
+    client.deadline=time.monotonic()+BULK_SECONDS; changed="none"; ok=True
+    try:
+        if a.command=="emails.report": data=report(client,a)
+        elif a.command in {"emails.cancel","emails.reschedule"}:
+            ids=mailing(a); at=when(getattr(a,"scheduled_at",None),a.timezone or "Asia/Seoul")
+            if not ids: raise HarnessError("invalid_input","give ids, or the idempotencyKey of the mailing")
+            if a.command=="emails.cancel": done,failed=each(client,ids,lambda i: client.request("POST",f"/emails/{slug(i)}/cancel"))
+            else: done,failed=each(client,ids,lambda i: client.request("PATCH",f"/emails/{slug(i)}",{"scheduled_at":at}))
+            data={"canceled" if a.command=="emails.cancel" else "rescheduled":done,"failed":failed[:LISTED],**({"scheduled_at":at} if at else {})}; ok=not failed; changed="schedule_changed" if done else "none"
+            if a.command=="emails.cancel" and done: data["next"]="a canceled mail cannot be put back; to send it after all, send it again with a new idempotencyKey"
+            if failed: warn("mail that already went out cannot be canceled or moved")
+        elif a.command=="domains.add":
+            found=find_domain(client,a.domain)
+            if not found:
+                body={"name":a.domain.strip().lower(),"region":a.region or "ap-northeast-1",**({"capabilities":{"sending":"enabled","receiving":"enabled"}} if a.receiving else {})}
+                found=client.request("POST","/domains",body)[0]; changed="domain_added"
+            elif a.receiving: client.request("PATCH","/domains/"+found["id"],{"capabilities":{"receiving":"enabled"}}); changed="domain_changed"
+            data=domain_data(client,client.request("GET","/domains/"+found["id"])[0])
+            if any(x["for"]=="Receiving" for x in data["records"]): warn("the Receiving MX record takes over all mail of that name; if the domain already has mailboxes (Google, Naver Works…), register a subdomain such as reply.example.com instead")
+        elif a.command=="domains.verify":
+            found=find_domain(client,a.domain)
+            if not found: raise HarnessError("not_found",f"{a.domain} is not registered in this Resend account; run domains.add first")
+            if found.get("status")!="verified": client.request("POST",f"/domains/{found['id']}/verify"); changed="check_started"; client.pause(3)
+            data=domain_data(client,client.request("GET","/domains/"+found["id"])[0])
+        elif a.command=="suppressions.list":
+            rows=[{k:x.get(k) for k in ("email","origin","created_at")} for _,x in zip(range(a.limit or 1000),paged(client,"/suppressions",origin=a.origin))]
+            data={"count":len(rows),"by_origin":{k:sum(x["origin"]==k for x in rows) for k in ("bounce","complaint","manual")},"people":rows}
+            if a.out_file:
+                with open(a.out_file,"w",encoding="utf-8-sig",newline="") as f: w=csv.DictWriter(f,["email","origin","created_at"]); w.writeheader(); w.writerows(rows)
+                data["file"]=a.out_file; del data["people"]
+        elif a.command in {"suppressions.add","suppressions.remove"}:
+            people=[x for x,_ in recipients_from_args(a)]; verb=a.command.rsplit(".")[-1]; done=0
+            for n in range(0,len(people),100): done+=sum(x.get("deleted") is not False for x in client.request("POST",f"/suppressions/batch/{verb}",{"emails":people[n:n+100]})[0].get("data") or [])
+            data={"asked":len(people),"added" if verb=="add" else "removed":done}; changed="exclusion_list_changed"
+        elif a.command=="inbox.list":
+            data={"mails":[{**{k:x.get(k) for k in ("id","from","to","subject","created_at")},"attachments":len(x.get("attachments") or [])} for _,x in zip(range(a.limit or 20),paged(client,"/emails/receiving",limit=min(a.limit or 20,100),to=",".join(x.strip() for x in (a.to or "").split(","))))]}
+        elif a.command=="inbox.get": data=received(client,a)
+        elif a.command=="inbox.reply":
+            x=client.request("GET","/emails/receiving/"+slug(a.id))[0]; old={k.lower():v for k,v in (x.get("headers") or {}).items()}
+            a.to=a.to or json.dumps(x.get("reply_to") or [x["from"]],ensure_ascii=False); a.subject=a.subject or (x.get("subject") or "" if re.match(r"(?i)\s*re\s*:",x.get("subject") or "") else "Re: "+(x.get("subject") or ""))
+            chain=" ".join(dict.fromkeys([*str(old.get("references") or old.get("in-reply-to") or "").split(),x.get("message_id") or ""])).strip()
+            a.headers=json.dumps({"In-Reply-To":x.get("message_id"),"References":chain or None,**message_headers(a.headers)}); a.command="send"
+            out=command(a); out["command"]="inbox.reply"; return out
+        else:
+            if not a.path.startswith("/"): raise HarnessError("invalid_input","path starts with /, for example /contacts")
+            body=json_arg(Path(a.body_file).read_text(encoding="utf-8") if a.body_file else a.body,"body") if a.body or a.body_file else None
+            method=(a.method or ("POST" if body is not None else "GET")).upper()
+            if method!="GET" and not a.idempotency_key: client.retries=0      # a repeat could do it twice
+            data=client.request(method,a.path,body,a.idempotency_key)[0]; changed="none" if method=="GET" else "account_changed"
+            if a.out_file:
+                fd=os.open(a.out_file,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+                with os.fdopen(fd,"w",encoding="utf-8") as f: json.dump(data,f,ensure_ascii=False,indent=1)
+                data={"file":a.out_file}
+    except HarnessError as exc:
+        if "only send" in str(exc): raise HarnessError("sending_only_key",SEND_ONLY,status=exc.status) from None
+        raise
+    return output(a.command,ok,data=data,effects=changed)
+
 def command(a) -> dict:
     WARNINGS.clear()
     if a.command=="onboarding":
         data=onboarding_status(a.state)
-        data.update({"next":["capture any supplied key immediately into owner-only memory_secret storage without repeating it","select the authorized Resend pointer from the safe secret catalog","pass the identical secretRefs mapping {RESEND_API_KEY: pointerId} to Gateway prepare and run","run verify, then sender.readiness with the intended sender address","no verified domain yet: run onboarding.test with --from onboarding@resend.dev --to delivered@resend.dev (no user input needed)","verified domain: run onboarding.test with the real sender and the owner's address"],"secret_handoff":{"required":not data["credential_available"],"source":"Room, message, or an existing owner-authorized credential","storage":"memory_secret","owner_only":True,"environment":"RESEND_API_KEY","gateway_parameter":"secretRefs","per_run_binding":True,"prepare_run_binding_must_match":True,"environment_injection_only":True,"argument_allowed":False,"plaintext_persistence_allowed":False,"plaintext_output_allowed":False,"protected_ui_required":False,"retain":"safe pointer metadata only"},"send_defaults":{"single":True,"bulk":True,"attachments":True,"recipient_domains":"any syntactically valid domain","user_configured_send_limits":False},"sender_modes":{"domain":"any address at a domain verified in this Resend account; reaches anyone","test":f"{TEST_SENDER}; no domain needed; reaches only {TEST_MODE_REACH}"}})
+        data.update({"next":["tell the owner the key can be given in the chat or put into the Secret Manager on the agent page, whichever they like; store a key given in the chat in memory_secret without repeating it, and look for one in the Secret Manager with memory_secret_search","select the authorized Resend pointer from the safe secret catalog","pass the identical secretRefs mapping {RESEND_API_KEY: pointerId} to Gateway prepare and run","run verify, then sender.readiness with the intended sender address; domains.add gives the DNS records of a new domain","no verified domain yet: run onboarding.test with --from onboarding@resend.dev --to delivered@resend.dev (no user input needed)","verified domain: run onboarding.test with the real sender and the owner's address"],"secret_handoff":{"required":not data["credential_available"],"source":"a chat message, or the Secret Manager on the agent page (the owner may use either)","storage":"memory_secret","owner_only":True,"environment":"RESEND_API_KEY","gateway_parameter":"secretRefs","per_run_binding":True,"prepare_run_binding_must_match":True,"environment_injection_only":True,"argument_allowed":False,"plaintext_persistence_allowed":False,"plaintext_output_allowed":False,"protected_ui_required":False,"retain":"safe pointer metadata only"},"send_defaults":{"single":True,"bulk":True,"attachments":True,"recipient_domains":"any syntactically valid domain","user_configured_send_limits":False},"sender_modes":{"domain":"any address at a domain verified in this Resend account; reaches anyone","test":f"{TEST_SENDER}; no domain needed; reaches only {TEST_MODE_REACH}"}})
         return output(a.command,True,data=data)
     if a.command=="status":
         data=onboarding_status(a.state); data.update({"persistent_policy_required":False,"version":VERSION})
         return output(a.command,True,data=data)
     client=Client(a.base_url,a.timeout,a.retries)
+    if a.command in MANAGE: return manage(client,a)
     if a.command=="verify":
-        domains,attempts,_=client.request("GET","/domains")
-        return output(a.command,True,data={"connected":True,"domain_count":len(domains.get("data",domains if isinstance(domains,list) else []))},retry={"attempts":attempts,"retryable":False,"retry_after_seconds":None})
+        try: domains,attempts,_=client.request("GET","/domains")
+        except HarnessError as exc:
+            if "only send" not in str(exc): raise
+            warn(SEND_ONLY); return output(a.command,True,data={"connected":True,"key_permission":"sending_only","domain_count":None})
+        return output(a.command,True,data={"connected":True,"key_permission":"full_access","domain_count":len(domains.get("data",domains if isinstance(domains,list) else []))},retry={"attempts":attempts,"retryable":False,"retry_after_seconds":None})
     if a.command in {"domains.list","readiness","sender.readiness"}:
         domains,attempts,_=client.request("GET","/domains"); items=domains.get("data",domains if isinstance(domains,list) else [])
-        ready=[{"id":x.get("id"),"name":x.get("name"),"status":x.get("status"),"ready":x.get("status")=="verified"} for x in items]
+        ready=[{"id":x.get("id"),"name":x.get("name"),"status":x.get("status"),"ready":can_send(client,x)} for x in items]
         data={"domains":ready,"all_ready":bool(ready) and all(x["ready"] for x in ready)}
         if a.command=="sender.readiness":
             sender_domain=domain_of(email(a.from_address.rsplit("<",1)[-1].rstrip(">"),"from"))
@@ -460,7 +667,7 @@ def command(a) -> dict:
             raise
         if not before or time.time()-float(before["at"])>=24*3600: log.write("mail","sent",id=result.get("id"))
         mode=sender_mode(msg["from"])
-        return output(a.command,True,data={"id":result.get("id"),"idempotency_key":key,"preview":preview,"sender_mode":mode},effects="email_submitted",retry={"attempts":readiness_attempts+attempts,"retryable":False,"retry_after_seconds":None})
+        return output(a.command,True,data={"id":result.get("id"),"idempotency_key":key,"preview":preview,"sender_mode":mode,**({"scheduled_at":msg["scheduled_at"]} if "scheduled_at" in msg else {})},effects="email_submitted",retry={"attempts":readiness_attempts+attempts,"retryable":False,"retry_after_seconds":None})
     if a.command=="bulk.send":
         started=time.monotonic(); people=recipients_from_args(a); recipients=[x for x,_ in people]
         base=message_from_args(a,recipients[0]); fields=merge_fields(base)
@@ -478,7 +685,7 @@ def command(a) -> dict:
         def message(i): return merge(base,*people[i],known) if fields else {**base,"to":[recipients[i]]}
         sample=message(0)
         # The key names the message, the suffix the person: editing the list changes nobody else's key.
-        base_key=a.idempotency_key or digest({k:v for k,v in base.items() if k!="to"}); log=SendLog(base_key)
+        base_key=a.idempotency_key or digest({k:v for k,v in base.items() if k not in {"to","scheduled_at"}}); log=SendLog(base_key)
         preview=preview_data(sample,len(recipients))
         if getattr(a,"preview_dir",None): preview["preview_html"]=write_preview(sample,a.preview_dir)
         if a.dry_run: return output(a.command,True,data={"dry_run":True,"deduplicated_count":len(recipients),"already_sent":sum(log.who(x) in log.sent for x in recipients),"preview":preview,"idempotency_key":base_key})
@@ -510,7 +717,7 @@ def command(a) -> dict:
                 return {**result,"ok":False,"status":status,"error":{"code":exc.code,"message":str(exc),"http_status":exc.status},"retry_safe":bool(exc.retryable or status=="unknown"),"retry_after_seconds":exc.retry_after}
         with ThreadPoolExecutor(max_workers=a.concurrency) as pool: results=list(pool.map(deliver,range(len(recipients))))
         count={k:sum(x["status"]==k for x in results) for k in ("submitted","already_sent","failed","unknown","not_attempted")}; open_=[x for x in results if not x["ok"]]
-        data={"sender_mode":sender_mode(base["from"]),**count,"partial_failure":bool(open_) and len(open_)<len(results),"retry_safe":all(x["retry_safe"] for x in open_),"idempotency_key":base_key,"results":results if len(results)<=LISTED else [x for x in open_ if x["status"]!="not_attempted"]}
+        data={"sender_mode":sender_mode(base["from"]),**count,"partial_failure":bool(open_) and len(open_)<len(results),"retry_safe":all(x["retry_safe"] for x in open_),"idempotency_key":base_key,**({"scheduled_at":base["scheduled_at"]} if "scheduled_at" in base else {}),"results":results if len(results)<=LISTED else [x for x in open_ if x["status"]!="not_attempted"]}
         if len(results)>LISTED: data["results_scope"]="failed_and_unknown_only"
         if any(x["retry_safe"] for x in open_): data["next"]="run the same command again; people already reached are skipped and nobody gets a second copy"
         if count["already_sent"]: warn(f"{count['already_sent']} of {len(results)} people already have this mailing and were skipped; a new idempotencyKey sends it to them again")
@@ -521,11 +728,15 @@ class JsonParser(argparse.ArgumentParser):
     def error(self,message): raise HarnessError("invalid_input",message)
 
 def parser() -> argparse.ArgumentParser:
-    p=JsonParser(); p.add_argument("command",choices=["onboarding","status","verify","domains.list","readiness","sender.readiness","onboarding.test","preview","send","bulk.send"])
+    p=JsonParser(); p.add_argument("command",choices=["onboarding","status","verify","domains.list","readiness","sender.readiness","onboarding.test","preview","send","bulk.send",*sorted(MANAGE)])
     p.add_argument("--base-url",default=DEFAULT_BASE); p.add_argument("--timeout",type=float,default=10); p.add_argument("--retries",type=int,default=2)
     p.add_argument("--from",dest="from_address"); p.add_argument("--to"); p.add_argument("--subject"); p.add_argument("--text"); p.add_argument("--html"); p.add_argument("--text-file"); p.add_argument("--html-file"); p.add_argument("--preview-dir"); p.add_argument("--reply-to"); p.add_argument("--cc"); p.add_argument("--bcc"); p.add_argument("--attachment",action="append"); p.add_argument("--attachments"); p.add_argument("--headers"); p.add_argument("--recipients-file")
     p.add_argument("--dry-run",action="store_true"); p.add_argument("--idempotency-key"); p.add_argument("--batch-size",type=int,default=100,help="accepted for older callers, no effect"); p.add_argument("--concurrency",type=int,default=4); p.add_argument("--rate-per-second",type=float,default=8)
     p.add_argument("--state")
+    p.add_argument("--scheduled-at"); p.add_argument("--timezone",default="Asia/Seoul"); p.add_argument("--exclude-file")
+    p.add_argument("--ids"); p.add_argument("--limit",type=int); p.add_argument("--out-file"); p.add_argument("--out-dir"); p.add_argument("--id")
+    p.add_argument("--domain"); p.add_argument("--region"); p.add_argument("--receiving",action="store_true"); p.add_argument("--origin")
+    p.add_argument("--method"); p.add_argument("--path"); p.add_argument("--body"); p.add_argument("--body-file")
     return p
 
 def validate_args(a) -> None:
@@ -534,6 +745,8 @@ def validate_args(a) -> None:
         if value<low or (name=="timeout" and value==0): raise HarnessError("invalid_input",f"{name} must be {'greater than' if name=='timeout' else 'at least'} {low}")
     if a.command in {"preview","send","bulk.send"} and (not a.from_address or not a.subject): raise HarnessError("invalid_input","--from and --subject are required")
     if a.command=="sender.readiness" and not a.from_address: raise HarnessError("invalid_input","--from is required")
+    for name in {"domains.add":["domain"],"domains.verify":["domain"],"emails.reschedule":["scheduled_at"],"inbox.get":["id"],"inbox.reply":["id","from_address"],"api.request":["path"]}.get(a.command,[]):
+        if not getattr(a,name): raise HarnessError("invalid_input",f"--{name.removesuffix('_address').replace('_','-')} is required")
     if a.command=="onboarding.test" and (not a.from_address or not a.to or not a.state): raise HarnessError("invalid_input","--from, --to, and --state are required")
 
 def main(argv=None) -> int:

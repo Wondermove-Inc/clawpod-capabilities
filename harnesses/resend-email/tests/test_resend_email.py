@@ -1,4 +1,4 @@
-import importlib.util, json, os, subprocess, sys
+import importlib.util, json, os, re, subprocess, sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -27,7 +27,7 @@ def test_fresh_agent_onboarding_has_only_irreducible_inputs():
     data=json.loads(proc.stdout)["data"]; rendered=json.dumps(data).lower()
     handoff=data["secret_handoff"]
     assert data["state"]=="installed_but_unconnected"
-    assert handoff["source"]=="Room, message, or an existing owner-authorized credential" and handoff["storage"]=="memory_secret" and handoff["owner_only"]
+    assert "chat message" in handoff["source"] and "Secret Manager" in handoff["source"] and handoff["storage"]=="memory_secret" and handoff["owner_only"]
     assert handoff["gateway_parameter"]=="secretRefs" and handoff["per_run_binding"]
     assert handoff["prepare_run_binding_must_match"]
     assert handoff["environment"]=="RESEND_API_KEY" and handoff["environment_injection_only"] and not handoff["argument_allowed"]
@@ -37,21 +37,25 @@ def test_fresh_agent_onboarding_has_only_irreducible_inputs():
         assert removed not in rendered
     assert "resend_api_key" in rendered and "sender.readiness" in rendered and "re_fixture_secret" not in proc.stdout
 
-def test_fresh_agent_skill_room_capture_contract_and_no_fake_ui_or_revocation_rule():
-    skill=(P.parents[2]/"skills"/"resend-email"/"SKILL.md").read_text()
-    lowered=skill.lower()
-    assert "room or a message" in lowered and "route it immediately" in lowered and "`memory_secret`" in skill
-    assert "ordinary files, normal memory, reports, prompts, or logs" in lowered
-    assert "safe pointer metadata" in lowered and "owner-authorized memory-secret pointer" in lowered
-    assert "onboarding@resend.dev" in skill and "delivered@resend.dev" in skill and "test_recipient_restricted" in skill
-    assert "two ways to send" in lowered and "no per-send approval" in lowered
-    assert '"secretrefs":{"resend_api_key":"msp_..."}' in lowered
-    assert "room delivery alone does not mean the key is compromised" in lowered
-    assert "does not require revocation" in lowered and "independent compromise signal" in lowered
-    assert "treat it as exposed and require revocation" not in lowered
-    assert "protected secret-entry surface" not in lowered
-    assert "never as an argument" in lowered and "original message as sensitive" in lowered
-    assert "run `preview`, or the send command with `dryrun`" not in lowered
+def test_skill_offers_both_ways_to_hand_over_the_key_and_matches_the_harness():
+    root=P.parents[2]/"skills"/"resend-email"; skill=(root/"SKILL.md").read_text()
+    assert "채팅에 붙여 주셔도 되고" in skill and "시크릿 매니저에 넣어 주셔도" in skill and "`memory_secret`" in skill and "`memory_secret_search`" in skill
+    assert '{"secretRefs":{"RESEND_API_KEY":"msp_..."}}' in skill and "허락을 따로 받지 않고" in skill
+    assert "onboarding@resend.dev" in skill and "delivered@" in skill and "test_recipient_restricted" in skill
+    commands=json.loads((P.parent/"harness.json").read_text())["commands"]; text=skill+"".join(x.read_text() for x in (root/"references").glob("*.md"))
+    for name in re.findall(r"`((?:emails|domains|suppressions|inbox|bulk|onboarding|api)\.[a-z]+)[` ]",text): assert name in commands,name
+
+def test_every_sample_builds_and_fits_the_harness(tmp_path):
+    root=P.parents[2]/"skills"/"resend-email"; skill=(root/"SKILL.md").read_text(); args=set(json.loads((P.parent/"harness.json").read_text())["commands"]["bulk.send"]["inputSchema"]["properties"])
+    samples=sorted((root/"samples").glob("*.py")); assert len(samples)==47 and "견본 47종" in skill
+    for sample in samples:
+        assert f"`{sample.stem}`" in skill,sample.stem
+        done=subprocess.run([sys.executable,"-B",str(sample),str(tmp_path/sample.stem)],text=True,capture_output=True,env={**os.environ,"PYTHONPATH":str(root/"kit")}); assert not done.returncode,done.stderr
+        send=json.loads((tmp_path/sample.stem/"send.json").read_text()); text=(tmp_path/sample.stem/"mail.txt").read_text(); page=(tmp_path/sample.stem/"mail.html").read_text()
+        assert set(send)<=args and "**" not in text and "](http" not in text and len(page)<100_000      # Gmail cuts a mail at 102 KB
+        if "recipientsFile" in send: continue
+        out=r.command(argv("bulk.send",dry_run=True,from_address=send["from"],to=send["to"],subject=send["subject"],text=None,text_file=send["textFile"],html_file=send["htmlFile"],attachments=send.get("attachments"),headers=send.get("headers")))
+        assert not out["warnings"],(sample.stem,out["warnings"])
 
 def test_removed_onboarding_and_policy_flags_are_rejected():
     for args in (["onboarding.configure"],["onboarding","--allowed-recipient-domains","example.com"],["status","--policy","policy.json"],["onboarding","--max-recipients-per-day","1"],["onboarding","--allow-bulk"]):
@@ -206,10 +210,10 @@ def test_manifest_defaults_and_external_effect_metadata():
     manifest=json.loads((P.parent/"harness.json").read_text())
     skill_metadata=json.loads((P.parents[2]/"skills"/"resend-email"/"capability.json").read_text())
     harness_metadata=json.loads((P.parent/"capability.json").read_text())
-    assert manifest["version"]=="0.2.0" and "onboarding.configure" not in manifest["commands"]
+    assert manifest["version"]=="0.3.0" and "onboarding.configure" not in manifest["commands"]
     assert "secretEnv" not in manifest
     assert skill_metadata["safety"]==harness_metadata["safety"]=={"risk":"externally-visible","approvalRequired":False}
-    assert skill_metadata["linkedHarness"]=={"id":"resend-email","version":"0.2.0"}
+    assert skill_metadata["linkedHarness"]=={"id":"resend-email","version":"0.3.0"}
     assert "resend-dev-test-sender" in manifest["capabilities"]
     for command in manifest["commands"].values():
         args=set(command["inputSchema"]["properties"])

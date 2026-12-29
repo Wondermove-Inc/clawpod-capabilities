@@ -3,8 +3,8 @@
   "kind": "openclaw.harness.v1",
   "name": "resend-email",
   "title": "Resend Email",
-  "description": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
-  "version": "0.2.0",
+  "description": "Use when business email has to be written, designed, sent or scheduled with Resend: orders, invoices, notices, invitations, follow-ups, one mail per person of a list; also delivery results and connecting a sending domain. For a Gmail inbox use google-workspace.",
+  "version": "0.3.0",
   "entrypoint": "./resend_email.py",
   "packageRoot": ".",
   "execution": {
@@ -13,9 +13,10 @@
     "requiresJson": true
   },
   "whenToUse": [
-    "Verify a Resend sender",
-    "Preview a transactional email",
-    "Send this report email retry-safely"
+    "Send this quote to the customer by email",
+    "Mail an invitation to everyone on this list tomorrow at 9",
+    "Which of yesterday's mails did not arrive?",
+    "Connect our company domain so we can send mail from it"
   ],
   "capabilities": [
     "resend-https-api",
@@ -23,6 +24,10 @@
     "protected-secret-handoff",
     "resend-dev-test-sender",
     "per-recipient-bulk",
+    "scheduled-send",
+    "delivery-report",
+    "domain-setup",
+    "inbox-reply",
     "stable-json-redaction"
   ],
   "authModel": {
@@ -668,7 +673,7 @@
       ]
     },
     "preview": {
-      "description": "preview via the Resend HTTPS API.",
+      "description": "Write preview.html of a mail without sending it.",
       "baseArgv": [
         "preview"
       ],
@@ -874,7 +879,7 @@
       ]
     },
     "send": {
-      "description": "send via the Resend HTTPS API.",
+      "description": "Send one mail, now or at scheduledAt.",
       "baseArgv": [
         "send"
       ],
@@ -941,6 +946,12 @@
             "type": "string"
           },
           "headers": {
+            "type": "string"
+          },
+          "scheduledAt": {
+            "type": "string"
+          },
+          "timezone": {
             "type": "string"
           },
           "dryRun": {
@@ -1117,6 +1128,20 @@
           "optional": true
         },
         {
+          "arg": "scheduledAt",
+          "type": "option",
+          "flag": "--scheduled-at",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timezone",
+          "type": "option",
+          "flag": "--timezone",
+          "valueType": "string",
+          "optional": true
+        },
+        {
           "arg": "dryRun",
           "type": "booleanFlag",
           "flag": "--dry-run",
@@ -1133,7 +1158,7 @@
       ]
     },
     "bulk.send": {
-      "description": "bulk send via the Resend HTTPS API.",
+      "description": "Send one mail per person of a list, with merge fields; running it again reaches nobody twice.",
       "baseArgv": [
         "bulk.send"
       ],
@@ -1208,6 +1233,15 @@
             "type": "boolean"
           },
           "idempotencyKey": {
+            "type": "string"
+          },
+          "excludeFile": {
+            "type": "string"
+          },
+          "scheduledAt": {
+            "type": "string"
+          },
+          "timezone": {
             "type": "string"
           },
           "batchSize": {
@@ -1409,6 +1443,28 @@
           "optional": true
         },
         {
+          "arg": "excludeFile",
+          "type": "option",
+          "flag": "--exclude-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "scheduledAt",
+          "type": "option",
+          "flag": "--scheduled-at",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timezone",
+          "type": "option",
+          "flag": "--timezone",
+          "valueType": "string",
+          "optional": true
+        },
+        {
           "arg": "batchSize",
           "type": "option",
           "flag": "--batch-size",
@@ -1428,6 +1484,1618 @@
           "flag": "--rate-per-second",
           "valueType": "number",
           "optional": true
+        }
+      ]
+    },
+    "emails.report": {
+      "description": "What became of sent mail: arrived, bounced, marked as spam. Of a mailing (idempotencyKey), of ids, or of the latest mails.",
+      "baseArgv": [
+        "emails.report"
+      ],
+      "safetyClasses": [
+        "readOnly",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "ids": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "outFile": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "ids",
+          "type": "option",
+          "flag": "--ids",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "idempotencyKey",
+          "type": "option",
+          "flag": "--idempotency-key",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "limit",
+          "type": "option",
+          "flag": "--limit",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "outFile",
+          "type": "option",
+          "flag": "--out-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "output"
+        }
+      ]
+    },
+    "emails.cancel": {
+      "description": "Take back scheduled mail that has not gone out yet.",
+      "baseArgv": [
+        "emails.cancel"
+      ],
+      "safetyClasses": [
+        "externalSideEffect",
+        "humanAccountAction",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "ids": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "ids",
+          "type": "option",
+          "flag": "--ids",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "idempotencyKey",
+          "type": "option",
+          "flag": "--idempotency-key",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "emails.reschedule": {
+      "description": "Move scheduled mail to another time.",
+      "baseArgv": [
+        "emails.reschedule"
+      ],
+      "safetyClasses": [
+        "externalSideEffect",
+        "humanAccountAction",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "scheduledAt"
+        ],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "ids": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "scheduledAt": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "ids",
+          "type": "option",
+          "flag": "--ids",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "idempotencyKey",
+          "type": "option",
+          "flag": "--idempotency-key",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "scheduledAt",
+          "type": "option",
+          "flag": "--scheduled-at",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "timezone",
+          "type": "option",
+          "flag": "--timezone",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "domains.add": {
+      "description": "Register a sending domain (or look up a registered one) and list the DNS records to enter.",
+      "baseArgv": [
+        "domains.add"
+      ],
+      "safetyClasses": [
+        "externalSideEffect",
+        "humanAccountAction",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "receiving": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "domain",
+          "type": "option",
+          "flag": "--domain",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "region",
+          "type": "option",
+          "flag": "--region",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "receiving",
+          "type": "booleanFlag",
+          "flag": "--receiving",
+          "valueType": "boolean",
+          "optional": true
+        }
+      ]
+    },
+    "domains.verify": {
+      "description": "Have Resend check the DNS records of a domain and list what is still missing.",
+      "baseArgv": [
+        "domains.verify"
+      ],
+      "safetyClasses": [
+        "externalSideEffect",
+        "humanAccountAction",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "domain": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "domain",
+          "type": "option",
+          "flag": "--domain",
+          "valueType": "string",
+          "optional": false
+        }
+      ]
+    },
+    "suppressions.list": {
+      "description": "Addresses Resend no longer sends to because they bounced, complained or were added by hand.",
+      "baseArgv": [
+        "suppressions.list"
+      ],
+      "safetyClasses": [
+        "readOnly",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "outFile": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "origin",
+          "type": "option",
+          "flag": "--origin",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "limit",
+          "type": "option",
+          "flag": "--limit",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "outFile",
+          "type": "option",
+          "flag": "--out-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "output"
+        }
+      ]
+    },
+    "suppressions.add": {
+      "description": "Never send to these addresses again, from any mailing.",
+      "baseArgv": [
+        "suppressions.add"
+      ],
+      "safetyClasses": [
+        "externalSideEffect",
+        "humanAccountAction",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "to": {
+            "type": "string"
+          },
+          "recipientsFile": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "to",
+          "type": "option",
+          "flag": "--to",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "recipientsFile",
+          "type": "option",
+          "flag": "--recipients-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        }
+      ]
+    },
+    "suppressions.remove": {
+      "description": "Send to these addresses again.",
+      "baseArgv": [
+        "suppressions.remove"
+      ],
+      "safetyClasses": [
+        "externalSideEffect",
+        "humanAccountAction",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "to": {
+            "type": "string"
+          },
+          "recipientsFile": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "to",
+          "type": "option",
+          "flag": "--to",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "recipientsFile",
+          "type": "option",
+          "flag": "--recipients-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        }
+      ]
+    },
+    "inbox.list": {
+      "description": "Latest mail received at a Resend domain.",
+      "baseArgv": [
+        "inbox.list"
+      ],
+      "safetyClasses": [
+        "readOnly",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "to": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "to",
+          "type": "option",
+          "flag": "--to",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "limit",
+          "type": "option",
+          "flag": "--limit",
+          "valueType": "number",
+          "optional": true
+        }
+      ]
+    },
+    "inbox.get": {
+      "description": "Read one received mail; outDir saves its text and attachments.",
+      "baseArgv": [
+        "inbox.get"
+      ],
+      "safetyClasses": [
+        "readOnly",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "outDir": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "outDir",
+          "type": "option",
+          "flag": "--out-dir",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "output"
+        }
+      ]
+    },
+    "inbox.reply": {
+      "description": "Answer a received mail in the same thread.",
+      "baseArgv": [
+        "inbox.reply"
+      ],
+      "safetyClasses": [
+        "externalSideEffect",
+        "humanAccountAction",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "from",
+          "id"
+        ],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "textFile": {
+            "type": "string"
+          },
+          "htmlFile": {
+            "type": "string"
+          },
+          "previewDir": {
+            "type": "string"
+          },
+          "replyTo": {
+            "type": "string"
+          },
+          "cc": {
+            "type": "string"
+          },
+          "bcc": {
+            "type": "string"
+          },
+          "attachment": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "string"
+          },
+          "scheduledAt": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "id",
+          "type": "option",
+          "flag": "--id",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "from",
+          "type": "option",
+          "flag": "--from",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "to",
+          "type": "option",
+          "flag": "--to",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "subject",
+          "type": "option",
+          "flag": "--subject",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "text",
+          "type": "option",
+          "flag": "--text",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "html",
+          "type": "option",
+          "flag": "--html",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "textFile",
+          "type": "option",
+          "flag": "--text-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "htmlFile",
+          "type": "option",
+          "flag": "--html-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "previewDir",
+          "type": "option",
+          "flag": "--preview-dir",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "output"
+        },
+        {
+          "arg": "replyTo",
+          "type": "option",
+          "flag": "--reply-to",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "cc",
+          "type": "option",
+          "flag": "--cc",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bcc",
+          "type": "option",
+          "flag": "--bcc",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "attachment",
+          "type": "option",
+          "flag": "--attachment",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "attachments",
+          "type": "option",
+          "flag": "--attachments",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "headers",
+          "type": "option",
+          "flag": "--headers",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "scheduledAt",
+          "type": "option",
+          "flag": "--scheduled-at",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timezone",
+          "type": "option",
+          "flag": "--timezone",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "dryRun",
+          "type": "booleanFlag",
+          "flag": "--dry-run",
+          "valueType": "boolean",
+          "optional": true
+        },
+        {
+          "arg": "idempotencyKey",
+          "type": "option",
+          "flag": "--idempotency-key",
+          "valueType": "string",
+          "optional": true
+        }
+      ]
+    },
+    "api.request": {
+      "description": "Any other call of the Resend API: contacts, segments, topics, broadcasts, templates, automations, webhooks, metrics, usage.",
+      "baseArgv": [
+        "api.request"
+      ],
+      "safetyClasses": [
+        "externalSideEffect",
+        "humanAccountAction",
+        "secretUse",
+        "authReuse"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "baseUrl": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "retries": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "bodyFile": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "outFile": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "ok",
+          "command",
+          "request_id",
+          "effects",
+          "retry",
+          "warnings"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "object"
+          },
+          "retry": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "data": {},
+          "error": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "argMap": [
+        {
+          "arg": "baseUrl",
+          "type": "option",
+          "flag": "--base-url",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "timeout",
+          "type": "option",
+          "flag": "--timeout",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "retries",
+          "type": "option",
+          "flag": "--retries",
+          "valueType": "number",
+          "optional": true
+        },
+        {
+          "arg": "method",
+          "type": "option",
+          "flag": "--method",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "path",
+          "type": "option",
+          "flag": "--path",
+          "valueType": "string",
+          "optional": false
+        },
+        {
+          "arg": "body",
+          "type": "option",
+          "flag": "--body",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "bodyFile",
+          "type": "option",
+          "flag": "--body-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "input"
+        },
+        {
+          "arg": "idempotencyKey",
+          "type": "option",
+          "flag": "--idempotency-key",
+          "valueType": "string",
+          "optional": true
+        },
+        {
+          "arg": "outFile",
+          "type": "option",
+          "flag": "--out-file",
+          "valueType": "path",
+          "optional": true,
+          "pathRole": "output"
         }
       ]
     }

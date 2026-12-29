@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.0",
-  "description": "Route per-run Gateway memory-secret-backed Resend onboarding and transactional delivery.",
+  "version": "0.3.0",
+  "description": "Use when business email has to be written, designed, sent or scheduled with Resend: orders, invoices, notices, invitations, follow-ups, one mail per person of a list; also delivery results and connecting a sending domain. For a Gmail inbox use google-workspace.",
   "descriptionI18n": {
-    "ko": "알림, 보고서, 뉴스레터, 첨부파일, 수신자별 대량 발송처럼 Resend로 메일을 보내거나 Resend 발신자를 연결할 때 사용합니다. Gmail 받은편지함 조회는 google-workspace를 사용합니다."
+    "ko": "주문 확인, 청구서, 공지, 초대, 후속 메일처럼 업무 메일을 쓰고 디자인해 Resend로 보내거나 예약할 때, 명단의 사람마다 다른 메일을 보낼 때, 도착 결과를 확인하고 보내는 도메인을 연결할 때 사용합니다. Gmail 받은편지함은 google-workspace를 사용합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
@@ -15,7 +15,7 @@
   },
   "linkedHarness": {
     "id": "resend-email",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "descriptionSource": "skill-frontmatter",
   "presentation": {
@@ -25,30 +25,32 @@
       "ko": "메일 보내기"
     },
     "summary": {
-      "en": "Send notices and newsletters to many people",
-      "ko": "알림과 소식지를 여러 사람에게 보내요"
+      "en": "Designs business mail, sends it, reports arrival",
+      "ko": "업무 메일을 만들어 보내고 도착까지 확인해요"
     },
     "headline": {
-      "en": "One send, a different email for each",
-      "ko": "받는 사람마다 다른 메일을 한 번에"
+      "en": "From quote to apology, 47 ready samples",
+      "ko": "견적서부터 사과문까지, 견본 47종"
     },
     "examples": {
       "en": [
-        "Send this report to the team",
-        "Email everyone on this customer list"
+        "Send this quote to the customer",
+        "Mail an invitation to everyone on this list tomorrow at 9",
+        "Which of yesterday's mails did not arrive?"
       ],
       "ko": [
-        "이 보고서를 팀원들에게 보내 줘",
-        "고객 목록으로 안내 메일을 보내 줘"
+        "이 견적서를 고객에게 보내 줘",
+        "이 명단에 내일 아침 9시 초대 메일을 예약해 줘",
+        "어제 보낸 메일 중에 안 간 사람 찾아 줘"
       ]
     },
     "about": {
-      "en": "Sends notices, reports and newsletters with Resend, with attachments and a different text for each person.",
-      "ko": "Resend로 알림, 보고서, 소식지를 보내요. 파일을 붙이고 받는 사람마다 다른 내용을 넣을 수 있어요."
+      "en": "Writes and designs mail for the situation, such as orders, invoices, interviews, incidents and invitations, sends a different one to each person or at a set time, and tells you who did not get it. Also walks you through connecting your company address.",
+      "ko": "주문, 청구, 면접, 장애, 초대처럼 상황에 맞는 메일을 쓰고 디자인해요. 사람마다 다르게, 정한 시각에 보내고 못 받은 사람을 알려 줘요. 회사 주소 연결도 도와줘요."
     },
     "requires": {
-      "en": "A Resend account and a verified domain",
-      "ko": "Resend 계정과 인증한 도메인"
+      "en": "A Resend account and API key; your own domain to mail anyone",
+      "ko": "Resend 계정과 키, 누구에게나 보내려면 회사 도메인"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Use when the user wants an email newsletter written and designed: staff news, CEO letter, executive briefing, customer or shop mail, launch, event invitation, research digest, release notes, or donor update. To send it use resend-email.",
   "descriptionI18n": {
     "ko": "직원 소식지, 대표 편지, 경영진 브리핑, 고객·매장 메일, 출시 안내, 행사 초대, 리서치 다이제스트, 업데이트 소식, 후원자 소식 같은 이메일 뉴스레터를 쓰고 디자인할 때 사용합니다. 실제 발송은 resend-email을 사용합니다."

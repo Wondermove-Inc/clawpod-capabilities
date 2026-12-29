@@ -1,48 +1,61 @@
-# Composing a mail people read
+# 메일 쓰기와 키트
 
-## Content
+## 어떤 디자인으로
 
-- Subject: the result in one line, under about 40 Korean characters, with a short tag the reader filters on: `[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료`. Never `보고드립니다`, `주간 보고`, or the date alone.
-- Preheader (the hidden first `<div>` in the template): the second most important fact; mail clients show it next to the subject.
-- Body order: greeting with the reader's name, the conclusion in the first two sentences, the numbers as a key-value table (headline number in the first row with a bold value; a 합계 row last, bold with a 2 px top border), the next step or deadline, then the sender team. Every number carries its source and time (`운영 대시보드, 12/17 09:00 KST 기준`).
-- One call to action at most, as a button link with a real URL.
-- Footer: team name, reply address, and why the reader got this mail.
+| look | 느낌 | 언제 |
+|---|---|---|
+| `plain` | 사람이 쓴 편지. 상자도 색도 없다 | 영업, 회의 정리, 사과, 불합격, 재촉. **한 사람에게 쓰는 메일은 이것** |
+| `clean` | 서비스 안내. 흰 카드 | 주문, 청구 안내, 보고, 공지, 인증 번호 |
+| `formal` | 공문과 서류. 굵은 줄, 문서 번호 | 견적서, 청구서, 공문, 부고 |
+| `warm` | 색을 입힌 윗부분, 둥근 모서리 | 학교, 병원, 숙소, 합격, 감사 |
+| `alert` | 상태 띠. `status`와 `tone`(`info` `good` `warn` `bad` `calm`) | 장애, 점검, 보안, 회수, 연기 |
+| `bold` | 큰 제목과 꽉 찬 색 | 행사 초대, 할인, 출시 |
 
-## HTML part
-
-A newsletter from the `enterprise-newsletter` skill is sent as it is: pass its `newsletter.html` and `newsletter.txt`. For everything else:
-
-Copy `templates/transactional-ko.html` and replace the text; keep its structure. It is a 600 px table layout with every style inline as hex, so Gmail, Outlook, Naver Mail, and phone clients show the same thing. No `<style>` blocks, external CSS, web fonts, scripts, or background images. Tables for layout, `role="presentation"` on each. Keep `width="600"` plus `style="width:100%;max-width:600px"` on the card so it shrinks on phones.
-
-## Text part
-
-Write it yourself in plain sentences, same content and order as the HTML: blank line between paragraphs, `항목: 값` lines for the table, the link URL written out. Never Markdown: no `**bold**`, `#` headings, `- [ ]`, or `|` tables, because mail clients show those characters literally. `templates/transactional-ko.txt` is the twin of the HTML template.
-
-## Optional quick look
-
-Not required before sending. Copy `mail.html` and `mail.txt` to `/workspace/out/` (`mkdir -p /workspace/out` first), then call the harness through `cli_harness` (`harness.run.prepare`, then `harness.run`); paths are absolute, because the Gateway resolves relative ones against the harness folder:
-
-```text
-preview  {"from":"운영팀 <ops@example.com>","to":"kim@example.com","subject":"[운영] 12월 3주차 점검: 가용성 99.97%, 장애 1건 조치 완료","htmlFile":"/workspace/out/mail.html","textFile":"/workspace/out/mail.txt","previewDir":"/workspace/out"}
+```python
+m = Mail("clean", sender="다온스토어", brand="#0f6b5c", subject="…", preheader="…")   # logo="logo.png", meta=[("견적 번호","Q-1")] (formal), lang="en", ad=True
 ```
 
-If you want to see it, render the written `/workspace/out/preview.html` once:
+`preheader`는 받은편지함에서 제목 옆에 보이는 글이다. 제목 다음으로 중요한 사실을 쓴다. 비워 두면 본문 첫 줄이 나온다.
 
-```bash
-chromium --headless --no-sandbox --hide-scrollbars --window-size=600,1400 --screenshot=/workspace/out/p600.png file:///workspace/out/preview.html
-chromium --headless --no-sandbox --hide-scrollbars --window-size=390,2400 --screenshot=/workspace/out/p390.png file:///workspace/out/preview.html
-```
+## 블록 (부른 순서대로 놓인다)
 
-Glance at the PNGs, fix an obvious real problem (cut-off table, Markdown in the text part, wrong number) once, then send. Do not loop on it.
+| 블록 | 쓰임 |
+|---|---|
+| `title(글, label="", sub="")` | 결과 한 줄. `\n`으로 줄을 나눈다 |
+| `text(문단, …)` `heading(글)` `bullets(…)` `line()` | 글 |
+| `facts([(이름, 값)])` | 날짜, 장소, 번호. 가장 찾는 것이 첫 줄 |
+| `table(머리, 줄, total="39,000원", title="", note="")` | 비교와 내역. 합계가 여러 줄이면 `total=[("공급가액", …), ("부가세", …), ("합계", …)]`. 숫자 열은 저절로 오른쪽 정렬. 폰에서는 4열까지 |
+| `items([(이름, 설명, 값[, 사진])], totals=[(이름, 값)])` | 산 물건과 합계 |
+| `amount(값, label, note)` `figures((값, 이름[, 변화]), …)` `code(값, note)` | 큰 숫자 하나, 숫자 2~4개, 인증 번호·쿠폰 |
+| `button(글, 주소, second=(글, 주소))` | 할 일 하나 |
+| `choices((글, 주소), …, low="", high="")` | 한 번 눌러 답하기: 참석/불참, 별점, 0~10 |
+| `note(글, tone, title)` | 놓치면 안 되는 것. 한 통에 하나 |
+| `steps((제목, 설명), …)` `timeline([(때, 일)])` `progress([단계], at=2)` | 순서, 시간표·경과, 지금 단계 |
+| `event(이름, 시작, 끝, 장소, 주소, tz="Asia/Seoul")` | 날짜 칸, 구글 캘린더 링크, `invite.ics` 첨부 |
+| `quote(글, 누구)` `picture(파일이나 https, alt, url)` `person(이름, 직함, 전화, …)` `signed(날짜, 명의)` | 인용, 사진, 서명, 공문 명의 |
+| `footer(줄, …, why="", unsubscribe="")` | 보낸 곳, 받은 까닭, 수신 거부(지메일의 수신 거부 버튼도 켜진다) |
+| `attach("/workspace/out/견적서.pdf", "견적서.pdf")` | 첨부 |
+| `save(폴더, from_=, to=, recipientsFile=, replyTo=, scheduledAt=, …)` | `mail.html`, `mail.txt`, `send.json` |
 
-## 한국어 HTML·PDF·메일 기본값
-- `<html lang="ko">`와 `<meta charset="utf-8">`를 넣는다.
-- 폰트 스택: `font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;` 파일로 공유·인쇄하는 HTML은 woff2를 동봉하거나 `@font-face`에 data: URL로 넣는다. 메일은 동봉할 수 없으니 이 스택에 맡긴다.
-- 한글·숫자·영문에 같은 서체군 하나를 쓴다. 숫자만 다른 폰트로 바꾸지 않는다(표 숫자는 `font-variant-numeric: tabular-nums`).
-- 한글에 monospace 폰트를 쓰지 않는다. 코드 조각에만 쓴다.
-- `word-break: keep-all; overflow-wrap: anywhere;`로 단어 중간 줄바꿈을 막는다.
-- 본문 `line-height: 1.6`(1.5~1.7), 제목 1.25~1.35. 자간은 기본값 또는 -0.02em까지만.
-- 본문 크기: 화면·메일 15~16px, 인쇄 10~11pt, 발표 슬라이드 24px 이상.
-- 시각은 KST를 적는다(2026-12-17 14:00 KST). 금액은 단위를 붙인다(1,234,000원, 12.3억원).
-- 메일은 모든 스타일을 인라인 hex로, 폭 600px 표 레이아웃, 글자와 배경 대비 4.5:1 이상으로 쓴다.
-- 선택: 한 번 렌더해 보고 한글이 빈 네모(tofu)로 보이는 등 명백한 문제만 고친 뒤 보낸다. 확인은 발송 조건이 아니다.
+글에는 `**굵게**`, `[글](https://…)`, `[02-000-0000](tel:020000000)`, `{{이름|고객}}`을 쓸 수 있다. 글자만 있는 본문(`mail.txt`)은 같은 내용으로 저절로 나온다. HTML을 직접 고치지 않는다. 필요한 모양이 없으면 블록을 섞어서 만든다.
+
+## 글
+
+- **첫 두 문장에 결론.** 무슨 일인지, 받는 사람이 무엇을 언제까지 하면 되는지. 인사말은 한 줄이면 된다.
+- 나쁜 소식(불합격, 인상, 장애, 유출)은 돌려 말하지 않고 첫 문단에 쓴다. 까닭, 이미 한 일, 받는 사람이 할 일 순서로 잇는다.
+- 사과는 첫 두 문장 안에, 무엇을 잘못했는지 구체적으로. 큰 제목 없이 `plain`으로 쓰고, 늦어지는 날짜처럼 나쁜 쪽을 굵게 한다. “불편을 드려 죄송합니다”만으로 끝내지 않는다.
+- 숫자에는 기준 시각이나 출처를 붙인다. 돈은 무엇이 기준인지도 쓴다(계약금 30%, 부가세 포함 합계 기준). 견적과 청구는 합계를 맨 위에도 적는다.
+- 받지 않은 조건(잔금 날짜, 보증 기간, 보상)을 그럴듯하게 채우지 않는다.
+- 같은 사실(기간, 전화번호)을 한 통에서 두 번 쓰지 않는다.
+- 외국에 보내면 시각에 받는 사람의 시간대나 UTC를 붙인다(`event`는 저절로).
+- 할 일이 없으면 “하실 일은 없습니다”라고 쓴다.
+- 답을 바라면 답장할 수 있는 주소(`replyTo`)로 보낸다. `no-reply`는 인증 번호 같은 것에만.
+- 같은 묶음 안에서 말투를 바꾸지 않는다. 사람 이름과 직함은 받는 사람이 아는 대로.
+
+## 갖춰야 하는 것
+
+- **광고** (정보통신망법 제50조): 할인, 상품 소개, 고객을 모으는 행사와 웨비나 초대. 받겠다고 한 사람에게만, 제목 맨 앞 `(광고)`(`ad=True`), 본문에 보낸 곳의 이름·주소·전화·메일 주소, 무료로 되는 수신 거부를 한글과 영문으로(키트가 `수신 거부 (Unsubscribe)`로 적는다). 주문 확인, 청구, 약관 변경처럼 파는 내용이 없는 안내에는 붙이지 않는다.
+- **개인정보 유출 통지** (개인정보 보호법 제34조): 유출된 항목, 시점과 경위, 피해를 줄이는 방법, 대응과 구제 절차, 담당 부서와 연락처. 알게 된 때부터 72시간 안. `account_data_breach`에 모두 들어 있다.
+- **정기 결제 인상** (전자상거래법): 오르기 전 30일 안에 동의를 받는다. `shop_price_change`.
+- 병 이름, 검사 결과, 주민등록번호, 비밀번호는 메일에 적지 않는다. 본인 확인 뒤 보는 링크를 준다. `local_result_ready`.
+- 법은 바뀐다. 돈이나 법적 통지가 걸리면 지금 규정을 찾아보고, 사용자에게 확인할 곳을 알려 준다.

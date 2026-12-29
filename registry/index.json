@@ -2705,7 +2705,7 @@
     {
       "id": "enterprise-newsletter",
       "type": "skill",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "description": "Use when the user wants an email newsletter written and designed: staff news, CEO letter, executive briefing, customer or shop mail, launch, event invitation, research digest, release notes, or donor update. To send it use resend-email.",
       "path": "skills/enterprise-newsletter",
       "compatibility": {
@@ -2814,7 +2814,7 @@
         },
         {
           "path": "references/sending.md",
-          "sha256": "a800d38df8766443bafe5258b171b22bea155255da3924167b20616d5c40a40f"
+          "sha256": "3246cbacb15fc58d59ae027e21f397e4ce7e350afcae32db5a903440bdf7a5c4"
         },
         {
           "path": "templates/art/dieline.svg",
@@ -5441,8 +5441,8 @@
     {
       "id": "resend-email",
       "type": "skill",
-      "version": "0.2.0",
-      "description": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
+      "version": "0.3.0",
+      "description": "Use when business email has to be written, designed, sent or scheduled with Resend: orders, invoices, notices, invitations, follow-ups, one mail per person of a list; also delivery results and connecting a sending domain. For a Gmail inbox use google-workspace.",
       "path": "skills/resend-email",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -5454,28 +5454,244 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "6c08da15b7dd6328e2d48dd9386d965b721fd1b85799d58297e37c4d7bf3f9fc"
+          "sha256": "670dea27793cd6e4c063addc566f25c0a6c64af8bce07822add1eb3b200788db"
+        },
+        {
+          "path": "kit/mailkit.py",
+          "sha256": "df69fcba05f202dae909bc57f5e65e2bdc53276cee4929691a5fabe7828536a2"
         },
         {
           "path": "references/compose.md",
-          "sha256": "20bb847ebf2855e75433acca9526a6387b33a90b10c8f9665962d8a56a338e5f"
+          "sha256": "c657064ef5e351f878abb14998964749bfa3f0aca7af43364812515b719b9a05"
         },
         {
-          "path": "templates/transactional-ko.html",
-          "sha256": "aac9f152d48a61e682755fa76f84883e7e1b6a26e8a7c6b22fa8202bf6a85c0c"
+          "path": "references/domain.md",
+          "sha256": "7aed112050e88ecd732a67e202d3161f7dfe18ca66f4b975c458ded1e8f298d8"
         },
         {
-          "path": "templates/transactional-ko.txt",
-          "sha256": "55408fd06faa668e9a83aca367ee176428ed849b5be1da029382b5d1dded0d06"
+          "path": "references/previews/account.jpg",
+          "sha256": "2b193d50524c9e81e168e0eaa3e650550e36a7fa4e7c18e1060dccef7bf82cdf"
+        },
+        {
+          "path": "references/previews/event-en.jpg",
+          "sha256": "d3bcec711df2641158c7fec50ccfee1a6a8a9958d71b5d01467455bf40af7271"
+        },
+        {
+          "path": "references/previews/local.jpg",
+          "sha256": "d6c2a98f837a2e13d8be608652a41f323552da41e0f315fdac13899a06c35d57"
+        },
+        {
+          "path": "references/previews/sales.jpg",
+          "sha256": "53529ee236f7e96904cf637c53b0e817da6d8b1bee5681c8eb9d0a52bb887a03"
+        },
+        {
+          "path": "references/previews/shop.jpg",
+          "sha256": "3f8cebccebfa871ac0faa2bd3ac8047eb83f41f6bbafcefdc842fe3b11ce5666"
+        },
+        {
+          "path": "references/previews/team-hire.jpg",
+          "sha256": "91a9dbc49e4fe94f0da652ab05e86f1aea6c60c6fc593bd6b9a593c18ce81b07"
+        },
+        {
+          "path": "references/sending.md",
+          "sha256": "623936063b0f1b7a142189aa3a33ab6f9140ea6b4b20025fdb13aeebe3fda21a"
+        },
+        {
+          "path": "samples/account_code.py",
+          "sha256": "4cea82e4a923f008394403afd3c55a5c6da1416fa9461ab736200e5b7a2d2a3e"
+        },
+        {
+          "path": "samples/account_data_breach.py",
+          "sha256": "eb4156ec44228238bccd61a1333d878b0bd854bdc128f057b432c6efb4f608cf"
+        },
+        {
+          "path": "samples/account_incident.py",
+          "sha256": "4c1bc791a436594804a6fd1b72316ff1fa811e57fb2ed3c8fb335f61ec1acf11"
+        },
+        {
+          "path": "samples/account_login_alert.py",
+          "sha256": "19c30707024c38d47a673c2d3cc584ebe857ba6bdcafe6863a80717debf7fbde"
+        },
+        {
+          "path": "samples/account_maintenance.py",
+          "sha256": "085d134cff23a0a3aaa1f7bc3ea71ed4266af0665c370543be0aa87ecfdf0f98"
+        },
+        {
+          "path": "samples/account_payment_failed.py",
+          "sha256": "e6a8451e618619fdba06e6d2ef37dccf8ec69495322118b6f1d8c0587d337d76"
+        },
+        {
+          "path": "samples/account_welcome.py",
+          "sha256": "23b345f4afde99d97da0298772b189b37b6d3885e3b59c5bedaa1c9fb0825559"
+        },
+        {
+          "path": "samples/en_followup.py",
+          "sha256": "ee1fbf2d3df3c3198647026e191eb7a0d7492d8771222e40e272cc69ae853a24"
+        },
+        {
+          "path": "samples/en_incident_resolved.py",
+          "sha256": "583e8035c3087eb3b0e6ae360d395c4e5d1194ccacbc2cf6113d71b8a1d37672"
+        },
+        {
+          "path": "samples/en_shipping.py",
+          "sha256": "5f02a7832db6a0c5f607f3bc0da9ce1d46b0588c88cbb460864c7402d7d3270b"
+        },
+        {
+          "path": "samples/en_webinar.py",
+          "sha256": "a9258275638cac97d4734ed2a8fa31cf82b70f2647f7ae31b418a1f47880d64a"
+        },
+        {
+          "path": "samples/event_invite.py",
+          "sha256": "793581e1af2b187728bd911a4b1080792655e06463d3408435394d773d9ef085"
+        },
+        {
+          "path": "samples/event_postponed.py",
+          "sha256": "47649db827931ea14c93abb38f943cbf977f773334b65be30a79f8643b5fdbe5"
+        },
+        {
+          "path": "samples/event_reminder.py",
+          "sha256": "4214b43287e6ac2694e1f81c6d94640c5bcf15a143fcbf2c3320bd36a799df0f"
+        },
+        {
+          "path": "samples/event_survey.py",
+          "sha256": "13fe12f9880468ecf7026a062816b543ada5ac52e3c8f73488bfed28130c6cda"
+        },
+        {
+          "path": "samples/hire_first_day.py",
+          "sha256": "82c2a612efaa26fd90601eb5b2b0538e39de2d01cdfcfe25b53ef9ea7619a2e5"
+        },
+        {
+          "path": "samples/hire_interview.py",
+          "sha256": "503a4d736877784a65711ff601b1f542a51e6e7cb2accf166ac824c4b3179953"
+        },
+        {
+          "path": "samples/hire_offer.py",
+          "sha256": "cde972f6c635dc537725d22fd994b8528610d4208e25a5379873cd8257f7b475"
+        },
+        {
+          "path": "samples/hire_rejection.py",
+          "sha256": "c4ef0f1c9967ac1366a8e42f4f55b20e97c4c18513c21fca8b22c7b32ab16424"
+        },
+        {
+          "path": "samples/local_apartment.py",
+          "sha256": "f806639c70db0efebc88103c4e0bbbd2b5c2ddac601b339826d73f6b27af3c31"
+        },
+        {
+          "path": "samples/local_booking.py",
+          "sha256": "c11205e3f3d6a28c803af97c7e32b4272d09963f000fc5359a247125a97319bb"
+        },
+        {
+          "path": "samples/local_clinic.py",
+          "sha256": "717b6d214d62a39e74e8f87b0d12b2e08c06f47482c038c44b2dfb5d04a281cb"
+        },
+        {
+          "path": "samples/local_closed.py",
+          "sha256": "359280e7d728ff9990f3e9ea8c584a7b46da927b690e8ffde8270aa64e77cd4f"
+        },
+        {
+          "path": "samples/local_course.py",
+          "sha256": "d895fb2fa5dcf5932d01b1bafd51b842d437ab20a94b1134df052fb536a2868b"
+        },
+        {
+          "path": "samples/local_donation.py",
+          "sha256": "77e016449b4c1333ca786098d321ecb2e49a4d0dd6872bcc993ce49309a0a842"
+        },
+        {
+          "path": "samples/local_official.py",
+          "sha256": "5444f581ac420a95fd161c31baf0105c1b05ea71fc9d191bb44bdf88ea0901c5"
+        },
+        {
+          "path": "samples/local_result_ready.py",
+          "sha256": "c9df745b88bd6b019ddf8025d93b593dfb6438d4fc0f27c52aaa91576c5d3d2f"
+        },
+        {
+          "path": "samples/local_school.py",
+          "sha256": "fe8c4d8751432bfe29f69383f4bcb920703dff10f2209d4329e20c0881885d32"
+        },
+        {
+          "path": "samples/sales_documents.py",
+          "sha256": "4c2b6ac2a779ffd458f7d89ff9bd3fcfe97843e881da21792376b6545d52db13"
+        },
+        {
+          "path": "samples/sales_followup.py",
+          "sha256": "df43c2783b36d681c4537cc8d2fa6d65ab978310162dc83b5b90b4dc89023ea1"
+        },
+        {
+          "path": "samples/sales_intro.py",
+          "sha256": "0756f6350944cf16ad8fb00095737b98b6c15600653b496af05db31d736d5016"
+        },
+        {
+          "path": "samples/sales_invoice.py",
+          "sha256": "f7685536ceff4b9620e933bdded2bf74e15ce7a286b960c3171c0ef0a23c766f"
+        },
+        {
+          "path": "samples/sales_overdue.py",
+          "sha256": "972abf6c2626954948b41f7a0b34f4e9104398e06373d0bcc300bea107efb6c2"
+        },
+        {
+          "path": "samples/sales_quote.py",
+          "sha256": "47640d4b6c9985e3d447a5d83b796a982ad7482f67f97533e189269d6e473887"
+        },
+        {
+          "path": "samples/sales_renewal.py",
+          "sha256": "00eb29750ca526afa398b66cf39a2f29371466bbd71a999907cf0a9ffb7df751"
+        },
+        {
+          "path": "samples/shop_apology.py",
+          "sha256": "fc60534cb3da1a84bfcae3cbe147ff5a5f7ed3264e812c1e45835157cbe626fb"
+        },
+        {
+          "path": "samples/shop_offer.py",
+          "sha256": "623401138d89601ddfafb88c5b7f40e8d295990a706611a7c06ce0c5082c2ea3"
+        },
+        {
+          "path": "samples/shop_order.py",
+          "sha256": "f1996ffffacfb0ca64fff037ea5a2cedf9e0eabb7849048fb5c3eaf1a1f62106"
+        },
+        {
+          "path": "samples/shop_price_change.py",
+          "sha256": "710c0155b403c0be882d19868df66900307f4d06d31c29e77d799b10f047f206"
+        },
+        {
+          "path": "samples/shop_recall.py",
+          "sha256": "25d3505a440b681294cbe21db0569121e57d04d145b4b6cadad181bfacca3515"
+        },
+        {
+          "path": "samples/shop_review.py",
+          "sha256": "1fe004b193ffae7cb000c557cef23d40b31b1c82d3d74c4b03681ee6151732c9"
+        },
+        {
+          "path": "samples/shop_shipping.py",
+          "sha256": "d6c629862fe8bb62d44c9b748bd479dbac99196957fb2f306249417b31d1893c"
+        },
+        {
+          "path": "samples/team_approval.py",
+          "sha256": "45c43605f6652892dded1920e84108bfd61f9e210084daf8841f1efce514e572"
+        },
+        {
+          "path": "samples/team_condolence.py",
+          "sha256": "ee78093053c069a2e65fa9f9c7f1ed891f0248052c63b412ae8064814c0b9d33"
+        },
+        {
+          "path": "samples/team_notice.py",
+          "sha256": "e0112b3b4f3911111d774821723e41ed59efe82adecf5edc4cf92dd70aecf94d"
+        },
+        {
+          "path": "samples/team_reminder.py",
+          "sha256": "4ca1c9bc8a8a57aa676866a84f805333e354ff038f5a27cece388ab26a9dee9f"
+        },
+        {
+          "path": "samples/team_report.py",
+          "sha256": "e712acbee60e2c99df6bfd65a3b050b7922c5fa82efd4ea8d2288ae4411ad635"
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user wants email sent through Resend, such as notifications, reports, newsletters, attachments, or per-recipient bulk sends, or a Resend sender connected. For reading a Gmail inbox use google-workspace.",
-        "ko": "알림, 보고서, 뉴스레터, 첨부파일, 수신자별 대량 발송처럼 Resend로 메일을 보내거나 Resend 발신자를 연결할 때 사용합니다. Gmail 받은편지함 조회는 google-workspace를 사용합니다."
+        "en": "Use when business email has to be written, designed, sent or scheduled with Resend: orders, invoices, notices, invitations, follow-ups, one mail per person of a list; also delivery results and connecting a sending domain. For a Gmail inbox use google-workspace.",
+        "ko": "주문 확인, 청구서, 공지, 초대, 후속 메일처럼 업무 메일을 쓰고 디자인해 Resend로 보내거나 예약할 때, 명단의 사람마다 다른 메일을 보낼 때, 도착 결과를 확인하고 보내는 도메인을 연결할 때 사용합니다. Gmail 받은편지함은 google-workspace를 사용합니다."
       },
       "linkedHarness": {
         "id": "resend-email",
-        "version": "0.2.0"
+        "version": "0.3.0"
       }
     },
     {
@@ -5549,7 +5765,7 @@
     {
       "id": "typesafe-ai",
       "type": "skill",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Use when many items need the same judgment: sort, tag, score, screen, check against criteria or a source, or find duplicates in a spreadsheet, mailbox, folder or list, with a probability for each answer (TypeSafe). For formulas and charts use excel.",
       "path": "skills/typesafe-ai",
       "compatibility": {
@@ -5562,7 +5778,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7b9b0ad48fe3b9255c79fcd7a23ce60a09f35e02ed8fc258473df51ffb8ee4b5"
+          "sha256": "cd9186de5e92a5d04ae13b9c83eab737d4f23cfa21749aa3e899bd157927add1"
         },
         {
           "path": "references/definition.md",
@@ -7025,8 +7241,8 @@
     {
       "id": "resend-email",
       "type": "harness",
-      "version": "0.2.0",
-      "description": "Resend email with per-run Gateway memory-secret injection, onboarding, previews, and retry-safe delivery.",
+      "version": "0.3.0",
+      "description": "Resend email with per-run secret injection: single and per-person sends, schedules, delivery reports, domain setup, exclusions, inbox replies and any other API call.",
       "path": "harnesses/resend-email",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -7038,28 +7254,28 @@
       "files": [
         {
           "path": "README.md",
-          "sha256": "ad91e9df49ac1ade38d557b62f8251d9ceadfe1c09f7d3fc200ff0ea8b5eb220"
+          "sha256": "115461600b95e76bb3060ba521d13fe42e58cc855ee1d0f82a7343396ed32d9e"
         },
         {
           "path": "command_contracts.json",
-          "sha256": "68f54c85dd238ac1d27b2cbcc735834998e39a85f380290a2bf41e7c5dbcc7fb"
+          "sha256": "a50c126b9d1194bcd5e4b236afdf46784963ec5478b454d912e01dcd831ffe95"
         },
         {
           "path": "harness.json",
-          "sha256": "35b1b7c5f39ec75ec855d4e7445a1db6bf9ca1593354fda21f4dd0d1cc072aaa"
+          "sha256": "6d587719be013d9a382719f391fe1f2194b96b4a7d50866a75e7ae562517f148"
         },
         {
           "path": "resend_email.py",
-          "sha256": "5c6e2b0e2a3e6904216c93af2529d0f2532127ce67d008f5b25b29d8ad2e813f"
+          "sha256": "3759a44f66e4154ff56451c08e16a0b4b8a9fbe214b15b44a45bafe44c6e9ab1"
         },
         {
           "path": "scripts/generate_manifest.py",
-          "sha256": "8e1d2fc124d05044f7597d458c64090bd7d9762e8b048982c53c0fddc369b7dd"
+          "sha256": "8f84bc22724d392e34bf4eb5e372efc8e716175f74a60601dc622997e8a64650"
         }
       ],
       "descriptionI18n": {
-        "en": "Resend email with per-run Gateway memory-secret injection, onboarding, previews, and retry-safe delivery.",
-        "ko": "실행별 Gateway 메모리 비밀 정보 주입, 초기 연결, 미리보기, 안전한 재시도를 갖춘 Resend 이메일 발송을 수행합니다."
+        "en": "Resend email with per-run secret injection: single and per-person sends, schedules, delivery reports, domain setup, exclusions, inbox replies and any other API call.",
+        "ko": "Resend로 한 통 또는 사람마다 메일을 보내고 예약, 도착 결과, 도메인 연결, 수신 거부, 답장까지 처리합니다."
       }
     },
     {

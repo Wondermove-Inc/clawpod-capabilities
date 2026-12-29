@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Use when many items need the same judgment: sort, tag, score, screen, check against criteria or a source, or find duplicates in a spreadsheet, mailbox, folder or list, with a probability for each answer (TypeSafe). For formulas and charts use excel.",
   "descriptionI18n": {
     "ko": "같은 판단을 많은 항목에 되풀이할 때 사용합니다. 엑셀, 메일함, 폴더, 목록의 자료를 분류하고 태그를 붙이고 채점하고 골라내며, 기준이나 근거와 맞는지 확인하고 중복을 찾습니다. 답마다 확률이 붙습니다(TypeSafe 키 필요). 수식과 차트는 excel을 사용합니다."

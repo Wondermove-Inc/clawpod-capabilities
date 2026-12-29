@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.2.0",
-  "description": "Resend email with per-run Gateway memory-secret injection, onboarding, previews, and retry-safe delivery.",
+  "version": "0.3.0",
+  "description": "Resend email with per-run secret injection: single and per-person sends, schedules, delivery reports, domain setup, exclusions, inbox replies and any other API call.",
   "descriptionI18n": {
-    "ko": "실행별 Gateway 메모리 비밀 정보 주입, 초기 연결, 미리보기, 안전한 재시도를 갖춘 Resend 이메일 발송을 수행합니다."
+    "ko": "Resend로 한 통 또는 사람마다 메일을 보내고 예약, 도착 결과, 도메인 연결, 수신 거부, 답장까지 처리합니다."
   },
   "compatibility": {
     "openclaw": ">=2026.4.0"
