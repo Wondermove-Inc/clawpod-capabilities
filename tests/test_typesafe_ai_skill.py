@@ -204,6 +204,95 @@ class RunTests(Base):
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("exec.useSecrets", p.stderr)
 
+    def test_a_dependent_answer_waits_for_the_first_one(self):
+        d = json.loads(json.dumps(DEFINITION))
+        d["questions"]["팀"]["when"] = {"급함": ["예"]}
+        self.write(d)
+        noul = {"가": 0.95, "나": 0.6, "다": 0.05}
+        p = self.run_cli("run", self.data(["1,가,", "2,나,", "3,다,"]), self.server(script=lambda b: answers(noul=noul[b["state"]["내용"]])))
+        self.assertEqual([r["팀"] for r in self.sheet("결과")], ["배송", "확인 필요", "–"], p.stderr)
+        self.assertIn("팀: 배송 1, 확인 필요 1", p.stdout)
+        self.assertIn("갈림", self.sheet("사람이 볼 것")[0]["왜 봐야 하나"])
+
+    def test_a_trial_run_is_spread_over_the_file_and_shows_its_answers(self):
+        p = self.run_cli("run", self.data([f"{i},글 {i}," for i in range(1, 101)]), self.server(script=lambda b: answers()), "--limit", "10")
+        self.assertEqual(sum("→" in l for l in p.stdout.splitlines()), 10)
+        self.assertIn("글 91", p.stdout)
+
+    def test_label_as_csv_goes_into_check_and_mistakes_are_printed(self):
+        f = self.data([f"{i},{chr(0xac00 + i * 97) * 6} 관련 문의 {i}," for i in range(1, 31)])
+        s = self.server(script=lambda b: answers())
+        self.run_cli("label", f, s, "-n", "20", out="정답.csv")
+        import csv
+        with open(self.dir / "정답.csv", encoding="utf-8-sig") as h:
+            rows = list(csv.DictReader(h))
+        self.assertEqual(len(rows), 20)
+        for i, r in enumerate(rows):
+            r["정답_팀"] = "결제" if i == 0 else "배송"
+        with open(self.dir / "정답.csv", "w", encoding="utf-8-sig", newline="") as h:
+            w = csv.DictWriter(h, rows[0])
+            w.writeheader()
+            w.writerows(rows)
+        p = self.run_cli("check", self.dir / "정답.csv", s, out="점검.xlsx")
+        self.assertIn("20행 중 19행 맞음", p.stdout, p.stderr)
+        self.assertIn(f"[정답 결제, 답 배송 95%] {rows[0]['내용']}", p.stdout)
+
+    def test_a_busy_server_costs_time_not_rows(self):
+        import collections as c, time
+        seen, lock = c.deque(), __import__("threading").Lock()
+
+        def reject(body):
+            with lock:
+                now = time.monotonic()
+                while seen and now - seen[0] > 1:
+                    seen.popleft()
+                if len(seen) >= 12:
+                    return 429, "rate"
+                seen.append(now)
+        p = self.run_cli("run", self.data([f"{i},글 {i}," for i in range(60)]), self.server(reject=reject, script=lambda b: answers()))
+        self.assertIn("실패 0", p.stdout, p.stderr)
+
+    def test_quotes_in_an_answer_and_scores_of_questions_that_fell_away(self):
+        d = json.loads(json.dumps(DEFINITION))
+        d["questions"]["팀"] |= {"criteria": {'24"': "큰 것", "보류": "모름"}, "hold": [], "watch": {'24"': 0.2}}
+        d["questions"]["급함"]["when"] = {"팀": ["보류"]}
+        d["total"] = {"name": "점수", "weights": {"급함": 1}}
+        self.write(d)
+        a = {"팀": {"type": "choice", "choice": '24"', "confidence": 0.9, "probabilities": {'24"': 0.95, "보류": 0.05}}, "급함": {"type": "noul", "noul": 0.9}}
+        p = self.run_cli("run", self.data(["1,글,"]), self.server(script=lambda b: a))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        row = self.sheet("결과")[0]
+        self.assertEqual((row["팀"], row["급함"], row["점수"]), ('24"', "–", 0))
+        with zipfile.ZipFile(self.dir / "out.xlsx") as z:
+            formulas = re.findall(r"<f>([^<]*24[^<]*)</f>", z.read("xl/worksheets/sheet2.xml").decode())
+        self.assertTrue(formulas and all('24""' in f.replace("&quot;", '"') for f in formulas))
+
+    def test_connect_says_what_to_do(self):
+        def go(server=None, key=""):
+            env = {k: v for k, v in os.environ.items() if not k.startswith("TYPESAFE")} | {"TYPESAFE_API_KEY": key, "TYPESAFE_BASE_URL": server.url if server else "http://127.0.0.1:9"}
+            p = subprocess.run([sys.executable, "-B", str(SCRIPT), "connect"], capture_output=True, text=True, env=env, timeout=60)
+            return p.returncode, p.stdout + p.stderr
+        code, text = go()
+        self.assertTrue(code and "console.typesafe.ai/keys" in text)
+        s = self.server(key="right")
+        code, text = go(s, "wrong")
+        self.assertTrue(code and "401" in text and "wrong" not in text)
+        code, text = go(s, "right")
+        self.assertEqual(code, 0, text)
+        self.assertIn("연결됨", text)
+
+    def test_pairs_finds_the_look_alikes_and_nothing_else(self):
+        f = self.data(["1,㈜한빛전자,서울 금천구 가산로 1", "2,한빛 전자 주식회사,서울시 금천구 가산로 1", "3,동해수산,속초시 중앙로 15", "4,동해수산물유통,속초시 중앙로 15", "5,푸른약국,광주 북구 용봉로 77"], head="번호,이름,주소")
+        p = subprocess.run([sys.executable, "-B", str(SKILL / "scripts/pairs.py"), str(f), "이름", "주소", "-o", str(self.dir / "p.csv")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        rows = [r.split(",") for r in (self.dir / "p.csv").read_text(encoding="utf-8-sig").splitlines()]
+        self.assertEqual(rows[0][:4], ["왼쪽 행", "오른쪽 행", "왼쪽 이름", "왼쪽 주소"])
+        self.assertEqual({(r[2], r[4]) for r in rows[1:]}, {("㈜한빛전자", "한빛 전자 주식회사"), ("동해수산", "동해수산물유통")})
+        f = self.data(["0,한빛전자,서울 금천구 가산로 1"] * 60 + [f"{i},{chr(0xac00 + i * 53) * 4}상사,{chr(0xb000 + i * 31) * 5}로 {i}" for i in range(90)], head="번호,이름,주소")
+        subprocess.run([sys.executable, "-B", str(SKILL / "scripts/pairs.py"), str(f), "이름", "주소", "-o", str(self.dir / "p.csv")], check=True, capture_output=True, timeout=60)
+        rows = [r.split(",") for r in (self.dir / "p.csv").read_text(encoding="utf-8-sig").splitlines()][1:]
+        self.assertEqual(len({x for r in rows if "한빛전자" in r for x in r[:2]}), 60)
+
     def test_standin_answers_are_marked_on_every_sheet_and_kept_apart(self):
         f = self.data(["1,택배 도착,", "2,카드 청구,"])
         p = self.run_cli("run", f, None, "--standin")
@@ -237,6 +326,19 @@ class JudgeTests(Base):
         self.assertTrue(self.verdict({"급함": {"when": {"팀": "결제"}}}, answers(noul=0.5), "급함").skip)
         self.assertFalse(self.verdict({"급함": {"when": {"팀": "결제"}}}, answers(p=0.6, noul=0.05), "급함").skip)  # 앞 답도 확인 중
         self.assertIn("아니오 95%", self.verdict({"급함": {"watch": {"아니오": 0.9}}}, answers(), "급함").why)
+
+    def test_a_watched_answer_the_model_is_sure_of_is_shown_and_counted(self):
+        found = self.verdict({"팀": {"watch": {"배송": 0.2}}}, answers())
+        self.assertTrue(found.found and found.held and "먼저 볼 답" in found.why)
+        self.assertFalse(self.verdict({"팀": {"watch": {"배송": 0.2}}}, answers(p=0.7)).found)      # 자신이 없으면 확인 필요
+        self.assertFalse(self.verdict({"팀": {"watch": {"결제": 0.02}}}, answers()).found)           # 다른 답을 골랐다
+        d = json.loads(json.dumps(DEFINITION))
+        d["questions"]["팀"]["watch"] = {"배송": 0.2}
+        self.write(d)
+        p = self.run_cli("run", self.data(["1,택배가 안 와요,"]), self.server(script=lambda body: answers()))
+        self.assertIn("배송 1", p.stdout)
+        self.assertEqual([(r["팀"], r["처리"]) for r in self.sheet("결과")], [("배송", "사람 확인")])
+        self.assertIn("먼저 볼 답: 배송", self.sheet("사람이 볼 것")[0]["왜 봐야 하나"])
 
     def test_score_uses_confidence_and_counts_levels_above(self):
         q = {"위험": {"type": "score", "instructions": "?", "criteria": ["a", "b", "c", "d"], "names": ["없음", "낮음", "높음", "즉시"], "watch": {"높음": 0.3}}}
@@ -392,7 +494,7 @@ class ShippedFilesTests(Base):
             with self.subTest(folder.name):
                 data, d = next(folder.glob("data.*")), classify.load_definition(folder / "definition.json")
                 table = classify.load(data, d["send"])
-                self.assertTrue(30 <= len(table.rows) <= 60)
+                self.assertTrue(24 <= len(table.rows) <= 60)
                 job = classify.Job(d, table, "x")
                 self.assertEqual(set(job.labels), set(d["shown"]))
                 for q, column in job.labels.items():

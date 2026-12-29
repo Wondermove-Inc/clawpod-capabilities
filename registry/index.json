@@ -5549,8 +5549,8 @@
     {
       "id": "typesafe-ai",
       "type": "skill",
-      "version": "0.2.0",
-      "description": "Use when the user asks to classify, choose among given options, or score supplied material with probabilities through TypeSafe: one item or a whole spreadsheet, mailbox, or folder. Not for the agent's own planning choices or simple answers.",
+      "version": "0.3.0",
+      "description": "Use when many items need the same judgment: sort, tag, score, screen, check against criteria or a source, or find duplicates in a spreadsheet, mailbox, folder or list, with a probability for each answer (TypeSafe). For formulas and charts use excel.",
       "path": "skills/typesafe-ai",
       "compatibility": {
         "openclaw": ">=2026.4.0"
@@ -5562,55 +5562,83 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "0e9028af99485de2e3c8fa37919cac8194286465d1afae5e1ee90eb4fc711fe6"
+          "sha256": "7b9b0ad48fe3b9255c79fcd7a23ce60a09f35e02ed8fc258473df51ffb8ee4b5"
         },
         {
           "path": "references/definition.md",
-          "sha256": "099a3d463d8db606161dca9349c7c821604f1666ac2ad1ead21ddb703fefba39"
+          "sha256": "ccfac042c39b5cb8f96d5b7be833eadc71b92aedd2d56ea9c531cab550969419"
         },
         {
           "path": "references/guide.md",
-          "sha256": "7fe4e128ed3441b2d152c615f1a438ff6d42f22b9b4bc2d1573c148c62a5a08f"
+          "sha256": "4ca5ff05dfc95c76f5f0056ac1962b00f0086a0c4233d5690399b9613982d555"
         },
         {
           "path": "references/previews/check.jpg",
-          "sha256": "c1aad72f87b77def18055876e71874d9974bfbbc6774239d0e4d7e9285cd6a6d"
+          "sha256": "aadbb5cea720d480a4db8755ead76893e15086306f83ffda6557ae748662a4c7"
+        },
+        {
+          "path": "references/previews/clause.jpg",
+          "sha256": "6601ab882f40766e6886d7ebfb2e028ee49666b29e8377654cb77f0e66ea9758"
         },
         {
           "path": "references/previews/complaint.jpg",
-          "sha256": "6a802df28e22a1160c575ba8de3b19cf8ad51b97388d49ad4919a1198dfc2e80"
+          "sha256": "a66b053706f8664bc417a04cd9a37fe9a9536510920ce5c558e48262d162d848"
         },
         {
           "path": "references/previews/content.jpg",
-          "sha256": "0fd192e2d5b94f7d260a27c837d143a3953a0c1c56a27a4ad36c4b7d1f73516f"
+          "sha256": "24df531fc0b7983997764aeab83e5def33385cfee97c2b2384679aa271fc3271"
+        },
+        {
+          "path": "references/previews/duplicate.jpg",
+          "sha256": "27cffc185ca56b55f18365ab208fb26f9c17ccc2186bee3990d15f639817123f"
+        },
+        {
+          "path": "references/previews/evidence.jpg",
+          "sha256": "6682a067004ab558369fc71ed3af4e610703d1557eada7ed2b3572f475b10e81"
         },
         {
           "path": "references/previews/expense.jpg",
-          "sha256": "73220eee30b0795c82bdfdc3bf8228d9218d8fd09ff2b0d1d19020fc12689fc6"
+          "sha256": "480ffd0810012de4c88f41ccfaff646718019a11137b4af5688d45e1c9603589"
+        },
+        {
+          "path": "references/previews/grading.jpg",
+          "sha256": "cdd566433d1f2551fe5781e7ff5764452c797dbb7f668ee643b4f697a1d5fc16"
         },
         {
           "path": "references/previews/inquiry.jpg",
-          "sha256": "4ddaf479364ed77f919d09126f26b455771e7bdc17e442cdb50fcbcac2eb6ace"
+          "sha256": "fdd92cde9016c2a082ce7f4200217c3d678eadf38897b967afc9a3bf92511903"
+        },
+        {
+          "path": "references/previews/issue.jpg",
+          "sha256": "e3c3910cb99a35d3e7620d9b7d46f35cddd9bcb0dd205b86ad513a859355b940"
         },
         {
           "path": "references/previews/mail.jpg",
-          "sha256": "60902a6a8075f2ad4d06eca1afb8dd8d49745027bbdc08e4edd403835e4e3f41"
+          "sha256": "32f705e47345e4df76d450e053f83ae1a90966db81b1f2b6d1017ad6ea4a0c23"
         },
         {
           "path": "references/previews/resume.jpg",
-          "sha256": "4adc40d4e9b99352cf41fc849bf0e4ec3d7544aaa017aca7be03b4b859af0e9c"
+          "sha256": "2fff090a77b3055f3254a41ce02f3973cd64daef339854445de9b471392a19e1"
         },
         {
           "path": "references/previews/survey.jpg",
-          "sha256": "cb9fcb36d652ce958d08fa35d66b12877b0f08f8333d8024537e5fbd9b3df7c3"
+          "sha256": "db7239c893a32fd1211c0fd8f2744371740839eb5d56fafa14d07227de30016e"
+        },
+        {
+          "path": "samples/clause/data.csv",
+          "sha256": "2d10546ef795a20e3cff4798ff80301d686457f51c0329f3462aebc5d53a4f26"
+        },
+        {
+          "path": "samples/clause/definition.json",
+          "sha256": "59a7e4be0bb345477fbfda5c82088e41e1975cf29725f65cc170097a5c66c40c"
         },
         {
           "path": "samples/complaint/data.csv",
-          "sha256": "96501fbf1021a19d807b7e5399eaaf5977b0c9ea51025c6f3cf4b97620448495"
+          "sha256": "be7a08edab807b411c4d03a51fa29563d23daf214b7e86fcf0ee7bdf211bafa5"
         },
         {
           "path": "samples/complaint/definition.json",
-          "sha256": "5c5a98a77f3f498dffb1528cdf5a3b476df6a17f0984db38d9d8cc10ab2a0c7d"
+          "sha256": "cbbd2c07ead8fe8bb5cac952eb1bb4cad194482dc5a96ad8eb4de49d4d9e7882"
         },
         {
           "path": "samples/content/data.csv",
@@ -5625,6 +5653,22 @@
           "sha256": "690dbb8ea14dfedebf06271c9dd2f29689adcbd901af9961270b12a588ca6178"
         },
         {
+          "path": "samples/duplicate/data.csv",
+          "sha256": "7f3404677205c89f01c8f9cd3b7b0928e6766ec427e48859ac9a00ea5a46ec7f"
+        },
+        {
+          "path": "samples/duplicate/definition.json",
+          "sha256": "b1b28d43417831dac8c672b08864cd287d3526da99a2894a5767082a15fe3355"
+        },
+        {
+          "path": "samples/evidence/data.csv",
+          "sha256": "725ceac3c94d4636485d69544939c933c8b80a79455798fa82ee6ea6147702c8"
+        },
+        {
+          "path": "samples/evidence/definition.json",
+          "sha256": "5757035963fdbfd37b1c4b2f41835a15ba2980a5b877ed6f450088ac9bf4c90c"
+        },
+        {
           "path": "samples/expense/data.csv",
           "sha256": "78528fa0ee30cd355f4f6d753160b87e1f262ae2d4472ec41e4e74e81486b72c"
         },
@@ -5633,12 +5677,28 @@
           "sha256": "32e378c4295d4e64157537b8e78ba3d6837215ef7cb70e42323eaec45b5e7d14"
         },
         {
+          "path": "samples/grading/data.csv",
+          "sha256": "21b29ecb07ff377092693b6305e9ec94f8d129c841f90df4c96a04f296d07396"
+        },
+        {
+          "path": "samples/grading/definition.json",
+          "sha256": "35996decf4236e20a06088c4fd106829f9ca46a997357aab79a5aa5d84b32e48"
+        },
+        {
           "path": "samples/inquiry/data.csv",
           "sha256": "c6c1696a1124e6330f154b6f0cded0844f35cefdf5b067c640c5e3e4253f6050"
         },
         {
           "path": "samples/inquiry/definition.json",
           "sha256": "b4f6b7d86e1026ec9b51867a67e7ba03fe5added5fe0f6aace702ef42ece611f"
+        },
+        {
+          "path": "samples/issue/data.csv",
+          "sha256": "9395e1769481a5afc12088067921e32b12211da47c542db98c672b410e74de23"
+        },
+        {
+          "path": "samples/issue/definition.json",
+          "sha256": "05648ffcdfb7362b73cdbb96a24cfbf13cd94f0ac1336c5eb4b7694fd028d4fa"
         },
         {
           "path": "samples/mail/data.jsonl",
@@ -5666,15 +5726,19 @@
         },
         {
           "path": "scripts/classify.py",
-          "sha256": "0863a40dca3219985cc31a0aba4b631fc85566c6e4b9167454e1655e65ff111e"
+          "sha256": "84be9ec618bbc0f0b607981329c41c90bf411abbefd138eea11f1a6a668edc52"
+        },
+        {
+          "path": "scripts/pairs.py",
+          "sha256": "753c3ea29e244d2d9ee812e0ebff075e6ff6cfc11475baab3306144b9676b4cd"
         },
         {
           "path": "scripts/questions.py",
-          "sha256": "568ebeb789f6e30e00491a492ba9bf26f2eee47726f64ce29e512fc75625bbd0"
+          "sha256": "a83bf067d091f15f176cc2752648a45a370403c4a89c5265eb4e8c3f78cb5597"
         },
         {
           "path": "scripts/report.py",
-          "sha256": "a52b5b2079edf3dbf97a2bbaa73996ec2ae6eefa67b0a5ad82026aa6b2339d03"
+          "sha256": "d5c00e5ae1ac1ec5934ce403c2bb3ef6645e7feacc7928d93a9412b6f0bcc4a2"
         },
         {
           "path": "scripts/standin_server.py",
@@ -5686,8 +5750,8 @@
         }
       ],
       "descriptionI18n": {
-        "en": "Use when the user asks to classify, choose among given options, or score supplied material with probabilities through TypeSafe: one item or a whole spreadsheet, mailbox, or folder. Not for the agent's own planning choices or simple answers.",
-        "ko": "사용자가 주어진 자료를 정해진 선택지나 단계로 분류·선택·채점하고 확률까지 달라고 할 때 TypeSafe로 처리합니다. 한 건도, 엑셀·메일·폴더 전체도 됩니다. 에이전트 자신의 작업 계획 결정이나 단순 답변에는 쓰지 않습니다."
+        "en": "Use when many items need the same judgment: sort, tag, score, screen, check against criteria or a source, or find duplicates in a spreadsheet, mailbox, folder or list, with a probability for each answer (TypeSafe). For formulas and charts use excel.",
+        "ko": "같은 판단을 많은 항목에 되풀이할 때 사용합니다. 엑셀, 메일함, 폴더, 목록의 자료를 분류하고 태그를 붙이고 채점하고 골라내며, 기준이나 근거와 맞는지 확인하고 중복을 찾습니다. 답마다 확률이 붙습니다(TypeSafe 키 필요). 수식과 차트는 excel을 사용합니다."
       }
     },
     {

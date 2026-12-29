@@ -967,8 +967,8 @@
         "ko": "TypeSafe"
       },
       "summary": {
-        "en": "Sort and score many items by your criteria",
-        "ko": "자료를 기준대로 분류하고 채점해요"
+        "en": "Judge thousands of items in minutes",
+        "ko": "수천 건을 몇 분 만에 분류하고 점검해요"
       },
       "headline": {
         "en": "Sort any amount of data by one standard",
@@ -976,17 +976,19 @@
       },
       "examples": {
         "en": [
-          "Sort customer questions by type",
-          "Score these applications with our rubric"
+          "Sort these 3,000 customer questions by team",
+          "Find the reviews that report an injury",
+          "Check each sentence of this report against its source"
         ],
         "ko": [
-          "고객 문의를 유형별로 분류해 줘",
-          "지원서를 기준표로 채점해 줘"
+          "고객 문의 3천 건을 담당 팀별로 나눠 줘",
+          "리뷰에서 다쳤다는 글만 골라 줘",
+          "보고서 문장이 근거와 맞는지 하나씩 확인해 줘"
         ]
       },
       "about": {
-        "en": "Sorts, picks or scores items by the choices you set, and gives a probability for each answer. One item or a whole spreadsheet, mailbox or folder.",
-        "ko": "정한 선택지나 단계로 자료를 분류하고 채점하며, 답마다 확률을 줘요. 한 건도, 엑셀이나 메일함, 폴더 전체도 돼요."
+        "en": "Sorts, scores and screens the rows of a spreadsheet, mailbox or folder by your criteria, checks sentences against a source, and finds duplicates. Each answer has a probability, and what is doubtful is set aside for a person.",
+        "ko": "엑셀, 메일함, 폴더의 자료를 정한 기준으로 나누고 채점하고 골라내요. 근거와 맞는지 확인하고 중복도 찾아요. 답마다 확률이 붙고, 애매한 것은 사람이 볼 수 있게 따로 모아 줘요."
       },
       "requires": {
         "en": "A TypeSafe API key",

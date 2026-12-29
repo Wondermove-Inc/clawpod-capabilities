@@ -257,11 +257,11 @@ def write_result(path, d, job, results, fails, info):
     where = lambda key: f"{quote(res.name)}!${letter(at[key])}${begin}:${letter(at[key])}${end}"
     final, status, scores = {}, {}, {}
     live = max(len(table.rows), len(todo)) <= 5000  # shortcut: 5천 줄이 넘으면 값으로 둔다(찾기 수식이 느려짐). 같은 명령을 다시 실행하면 확정 답이 들어간다
-    if total:
-        top_level = lambda q: 1 if d["questions"][q]["type"] == "noul" else len(d["questions"][q]["criteria"]) - 1
-        for no, vs in results.items():
-            scores[no] = 100 * sum(w * (0 if vs[q].skip else vs[q].score) / top_level(q) for q, w in total["weights"].items()) / (sum(total["weights"].values()) or 1)
-        ranked = {no: i for i, no in enumerate(sorted(scores, key=lambda n: -round(scores[n], 9)), 1)}
+    ordered = []  # 앞 질문을 먼저 정한다. 정의에 적힌 순서는 상관없다
+    while len(ordered) < len(shown):
+        left = [q for q in shown if q not in ordered]
+        ready = [q for q in left if not any(g in left for g in (d["questions"][q].get("when") or {}))]
+        ordered += ready or left
     for r, (no, row) in enumerate(table.rows, begin):
         res.put(r, 1, no, color=SUB, h="center", line=LINE)
         for c, name in enumerate(table.columns, 2):
@@ -280,8 +280,8 @@ def write_result(path, d, job, results, fails, info):
                 if key != "처리":
                     res.put(r, c, None, line=LINE)
             continue
-        open_, asked = 0, 0
-        for q in shown:
+        open_, asked, gone = 0, 0, []
+        for q in ordered:
             v = vs[q]
             key = f"{job.marks[no]}|{no}|{q}"
             fixed = confirmed.get((no, q), (None,))[0]
@@ -290,22 +290,46 @@ def write_result(path, d, job, results, fails, info):
             elif v.why or (no, q) in confirmed:
                 asked += 1
                 open_ += not fixed
-                final[no, q] = fixed or TODO
+                wait = v.text if v.found else TODO  # 찾던 답을 ‘확인 필요’로 가리면 요약에 0건으로 보인다
+                final[no, q] = fixed or wait
+                quoted = wait.replace('"', '""')
                 hit = f'INDEX({area("J")},MATCH("{key}",{area("L")},0))'.replace(f'"{key}"', '"' + key.replace('"', '""') + '"')
-                value = F(f'IFERROR(IF({hit}="","{TODO}",{hit}),"{TODO}")', final[no, q]) if live else final[no, q]
+                value = F(f'IFERROR(IF({hit}="","{quoted}",{hit}),"{quoted}")', final[no, q]) if live else final[no, q]
             else:
                 value = final[no, q] = v.text
+            for gate, values in (d["questions"][q].get("when") or {}).items():  # 앞 답이 정해지기 전에는 이 답을 세지 않는다
+                if v.skip or gate not in shown or vs[gate].skip or not (vs[gate].why or (no, gate) in confirmed):
+                    continue
+                now = final[no, gate]
+                final[no, q] = TODO if now == TODO else final[no, q] if now in values else SKIP
+                if live:
+                    cell = f"{letter(at[gate, 'final'])}{r}"
+                    said = value.formula if isinstance(value, F) else '"' + str(value).replace('"', '""') + '"'
+                    ok = ",".join(f'{cell}="{str(x).replace(chr(34), chr(34) * 2)}"' for x in values)
+                    value = F(f'IF({cell}="{TODO}","{TODO}",IF(OR({ok}),{said},"{SKIP}"))', final[no, q])
+                else:
+                    value = final[no, q]
+            if (d["questions"][q].get("when") and not v.skip and not fixed) and (v.why or (no, q) in confirmed):
+                gone.append(f'-IF({letter(at[q, "final"])}{r}="{SKIP}",IF({hit}="",1,0),0)')  # 앞 답 때문에 필요 없어진 질문은 남은 일이 아니다
+                open_ -= final[no, q] == SKIP
             res.put(r, at[q, "final"], value, line=LINE, bold=True, h="left")
             cells = {"p": v.score if d["questions"][q]["type"] == "noul" else v.p, "1": v.text, "2": v.second, "p2": v.p2, "s": v.score, "c": v.conf}
             for part, x in cells.items():
                 if (q, part) in at:
                     res.put(r, at[q, part], None if v.skip else x, line=LINE, color=SUB, fmt="0%" if part in ("p", "p2") else "0.00" if part in ("s", "c") else None, h="left" if part in "12" else None)
         status[no] = REVIEW if open_ else DONE if asked else OK
-        res.put(r, at["처리"], F(f'IF(COUNTIFS({area("A")},A{r},{area("J")},"")>0,"{REVIEW}","{DONE}")', status[no]) if asked and live else status[no], line=LINE, h="left")
-        if total:
-            parts = "+".join(f"{weights[q]}*N({letter(at[q, 'p' if d['questions'][q]['type'] == 'noul' else 's'])}{r})/{top_level(q)}" for q in total["weights"])
+        res.put(r, at["처리"], F(f'IF(COUNTIFS({area("A")},A{r},{area("J")},""){"".join(gone)}>0,"{REVIEW}","{DONE}")', status[no]) if asked and live else status[no], line=LINE, h="left")
+    if total:  # 해당 없는(–) 질문은 점수에 넣지 않는다
+        top_level = lambda q: 1 if d["questions"][q]["type"] == "noul" else len(d["questions"][q]["criteria"]) - 1
+        for no, vs in results.items():
+            scores[no] = round(100 * sum(w * (0 if final[no, q] == SKIP else vs[q].score) / top_level(q) for q, w in total["weights"].items()) / (sum(total["weights"].values()) or 1), 6)
+        ranked = {no: i for i, no in enumerate(sorted(scores, key=lambda n: -round(scores[n], 9)), 1)}
+        for r, (no, _) in enumerate(table.rows, begin):
+            if no not in scores:
+                continue
+            parts = "+".join(f"""{weights[q]}*N({letter(at[q, 'p' if d['questions'][q]['type'] == 'noul' else 's'])}{r})*({letter(at[q, 'final'])}{r}<>"{SKIP}")/{top_level(q)}""" for q in total["weights"])
             col = letter(at["total"])
-            res.put(r, at["total"], F(f"100*({parts})/SUM({','.join(weights.values())})", scores[no]), line=LINE, bold=True, fmt="0.0")
+            res.put(r, at["total"], F(f"ROUND(100*({parts})/SUM({','.join(weights.values())}),6)", scores[no]), line=LINE, bold=True, fmt="0.0")
             res.put(r, at["rank"], F(f"RANK({col}{r},{col}${begin}:{col}${end})+COUNTIF({col}${begin}:{col}{r},{col}{r})-1", ranked[no]) if live else ranked[no], line=LINE)
     for text, color, bg in ((REVIEW, WARN, WARN_BG), (FAIL, BAD, BAD_BG), (DONE, GOOD, GOOD_BG)):
         res.rule(f"{letter(at['처리'])}{begin}:{letter(at['처리'])}{end}", text, color, bg)
