@@ -5,20 +5,26 @@ Download just the installer matching **that computer's** operating system and CP
 You do not need access to the Agent source repository, npm, or a separate Node.js
 installation. Installation is offline; connecting requires access to your Gateway.
 
-## Download 0.3.16 preview
+## Download 0.3.17 preview
 
 | Computer | Installer |
 | --- | --- |
-| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.16/ClawPod-Node-0.3.16-linux-x64.deb) |
-| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.16/ClawPod-Node-0.3.16-darwin-arm64.pkg) |
-| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.16/ClawPod-Node-0.3.16-win32-x64.exe) |
+| Linux x64, Debian/Ubuntu desktop | [Download DEB](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.17/ClawPod-Node-0.3.17-linux-x64.deb) |
+| macOS Apple Silicon | [Download PKG](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.17/ClawPod-Node-0.3.17-darwin-arm64.pkg) |
+| Windows x64 | [Download EXE](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/download/node-v0.3.17/ClawPod-Node-0.3.17-win32-x64.exe) |
 
-[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.16)
-· [Release notes](RELEASE-NOTES-0.3.16.md)
+[Release page and individual SHA-256 files](https://github.com/Wondermove-Inc/clawpod-capabilities/releases/tag/node-v0.3.17)
+· [Release notes](RELEASE-NOTES-0.3.17.md)
 
 Final installer hashes and exact byte sizes are recorded in
 [release.json](release.json). See [validation scope](VALIDATION.md) for execution
 coverage and remaining limits.
+
+Version 0.3.17 supports calls from the ClawPod desktop app: on macOS, what an agent sees of the
+screen leaves out the app's call window. A key or mouse button that an agent holds down is let go
+when its connection stops or the node quits; on Linux and Windows it could stay pressed. Node
+commands, the browser, `remote_computer` actions, notifications, the setup page, saved settings,
+and the Agent tools are unchanged.
 
 Version 0.3.16 also leaves out the packages behind code the node host never runs: the other CLI
 commands, model streams, PDF and web parsing, image understanding, the memory index, and the MCP
@@ -217,8 +223,8 @@ text-only observations. Do not rescale or add monitor offsets. Zoom attachment
 pixels are not input coordinates. Release desktop
 control before handing it to the user or another agent session.
 
-Use ClawPod Node **0.2.4 or later** (0.3.16 current) and an updated controlling
-Agent. Skill/Harness **0.7.23** supplies the updated guidance; installing it alone
+Use ClawPod Node **0.2.4 or later** (0.3.17 current) and an updated controlling
+Agent. Skill/Harness **0.7.24** supplies the updated guidance; installing it alone
 updates neither app.
 
 ## Connect one computer to several Agents
