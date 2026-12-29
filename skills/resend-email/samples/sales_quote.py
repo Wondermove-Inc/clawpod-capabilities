@@ -12,4 +12,4 @@ m.text("5명을 넘으면 한 명에 연 48만 원이 더해집니다. 조건을
 m.button("견적 승인하기", "https://example.com/quotes/Q-2026-118")
 m.person("서지안", "페이노트 영업팀", "010-0000-0000", "[jian@example.com](mailto:jian@example.com)")
 m.footer("페이노트 주식회사, 사업자등록번호 000-00-00000", "서울시 성동구 아차산로 00, 02-000-0000")
-m.save(from_="서지안 (페이노트) <jian@example.com>", to="choi@example.com")
+m.save(from_="페이노트 서지안 <jian@example.com>", to="choi@example.com")

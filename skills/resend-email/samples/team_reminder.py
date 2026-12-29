@@ -8,4 +8,4 @@ m.text("{{이름}}님, 안녕하세요. 인사팀 이수빈입니다.",
 m.button("교육 이어 보기", "https://example.com/course/{{사번}}")
 m.text("지금까지 {{진도|0%}} 보셨습니다. 휴직이나 파견으로 대상이 아니라면 답장해 주세요. 명단에서 빼겠습니다.")
 m.person("이수빈", "인사팀", "내선 2031")
-m.save(from_="이수빈 (인사팀) <hr@example.com>", to=[{"email": "kim@example.com", "이름": "김민수", "사번": "1204", "진도": "40%"}, {"email": "jung@example.com", "이름": "정하윤", "사번": "1377", "진도": ""}])
+m.save(from_="인사팀 이수빈 <hr@example.com>", to=[{"email": "kim@example.com", "이름": "김민수", "사번": "1204", "진도": "40%"}, {"email": "jung@example.com", "이름": "정하윤", "사번": "1377", "진도": ""}])

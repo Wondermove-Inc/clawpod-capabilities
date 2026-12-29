@@ -137,8 +137,12 @@ def attachment(item: str | dict) -> dict:
 def when(raw: str | None, zone: str) -> str | None:
     """A date and time as people write it, with its time zone; anything else ("in 1 hour") is left to Resend."""
     if not raw: return None
-    try: at=datetime.datetime.fromisoformat(raw.strip().replace("Z","+00:00"))
-    except ValueError: return raw.strip()
+    text=raw.strip(); m=re.fullmatch(r"(\d{4})[-/.] ?(\d{1,2})[-/.] ?(\d{1,2})\.?(?:[T ]+(\d{1,2}):(\d{2}))?( ?KST)?",text)
+    if m and m[6]: zone="Asia/Seoul"
+    if m: text=f"{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}T{int(m[4] or 0):02d}:{m[5] or '00'}"
+    if m and not m[4]: warn(f"scheduledAt {raw} has no time of day; it goes out at 00:00")
+    try: at=datetime.datetime.fromisoformat(text.replace("Z","+00:00"))
+    except ValueError: warn(f"scheduledAt '{raw}' is passed on for Resend to understand, in its own time zone unless the text names one; write it like 2027-01-05 09:00 to use {zone}"); return text
     if at.tzinfo is None:
         try: at=at.replace(tzinfo=zoneinfo.ZoneInfo(zone))
         except (zoneinfo.ZoneInfoNotFoundError,ValueError): raise HarnessError("invalid_input",f"timezone {zone} is unknown; use a name such as Asia/Seoul") from None
@@ -253,8 +257,9 @@ def recipients_from_args(a) -> list[tuple[str,dict]]:
         out={}
         for x in items:
             values={str(k).strip():"" if v is None else str(v) for k,v in x.items()} if isinstance(x,dict) else {}
-            named=next((v for k,v in values.items() if k.casefold() in {"email","e-mail","email address","이메일","메일","이메일 주소","이메일주소"} and v),None)
-            raw=named or next((v for v in values.values() if address_of(v)),"") if values else str(x)
+            named=[v for k,v in values.items() if k.casefold() in {"email","e-mail","email address","이메일","메일","이메일 주소","이메일주소"}]
+            # a blank mail column means no address, never the one of somebody else in the row (a referrer, a manager)
+            raw=next(filter(None,named),"") if named else next((v for v in values.values() if address_of(v)),"") if values else str(x)
             address=address_of(raw)
             if address in out: repeated+=1
             elif address: out[address]=values
@@ -265,7 +270,9 @@ def recipients_from_args(a) -> list[tuple[str,dict]]:
     if bad: warn(f"skipped {len(bad)} entries without a valid address: "+", ".join(bad[:10]))
     if repeated: warn(f"{repeated} repeated addresses get one mail each")
     if getattr(a,"exclude_file",None):
-        out={address_of(v) for row in read_rows(a.exclude_file) for v in (map(str,row.values()) if isinstance(row,dict) else [str(row)])}-{""}
+        out=set(re.findall(r"""[^\s<>@,;:"'\\()\[\]]+@[^\s<>@,;:"'\\()\[\]]+\.[^\s<>@,;:"'\\()\[\]]+""",json.dumps(read_rows(a.exclude_file),ensure_ascii=False).lower()))
+        copied=sorted(out&{address_of(x) for x in emails(getattr(a,"cc",None),"cc")+emails(getattr(a,"bcc",None),"bcc")})
+        if copied: warn("cc/bcc still copies people of the exclude file: "+", ".join(copied))
         kept=[x for x in result if x[0] not in out]
         warn(f"{len(result)-len(kept)} of {len(result)} people are in the exclude file ({len(out)} addresses) and get nothing"); result=kept
     strangers=[k for k,v in picked.items() if rows and not v and k not in known]
@@ -284,7 +291,7 @@ def merge(base: dict, address: str, values: dict, known: set[str]) -> dict:
             if not value: out+=m[2] or ""; continue
             if line: value=re.sub(r"[\r\n]+"," ",value)
             url=re.search(r"""(?i)(?:https?://|mailto:)[^\s"'<>]+$""",out[-2000:])      # inside an address, not the start of one
-            if url: value=urllib.parse.quote(value,safe=("" if re.search("[?#]",url[0]) else "/")+("%" if re.search("%[0-9A-Fa-f]{2}",value) else ""))
+            if url and url[0][-1] not in "),": value=urllib.parse.quote(value,safe=("" if re.search("[?#]",url[0]) else "/")+("%" if re.search("%[0-9A-Fa-f]{2}",value) else ""))
             out+=htmllib.escape(value,quote=True) if html else value
         return out+text[end:]
     msg={**base,"to":[address],"subject":fill(base["subject"],line=True)}
@@ -481,6 +488,13 @@ def each(client: Client, ids, work) -> tuple[int,list[dict]]:
     with ThreadPoolExecutor(max_workers=4) as pool: failed=[x for x in pool.map(one,ids) if x]
     return len(ids)-len(failed),failed
 
+def can_send(client: Client, x: dict) -> bool:
+    """Receiving or tracking records may still be open; sending needs SPF and DKIM only."""
+    if x.get("status")=="verified": return True
+    if not str(x.get("status")).startswith("partially_"): return False
+    needed=[y.get("status") for y in (x if x.get("records") else client.request("GET","/domains/"+x["id"])[0]).get("records") or [] if y.get("record") in {"SPF","DKIM"}]
+    return bool(needed) and all(y=="verified" for y in needed)
+
 def find_domain(client: Client, name: str) -> dict | None:
     name=name.strip().lower().rsplit("@",1)[-1]
     return next((x for x in client.request("GET","/domains")[0].get("data") or [] if name in {x.get("name"),x.get("id")}),None)
@@ -492,7 +506,7 @@ def domain_data(client: Client, x: dict) -> dict:
         host=str(y.get("name") or "").removesuffix(".").removesuffix("."+name)
         # Resend names records relative to the registered domain; for a subdomain the provider's form wants that part too.
         records.append({"for":y.get("record"),"type":y.get("type"),"host":"@" if host in {"",name} else host,"value":y.get("value"),**({"priority":y["priority"]} if y.get("priority") is not None else {}),"ttl":y.get("ttl"),"status":y.get("status")})
-    data={"id":x.get("id"),"domain":name,"status":x.get("status"),"ready":x.get("status")=="verified","region":x.get("region"),"records":records,"missing":[y for y in records if y["status"]!="verified"]}
+    data={"id":x.get("id"),"domain":name,"status":x.get("status"),"ready":can_send(client,x),"region":x.get("region"),"records":records,"missing":[y for y in records if y["status"]!="verified"]}
     if not data["ready"]:
         try: link=client.request("GET",f"/domains/{x['id']}/connect-link")[0]
         except HarnessError: link={}
@@ -564,10 +578,10 @@ def manage(client: Client, a) -> dict:
                 data["file"]=a.out_file; del data["people"]
         elif a.command in {"suppressions.add","suppressions.remove"}:
             people=[x for x,_ in recipients_from_args(a)]; verb=a.command.rsplit(".")[-1]; done=0
-            for n in range(0,len(people),100): done+=len(client.request("POST",f"/suppressions/batch/{verb}",{"emails":people[n:n+100]})[0].get("data") or [])
+            for n in range(0,len(people),100): done+=sum(x.get("deleted") is not False for x in client.request("POST",f"/suppressions/batch/{verb}",{"emails":people[n:n+100]})[0].get("data") or [])
             data={"asked":len(people),"added" if verb=="add" else "removed":done}; changed="exclusion_list_changed"
         elif a.command=="inbox.list":
-            data={"mails":[{**{k:x.get(k) for k in ("id","from","to","subject","created_at")},"attachments":len(x.get("attachments") or [])} for _,x in zip(range(a.limit or 20),paged(client,"/emails/receiving",limit=min(a.limit or 20,100),to=",".join(emails(a.to,"to"))))]}
+            data={"mails":[{**{k:x.get(k) for k in ("id","from","to","subject","created_at")},"attachments":len(x.get("attachments") or [])} for _,x in zip(range(a.limit or 20),paged(client,"/emails/receiving",limit=min(a.limit or 20,100),to=",".join(x.strip() for x in (a.to or "").split(","))))]}
         elif a.command=="inbox.get": data=received(client,a)
         elif a.command=="inbox.reply":
             x=client.request("GET","/emails/receiving/"+slug(a.id))[0]; old={k.lower():v for k,v in (x.get("headers") or {}).items()}
@@ -609,7 +623,7 @@ def command(a) -> dict:
         return output(a.command,True,data={"connected":True,"key_permission":"full_access","domain_count":len(domains.get("data",domains if isinstance(domains,list) else []))},retry={"attempts":attempts,"retryable":False,"retry_after_seconds":None})
     if a.command in {"domains.list","readiness","sender.readiness"}:
         domains,attempts,_=client.request("GET","/domains"); items=domains.get("data",domains if isinstance(domains,list) else [])
-        ready=[{"id":x.get("id"),"name":x.get("name"),"status":x.get("status"),"ready":x.get("status")=="verified"} for x in items]
+        ready=[{"id":x.get("id"),"name":x.get("name"),"status":x.get("status"),"ready":can_send(client,x)} for x in items]
         data={"domains":ready,"all_ready":bool(ready) and all(x["ready"] for x in ready)}
         if a.command=="sender.readiness":
             sender_domain=domain_of(email(a.from_address.rsplit("<",1)[-1].rstrip(">"),"from"))

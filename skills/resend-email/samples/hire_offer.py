@@ -10,4 +10,4 @@ m.button("제안 수락하기", "https://example.com/offer/8812", ("먼저 이�
 m.text("**1월 22일(금)**까지 답을 주시면 됩니다. 조건에 대해 묻고 싶은 것은 제게 바로 전화 주세요. 다른 제안과 비교 중이라고 말씀하셔도 괜찮습니다.")
 m.person("한도현", "개발팀장", "010-0000-0000", "[dohyun@example.com](mailto:dohyun@example.com)")
 m.footer("페이노트 주식회사, 서울시 성동구 아차산로 00", why="이 제안은 근로계약서로 확정됩니다.")
-m.save(from_="한도현 (페이노트) <dohyun@example.com>", to="jung@example.com")
+m.save(from_="페이노트 한도현 <dohyun@example.com>", to="jung@example.com")

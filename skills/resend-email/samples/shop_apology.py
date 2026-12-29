@@ -10,4 +10,4 @@ m.facts([("새 상품", "중형 도마를 오늘 오전에 보냈습니다. 내�
 m.text("고객님이 하실 일은 없습니다. 내일 저녁까지 도착하지 않으면 이 메일에 답장해 주세요. 제가 직접 확인하겠습니다.",
        "같은 일이 없도록 오늘부터 포장할 때 크기 표시를 한 번 더 읽는 단계를 넣었습니다.")
 m.person("이지현", "다온스토어 고객지원", "02-000-0000", "[jihyun@example.com](mailto:jihyun@example.com)")
-m.save(from_="이지현 (다온스토어) <jihyun@example.com>", to="kim@example.com")
+m.save(from_="다온스토어 이지현 <jihyun@example.com>", to="kim@example.com")

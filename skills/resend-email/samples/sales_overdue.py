@@ -9,4 +9,4 @@ m.facts([("금액", "275,000원 (INV-0117)"), ("계좌", "한빛은행 000-0000-
 m.text("이미 보내셨다면 입금일과 입금자 이름만 답장해 주세요. 바로 찾아보겠습니다. 결재가 늦어지는 중이라면 예상 날짜를 알려 주셔도 됩니다.",
        "[청구서 다시 보기](https://example.com/invoices/INV-0117)")
 m.person("오하늘", "페이노트 재무팀", "02-000-0000", "[billing@example.com](mailto:billing@example.com)")
-m.save(from_="오하늘 (페이노트 재무팀) <billing@example.com>", to="choi@example.com")
+m.save(from_="페이노트 재무팀 오하늘 <billing@example.com>", to="choi@example.com")

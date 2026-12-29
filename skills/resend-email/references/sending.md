@@ -11,7 +11,7 @@ bulk.send  {"from":"인사팀 <hr@example.com>","recipientsFile":"/workspace/out
 
 - `recipientsFile`: 엑셀에서 저장한 CSV(한글 그대로), 탭 글, JSON, 한 줄에 `kim@example.com,김민수`. 또는 `to`에 `[{"email":"kim@example.com","이름":"김민수"}]`.
 - 열 이름이 필드가 된다: 제목, 본문, 머리글(`headers`)에 `{{이름}}`, 빈칸이면 `{{이름|고객}}`. 주소 안(`https://example.com/u?m={{회원번호}}`)에서는 저절로 부호화된다. 키트의 `save`가 찍는 `fields`와 명단의 열 이름을 맞춘다.
-- 보내기 전에 `"dryRun":true,"previewDir":"/workspace/out"`으로 첫 사람 것을 본다. `to`에 본인 주소를 함께 쓰면 명단에서 그 줄만 보낸다. 실제 사람에게 가지 않는 시험은 `delivered+user1@resend.dev`, `bounced+user2@resend.dev`.
+- 보내기 전에 `"dryRun":true,"previewDir":"/workspace/out"`으로 첫 사람 것을 본다. 명단에 있는 주소를 `to`에 함께 쓰면 그 줄만 보낸다(명단에 없는 주소에는 `{{이름}}`이 그대로 나간다). 실제 사람에게 가지 않는 시험은 `delivered+user1@resend.dev`, `bounced+user2@resend.dev`.
 - 겹치는 주소는 한 번만 간다. `excludeFile`의 사람은 빠진다. `cc`, `bcc`는 사람마다 한 통씩 복사된다.
 - 사람마다 줄 수가 다른 표(주문 품목 등)는 필드로 안 된다. 스크립트에서 사람마다 `Mail`을 만들어 `send`로 보낸다.
 

@@ -12,4 +12,4 @@ m.quote("엑셀로 하던 월말 청구가 이틀에서 두 시간으로 줄었�
 m.text("막히는 곳이 있으면 이 메일에 답장하세요. 평일에는 한 시간 안에 사람이 답합니다.")
 m.person("서지안", "고객 담당", "02-000-0000")
 m.footer("페이노트, 서울시 성동구 아차산로 00", why="방금 가입하신 분께 보냅니다.")
-m.save(from_="서지안 (페이노트) <jian@example.com>", to=[{"email": "kim@example.com", "회사": "한결여객"}])
+m.save(from_="페이노트 서지안 <jian@example.com>", to=[{"email": "kim@example.com", "회사": "한결여객"}])

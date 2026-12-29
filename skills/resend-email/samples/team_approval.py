@@ -9,4 +9,4 @@ m.facts([("이유", "지금 장비가 11월부터 네 번 멈췄고 수리비가
 m.button("승인하기", "https://example.com/approve/A-2026-0912", ("의견 보내기", "https://example.com/approve/A-2026-0912/comment"))
 m.text("**1월 6일(수)**까지 승인되면 1월 18일부터 쓸 수 있습니다. [견적 비교표](https://example.com/files/forklift.xlsx)")
 m.footer("물류팀 정태윤, 내선 2107")
-m.save(from_="정태윤 (물류팀) <taeyun@example.com>", to="director@example.com")
+m.save(from_="물류팀 정태윤 <taeyun@example.com>", to="director@example.com")

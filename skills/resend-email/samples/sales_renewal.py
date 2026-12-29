@@ -11,4 +11,4 @@ m.button("갱신하기", "https://example.com/renew/C-2026-031", ("통화 예약
 m.text("**2월 12일(금)**까지 알려 주시면 위 조건으로 이어집니다. 갱신하지 않으셔도 3월 말까지 자료를 엑셀로 내려받으실 수 있습니다.")
 m.person("서지안", "고객 담당", "010-0000-0000")
 m.footer("페이노트 주식회사, 02-000-0000", why="계약 담당자께 보냅니다.")
-m.save(from_="서지안 (페이노트) <jian@example.com>", to="choi@example.com")
+m.save(from_="페이노트 서지안 <jian@example.com>", to="choi@example.com")

@@ -5454,15 +5454,15 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "8104d024285c420cfc657574f0c69caf1195359b8f46bf66d48bf0af065f652d"
+          "sha256": "766be40c99407e1040329e2ececf5af0f4f639dad440af01fd936ef2ea96c61b"
         },
         {
           "path": "kit/mailkit.py",
-          "sha256": "ed3c0180adc5a103e95147e4f6b49674979f529741821ea55ee491fb323def71"
+          "sha256": "be94a79ddd7499c02f166e8f264bd7856454afbe4251766639ab2f3da72a120d"
         },
         {
           "path": "references/compose.md",
-          "sha256": "a10b55a6badbac02beec096d7788b2e96b982b5af974f012378c4121d70a5bab"
+          "sha256": "2007c6d0b929b713c58a2761b35ddf01dd986dc3bb316fab6ba51583d2dc61d2"
         },
         {
           "path": "references/domain.md",
@@ -5474,27 +5474,27 @@
         },
         {
           "path": "references/previews/event-en.jpg",
-          "sha256": "cb87ec2efddc0a5f393fe40b506d14baa01c623cbd1b49c47c7f4e215382c36c"
+          "sha256": "d3bcec711df2641158c7fec50ccfee1a6a8a9958d71b5d01467455bf40af7271"
         },
         {
           "path": "references/previews/local.jpg",
-          "sha256": "3c88a59ddbdb7312a166f0b57097a7728bae57c326f739a306253841732399ff"
+          "sha256": "d6c2a98f837a2e13d8be608652a41f323552da41e0f315fdac13899a06c35d57"
         },
         {
           "path": "references/previews/sales.jpg",
-          "sha256": "9d3f3a2036fef89d447ba6a35e17d35fa03a81b69cb3119c214169e9ca17f58c"
+          "sha256": "53529ee236f7e96904cf637c53b0e817da6d8b1bee5681c8eb9d0a52bb887a03"
         },
         {
           "path": "references/previews/shop.jpg",
-          "sha256": "5715820f21610f3b0bc2a8c472b526caf00699b7f4802a739fa89d1553bcdb22"
+          "sha256": "3f8cebccebfa871ac0faa2bd3ac8047eb83f41f6bbafcefdc842fe3b11ce5666"
         },
         {
           "path": "references/previews/team-hire.jpg",
-          "sha256": "1ccb9aadf9c8232ab280109cfeea49fee69860b73abcd9947a93e79c86b9bd51"
+          "sha256": "91a9dbc49e4fe94f0da652ab05e86f1aea6c60c6fc593bd6b9a593c18ce81b07"
         },
         {
           "path": "references/sending.md",
-          "sha256": "7889719311a319310de52fcb234472238c28da5263fb9a0c16610f15e2fd281b"
+          "sha256": "623936063b0f1b7a142189aa3a33ab6f9140ea6b4b20025fdb13aeebe3fda21a"
         },
         {
           "path": "samples/account_code.py",
@@ -5522,7 +5522,7 @@
         },
         {
           "path": "samples/account_welcome.py",
-          "sha256": "fb0fc74efaf7e6008cb649e4f20bb10510271a75700726688c25a83a020837fe"
+          "sha256": "23b345f4afde99d97da0298772b189b37b6d3885e3b59c5bedaa1c9fb0825559"
         },
         {
           "path": "samples/en_followup.py",
@@ -5537,12 +5537,16 @@
           "sha256": "5f02a7832db6a0c5f607f3bc0da9ce1d46b0588c88cbb460864c7402d7d3270b"
         },
         {
+          "path": "samples/en_webinar.py",
+          "sha256": "a9258275638cac97d4734ed2a8fa31cf82b70f2647f7ae31b418a1f47880d64a"
+        },
+        {
           "path": "samples/event_invite.py",
           "sha256": "793581e1af2b187728bd911a4b1080792655e06463d3408435394d773d9ef085"
         },
         {
           "path": "samples/event_postponed.py",
-          "sha256": "b6df30072a09d9b6d489ba9fe42c5eb6629211ba7db482c7f16b380af5875a80"
+          "sha256": "47649db827931ea14c93abb38f943cbf977f773334b65be30a79f8643b5fdbe5"
         },
         {
           "path": "samples/event_reminder.py",
@@ -5562,11 +5566,11 @@
         },
         {
           "path": "samples/hire_offer.py",
-          "sha256": "72db1b21d2632bd7553009217645095d8e0888201d0f0bc30bc6e6a9ac388503"
+          "sha256": "cde972f6c635dc537725d22fd994b8528610d4208e25a5379873cd8257f7b475"
         },
         {
           "path": "samples/hire_rejection.py",
-          "sha256": "4e23155688506214742f69c227485973bb8660dbb184e3a687ef5a6d27af98e6"
+          "sha256": "c4ef0f1c9967ac1366a8e42f4f55b20e97c4c18513c21fca8b22c7b32ab16424"
         },
         {
           "path": "samples/local_apartment.py",
@@ -5579,6 +5583,10 @@
         {
           "path": "samples/local_clinic.py",
           "sha256": "717b6d214d62a39e74e8f87b0d12b2e08c06f47482c038c44b2dfb5d04a281cb"
+        },
+        {
+          "path": "samples/local_closed.py",
+          "sha256": "359280e7d728ff9990f3e9ea8c584a7b46da927b690e8ffde8270aa64e77cd4f"
         },
         {
           "path": "samples/local_course.py",
@@ -5618,23 +5626,23 @@
         },
         {
           "path": "samples/sales_overdue.py",
-          "sha256": "87bc5590b481fc3a107bfa40b7da3eacf615ddc2cfda62d6954c8ff5888f0db5"
+          "sha256": "972abf6c2626954948b41f7a0b34f4e9104398e06373d0bcc300bea107efb6c2"
         },
         {
           "path": "samples/sales_quote.py",
-          "sha256": "22af2a07aa1d6b2e1afe59335080e69aade8d624f51e1525535ecae74df80927"
+          "sha256": "47640d4b6c9985e3d447a5d83b796a982ad7482f67f97533e189269d6e473887"
         },
         {
           "path": "samples/sales_renewal.py",
-          "sha256": "677b6c49f317bee10becb74209de2c651d8e1cfc3ca08d8e3f9ea28ee7e359b1"
+          "sha256": "00eb29750ca526afa398b66cf39a2f29371466bbd71a999907cf0a9ffb7df751"
         },
         {
           "path": "samples/shop_apology.py",
-          "sha256": "a9d408423b7cdd6f1765be2c24469f2be1dd0e14b29876ec9eac0ba722084ad0"
+          "sha256": "fc60534cb3da1a84bfcae3cbe147ff5a5f7ed3264e812c1e45835157cbe626fb"
         },
         {
           "path": "samples/shop_offer.py",
-          "sha256": "5736605c0bc824416497064e627f6e4d08056fa04ae35b67a93850fc132f31ef"
+          "sha256": "623401138d89601ddfafb88c5b7f40e8d295990a706611a7c06ce0c5082c2ea3"
         },
         {
           "path": "samples/shop_order.py",
@@ -5658,7 +5666,7 @@
         },
         {
           "path": "samples/team_approval.py",
-          "sha256": "4f18c4889e83c10d6ca3b116f35e25391bca3eb32222fab00950d7890d80f834"
+          "sha256": "45c43605f6652892dded1920e84108bfd61f9e210084daf8841f1efce514e572"
         },
         {
           "path": "samples/team_condolence.py",
@@ -5670,11 +5678,11 @@
         },
         {
           "path": "samples/team_reminder.py",
-          "sha256": "52efaf62ebaccec5fa74fe04cadeb2283112a81568f33fbb28538e881556effc"
+          "sha256": "4ca1c9bc8a8a57aa676866a84f805333e354ff038f5a27cece388ab26a9dee9f"
         },
         {
           "path": "samples/team_report.py",
-          "sha256": "6c6f9d643f6a3d2f521fc0bf1b61007edfc83fd0e22055c0cc9dd0a971eeb7fe"
+          "sha256": "e712acbee60e2c99df6bfd65a3b050b7922c5fa82efd4ea8d2288ae4411ad635"
         }
       ],
       "descriptionI18n": {
@@ -7258,7 +7266,7 @@
         },
         {
           "path": "resend_email.py",
-          "sha256": "90a3de842d4a1389dc58bc48cada7796f1d182dfeb87ea74d157dd0355e3218c"
+          "sha256": "3759a44f66e4154ff56451c08e16a0b4b8a9fbe214b15b44a45bafe44c6e9ab1"
         },
         {
           "path": "scripts/generate_manifest.py",

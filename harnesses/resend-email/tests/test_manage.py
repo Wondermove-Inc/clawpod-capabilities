@@ -33,6 +33,13 @@ def test_schedule_move_cancel(box):
     assert box("send",*SEND,"--to","k@example.com","--scheduled-at","in 1 hour")["data"]["scheduled_at"]=="in 1 hour"
     assert box("send",*SEND,"--to","k@example.com","--scheduled-at","2027-01-05","--timezone","Seoul")["error"]["code"]=="invalid_input"
 
+@pytest.mark.parametrize("raw,at",[("2027-01-05 9:00","2027-01-05T09:00:00+09:00"),("2027/01/05 09:00","2027-01-05T09:00:00+09:00"),("2027. 1. 5. 09:00 KST","2027-01-05T09:00:00+09:00"),("2027-01-05T00:00:00Z","2027-01-05T00:00:00+00:00")])
+def test_times_as_people_write_them(raw,at): r.WARNINGS.clear(); assert r.when(raw,"Asia/Seoul")==at and not r.WARNINGS
+
+def test_unclear_times_are_named(): 
+    r.WARNINGS.clear(); assert r.when("tomorrow at 9am","Asia/Seoul")=="tomorrow at 9am" and "own time zone" in r.WARNINGS[0]
+    r.WARNINGS.clear(); assert r.when("2027-01-05","Asia/Seoul").endswith("T00:00:00+09:00") and "00:00" in r.WARNINGS[0]
+
 def test_a_new_time_does_not_mail_the_list_again(box):
     people=("--to","a@example.com,b@example.com")
     assert box("bulk.send",*SEND,*people,"--scheduled-at","2027-01-05 09:00")["data"]["submitted"]==2
@@ -66,6 +73,21 @@ def test_people_who_left_get_nothing(box,tmp_path):
     done=box("bulk.send",*SEND,"--to","a@example.com,b@example.com","--exclude-file",out)
     assert done["data"]["submitted"]==1 and box.fake.mails[0]["to"]==["a@example.com"] and any("1 of 2" in w for w in done["warnings"])
     assert not box("bulk.send",*SEND,"--to","a@example.com","--exclude-file",plain)["ok"]
+
+@pytest.mark.parametrize("body",['[["B@example.com"]]','{"emails":["b@example.com"]}','[{"email":"Kim <b@example.com>"}]'])
+def test_exclude_file_of_any_shape(box,tmp_path,body):
+    f=tmp_path/"x.json"; f.write_text(body); out=box("bulk.send",*SEND,"--to","a@example.com,b@example.com","--cc","b@example.com","--exclude-file",f)
+    assert out["data"]["submitted"]==1 and any("cc/bcc" in w for w in out["warnings"])
+
+def test_blank_mail_column_is_nobody(box,tmp_path):
+    f=tmp_path/"l.csv"; f.write_text("이름,이메일,추천인 이메일\n박,,ref@example.com\n김,kim@example.com,ref@example.com\n")
+    out=box("bulk.send",*SEND,"--recipients-file",f); assert [x["to"] for x in box.fake.mails]==[["kim@example.com"]] and "skipped 1" in " ".join(out["warnings"])
+
+def test_partly_verified_domain_can_send(box):
+    box("domains.add","--domain","example.com","--receiving"); x=box.fake.domains[0]; x["status"]="partially_verified"
+    assert not box("sender.readiness","--from","a@example.com")["data"]["ready"]
+    for y in x["records"][:3]: y["status"]="verified"
+    assert box("sender.readiness","--from","a@example.com")["data"]["ready"] and box("domains.add","--domain","example.com")["data"]["ready"]
 
 def test_exclusion_list(box,tmp_path):
     many=[f"p{n}@example.com" for n in range(150)]

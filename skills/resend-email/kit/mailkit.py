@@ -23,7 +23,7 @@ LOOKS = {  #        page      card border  corner  side  title  body  brand when
     "bold":   dict(page="#eceef2", edge="", r=16, pad=40, h=38, b=16, brand="#3b2fb5"),
 }
 TONES = {"info": "#1f5fbf", "good": "#18794e", "warn": "#b45309", "bad": "#c4281c", "calm": "#5b6472"}
-WORDS = {"ko": dict(total="합계", unsub="수신 거부", ad="(광고)", cal="구글 캘린더에 추가", ics="첨부한 invite.ics를 열면 캘린더에 들어갑니다.", when="일시", where="장소", days="월화수목금토일"),
+WORDS = {"ko": dict(total="합계", unsub="수신 거부 (Unsubscribe)", ad="(광고)", cal="구글 캘린더에 추가", ics="첨부한 invite.ics를 열면 캘린더에 들어갑니다.", when="일시", where="장소", days="월화수목금토일"),
          "en": dict(total="Total", unsub="Unsubscribe", ad="", cal="Add to Google Calendar", ics="Open the attached invite.ics to add it to your calendar.", when="When", where="Where", days=("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))}
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 LINK = re.compile(r"\[([^\]\n]+)\]\(((?:\{\{.*?\}\}|[^()\s])+)\)")
@@ -54,11 +54,17 @@ def readable(color, ground, ratio=4.6):
 def _pairs(rows): return list(rows.items()) if isinstance(rows, dict) else [tuple(r) for r in rows]
 
 
+def _file(path):
+    """A file named from where the script runs, or beside the script; anything else stays as written."""
+    if re.match(r"(?i)[a-z][a-z0-9+.-]+:", str(path)): return str(path)
+    return next((str(p.absolute()) for p in (pathlib.Path(path), pathlib.Path(sys.argv[0]).parent / path) if p.is_file()), str(path))
+
+
 def _plain(s):
     def link(m):
         to = re.sub(r"^(mailto|tel):", "", m[2]); same = m[1] in (to, m[2]) or m[2].startswith("tel:") and re.sub(r"\D", "", m[1]) == re.sub(r"\D", "", to)
         return m[1] if same else f"{m[1]} ({to})"
-    s = LINK.sub(link, str(s))
+    s = LINK.sub(link, "" if s is None else str(s))
     return s.replace("**", "")
 
 
@@ -72,7 +78,7 @@ class Mail:
         self.fill = brand; self.on = "#ffffff" if contrast("#ffffff", brand) >= 3.4 else INK
         self.accent = readable(brand, "#ffffff"); light = "#fff8ec" if look == "warm" and _rgb(brand)[0] > _rgb(brand)[2] + 40 else "#ffffff"; self.tint = mix(brand, light, .92); self.on_tint = readable(brand, self.tint)
         self.page = mix(brand, light, .95) if look == "warm" else self.k["page"]; self.band = mix(brand, light, .87)
-        self.sender, self.logo, self.meta, self.status, self.ad = sender, logo, _pairs(meta), status, ad
+        self.sender, self.logo, self.meta, self.status, self.ad = sender, logo and _file(logo), _pairs(meta), status, ad
         self.subject = f"{self.w['ad']} {subject}".strip() if ad and not subject.startswith("(광고)") else subject
         self.preheader = preheader; self.rows, self.out, self.foot, self.foot_text = [], [], "", []
         self.head = None; self.files, self.attachments, self.headers = {}, [], {}
@@ -80,11 +86,11 @@ class Mail:
     # ---- pieces ------------------------------------------------------------------------------------------------
     def _t(self, s, color=""):
         """Marked-up text -> HTML."""
-        color = color or self.accent; out, end = "", 0; s = str(s)
-        esc = lambda x: re.sub(r"\*\*(.+?)\*\*", r'<b style="font-weight:700">\1</b>', KEEP.sub(r'<span style="white-space:nowrap">\g<0></span>', html.escape(x, quote=False)), flags=re.S).replace("  ", "&nbsp; ").replace("\n", "<br>")
+        color = color or self.accent; out, end = "", 0; s = "" if s is None else str(s)
+        esc = lambda x: KEEP.sub(r'<span style="white-space:nowrap">\g<0></span>', html.escape(x, quote=False)).replace("  ", "&nbsp; ").replace("\n", "<br>")
         for m in LINK.finditer(s):
             out += esc(s[end:m.start()]) + f'<a href="{html.escape(m[2])}" style="color:{color};text-decoration:underline;text-underline-offset:3px">{esc(m[1])}</a>'; end = m.end()
-        return out + esc(s[end:])
+        return re.sub(r"\*\*(.+?)\*\*", r'<b style="font-weight:700">\1</b>', out + esc(s[end:]), flags=re.S)
 
     def _p(self, s, size=0, color=INK, weight=400, lh=1.7, extra=""):
         return f'<div style="font-size:{size or self.k["b"]}px;line-height:{lh};color:{color};font-weight:{weight};{extra}">{s}</div>'
@@ -147,7 +153,7 @@ class Mail:
 
     def table(self, head, rows, total=None, title="", note=""):
         """A small table (up to 5 columns read well on a phone); columns of numbers align right. total: one amount, or the last rows as [(name, amount)] with the grand total last."""
-        n = len(head); rows = [list(map(str, r)) for r in rows]
+        n = len(head); rows = [(["" if x is None else str(x) for x in r] + [""] * n)[:n] for r in rows]
         total = [] if total is None else [(self.w["total"], total)] if not isinstance(total, (list, tuple)) else list(total)
         total = [[str(k), *[""] * (n - 2), str(v)] for k, v in total] if total and isinstance(total[0], (list, tuple)) else [list(map(str, total))] if total else []
         right = [bool(rows) and all(NUMBER.match(r[i].replace("*", "").strip()) or not r[i].strip() or r[i].strip() == "-" for r in rows) for i in range(n)]
@@ -160,14 +166,14 @@ class Mail:
             out += "<tr>" + "".join(cell(x, i, css + (f"border-top:1px solid {INK};" if t == 1 else "")) for i, x in enumerate(r)) + "</tr>"
         if title: self.heading(title)
         if note: out += f'<tr><td colspan="{n}" style="padding:10px 0 0;font-size:13px;line-height:1.6;color:{SOFT}">{self._t(note)}</td></tr>'
-        line = lambda r: " / ".join(_plain(x).replace("\n", " ") for x in r if str(x).strip())
-        return self._put(self._table(out).replace(' role="presentation"', "", 1), "\n".join([line(head), *map(line, rows), *map(line, total), *([_plain(note)] if note else [])]))
+        line = lambda r, gap="-": " / ".join(x for x in (_plain(x).replace("\n", " ").strip() or gap for x in r) if x)
+        return self._put(self._table(out).replace(' role="presentation"', "", 1), "\n".join([line(head, ""), *map(line, rows), *(line(r, "") for r in total), *([_plain(note)] if note else [])]))
 
     def items(self, rows, totals=(), title=""):
         """Ordered goods: [(name, detail, price)] or [(name, detail, price, picture)]; totals: [(name, amount)], the last one is what was paid."""
         out, text = "", []
         for name, detail, price, *pic in rows:
-            shot = f'<td width="76" valign="top" style="padding:14px 0;border-bottom:1px solid {LINE}"><img src="{html.escape(pic[0])}" width="64" height="64" alt="" style="display:block;border-radius:8px;object-fit:cover"></td>' if pic and pic[0] else ""
+            shot = f'<td width="76" valign="top" style="padding:14px 0;border-bottom:1px solid {LINE}"><img src="{html.escape(_file(pic[0]))}" width="64" height="64" alt="" style="display:block;border-radius:8px;object-fit:cover"></td>' if pic and pic[0] else ""
             out += f'<tr>{shot}<td valign="top" style="padding:14px 12px 14px 0;border-bottom:1px solid {LINE}">{self._p(self._t(name), 15, weight=700, lh=1.5)}{self._p(self._t(detail), 14, SOFT, lh=1.5) if detail else ""}</td><td align="right" valign="top" style="padding:14px 0;border-bottom:1px solid {LINE};font-size:15px;line-height:1.5;color:{INK};white-space:nowrap">{self._t(price)}</td></tr>'
             text.append(_plain(" / ".join(str(x) for x in (name, detail, price) if x)))
         table = self._table(f'{out}'); sums = ""
@@ -216,7 +222,7 @@ class Mail:
 
     def progress(self, steps, at):
         """Where it is now: progress(["주문 확인", "포장", "배송 중", "도착"], at=3)."""
-        w = 100 // len(steps); cells = "".join(f'<td width="{w}%" valign="top" style="padding:0 {0 if i == len(steps) else 4}px 0 0"><div style="height:5px;font-size:0;line-height:5px;border-radius:3px;background:{self.fill if i <= at else "#d9dde3"}">&nbsp;</div>{self._p(html.escape(s), 13, INK if i == at else SOFT, 700 if i == at else 400, 1.5, "padding-top:8px;")}</td>' for i, s in enumerate(steps, 1))
+        at = min(max(int(at), 1), len(steps)); w = 100 // len(steps); cells = "".join(f'<td width="{w}%" valign="top" style="padding:0 {0 if i == len(steps) else 4}px 0 0"><div style="height:5px;font-size:0;line-height:5px;border-radius:3px;background:{self.fill if i <= at else "#d9dde3"}">&nbsp;</div>{self._p(html.escape(s), 13, INK if i == at else SOFT, 700 if i == at else 400, 1.5, "padding-top:8px;")}</td>' for i, s in enumerate(steps, 1))
         now = {"ko": "현재 단계"}.get(self.lang, "Now")
         return self._put(self._table(f"<tr>{cells}</tr>"), f"{now}: {steps[at - 1]} ({at}/{len(steps)})")
 
@@ -231,7 +237,7 @@ class Mail:
         """Date tile, time and place, a Google Calendar link and invite.ics for the others. start, end: "2027-01-21 14:00"; date only = all day."""
         zone = zoneinfo.ZoneInfo(tz); day = len(str(start).strip()) <= 10
         a = datetime.datetime.fromisoformat(str(start)); b = datetime.datetime.fromisoformat(str(end)) if end else a + datetime.timedelta(days=0 if day else 0, hours=0 if day else 1)
-        a, b = (x if x.tzinfo else x.replace(tzinfo=zone) for x in (a, b))
+        a, b = (x.astimezone(zone) if x.tzinfo else x.replace(tzinfo=zone) for x in (a, b))
         ko = self.lang == "ko"; wd = lambda x: self.w["days"][x.weekday()]
         date = lambda x: f"{x.year}년 {x.month}월 {x.day}일({wd(x)})" if ko else f"{wd(x)}, {x.day} {MONTHS[x.month - 1]} {x.year}"
         zname = {"Asia/Seoul": "KST"}.get(tz) or a.tzname()
@@ -242,7 +248,8 @@ class Mail:
         gcal = "https://calendar.google.com/calendar/render?" + urllib.parse.urlencode({"action": "TEMPLATE", "text": name, "dates": f"{stamp(a)}/{stamp(last)}", "location": where, "details": detail or url, "ctz": tz})
         ics = lambda s: re.sub(r"([\\;,])", r"\\\1", str(s)).replace("\n", "\\n")
         v = f"VALUE=DATE:{stamp(a)}" if day else stamp(a); v2 = f"VALUE=DATE:{stamp(last)}" if day else stamp(last); sep = ";" if day else ":"
-        lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ClawPod//resend-email//KO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT", f"UID:{uuid.uuid5(uuid.NAMESPACE_URL, name + stamp(a) + self.sender)}", f"DTSTAMP:{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%SZ}", f"DTSTART{sep}{v}", f"DTEND{sep}{v2}", f"SUMMARY:{ics(name)}", *([f"LOCATION:{ics(where)}"] if where else []), *([f"DESCRIPTION:{ics(detail or url)}"] if detail or url else []), "END:VEVENT", "END:VCALENDAR"]
+        # DTSTAMP is fixed: a file that changes with every run would make the same mail a new mailing to everybody
+        lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ClawPod//resend-email//KO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT", f"UID:{uuid.uuid5(uuid.NAMESPACE_URL, name + stamp(a) + self.sender)}", f"DTSTAMP:{a.astimezone(datetime.timezone.utc):%Y%m%dT%H%M%SZ}", f"DTSTART{sep}{v}", f"DTEND{sep}{v2}", f"SUMMARY:{ics(name)}", *([f"LOCATION:{ics(where)}"] if where else []), *([f"DESCRIPTION:{ics(detail or url)}"] if detail or url else []), "END:VEVENT", "END:VCALENDAR"]
         def fold(line):                      # RFC 5545: at most 75 bytes a line
             out, now = [], ""
             for ch in line:
@@ -257,7 +264,7 @@ class Mail:
 
     def picture(self, path, alt="", url="", caption=""):
         """A picture file beside the mail (attached inline when sent) or an https address."""
-        img = f'<img src="{html.escape(path)}" width="{600 - 2 * self.k["pad"]}" alt="{html.escape(alt)}" style="display:block;width:100%;height:auto;border:0;border-radius:{0 if self.look == "formal" else 10}px">'
+        img = f'<img src="{html.escape(_file(path))}" width="{600 - 2 * self.k["pad"]}" alt="{html.escape(alt)}" style="display:block;width:100%;height:auto;border:0;border-radius:{0 if self.look == "formal" else 10}px">'
         if url: img = f'<a href="{html.escape(url)}">{img}</a>'
         return self._put(img + (self._p(self._t(caption), 13, SOFT, lh=1.6, extra="padding-top:8px;") if caption else ""), "\n".join(x for x in (f"[{alt}]" if alt else "", _plain(caption), url) if x))
 
@@ -294,6 +301,7 @@ class Mail:
         lab = lambda color, extra="": f'<div style="font-size:14px;line-height:1.5;font-weight:700;color:{color};padding-bottom:6px;{extra}">{self._t(label, color)}</div>' if label else ""
         subt = lambda color, extra="": f'<div style="font-size:16px;line-height:1.65;color:{color};padding-top:10px;{extra}">{self._t(sub, color)}</div>' if sub else ""
         mark = self.sender or self.logo; gap = lambda h: f'<tr><td style="height:{h}px;line-height:{h}px;font-size:0">&nbsp;</td></tr>'
+        over = self._mark(self.on_tint, 15, True) + '<div style="height:14px;line-height:14px;font-size:0">&nbsp;</div>' if mark else ""
         row = lambda inner, css: f'<tr><td class="p" style="{css}">{inner}</td></tr>' if inner else ""
         corner = f"border-radius:{k['r']}px {k['r']}px 0 0"
         if self.look == "plain": top = row(self._mark(self.accent), f"padding:0 {pad}px 20px") + row(lab(SOFT) + big(INK) + subt(SOFT), f"padding:0 {pad}px 18px")
@@ -301,7 +309,7 @@ class Mail:
         elif self.look == "formal":
             meta = "".join(f'<div style="font-size:13px;line-height:1.7;color:{SOFT}">{self._t(a)}&nbsp; <span style="color:{INK}">{self._t(b)}</span></div>' for a, b in self.meta)
             top = row(self._table(f'<tr><td valign="bottom" style="padding-bottom:14px">{self._mark(INK, 18)}</td><td align="right" valign="bottom" style="padding-bottom:12px">{meta}</td></tr>', f"border-bottom:3px solid {self.fill}"), f"padding:8px {pad}px 28px") + row(lab(self.accent) + big(INK) + subt(SOFT), f"padding:0 {pad}px 22px")
-        elif self.look == "warm": top = row(f'<div style="text-align:center">{self._mark(self.on_tint, 15, True) + '<div style="height:14px;line-height:14px;font-size:0">&nbsp;</div>' if mark else ""}{lab(self.on_tint)}{big(INK)}{subt(SOFT)}</div>', f"padding:34px {pad}px 32px;background:{self.band};{corner}") + '<tr><td style="height:30px;line-height:30px;font-size:0">&nbsp;</td></tr>'
+        elif self.look == "warm": top = row(f'<div style="text-align:center">{over}{lab(self.on_tint)}{big(INK)}{subt(SOFT)}</div>', f"padding:34px {pad}px 32px;background:{self.band};{corner}") + '<tr><td style="height:30px;line-height:30px;font-size:0">&nbsp;</td></tr>'
         elif self.look == "alert": top = row(self._table(f'<tr><td style="font-size:15px;line-height:1.5;font-weight:700;color:{self.on}">{self._t(self.status or label, self.on)}</td><td align="right" style="font-size:14px;line-height:1.5;color:{self.on}">{html.escape(self.sender)}</td></tr>'), f"padding:14px {pad}px;background:{self.fill};{corner}") + row((lab(self.accent) if self.status else "") + big(INK) + subt(SOFT), f"padding:28px {pad}px 22px")
         else: top = row((self._mark(self.on, 16) + '<div class="q" style="height:44px;line-height:44px;font-size:0">&nbsp;</div>' if mark else "") + lab(self.on, "opacity:.92;") + big(self.on, 0, "line-height:1.25;") + subt(self.on, "padding-top:14px;"), f"padding:32px {pad}px 40px;background:{self.fill};{corner}") + '<tr><td style="height:34px;line-height:34px;font-size:0">&nbsp;</td></tr>'
         inside = self.look in ("plain", "formal"); foot = f'<div style="font-size:13px;line-height:1.7;color:{SOFT}">{self.foot}</div>' if self.foot else ""
@@ -316,11 +324,11 @@ class Mail:
 <style>@media (max-width:600px){{.p{{padding-left:{22 if pad > 10 else 4}px!important;padding-right:{22 if pad > 10 else 4}px!important}}.b{{padding-left:16px!important;padding-right:16px!important}}.h{{font-size:{min(k["h"], 29 if self.look == "bold" else 23)}px!important}}.n{{font-size:27px!important}}.g{{font-size:20px!important}}.c{{font-size:30px!important}}.q{{height:20px!important;line-height:20px!important}}.o{{padding:{"12px 8px" if pad > 10 else "16px 12px"}!important}}.k{{width:29%!important}}}}</style></head>
 <body style="margin:0;padding:0;background:{self.page};-webkit-text-size-adjust:100%">{hidden}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{self.page}" style="background:{self.page}"><tr><td class="o"{left} style="padding:{"24px 20px" if inside else "32px 12px"}">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:{FONT};word-break:keep-all;overflow-wrap:anywhere"><tr><td>
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]--><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:{FONT};word-break:keep-all;overflow-wrap:anywhere"><tr><td>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="border-collapse:separate;background:#ffffff;{edge}border-radius:{k["r"]}px">
 {top}
 {chr(10).join(self.rows)}
-{foot_in}</table></td></tr>{foot_out}</table></td></tr></table></body></html>
+{foot_in}</table></td></tr>{foot_out}</table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>
 '''
 
     def plain(self):
@@ -336,9 +344,10 @@ class Mail:
         send = {{"from_": "from"}.get(k, k): v if isinstance(v, (str, bool, int, float)) else json.dumps(v, ensure_ascii=False) for k, v in fields.items() if v not in (None, "")}
         send = {"from": "", **send, "subject": self.subject, "htmlFile": str(folder / "mail.html"), "textFile": str(folder / "mail.txt")}
         # a file of the kit lies in the folder; one named by the author is meant from where the script runs
-        if self.attachments: send["attachments"] = json.dumps([{**x, "path": x["path"] if x["path"].startswith("http") else str(folder / x["path"] if x["path"] in self.files else pathlib.Path(x["path"]).absolute())} for x in self.attachments], ensure_ascii=False)
+        if self.attachments: send["attachments"] = json.dumps([{**x, "path": x["path"] if x["path"].startswith("http") else str(folder / x["path"] if x["path"] in self.files else pathlib.Path(_file(x["path"])).absolute())} for x in self.attachments], ensure_ascii=False)
         if self.headers: send["headers"] = json.dumps({**self.headers, **json.loads(send.get("headers", "{}"))}, ensure_ascii=False)
         (folder / "send.json").write_text(json.dumps(send, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         names = sorted({m[1] for m in FIELD.finditer(self.subject + self.html() + json.dumps(self.headers, ensure_ascii=False))})
-        print(json.dumps({"folder": str(folder), "subject": self.subject, "fields": names, "command": "bulk.send" if names or "recipientsFile" in send else "send"}, ensure_ascii=False))
+        note = {"warning": "longer than 100 KB: Gmail cuts the end off, footer included; shorten the table or link to the full list"} if (folder / "mail.html").stat().st_size > 100_000 else {}
+        print(json.dumps({"folder": str(folder), "subject": self.subject, "fields": names, "command": "bulk.send" if names or "recipientsFile" in send else "send", **note}, ensure_ascii=False))
         return folder
