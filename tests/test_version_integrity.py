@@ -17,7 +17,6 @@ SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?"
 # list to API, schema, protocol, dependency, workflow-policy, or semantic-
 # contract versions merely because their names or values contain "version".
 RUNTIME_CONSTANTS = {
-    "memory-graph": ("memory_graph.py", "CONTRACT_VERSION"),
     "resend-email": ("resend_email.py", "VERSION"),
 }
 RUNTIME_LITERALS = {

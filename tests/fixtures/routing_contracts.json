@@ -169,20 +169,6 @@
       "excel"
     ]
   },
-  "memory-graph": {
-    "positive": [
-      "Connect decisions to later outcomes",
-      "Reconcile people projects and events",
-      "Export the private evidence graph"
-    ],
-    "negative": [
-      "Look up one simple remembered fact",
-      "Capture public research citations"
-    ],
-    "adjacent": [
-      "verified-research"
-    ]
-  },
   "clawpod-node-host": {
     "positive": [
       "Sign the agent in to Tailscale and help connect my computer to the same tailnet",
@@ -266,7 +252,6 @@
     "adjacent": [
       "youtube-notes",
       "clawpod-ocr",
-      "memory-graph",
       "enterprise-newsletter",
       "soc-event-correlation",
       "typesafe-ai",
