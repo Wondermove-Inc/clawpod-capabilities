@@ -148,6 +148,7 @@ class Verdict:
     """질문 하나의 답: 1순위와 2순위, 확률, 사람이 봐야 하면 그 이유(why)."""
     text = second = p = p2 = why = conf = score = None
     skip = held = False
+    found = False  # 놓치면 안 되는 답을 모델이 자신 있게 골랐다: 답은 그대로 보이고, 사람이 먼저 본다
     watched = 0
 
 
@@ -177,7 +178,7 @@ def judge(d, answers, text=""):
             v.text, v.p, v.score = ("예", p, p) if p >= 0.5 else ("아니오", 1 - p, p)
             v.second, v.p2 = "아니오" if v.text == "예" else "예", 1 - v.p
             if no < p < yes:
-                v.why = f"예/아니오가 갈림 (예 {pct(p)})"
+                v.why = f"예 {pct(p)}: 예로 볼 기준 {pct(yes)}에 못 미침" if p > 0.6 else f"예 {pct(p)}: 아니오로 볼 기준 {pct(no)}보다 큼" if p < 0.4 else f"예/아니오가 갈림 (예 {pct(p)})"
         else:
             names = list(q["criteria"]) if q["type"] == "choice" else q["names"]
             ps = [a["probabilities"].get(k, 0) for k in (names if q["type"] == "choice" else map(str, range(len(names))))]
@@ -208,7 +209,8 @@ def judge(d, answers, text=""):
             else:
                 watched, label = a["probabilities"].get(target, 0) if q["type"] == "choice" else p if target == "예" else 1 - p, target
             if watched >= limit:
-                v.why, v.held, v.watched = f"놓치면 안 되는 답: {label} {pct(watched)} (기준 {pct(limit)})", True, watched
+                v.found = v.text != NONE and reaches(q, v.text, target) and (v.why is None or v.found)
+                v.why, v.held, v.watched = f"먼저 볼 답: {label} {pct(watched)}" if v.found else f"놓치면 안 되는 답: {label} {pct(watched)} (기준 {pct(limit)})", True, watched
         for target, hit in spotted(q, text).items():
             if not v.why and not (v.text != NONE and reaches(q, v.text, target)):
                 v.why, v.held, v.watched = f"글에 ‘{hit}’ 있음, 모델의 답은 {v.text} ({pct(v.p)})", True, 0.01

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """파일의 모든 행을 TypeSafe로 분류·채점하고, 팀이 바로 쓰는 엑셀로 돌려준다. 표준 라이브러리만 쓴다.
 
+  classify.py connect                         키가 되는지 한 건으로 확인
   classify.py estimate 자료 정의.json            보내는 내용 한 건과 예상 비용 (호출하지 않음)
   classify.py run      자료 정의.json -o 결과.xlsx   분류. 끊기면 같은 명령으로 이어서, 기준만 바꾸면 다시 묻지 않음
   classify.py label    자료 정의.json -n 40        사람이 정답을 적을 표
@@ -322,7 +323,7 @@ class Client:
             headers["Authorization"] = f"Bearer {self.key}"
         if body.get("assets"):
             headers["TypeSafe-Danger-Zone-Images"] = "true"
-        why, turn = "", 0
+        why, turn, limited = "", 0, 0
         while turn < self.tries:
             while (wait := self.until - time.monotonic()) > 0 and not self.stop.wait(min(wait, 1)):
                 pass
@@ -358,6 +359,11 @@ class Client:
                     pass
                 if e.code == 429:  # 모든 작업자가 함께 쉰다
                     self.until = max(self.until, time.monotonic() + pause)
+                    limited += 1
+                    if limited <= 60:  # 붐비는 것은 이 행의 잘못이 아니다: 시도 횟수에서 빼고, 한꺼번에 다시 몰리지 않게 흩어져 보낸다
+                        turn -= 1
+                        self.stop.wait(pause + random.uniform(0, min(10, 1.5 * limited)))
+                        continue
             except (OSError, ValueError) as e:  # 연결 끊김, 시간 초과, JSON이 아닌 응답, 빠진 답
                 slow = isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
                 why = f"응답이 {self.timeout:g}초를 넘김" if slow else f"응답을 받지 못함: {getattr(e, 'reason', None) or e or type(e).__name__}"
@@ -522,7 +528,7 @@ def price_of(url):
 def client_for(a, url):
     key = "" if a.standin else os.environ.get("TYPESAFE_API_KEY", "").strip()
     if not key and urllib.parse.urlsplit(url).hostname not in ("127.0.0.1", "localhost"):
-        sys.exit("TYPESAFE_API_KEY가 없어 분류하지 않았습니다. 키 포인터를 exec.useSecrets로 env:TYPESAFE_API_KEY에 넣고 다시 실행하세요.\n"
+        sys.exit("TYPESAFE_API_KEY가 없어 분류하지 않았습니다. 키 포인터를 exec.useSecrets로 env:TYPESAFE_API_KEY에 넣고 다시 실행하세요. 키가 아직 없으면 https://console.typesafe.ai/keys 에서 만듭니다.\n"
                  "키 없이 표 모양만 보려면 --standin (답은 지어낸 것이라 결과로 쓸 수 없음).")
     return Client(url, key, a.timeout)
 
@@ -545,6 +551,23 @@ def ours(path):
         return {"요약", "결과", "사람이 볼 것", "기준"} <= set(sheet_names(path)) or "점검" in sheet_names(path)
     except Exception:  # 엑셀이 아니거나 암호가 걸린 파일
         return False
+
+
+def cmd_connect(a):
+    """설치 직후: 키가 있는지, 이 키로 답이 오는지. 키는 어디에도 적지 않는다."""
+    if not os.environ.get("TYPESAFE_API_KEY", "").strip() and not a.standin:
+        sys.exit("연결 안 됨: TYPESAFE_API_KEY가 없습니다. 사용자에게 https://console.typesafe.ai/keys 에서 키를 만들어 달라고 하고, 받은 키는 memory_secret에 넣어 포인터로만 쓰세요.")
+    server = standin_server.start() if a.standin else None
+    url = server.url if server else a.base_url.rstrip("/")
+    ask = {"팀": {"type": "choice", "instructions": "이 문의를 맡을 팀은?", "criteria": {"결제": "청구, 환불", "배송": "도착, 분실"}}}
+    start = time.monotonic()
+    client = client_for(a, url)
+    client.tries = 3
+    try:
+        out = client.ask({"model": "jev-latest", "state": {"문의": "같은 금액이 두 번 청구됐어요."}, "questions": ask})
+    except (Refused, Halt) as e:
+        sys.exit(f"연결 안 됨: {e}. 키를 다시 복사했는지, 콘솔(https://console.typesafe.ai)에서 결제와 키 상태가 정상인지 확인하세요.")
+    say(f"연결됨: {out.get('model')}, {time.monotonic() - start:.1f}초. 시험 답 ‘{out['answers']['팀']['choice']}’")
 
 
 def cmd_estimate(a):
@@ -572,7 +595,8 @@ def cmd_run(a):
     d, table, job, url = prepare(a)
     whole = len(set(job.keys.values()))
     if a.limit:
-        table.rows = table.rows[:a.limit]
+        step = max(1, len(table.rows) / a.limit)  # 앞쪽만 보면 치우친다: 전체에서 고르게
+        table.rows = [table.rows[int(i * step)] for i in range(min(a.limit, len(table.rows)))]
         kept = {no for no, _ in table.rows}
         for part in (job.keys, job.states, job.bad):
             for no in set(part) - kept:
@@ -602,6 +626,11 @@ def cmd_run(a):
     for q in d["shown"]:
         c = collections.Counter(final[no, q] for no in results)
         say(f"  {q}: " + ", ".join(f"{k} {v}" for k, v in c.most_common(12) if k != SKIP))
+    if a.limit and len(results) <= 50:
+        for no, row in table.rows:
+            if no in results:
+                text = " ".join(as_text(row[c]) for c in job.send if row.get(c) is not None).replace("\n", " ")
+                say(f"  {no}행 {text[:90]}{'…' if len(text) > 90 else ''} → " + " / ".join(f"{q} {v.text} {pct(v.p)}" for q in d["shown"] if not (v := results[no][q]).skip))
     if not info["fake"]:
         say("답한 모델: " + info["model"])
         if len(models) > 1:
@@ -686,6 +715,17 @@ def cmd_label(a):
             say("참고: --from의 답이 지금 정의나 자료와 맞지 않아 쓰지 않았습니다.")
     pick, extra = choose(d, job, a.n, before)
     rows, bk = dict(table.rows), Book()
+    if (a.out or "").lower().endswith(".csv"):  # 에이전트가 직접 읽고 정답을 적을 때
+        ask = ([tidy(d["id"])] if d.get("id") and tidy(d["id"]) in table.columns else []) + list(dict.fromkeys(job.send + job.images))
+        path = pathlib.Path(a.out)
+        if path.exists():
+            sys.exit(f"{path}이(가) 이미 있습니다. 적은 정답을 지우지 않도록 다른 이름을 쓰세요.")
+        with path.open("w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["행", *dict.fromkeys(ask), *(f"정답_{q}" for q in d["shown"]), WHY_PICKED])
+            w.writerows([no, *(as_text(rows[no].get(c)) if rows[no].get(c) is not None else "" for c in dict.fromkeys(ask)), *[""] * len(d["shown"]), pick[no]] for no in pick)
+        say(f"{path}: {len(pick)}행. 정답_ 열을 채운 뒤: classify.py check {path} {a.definition}")
+        return
     s = bk.sheet("정답 표시")
     ranges, _ = rules_sheet(bk, d, job, False)
     ident = [tidy(d["id"])] if d.get("id") and tidy(d["id"]) in table.columns and tidy(d["id"]) not in job.send else []
@@ -765,6 +805,9 @@ def cmd_check(a):
         say(f"\n[{b['q']}] {b['n']}행 중 {b['right']}행 맞음 ({pct(b['right'] / b['n'])})" + (f", 선택지 순서를 뒤집으면 {b['flips']}행이 바뀜" if b["flips"] is not None else ""))
         for line in b["advice"]:
             say("- " + line)
+        for q, no, truth, v in [w for w in wrongs if w[0] == b["q"]][:12]:
+            text = " ".join(as_text(texts[no][c]) for c in job.send if texts[no].get(c) is not None).replace("\n", " ")
+            say(f"  틀림 {no}행 [정답 {truth}, 답 {v.text} {pct(v.p)}{', 사람이 봄' if v.why else ''}] {text[:100]}{'…' if len(text) > 100 else ''}")
     if not brief:
         sys.exit("답과 견줄 수 있는 행이 없습니다.")
     if not fake:
@@ -778,14 +821,14 @@ def cmd_check(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["estimate", "run", "label", "check"])
-    p.add_argument("data", help="자료 파일 또는 폴더")
-    p.add_argument("definition", help="정의 파일(JSON)")
+    p.add_argument("command", choices=["connect", "estimate", "run", "label", "check"])
+    p.add_argument("data", nargs="?", help="자료 파일 또는 폴더")
+    p.add_argument("definition", nargs="?", help="정의 파일(JSON)")
     p.add_argument("-o", "--out", help="결과 엑셀 이름 (기본: 지금 폴더에 자료 이름으로)")
     p.add_argument("--sheet", help="엑셀 시트 이름 (기본: 첫 시트)")
-    p.add_argument("--limit", type=int, help="run: 앞의 몇 행만. 전체 비용도 어림해 준다")
+    p.add_argument("--limit", type=int, help="run: 전체에서 고르게 몇 행만. 50행까지는 답을 화면에도 보여 주고, 전체 비용도 어림해 준다")
     p.add_argument("--auto", type=float, help="choice와 noul의 확률 기준을 이 값으로 (정의의 auto보다 앞섬, score는 그대로)")
-    p.add_argument("--workers", type=int, default=6, help="동시에 보낼 요청 수 (기본 6, 429가 잦으면 줄인다)")
+    p.add_argument("--workers", type=int, default=24, help="동시에 보낼 요청 수 (기본 24, 429가 잦으면 줄인다)")
     p.add_argument("--timeout", type=float, default=60)
     p.add_argument("--fresh", action="store_true", help="앞서 받은 답을 버리고 모두 다시 묻는다")
     p.add_argument("--base-url", default=os.environ.get("TYPESAFE_BASE_URL") or URL, help="미국 안에서만 처리: https://api.us.typesafe.ai (단가 1.1배)")
@@ -794,7 +837,9 @@ def main():
     p.add_argument("--from", dest="source", help="label: run이 만든 결과 엑셀. 놓치면 안 되는 답과 확률이 낮은 답을 더 뽑는다")
     p.add_argument("--target", type=float, default=0.05, help="check: 그대로 쓰는 답에서 허용할 오답 비율")
     a = p.parse_args()
-    {"estimate": cmd_estimate, "run": cmd_run, "label": cmd_label, "check": cmd_check}[a.command](a)
+    if a.command != "connect" and not (a.data and a.definition):
+        p.error("자료와 정의 파일이 필요합니다")
+    {"connect": cmd_connect, "estimate": cmd_estimate, "run": cmd_run, "label": cmd_label, "check": cmd_check}[a.command](a)
 
 
 if __name__ == "__main__":
