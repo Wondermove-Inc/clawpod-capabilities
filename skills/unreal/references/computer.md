@@ -54,6 +54,7 @@ cd ~/unreal/프로젝트/Saved/out && tar cf trailer.tar trailer && curl -fT tra
 - 한 번에 하나만 보낸다. 앞의 일이 끝나야 다음이 돈다. 시간이 지나면 `ue.py wait`, 무엇을 하는지는 `ue.py log`.
 - 같은 이름의 재질이나 레벨을 `AssetTools.create_asset`으로 다시 만들면 편집기가 죽는다. 키트의 `make()`를 쓴다.
 - **전편을 뽑기 직전에 `ue.py stop`과 `start`를 한 번 한다.** 여러 장면을 연 편집기는 메모리를 붙들고 있다. 36GB 맥에서 껐다 켜기 전에는 한 장에 25초, 켠 뒤에는 3초였다. 도는 중에도 한 장에 걸리는 시간이 처음의 두 배가 넘으면 멈추고 다시 켠 뒤 `Render(…, start=남은 첫 장, end=끝)`으로 잇는다.
+- `kIOGPUCommandBufferCallbackErrorOutOfMemory`로 꺼지면 그래픽 메모리가 넘친 것이다. 장면은 저장돼 있다. 다시 켜고, 그리기 직전에 `breathe()`를 부른 **다음** `r.Streaming.PoolSize 1800`과 `r.Shadow.Virtual.MaxPhysicalPages 2048`을 준다(`samples/teaser.py`의 끝부분). 시안을 스무 번쯤 뽑았으면 꺼지기 전에 미리 다시 켠다.
 - 끝나면 `ue.py stop`. 큰 중간 파일을 지울지는 사용자에게 묻는다: 결과(`Saved/out`)를 모두 가져온 뒤 프로젝트의 `Saved`(받은 자료의 기록도 함께 지워진다), 받은 묶음, 에픽 공용 캐시(`Zen/Data`, 다른 프로젝트도 쓴다).
 
 ## 속도 (M4 Max 36GB, 5.9에서 잰 값)
@@ -64,6 +65,7 @@ cd ~/unreal/프로젝트/Saved/out && tar cf trailer.tar trailer && curl -fT tra
 | 영상 한 장 1920×804, 자동차, 16샘플 (48샘플은 6~8초) | 1~1.3초 (11초 영상 264장에 4분 35초) |
 | 광선 추적 최종본 2560×1600, 512샘플 | 4분 48초 |
 | 영상 한 장 1920×804, 안개·숲·20샘플 | 2~3초 (22초 예고편에 20분) |
+| 영상 한 장 1920×1080, 메타휴먼 머리카락·48샘플 | 4~5초 (10초 티저에 20분) |
 | 걸어 다니기 | 초당 30~40장 |
 
 맥에서 하드웨어 레이 트레이싱과 패스 트레이서는 공식 문서에 없지만 5.9에서 된다.

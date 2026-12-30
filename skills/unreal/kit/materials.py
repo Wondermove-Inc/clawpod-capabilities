@@ -25,7 +25,7 @@ class Graph:
         if not MEL.connect_material_property(a, o, getattr(MP, "MP_" + prop)): raise RuntimeError("cannot set " + prop)
     def done(self):
         MEL.recompile_material(self.m)
-        for u in ("NANITE", "INSTANCED_STATIC_MESHES", "GEOMETRY_CACHE", "SPLINE_MESH"): MEL.set_material_usage(self.m, getattr(unreal.MaterialUsage, "MATUSAGE_" + u))
+        for u in ("NANITE", "INSTANCED_STATIC_MESHES", "GEOMETRY_CACHE", "SPLINE_MESH", "SKELETAL_MESH", "CLOTHING"): MEL.set_material_usage(self.m, getattr(unreal.MaterialUsage, "MATUSAGE_" + u))
         try: MEL.get_statistics(self.m)
         except Exception: EAL.delete_loaded_asset(self.m); raise
         EAL.save_loaded_asset(self.m); return self.m
@@ -63,6 +63,8 @@ def master(kind):
     if m: return m
     if kind == "Surface": g = Graph("M_Surface"); _surface(g)
     elif kind == "Coat": g = Graph("M_Coat", SM.MSM_CLEAR_COAT); _surface(g, True)
+    elif kind == "Flesh":      # skin of creatures: light goes a little way in and comes out red
+        g = Graph("M_Flesh", SM.MSM_SUBSURFACE); _surface(g); g.out(g.col("Blood", unreal.LinearColor(.045, .011, .007, 1)), "SUBSURFACE_COLOR"); g.out(g.num("Thick", .85), "OPACITY")
     elif kind == "Cloth":
         g = Graph("M_Cloth", SM.MSM_CLOTH); _surface(g); g.out(g.col("Fuzz", unreal.LinearColor(.3, .3, .3, 1)), "SUBSURFACE_COLOR"); g.out(g.num("Cloth", .6), "CUSTOM_DATA0")
     elif kind == "Sheer":
@@ -87,7 +89,7 @@ def master(kind):
 
 FINISH = {"floor": (.1, .3), "honed": (.15, .24), "matt": (.75, .95), "satin": (.35, .6), "gloss": (.08, .25), "mirror": (.0, .06), "rough": (.85, 1)}
 METAL = {"steel": "#C6C5C3", "iron": "#C4C6C8", "aluminium": "#F5F6F6", "chrome": "#C4C5C5", "brass": "#E6CB85", "gold": "#FFE29B", "copper": "#FAD1C2", "bronze": "#C08A5A", "black": "#3A3A3C", "titanium": "#9A948C"}
-AGE = {"chunky": {"Bump": 3.2}, "wet": {"Wet": 1}, "damp": {"Wet": .5}, "puddles": {"Wet": 1, "Puddles": 1}, "dirty": {"Dirt": .7, "Smudge": .25}, "grimy": {"Dirt": 1, "Leaks": .8, "Smudge": .35}, "streaked": {"Leaks": .8}, "clean": {"Smudge": .03, "Dirt": 0, "Vary": 0}}
+AGE = {"chunky": {"Bump": 3.2}, "wet": {"Wet": 1}, "damp": {"Wet": .5}, "puddles": {"Wet": 1, "Puddles": 1}, "dirty": {"Dirt": .7, "Smudge": .25}, "grimy": {"Dirt": 1, "Leaks": .8, "Smudge": .35}, "streaked": {"Leaks": .8}, "old": {"Dirt": .8, "Leaks": 1, "Vary": 1.1, "Smudge": .35, "DirtHeight": 110, "TintMix": .3, "TintGain": .82}, "clean": {"Smudge": .03, "Dirt": 0, "Vary": 0}}
 def instance(kind, name, tex=None, num=None, col=None):
     path = f"{MAT}/I_{name}"
     if asset(path): return asset(path)
@@ -142,8 +144,15 @@ def aged(mat, words):
         elif "arm" in n: t["ARM"] = x
         elif "rough" in n: t["ARM"] = x; packed = True
         elif any(k in n for k in ("diff", "col", "albedo")): t["Colour"] = x
+        elif n.endswith("_n"): t["Normal"] = x      # Megascans: T_…_4K_B, _N, _ORM
+        elif n.endswith("_orm"): t["ARM"] = x
+        elif n.endswith(("_b", "_d", "_bc")): t["Colour"] = x
     if "Colour" not in t: return mat
+    for x in t.values():
+        if x.get_editor_property("virtual_texture_streaming"): put(x, virtual_texture_streaming=False); EAL.save_loaded_asset(x)      # these come out black in an ordinary sampler
     if "ARM" in t and t["ARM"].get_editor_property("compression_settings") != unreal.TextureCompressionSettings.TC_MASKS: put(t["ARM"], compression_settings=unreal.TextureCompressionSettings.TC_MASKS, srgb=False); EAL.save_loaded_asset(t["ARM"])
     n = {"Size": 100, "Metal": 1, "Vary": .2, "AO": 0 if packed else 1}
     for w in words.split(): n.update(AGE.get(w, {}))
-    m = instance("Surface", "tmp" + key(path), t, n); EAL.rename_asset(m.get_path_name().split(".")[0], path); return asset(path)
+    c = next((w for w in words.split() if w.startswith("#")), None)      # a colour turns the whole thing towards it; its brightness counts
+    if c: n.update(TintMix=.8, TintGain=1)
+    flesh = "flesh" in words.split(); flesh and n.update(Metal=0); m = instance("Flesh" if flesh else "Surface", "tmp" + key(path), t, n, {"Tint": linear(c)} if c else None); EAL.rename_asset(m.get_path_name().split(".")[0], path); return asset(path)

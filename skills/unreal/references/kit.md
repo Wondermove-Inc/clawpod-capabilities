@@ -14,6 +14,8 @@
 | `w.day(height, turn)` · `w.hdri(이름, lux, turn)` · `w.panel / spot / bulb(…, lumen, kelvin, reach)` | 해와 하늘 · 실제 하늘 사진 · 면, 원뿔, 점 조명. `reach`(cm) 밖으로는 빛이 없다 |
 | `w.expose(값 또는 "sunny" …)` · `w.look_good()` · `w.post(…)` | 고정 노출 · 깨끗한 화면 · 언리얼 후처리 항목 그대로 |
 | `w.camera(이름, at, to, lens, f, focus)` · `w.things[이름]` · `w.save()` | 카메라 · 놓은 것 꺼내기 · 저장. 카메라와 물건의 이름은 다르게 |
+| `w.remove("컷", "주인공")` | 이름이 이렇게 시작하는 것을 모두 치운다(카메라까지). 장면을 다시 짤 때 |
+| `materials.aged(재질, "old wet dirty flesh #색")` | 받은 재질에 때, 물기, 색을. `flesh`는 빛이 스미는 살갗 |
 | `Shot(파일, 카메라, 폭, 높이).tick` · `Shots({파일: 카메라}).tick` | 시안 한 장 · 여러 장 |
 
 ## 영화 (`Film`, `Render`)
@@ -22,13 +24,13 @@
 |---|---|
 | `f = Film(w, "이름", fps)` · `f.shot(카메라, 초, path=[(초, at, to)])` | 천천히 움직이는 단순한 컷. 초점은 처음 거리에 머문다: 인물에게 다가가면 `take` |
 | `f.take(카메라, 초, at=함수, to=함수, hand, focus=함수)` | 손에 든 카메라, 초점 따라가기 |
-| `f.flicker(빛)` · `f.burst(효과, 초)` · `f.show(물건, 처음, 끝)` | 떨리는 불빛 · 그 순간 터지는 효과 · 그동안만 보임 |
+| `f.flicker(빛, level=함수)` · `f.burst(효과, 초)` · `f.show(물건, 처음, 끝)` | 떨리는 불빛 · 그 순간 터지는 효과 · 그동안만 보임 |
 | `Render(f, 폴더, (폭, 높이), samples=(1, 16), warm=32, step=1, start, end).tick` | 그림 묶음. `step=24`면 1초에 한 장, `start/end`로 일부만 다시 |
 | `Render(…, path_traced=True, samples=(1, 1), spp=512).tick` | 광선 추적 정지 그림 |
 
 ## 자료 (`fab`, `library`)
 
-`fab.search(말, 수, 종류, 판매자, free)` · `tick = fab.job(lambda: {…})` · `fab.Get([(id, 제목, 설치옵션)])`(뒤에서 받는다) · `fab.progress()` · `fab.got()` · `fab.Offer([말]).tick`(유료 후보) · `fab.sign_in()` / `signed_in()` · `library.meshes_in("/Game/폴더")` · `library.scans("Old_Gravestone")` · `find("models", "chair")`
+`fab.search(말, 수, 종류, 판매자, free)` · `tick = fab.job(lambda: {…})` · `fab.Get([(id, 제목, 설치옵션)])`(뒤에서 받는다) · `fab.progress()` · `fab.mend()`(빈 채로 온 것 다시 받기) · `fab.got()` · `fab.Offer([말]).tick`(유료 후보) · `fab.sign_in()` / `signed_in()` · `library.meshes_in("/Game/폴더")` · `library.scans("Old_Gravestone")` · `find("models", "chair")`
 
 ## 인물, 땅, 자동차, 체험, 그림체
 

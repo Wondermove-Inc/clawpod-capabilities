@@ -37,6 +37,12 @@ class World:
             c = a.static_mesh_component
             for i in range(c.get_num_materials()): c.set_material(i, material(mat))
         self.things[name] = a; return a
+    def remove(self, *starts):
+        """Takes away everything whose name begins with one of these, cameras too: w.remove("컷", "주인공")."""
+        for n in [x for x in self.things if x.startswith(starts)]:
+            a = self.things.pop(n); self.cams.pop(n, None); self.cam = self.cam if self.cam != a else next(reversed(self.cams.values()), None)
+            if unreal.SystemLibrary.is_valid(a): self.eas.destroy_actor(a)
+        return self
     def form(self, name, d, at=(0, 0, 0), turn=0, mat="paint #D8D8D4", uv="box", **k): return self.add(name, shapes.keep(d, self.dir + "/Forms", safe(name) + "_" + key(name), uv), at, turn, mat=mat, **k)
     def _same(self, kind, build, *numbers, uv="box"):
         """Equal forms share one mesh."""

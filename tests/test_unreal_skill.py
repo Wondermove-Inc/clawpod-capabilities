@@ -199,6 +199,30 @@ class Maths(unittest.TestCase):
                 self.assertEqual((h, c["ArmL"], c["LegR"]), (hip, arm, leg))
                 self.assertIn("Spine", c)
 
+    def test_hollow_downloads_are_fetched_again(self):
+        fab = importlib.import_module("kit.fab")
+        how = {"a": ["Modular Wooden Door", {"assetFormat": "gltf"}], "b": ["Modular Wooden Door 2", {"assetFormat": "gltf"}], "c": ["Old Lantern", {"assetFormat": "fbx"}]}
+        for path, d in ((fab._HOW, how), (fab._DONE, {k: v[0] for k, v in how.items()})):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            Path(path).write_text(json.dumps(d))
+        asked, gone, old = [], [], (fab.hollow, fab.Get, fab.EAL)
+        self.addCleanup(lambda: [setattr(fab, n, v) for n, v in zip(("hollow", "Get", "EAL"), old)])
+        fab.hollow = lambda: ["/Game/Fab/Megascans/3D/Modular_Wooden_Door_2_ugywcjzdw", "/Game/Fab/Megascans/3D/Unknown_Thing_x"]
+        fab.Get, fab.EAL = asked.extend, types.SimpleNamespace(delete_directory=gone.append)
+        sys.modules["unreal"]._kit_get = None
+        self.assertEqual(fab.mend(), {"hollow": 2, "fetched again": ["Modular Wooden Door 2"], "not known where from": ["/Game/Fab/Megascans/3D/Unknown_Thing_x"]})
+        self.assertEqual([x[0] for x in asked], ["b"])
+        self.assertEqual(len(gone), 1)
+        self.assertEqual(set(fab.got()), {"a", "c"})
+
+    def test_removed_cameras_are_forgotten(self):
+        World = importlib.import_module("kit.world").World
+        w = World.__new__(World); cams = {n: object() for n in ("컷1", "컷2", "전경")}
+        w.things, w.cams, w.cam, w.eas = {**cams, "탁자": object()}, dict(cams), cams["컷2"], types.SimpleNamespace(destroy_actor=lambda a: None)
+        w.remove("컷")
+        self.assertEqual((set(w.things), set(w.cams)), ({"전경", "탁자"}, {"전경"}))
+        self.assertIs(w.cam, cams["전경"])
+
 
 class Finish(unittest.TestCase):
     def test_sound_hits_where_asked(self):
