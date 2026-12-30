@@ -2,7 +2,7 @@
 
 ## 자연: 숲, 호수, 산, 들
 
-견본 `samples/lake.py`: 새벽 호수와 사슴, 물안개. 어두운 폐허와 숲은 `samples/trailer.py`.
+견본 `samples/lake.py`: 새벽 호수와 사슴, 물안개. 어두운 폐허와 숲은 `samples/trailer.py`. 역사 거리, 궁궐, 관광지의 큰 그림은 `samples/wanderer.py`와 [넓은 컷](trailers.md#넓은-컷).
 
 1. **땅은 하나로, 굴곡은 세 겹.** `Land(…, hills=((4200, 420), (260, 22), (70, 5)), shape=함수)`. `shape(x, y, h)`에서 호수 자리를 물 높이(z=0) 아래로 내리고 먼 곳은 올려 산등성이로 막는다. 지평선에 땅끝이 보이면 가짜다.
 2. **재질보다 심은 것이 땅을 만든다.** 바위 → 쓰러진 나무 → 덤불 → 풀 → 큰 나무 차례로 `scatter`. 풀은 `clump=.35~.5`로 뭉치게, 카메라 앞 2m는 `avoid`로 비운다. `where=lambda x, y: L.h(x, y) > 8`이면 물 밖에만.

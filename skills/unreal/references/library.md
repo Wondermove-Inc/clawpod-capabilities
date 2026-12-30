@@ -52,6 +52,10 @@ print(fab.progress())                                                           
 - `complete_project`는 프로젝트로 여는 것이라 여기로 받을 수 없다.
 - 에픽의 도시·차량·자동차 세트는 **언리얼로 만든 결과물에만** 쓸 수 있다. 결과를 넘길 때 알린다. 어떤 자료를 썼는지 이름과 주소를 작업 폴더의 `materials.md`에 적어 둔다.
 
+## 완성 세트
+
+넓은 장면은 건물 하나하나보다 **완성된 세트 하나**가 낫다. 무료이고 심사에서 이긴 것: `Asian Canal Environment`(옛 거리와 운하), `KHS - Gyeongbokgung Palace Vol.1`(실측한 궁궐). 무료이지만 완성본까지 찍어 보지는 않은 것: `KHS -`로 시작하는 국가유산청의 다른 궁궐과 성, `Soul: City`(미래 빈민가), `Soul: Cave`, `African Slate Quarry`, `Old Mine`, `Modular Rural Cabins`. 받은 뒤 `maps_in("폴더")`와 `scout`로 훑는다([trailers.md](trailers.md#넓은-컷)). 세트의 폴더 이름은 제목과 다를 수 있다: `os.listdir(프로젝트의 Content)`로 본다.
+
 ## 사서 쓰는 것이 나을 때: 먼저 묻는다
 
 무료로는 목표 수준이 안 되는 물건이 있다. 특히 **화면을 가득 채우는 주인공**(가까이 찍는 자동차, 사람, 특정 제품, 특정 도시)이다. 무료 후보를 실제로 찍어 보고 모자라면 묻는다.

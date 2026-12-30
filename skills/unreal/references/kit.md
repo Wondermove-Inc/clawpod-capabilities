@@ -14,8 +14,12 @@
 | `w.day(height, turn)` · `w.hdri(이름, lux, turn)` · `w.panel / spot / bulb(…, lumen, kelvin, reach)` | 해와 하늘 · 실제 하늘 사진 · 면, 원뿔, 점 조명. `reach`(cm) 밖으로는 빛이 없다 |
 | `w.expose(값 또는 "sunny" …)` · `w.look_good()` · `w.post(…)` | 고정 노출 · 깨끗한 화면 · 언리얼 후처리 항목 그대로 |
 | `w.camera(이름, at, to, lens, f, focus)` · `w.things[이름]` · `w.save()` | 카메라 · 놓은 것 꺼내기 · 저장. 카메라와 물건의 이름은 다르게 |
+| `maps_in("폴더")` · `scout(w, 24)` | 받은 세트의 레벨 목록 · 볼 만한 자리를 훑어 작은 그림으로(`views.json`에 자리) |
+| `w.unlit(lamps)` · `w.ground(x, y)` | 세트의 빛을 걷어 내기 · 땅 높이 |
+| `w.backdrop(이름, 그림파일, 찍는자리, 볼곳, horizon, lens, power)` | 3.4km 뒤에 세우는 먼 산과 하늘 그림. 두 자리 모두 `(x, y, z)`. 카메라 물건이 아니다 |
+| `materials.cloth(그림파일, 색, 섞는 정도, 주름)` | 천 그림으로 옷감 |
 | `w.remove("컷", "주인공")` | 이름이 이렇게 시작하는 것을 모두 치운다(카메라까지). 장면을 다시 짤 때 |
-| `materials.aged(재질, "old wet dirty flesh #색")` | 받은 재질에 때, 물기, 색을. `flesh`는 빛이 스미는 살갗 |
+| `materials.aged(재질, "old wet drying dirty flesh #색")` | 받은 재질에 때, 물기, 색을. `flesh`는 빛이 스미는 살갗 |
 | `Shot(파일, 카메라, 폭, 높이).tick` · `Shots({파일: 카메라}).tick` | 시안 한 장 · 여러 장 |
 
 ## 영화 (`Film`, `Render`)

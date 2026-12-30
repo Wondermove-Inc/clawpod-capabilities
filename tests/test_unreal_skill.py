@@ -223,6 +223,19 @@ class Maths(unittest.TestCase):
         self.assertEqual((set(w.things), set(w.cams)), ({"전경", "탁자"}, {"전경"}))
         self.assertIs(w.cam, cams["전경"])
 
+    def test_ground_does_not_count_people(self):
+        """A figure once walked in the air: the trace had met its own hat."""
+        u, World = sys.modules["unreal"], importlib.import_module("kit.world").World
+        Skel = type("Skel", (), {"get_attach_parent_actor": lambda self: None})
+        Thing = type("Thing", (), {"__init__": lambda self, p=None: setattr(self, "p", p), "get_attach_parent_actor": lambda self: self.p})
+        man = Skel(); hat, floor, seen = Thing(man), Thing(), []
+        u.SkeletalMeshActor = Skel
+        u.SystemLibrary = types.SimpleNamespace(is_valid=lambda a: a is not None, line_trace_single=lambda *a: seen.append(a[5]))
+        self.addCleanup(lambda: [delattr(u, n) for n in ("SkeletalMeshActor", "SystemLibrary")])
+        w = World.__new__(World); w.things = {"검객": man, "삿갓": hat, "바닥": floor, "지운 것": None}
+        self.assertIsNone(w.ground(0, 0))
+        self.assertEqual(seen, [[man, hat]])
+
 
 class Finish(unittest.TestCase):
     def test_sound_hits_where_asked(self):

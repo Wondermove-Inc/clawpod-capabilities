@@ -18,7 +18,9 @@ class World:
         """A ready-made set (level of a pack) as the ground for an own scene: a copy, the pack stays as it is."""
         w = cls.__new__(cls); w.name, w.dir = name, "/Game/" + safe(name); w.les, w.eas, w.ues = sub(unreal.LevelEditorSubsystem), sub(unreal.EditorActorSubsystem), sub(unreal.UnrealEditorSubsystem); w.path = f"{w.dir}/{safe(name)}"
         if not EAL.does_asset_exist(w.path): EAL.duplicate_asset(source, w.path); EAL.save_asset(w.path, False)
-        w.les.load_level(w.path); breathe(); w._know(); return w
+        w.les.load_level(w.path); breathe(); w._know(); more = sorted({l for l in map(_level, w.things.values()) if l != w.path})
+        if more: print(f"note: only the top level is a copy; these still belong to the pack, what is changed in them is not kept: {more}")
+        return w
     def _know(self):
         """What stands in the level, with its look and cameras, so that work on it can go on."""
         self.things = {a.get_actor_label(): a for a in self.eas.get_all_level_actors()}; self.pp = self.things.get("Post"); self.cams = {n: a for n, a in self.things.items() if isinstance(a, unreal.CineCameraActor)}; self.cam = next(reversed(self.cams.values()), None)
@@ -43,6 +45,9 @@ class World:
             a = self.things.pop(n); self.cams.pop(n, None); self.cam = self.cam if self.cam != a else next(reversed(self.cams.values()), None)
             if unreal.SystemLibrary.is_valid(a): self.eas.destroy_actor(a)
         return self
+    def ground(self, x, y, top=3000, depth=6000):
+        """Height of what lies under (x, y) seen from `top`: floor, step, bridge; people and what they wear do not count. None over nothing."""
+        skip = [a for a in self.things.values() if unreal.SystemLibrary.is_valid(a) and (isinstance(a, unreal.SkeletalMeshActor) or a.get_attach_parent_actor())]; h = unreal.SystemLibrary.line_trace_single(sub(unreal.UnrealEditorSubsystem).get_editor_world(), V(x, y, top), V(x, y, top - depth), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, skip, unreal.DrawDebugTrace.NONE, True); return h.to_tuple()[4].z if h else None
     def form(self, name, d, at=(0, 0, 0), turn=0, mat="paint #D8D8D4", uv="box", **k): return self.add(name, shapes.keep(d, self.dir + "/Forms", safe(name) + "_" + key(name), uv), at, turn, mat=mat, **k)
     def _same(self, kind, build, *numbers, uv="box"):
         """Equal forms share one mesh."""
@@ -102,11 +107,33 @@ class World:
         self.add("Atmosphere", unreal.SkyAtmosphere); k = self.add("Sky", unreal.SkyLight, (0, 0, 500)).light_component; put(k, real_time_capture=True, intensity=sky, lower_hemisphere_is_black=False)
         if haze: f = self.add("Haze", unreal.ExponentialHeightFog).component; put(f, fog_density=.02 * haze, volumetric_fog=True)
         if clouds: self.add("Clouds", unreal.VolumetricCloud)
+    def unlit(self, lamps=1.0):
+        """Takes a finished set's own sun, sky, fog and picture settings out, so that ours count. lamps: share of the strength its lanterns and windows keep. Many sets keep the light in a level of its own that is laid into this one: thrown out by hand it is back the next time the level opens, so such a level is taken off our copy."""
+        gone = []; W = sub(unreal.UnrealEditorSubsystem).get_editor_world(); inner = {}; asset_ = unreal.load_asset(self.path); again = EAL.get_metadata_tag(asset_, "unlit") == "1"      # done before: what shines in our own copy now is ours
+        for a in unreal.GameplayStatics.get_all_actors_of_class(W, unreal.Actor): inner.setdefault(_level(a), []).append(a)
+        for l in unreal.EditorLevelUtils.get_levels(W):
+            n = l.get_outermost().get_name(); A = inner.get(n, [])
+            if n == self.path or not any(isinstance(a, (unreal.DirectionalLight, unreal.SkyLight, unreal.PostProcessVolume)) for a in A): continue
+            if all(isinstance(a, (unreal.Info, unreal.Brush, unreal.DirectionalLight, unreal.ReflectionCapture, unreal.LevelScriptActor)) or "Sky_Sphere" in a.get_name() for a in A): unreal.EditorLevelUtils.remove_level_from_world(l); gone.append(n)
+            else: print(f"note: {n} holds light and things together; its light comes back when the level is opened anew, so call unlit() then once more")
+        for a in unreal.GameplayStatics.get_all_actors_of_class(sub(unreal.UnrealEditorSubsystem).get_editor_world(), unreal.Actor):
+            if again and _level(a) == self.path: continue
+            if isinstance(a, (unreal.DirectionalLight, unreal.SkyLight, unreal.SkyAtmosphere, unreal.ExponentialHeightFog, unreal.PostProcessVolume, unreal.VolumetricCloud)) or "AtmosphericFog" in type(a).__name__ or "Sky_Sphere" in a.get_name(): gone.append(a.get_actor_label()); a.destroy_actor() if hasattr(a, "destroy_actor") else self.eas.destroy_actor(a)
+            elif lamps != 1 and isinstance(a, (unreal.PointLight, unreal.SpotLight, unreal.RectLight)): c = a.light_component; put(c, intensity=c.intensity * lamps)
+        EAL.set_metadata_tag(asset_, "unlit", "1")
+        self._know(); return gone
     def hdri(self, name, lux=None, turn=0, res="4k"):
         t = library.sky(name, res); a = self.add("Sky", unreal.SkyLight, (0, 0, 500)); put(a.light_component, source_type=unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP, cubemap=t, source_cubemap_angle=turn, intensity=lux or 1, lower_hemisphere_is_black=False); return a
     def dome(self, name, power=1, turn=0, tint="#FFFFFF", grey=0, res="4k"):
         """The photographed sky itself, visible behind everything (hdri() only lights). Height fog would paint it over, so fog ends before it. power: how bright it looks, not how much it lights."""
         t = library.sky(name, res); a = self.add("하늘돔", unreal.load_asset("/Engine/BasicShapes/Sphere"), (0, 0, 0), 0, 12000); c = a.static_mesh_component; c.set_material(0, materials.instance("Dome", f"dome_{safe(name)}_{key(res, power, turn, tint, grey)}", tex={"Sky": t}, num={"Power": power, "Turn": turn / 360, "Grey": grey}, col={"Tint": linear(tint)})); put(c, cast_shadow=False, affect_distance_field_lighting=False, visible_in_ray_tracing=False); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        for f in self.eas.get_all_level_actors():
+            if isinstance(f, unreal.ExponentialHeightFog): put(f.component, fog_cutoff_distance=300000.0)
+        return a
+    def backdrop(self, name, file, cam, to, horizon=.75, lens=35, power=1, tint="#FFFFFF", far=340000):
+        """A painted or photographed picture of sky and far hills, standing 3.4 km behind everything a camera at `cam` looking to `to` sees. horizon: how far down the picture its horizon lies (0 top … 1 bottom). It gives light to nothing: match sun and sky to it."""
+        t = library._import(file, KIT + "/Tex", "back_" + key(file, os.path.getsize(file))); yaw = math.atan2(to[1] - cam[1], to[0] - cam[0]); w = far * 36 / lens * 1.45; h = w * t.blueprint_get_size_y() / t.blueprint_get_size_x()
+        a = self.add(name, self._same("back", lambda: shapes.card(round(w), round(h)), round(w), round(h), uv="own"), (cam[0] + math.cos(yaw) * far, cam[1] + math.sin(yaw) * far, cam[2] - h * (1 - horizon)), math.degrees(yaw) + 180, mat=materials.instance("Backdrop", "back_" + key(file, os.path.getsize(file), power, tint), {"Colour": t}, {"Power": power}, {"Tint": linear(tint)})); put(a.static_mesh_component, cast_shadow=False, affect_distance_field_lighting=False, visible_in_ray_tracing=False)
         for f in self.eas.get_all_level_actors():
             if isinstance(f, unreal.ExponentialHeightFog): put(f.component, fog_cutoff_distance=300000.0)
         return a
@@ -127,6 +154,43 @@ class World:
         fs = c.focus_settings; put(fs, focus_method=unreal.CameraFocusMethod.MANUAL, manual_focus_distance=float(focus or (V(to) - V(at)).length())); c.set_editor_property("focus_settings", fs); self.cams[name] = a; self.cam = a; return a
     def save(self): self.les.save_current_level(); EAL.save_directory(self.dir, only_if_is_dirty=True)
 
+def _level(a): return a.get_level().get_outermost().get_name()
+def maps_in(folder):
+    """The levels of a downloaded pack, biggest first: name -> path. A finished set is worth more than any room built by hand."""
+    r = unreal.AssetRegistryHelpers.get_asset_registry(); f = folder if folder.startswith("/") else "/Game/" + folder; d = [str(x.package_name) for x in r.get_assets_by_path(f, recursive=True) if str(x.asset_class_path.asset_name) == "World"]
+    size = lambda p: os.path.getsize(q) if os.path.exists(q := unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()) + p[6:] + ".umap") else 0
+    out = {}; [out.setdefault(p.rsplit("/", 1)[1], p) for p in sorted(d, key=size, reverse=True)]; return out
+def scout(world, n=24, eye=165, area=None, seed=1, size=(640, 360), folder=None, ev=None):
+    """Looks for places to film in a finished set: the maker's own cameras first, then people's-eye views where there is open ground and something to see. Writes n small pictures and views.json, {file: (at, to)}. Look at them on one sheet, take the best two or three and go on by hand. tick() for the live session."""
+    import random
+    r = random.Random(seed); SL = unreal.SystemLibrary; W = sub(unreal.UnrealEditorSubsystem).get_editor_world(); views = []; folder = folder or OUT + "/scout_" + safe(world.name); os.makedirs(folder, exist_ok=True); [os.remove(os.path.join(folder, x)) for x in os.listdir(folder) if re.fullmatch(r"scout_\d+\.png|views\.json", x)]
+    def ray(a, b):
+        h = SL.line_trace_single(W, V(a), V(b), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True); return h.to_tuple() if h and h.to_tuple()[0] else None
+    for a in world.eas.get_all_level_actors():
+        if isinstance(a, unreal.CameraActor) and a.get_actor_label() != "훑기": p, f = a.get_actor_location(), a.get_actor_forward_vector(); views.append(((p.x, p.y, p.z), (p.x + f.x * 800, p.y + f.y * 800, p.z + f.z * 800)))
+    views = views[:n // 2]
+    near = []
+    if not area:
+        P = [a.get_actor_bounds(False) for a in world.eas.get_all_level_actors() if isinstance(a, unreal.StaticMeshActor)]; P = [(o, e) for o, e in P if 20 < max(e.x, e.y, e.z) < 4000]; near = P; X, Y = sorted(o.x for o, _ in P), sorted(o.y for o, _ in P); q = lambda L, k: L[min(len(L) - 1, int(len(L) * k))]; area = (q(X, .1), q(Y, .1), q(X, .9), q(Y, .9), max(o.z + e.z for o, e in P)) if P else (-3000, -3000, 3000, 3000, 3000)
+    x0, y0, x1, y1, *top = area; top = top[0] + 200 if top else 5000; tries = 0
+    while len(views) < n and tries < n * 60:
+        tries += 1; x, y, hi = r.uniform(x0, x1), r.uniform(y0, y1), top
+        if near and tries % 3: o, e = r.choice(near); x, y, hi = o.x + r.uniform(-1.5, 1.5) * e.x, o.y + r.uniform(-1.5, 1.5) * e.y, o.z + r.uniform(0, 400)      # beside something: also finds caves and rooms, which have a roof
+        g = ray((x, y, hi), (x, y, hi - (60000 if hi == top else 1500)))
+        if not g: continue
+        p = g[4]; e = (x, y, p.z + eye); best = None      # the direction with the deepest view that still ends at something
+        if ray((x, y, p.z + 20), (x, y, p.z + eye + 60)): continue
+        for k in range(12):
+            t = k * math.pi / 6 + r.uniform(0, .5); h = ray(e, (x + math.cos(t) * 9000, y + math.sin(t) * 9000, e[2])); d = math.dist(e, (h[4].x, h[4].y, h[4].z)) if h else 0
+            if d > 700 and (not best or d > best[0]): best = (d, t)
+        if best: t = best[1]; views.append((e, (x + math.cos(t) * 800, y + math.sin(t) * 800, e[2] + r.uniform(-60, 90))))
+    cam = world.camera("훑기", lens=24, f=11); todo, out, now, was = list(enumerate(views)), {}, [None], world.cam
+    def tick(dt):
+        if now[0] is None:
+            if not todo: world.remove("훑기"); json.dump(out, open(folder + "/views.json", "w")); return {"pictures": len(out), "folder": folder}
+            i, (a, b) = todo.pop(0); cam.set_actor_location_and_rotation(V(a), unreal.MathLibrary.find_look_at_rotation(V(a), V(b)), False, False); out[f"scout_{i:02d}.png"] = (tuple(round(v) for v in a), tuple(round(v) for v in b)); now[0] = Shot(f"{folder}/scout_{i:02d}.png", cam, *size, settle=14)
+        if now[0].tick(dt): now[0] = None
+    return tick
 class Shot:
     """A picture of the open level: give tick() to the live session."""
     def __init__(self, path, cam, width=1280, height=720, settle=45):
