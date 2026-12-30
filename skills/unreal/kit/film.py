@@ -5,7 +5,7 @@ LSE = unreal.LevelSequenceEditorBlueprintLibrary
 class Film:
     """Shots one after the other: film.shot(camera, seconds, path=[(t, at, to), …]) or film.take(…) for a hand-held one; then Render(film, folder)."""
     def __init__(self, world, name="film", fps=30):
-        self.w, self.name, self.fps, self.t, self.starts = world, name, fps, 0, []; path = f"{world.dir}/{safe(name)}"
+        self.w, self.name, self.fps, self.t, self.starts = world, name, fps, 0, []; path = f"{world.dir}/{safe(name)}" + ("_film" if safe(name) == safe(world.name) else "")      # the level itself has that name already
         self.seq = make(path, unreal.LevelSequence, unreal.LevelSequenceFactoryNew()); self.seq.set_display_rate(unreal.FrameRate(fps, 1)); self.seq.set_tick_resolution(unreal.FrameRate(fps * 800, 1)); self.cuts = self.seq.add_track(unreal.MovieSceneCameraCutTrack); self.bound = {}
     def bind(self, actor):
         """An actor or one of its components."""
@@ -34,10 +34,10 @@ class Film:
         c = cam.get_cine_camera_component(); fs = c.focus_settings; put(fs, focus_method=unreal.CameraFocusMethod.MANUAL, manual_focus_distance=dist[len(dist) // 2][1]); c.set_editor_property("focus_settings", fs)
         b = self.bind(c); tr = b.add_track(unreal.MovieSceneFloatTrack); tr.set_property_name_and_path("ManualFocusDistance", "FocusSettings.ManualFocusDistance"); s = tr.add_section(); s.set_range(f0, f1); [s.get_all_channels()[0].add_key(unreal.FrameNumber(int(k)), float(d), 0.0, unreal.MovieSceneTimeUnit.DISPLAY_RATE, unreal.MovieSceneKeyInterpolation.LINEAR) for k, d in dist[1:-1:3]]
         return t0, self.t
-    def flicker(self, light, amount=.3, speed=9, seed=1):
-        """Fire light that lives: call it once all shots are in."""
+    def flicker(self, light, amount=.3, speed=9, seed=1, level=None):
+        """Fire light that lives: call it once all shots are in. level(second) -> share of its strength, e.g. less where the lamp itself is seen close by and would burn out."""
         c = light.light_component if hasattr(light, "light_component") else light; b = self.bind(c); tr = b.add_track(unreal.MovieSceneFloatTrack); tr.set_property_name_and_path("Intensity", "Intensity"); n = round(self.t * self.fps); s = tr.add_section(); s.set_range(0, n); base = c.intensity; h = s.get_all_channels()[0]
-        for f in range(0, n, 2): t = f / self.fps * speed; h.add_key(unreal.FrameNumber(f), base * (1 + amount * (math.sin(t + seed) * .4 + math.sin(t * 2.3 + seed * 3) * .35 + math.sin(t * 4.1 + seed * 7) * .25)), 0.0, unreal.MovieSceneTimeUnit.DISPLAY_RATE, unreal.MovieSceneKeyInterpolation.LINEAR)
+        for f in range(0, n, 1 if level else 2): t = f / self.fps * speed; h.add_key(unreal.FrameNumber(f), base * (level(f / self.fps) if level else 1) * (1 + amount * (math.sin(t + seed) * .4 + math.sin(t * 2.3 + seed * 3) * .35 + math.sin(t * 4.1 + seed * 7) * .25)), 0.0, unreal.MovieSceneTimeUnit.DISPLAY_RATE, unreal.MovieSceneKeyInterpolation.LINEAR)
     def burst(self, effect, at, until=None):
         """Lets a Niagara actor (explosion, dust) go off at second `at` of the film."""
         c = effect.get_component_by_class(unreal.NiagaraComponent); c.set_auto_activate(False); b = self.bind(c); s = b.add_track(unreal.MovieSceneNiagaraSystemTrack).add_section(); s.set_range(round(at * self.fps), round((until or self.t) * self.fps))
@@ -47,7 +47,7 @@ class Film:
 class Render:
     """tick() for the live session; result = files written."""
     def __init__(self, film, folder, size=(1920, 1080), samples=(1, 16), warm=48, path_traced=False, spp=None, start=None, end=None, name="{frame_number}", step=1):
-        self.t0, self.done, self.folder = time.time(), None, folder; os.makedirs(folder, exist_ok=True); [self._frame(c, size) for c in film.w.cams.values()]; film.w.save(); EAL.save_loaded_asset(film.seq)
+        self.t0, self.done, self.folder = time.time(), None, folder; os.makedirs(folder, exist_ok=True); [self._frame(c, size) for c in film.w.cams.values() if unreal.SystemLibrary.is_valid(c)]; film.w.save(); EAL.save_loaded_asset(film.seq)
         q = sub(unreal.MoviePipelineQueueSubsystem); queue = q.get_queue(); [queue.delete_job(j) for j in list(queue.get_jobs())]; j = queue.allocate_new_job(unreal.MoviePipelineExecutorJob)
         j.sequence, j.map = unreal.SoftObjectPath(film.seq.get_path_name()), unreal.SoftObjectPath(film.w.path + "." + safe(film.w.name)); c = j.get_configuration(); add = lambda cls: c.find_or_add_setting_by_class(cls)
         o = put(add(unreal.MoviePipelineOutputSetting), output_directory=unreal.DirectoryPath(folder), file_name_format=name, output_resolution=unreal.IntPoint(*size), override_existing_output=True, zero_pad_frame_numbers=5, output_frame_step=step)

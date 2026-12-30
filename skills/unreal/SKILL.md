@@ -13,12 +13,12 @@ description: "Use when the user wants something made in Unreal Engine: game trai
 2. **기준 그림을 정한다.** 같은 분야에서 실제로 팔린 작품 서너 장을 찾아 사용자에게 보여 주고 하나를 추천한다. 사용자가 준 것이 있으면 그것이다. 구도와 물건을 베끼지 않고 빛, 질감, 밀도의 수준만 맞춘다.
 3. **자료를 받는다.** [library.md](references/library.md): Fab에서 찾아 그림을 보고 고르고, 조건을 확인해 받는다. 무료로 모자라면 값과 그림을 보여 주고 **사서 써도 되는지 묻는다.**
 4. **짓고, 바로 본다.** 단계마다 시안(8초)을 열어 본다. 한 번에 다 짓고 나중에 보지 않는다.
-5. **기준 그림과 나란히 놓고 고친다.** [quality.md](references/quality.md)의 점검표로 스스로 흠을 다섯 개 찾는다. 가능하면 다른 에이전트에게 누가 만들었는지 말하지 않고 심사를 맡긴다. 지면 고친다.
+5. **기준 그림과 나란히 놓고 고친다.** [quality.md](references/quality.md)의 점검표로 스스로 흠을 다섯 개 찾는다. 다른 에이전트에게 누가 만들었는지 말하지 않고 심사를 맡긴다. 지면 고치고, 계속 지는 컷은 뺀다.
 6. **최종본.** 영상은 움직임 번짐까지, 정지 그림은 광선 추적으로. 결과와 쓴 자료, 남은 흠을 함께 알린다.
 
 | 부탁 | 보기 | 견본 |
 |---|---|---|
-| **게임 예고편, 인물·괴물이 나오는 장면** | [trailers.md](references/trailers.md) | `samples/trailer.py` |
+| **게임 예고편, 인물·괴물이 나오는 장면** | [trailers.md](references/trailers.md) | `samples/teaser.py`(근접 티저, 가장 높은 품질) `samples/trailer.py`(넓은 폐허) |
 | 자연, 관광, 다큐 | [places.md](references/places.md) | `samples/lake.py` |
 | 도시, 밤거리, 건물 외관 | [places.md](references/places.md) | `samples/night_city.py` |
 | 자동차·제품 광고 | [cars.md](references/cars.md) | `samples/car_ad.py` `samples/night_city.py` |

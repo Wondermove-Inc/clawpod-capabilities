@@ -33,16 +33,37 @@ class Offer:
                 out.setdefault(w, []).append({"get": (r["listingId"], r["title"], r["installOptions"][0]), "title": r["title"], "seller": r["seller"], "stars": f"{r.get('rating')} ({r.get('ratingCount')})", "licences": L or "price unknown: " + str(self.d[r["listingId"]].error or "no answer")[:120], "url": r["fabUrl"], "preview": r.get("thumbnailUrl"), "contains": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", v.get("description", "")))[:260], "formats": r["assetFormats"][:3], "ai_generated": v.get("aiGenerated")})
         return out
 def details(i): return _o().call_method("GetFabListingDetails", (i,))
-_DONE = os.path.join(CACHE, "fab.json"); _LOG = os.path.join(SAVED, "unreal-kit", "editor.log")
+_DONE = os.path.join(CACHE, "fab.json"); _HOW = os.path.join(CACHE, "fab_how.json"); _LOG = os.path.join(SAVED, "unreal-kit", "editor.log")
+def _read(p):
+    try:
+        with open(p, encoding="utf-8") as f: return json.load(f)
+    except (OSError, ValueError): return {}
 def got():
     """What this project already has: listing id -> title."""
-    try:
-        with open(_DONE, encoding="utf-8") as f: return json.load(f)
-    except (OSError, ValueError): return {}
+    return _read(_DONE)
+def hollow():
+    """Folders of downloaded things whose meshes are empty: that happens to what arrives while a film is being drawn."""
+    d = {}
+    for x in unreal.AssetRegistryHelpers.get_asset_registry().get_assets_by_path("/Game/Fab", recursive=True):
+        if str(x.asset_class_path.asset_name) != "StaticMesh": continue      # only these are loaded: a city pack holds gigabytes of pictures
+        p = str(x.package_name); q = p.split("/"); d.setdefault("/".join(q[:6 if q[3] == "Megascans" else 4]), []).append(not unreal.load_asset(p).get_num_sections(0))
+    return sorted(k for k, v in d.items() if all(v))
+def mend():
+    """Fetches the hollow ones again and names those it cannot (fetched by hand or long ago: ask for them with Get). Call it when no film is being drawn, then wait for progress() once more."""
+    bad = hollow(); have, how, again, lost = got(), _read(_HOW), [], []
+    for f in bad:
+        n = re.sub(r"[^a-z0-9]", "", f.rsplit("/", 1)[1].lower()); i = next((i for i, (t, _) in sorted(how.items(), key=lambda x: -len(x[1][0])) if n.startswith(re.sub(r"[^a-z0-9]", "", t.lower()))), None)
+        if i: EAL.delete_directory(f); have.pop(i, None); again.append((i, *how[i]))
+        else: lost.append(f)
+    json.dump(have, open(_DONE, "w", encoding="utf-8"), ensure_ascii=False, indent=1); g = getattr(unreal, "_kit_get", None)
+    if g: [g.log.pop(x[0], None) for x in again]; g.it = [x for x in g.it if x[0] not in {a[0] for a in again}]; [q.pop(x[0], None) for x in again for q in (g.d, g.run, g.fly, g.file, g.again)]
+    if again: Get(again)
+    return {"hollow": len(bad), "fetched again": [x[1] for x in again], "not known where from": lost}
 class Get:
     """Downloads listings in the background: fab.Get([(listingId, title, install option)]); fab.progress() tells how far it is, other work goes on meanwhile. Only when the professional licence costs nothing; owned=True for what the user has bought and now stands in their library. Picks the 4K file where several qualities exist.
     The shop refuses crowds and its links run out while a big pack is ahead in the queue, so few run at once and what failed is asked for again."""
     def __init__(self, items, prefer=("4k", "high", "raw", "2k", "medium"), at_once=4, owned=False):
+        how = _read(_HOW); how.update({i: [t, op] for i, t, op in items}); json.dump(how, open(_HOW, "w", encoding="utf-8"), ensure_ascii=False)
         old = getattr(unreal, "_kit_get", None); self.it = [x for x in (old.left() if old else [])]; have = got(); self.log = {i: "here" for i, *_ in items if i in have}; self.it += [x for x in items if x[0] not in self.log and x[0] not in {y[0] for y in self.it}]
         if old: unreal.unregister_slate_post_tick_callback(old.h)
         self.pf, self.k = prefer, at_once; self.mine = getattr(old, "mine", set()) | ({i for i, *_ in items} if owned else set()); self.d, self.run, self.fly, self.again, self.file = ({k: v for k, v in q.items() if k not in old.log} if old else {} for q in ((old.d, old.run, old.fly, old.again, old.file) if old else ({},) * 5)); self.rest, self.names = 0, {i: t for i, t, *_ in [*items, *self.it]}; self.pos = old.pos if old else os.path.getsize(_LOG) if os.path.exists(_LOG) else 0; self.next = 0; unreal._kit_get = self; self.h = unreal.register_slate_post_tick_callback(self.step)

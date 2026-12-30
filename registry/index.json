@@ -5973,7 +5973,7 @@
     {
       "id": "unreal",
       "type": "skill",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Use when the user wants something made in Unreal Engine: game trailers and films with characters, car or product adverts, homes, shops, cities, nature, drawn anime scenes, or places to walk through and change, on their connected computer. For quick product shots with Blender use 3d-render.",
       "path": "skills/unreal",
       "compatibility": {
@@ -5986,11 +5986,11 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "1795cb15e55f1c2689095bacf46b5b3866cbf54658bbc631fb9637be837b8035"
+          "sha256": "c91f4654824cf53259c0797dcc2bbc5222f1570bfc65eef5051e30372f8e33a5"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
-          "sha256": "a10d07cfd7d9ad2598ef5145d3d9a75b5ec93307fcb9a56bac250a01f37f3c6f"
+          "sha256": "29fbb7486e12a3ed032032f30a9cac50c6b1647caee8c27e583093c0cfdc5f0b"
         },
         {
           "path": "kit/__init__.py",
@@ -6018,11 +6018,11 @@
         },
         {
           "path": "kit/fab.py",
-          "sha256": "5015fd8ed0a76abcfbb31b6333c950771ea4ae2cedf0c387212b2f4026e85b31"
+          "sha256": "c69a37ff10649d894d1cd330e5514af8b26e160d5b8594f0b55ef5def8121b51"
         },
         {
           "path": "kit/film.py",
-          "sha256": "caec13ccc4901bcba6fefc39405a6922ccc9bf3a42366a0f1817dae4fce2b131"
+          "sha256": "4342ad77014f7a292175723370c8b8d102f957ec7dbec0b83c118d91580dab8d"
         },
         {
           "path": "kit/land.py",
@@ -6038,11 +6038,11 @@
         },
         {
           "path": "kit/materials.py",
-          "sha256": "deb66d31467e54fab52ae80a8be34506a958b432cfba269d931d76521a520355"
+          "sha256": "e7bfa224c020e3fcc98f4bce62513b64f633c5b1b986117bb3ec579e11a80c52"
         },
         {
           "path": "kit/people.py",
-          "sha256": "e3720693bf4cb5f9361081979ffc1e6848eb4ab2039118850ab5e01c785b2ca5"
+          "sha256": "4f8e864811447c3716af2392e856b98793325d20157133597d1c4d2ca6e7533c"
         },
         {
           "path": "kit/play.py",
@@ -6062,7 +6062,7 @@
         },
         {
           "path": "kit/world.py",
-          "sha256": "d7076a95d612bf42f76ca6102b5cc45985535db80b153255348a492802f3392f"
+          "sha256": "adc17b8a1c85c9c570025d1b1185c3bf89b470d57f863cc7b25dab9a23881b53"
         },
         {
           "path": "references/cars.md",
@@ -6070,7 +6070,7 @@
         },
         {
           "path": "references/computer.md",
-          "sha256": "5b68435af3d3447b7d8c44449b4796d5e4fa2ac7170454f72cac79c7f158f746"
+          "sha256": "351614e2c431b8162de79aae4cf172ea566f06391eeacce1ab49bac4f6f5e56b"
         },
         {
           "path": "references/drawn.md",
@@ -6078,11 +6078,11 @@
         },
         {
           "path": "references/kit.md",
-          "sha256": "a09020e11524e4e0ddc4f3c17e205fcb542edb456b350274f9ca4563608fe3d2"
+          "sha256": "b0353ecbd30a6c67b8947356a2b9d24df56e6f3844bc7abee52ff0bfe18d0e6a"
         },
         {
           "path": "references/library.md",
-          "sha256": "2ecf91b39c9c64268fb1f8315c3affb1e4788e1a01e433c1581d94a88187c8e5"
+          "sha256": "78fbddf46a92a7effbc1e32e26507991a8cc346f940ae776f4e0f53285015046"
         },
         {
           "path": "references/places.md",
@@ -6094,7 +6094,7 @@
         },
         {
           "path": "references/quality.md",
-          "sha256": "0f9b79f3ebf119870228460f871f1344844e561b9720e50b79ae68d3dd9828d4"
+          "sha256": "7349b0bd9cf64d6ef2fd30ae15a650d6450f9c88b23747811ab8aafac9b2597f"
         },
         {
           "path": "references/spaces.md",
@@ -6102,7 +6102,7 @@
         },
         {
           "path": "references/trailers.md",
-          "sha256": "ea5f4a65779b80b3d4256f1a829f596d874cf3c2c8213038f71d04d34701d46e"
+          "sha256": "0d9d19e328056aa575f60bbe1e55dd489317a83f97caa3add37cffcd0ed76205"
         },
         {
           "path": "samples/anime.py",
@@ -6123,6 +6123,10 @@
         {
           "path": "samples/night_city.py",
           "sha256": "50e12ac7ccfa9e535fd367d620603fa624399fdecd84e26d57e8677b02abd088"
+        },
+        {
+          "path": "samples/teaser.py",
+          "sha256": "e68b1e79c581f68414032d58a49c2e9086186e0b3970eb27cda86890a81accc2"
         },
         {
           "path": "samples/trailer.py",
