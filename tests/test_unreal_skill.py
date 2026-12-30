@@ -1,0 +1,217 @@
+"""The Unreal skill without Unreal: its files hang together, the launcher makes and mends projects, the maths of paths, land and sound is right."""
+from __future__ import annotations
+
+import ast
+import contextlib
+import importlib
+import importlib.util
+import io
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import tokenize
+import types
+import unittest
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[1] / "skills" / "unreal"
+FILES = [*sorted((SKILL / "kit").glob("*.py")), *sorted((SKILL / "samples").glob("*.py")), *sorted((SKILL / "scripts").glob("*.py"))]
+PAGES = [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]
+
+
+def names(path: Path) -> set[str]:
+    out = set()
+    for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(n, (ast.FunctionDef, ast.ClassDef)):
+            out.add(n.name)
+    return out
+
+
+class Files(unittest.TestCase):
+    def test_everything_parses(self):
+        for p in FILES:
+            ast.parse(p.read_text(encoding="utf-8"), str(p))
+
+    def test_links_and_samples_exist(self):
+        for page in PAGES:
+            text = page.read_text(encoding="utf-8")
+            for link in re.findall(r"\]\(([^)#:]+)\)", text):
+                self.assertTrue((page.parent / link).exists(), f"{page.name} -> {link}")
+            for f in re.findall(r"`((?:samples|scripts|kit)/[\w.]+\.py)`", text):
+                self.assertTrue((SKILL / f).exists(), f"{page.name} names {f}")
+
+    def test_pages_call_what_the_kit_has(self):
+        kit = {p.stem: names(p) for p in (SKILL / "kit").glob("*.py")}
+        for page in PAGES:
+            for code in re.findall(r"```python\n(.*?)```", page.read_text(encoding="utf-8"), re.S):
+                for mod, call in re.findall(r"\b(fab|library|shapes)\.(\w+)", code):
+                    self.assertTrue(call in kit[mod] or call.isupper(), f"{page.name}: {mod}.{call}")
+                for call in re.findall(r"\bw\.(\w+)\(", code):
+                    self.assertIn(call, kit["world"], f"{page.name}: w.{call}")
+
+    def test_no_comment_swallows_code(self):
+        """The kit writes several statements on a line; a comment put into the middle would silence the rest."""
+        for p in FILES:
+            for tok in tokenize.generate_tokens(io.StringIO(p.read_text(encoding="utf-8")).readline):
+                if tok.type == tokenize.COMMENT:
+                    self.assertNotRegex(tok.string, r"; ?[\w.]+(, \w+)* = |; [\w.]+\(", f"{p.name}:{tok.start[0]}")
+
+    def test_no_tests_folder_paths_of_the_makers_left(self):
+        for p in [*FILES, *PAGES]:
+            self.assertNotRegex(p.read_text(encoding="utf-8"), r"/Users/(?!Shared)|/home/|192\.168", p.name)
+
+
+class Launcher(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+        root = Path(self.t.name) / "UE_5.9"
+        (root / "Engine/Build").mkdir(parents=True)
+        (root / "Engine/Build/Build.version").write_text(json.dumps({"MajorVersion": 5, "MinorVersion": 9, "PatchVersion": 0}))
+        os.environ["UE_ROOT"] = str(root)
+        self.addCleanup(os.environ.pop, "UE_ROOT", None)
+        spec = importlib.util.spec_from_file_location("ue_tool", SKILL / "kit" / "ue.py")
+        self.ue = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.ue)
+
+    def new(self, folder):
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            self.assertEqual(self.ue.new(str(folder)), 0)
+        return o.getvalue()
+
+    def test_new_project(self):
+        f = Path(self.t.name) / "Film"
+        self.new(f)
+        d = json.loads((f / "Film.uproject").read_text())
+        self.assertEqual(d["EngineAssociation"], "5.9")
+        self.assertIn("ProceduralVegetationEditor", {p["Name"] for p in d["Plugins"]})
+        self.assertIn("r.Nanite.Foliage=True", (f / "Config/DefaultEngine.ini").read_text())
+
+    def test_existing_project_keeps_its_own_choices(self):
+        f = Path(self.t.name) / "Old"
+        (f / "Config").mkdir(parents=True)
+        (f / "Old.uproject").write_text(json.dumps({"EngineAssociation": "5.8", "Plugins": [{"Name": "PCG", "Enabled": False}]}))
+        (f / "Config/DefaultEngine.ini").write_text("[/Script/Engine.RendererSettings]\nr.RayTracing=False\n")
+        out = self.new(f)
+        d = json.loads((f / "Old.uproject").read_text())
+        ini = (f / "Config/DefaultEngine.ini").read_text()
+        self.assertEqual([p for p in d["Plugins"] if p["Name"] == "PCG"], [{"Name": "PCG", "Enabled": False}])
+        self.assertIn("Fab", {p["Name"] for p in d["Plugins"]})
+        self.assertIn("r.RayTracing=False", ini)
+        self.assertNotIn("r.RayTracing=True", ini)
+        self.assertEqual(ini.count("[/Script/Engine.RendererSettings]"), 1)
+        self.assertIn("switched on", out)
+        self.assertNotIn("switched on", self.new(f))
+
+
+    def test_similar_setting_does_not_count_as_the_setting(self):
+        f = Path(self.t.name) / "Near"
+        (f / "Config").mkdir(parents=True)
+        (f / "Near.uproject").write_text(json.dumps({"EngineAssociation": "5.9"}))
+        (f / "Config/DefaultEngine.ini").write_text("[/Script/Engine.RendererSettings]\n;r.PathTracing=True\nr.Lumen.HardwareRayTracing.LightingMode=2\n")
+        self.new(f)
+        lines = (f / "Config/DefaultEngine.ini").read_text().splitlines()
+        self.assertIn("r.PathTracing=True", lines)
+        self.assertIn("r.Lumen.HardwareRayTracing=True", lines)
+
+    def test_stop_without_an_inbox(self):
+        f = Path(self.t.name) / "Gone"
+        self.new(f)
+        kit = f / "Saved" / "unreal-kit"
+        kit.mkdir(parents=True)
+        p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        self.addCleanup(p.wait); self.addCleanup(p.kill)
+        (kit / "pid").write_text(str(p.pid))
+        self.ue.time = types.SimpleNamespace(sleep=lambda s: None, time=lambda: 0)
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            self.assertEqual(self.ue.stop(str(f)), 0)
+        self.assertIn("closed by force", o.getvalue())
+
+
+class Maths(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """The kit with a stand-in for Unreal: any name exists, only plain numbers are used here."""
+        class Any(types.ModuleType):
+            def __getattr__(self, n):
+                if n.startswith("__"): raise AttributeError(n)
+                return Stand
+        class Stand:
+            def __init__(self, *a, **k): self.a = a
+            def __getattr__(self, n): return Stand()
+            def __call__(self, *a, **k): return Stand()
+            def __class_getitem__(cls, k): return cls
+        class Meta(type):
+            def __getattr__(cls, n): return Stand()
+        Stand = Meta("Stand", (Stand,), {})
+        cls.tmp = tempfile.TemporaryDirectory()
+        u = Any("unreal")
+        u.Paths = types.SimpleNamespace(convert_relative_path_to_full=lambda p: p, project_saved_dir=lambda: cls.tmp.name)
+        cls.old = {k: sys.modules.get(k) for k in ("unreal",)}
+        sys.modules["unreal"] = u
+        sys.path.insert(0, str(SKILL))
+        cls.drive, cls.land = importlib.import_module("kit.drive"), importlib.import_module("kit.land")
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.path.remove(str(SKILL))
+        for k in [k for k in sys.modules if k == "kit" or k.startswith("kit.")]: del sys.modules[k]
+        sys.modules.pop("unreal", None)
+        cls.tmp.cleanup()
+
+    def test_path_keeps_its_length_and_heading(self):
+        p = self.drive.Path([(0, 0, 0), (1000, 0, 0), (2000, 0, 0)])
+        self.assertAlmostEqual(p.length, 2000, delta=5)
+        q, heading, pitch, _ = p.at(700)
+        self.assertAlmostEqual(q[0], 700, delta=5)
+        self.assertAlmostEqual(heading, 0, delta=.5)
+        self.assertAlmostEqual(self.drive.Path([(0, 0, 0), (0, 500, 0), (0, 1000, 0)]).at(500)[1], 90, delta=.5)
+
+    def test_land_is_calm_on_the_path(self):
+        world = types.SimpleNamespace(things={"땅": None})
+        L = self.land.Land(world, hills=((3000, 400), (60, 4)), path=[(-3000, 0), (3000, 0)], wide=240, build=False)
+        on = [L.h(x, 0) for x in range(-2000, 2000, 50)]
+        off = [L.h(x, 2500) for x in range(-2000, 2000, 50)]
+        self.assertLess(max(on) - min(on), 10)
+        self.assertGreater(max(off) - min(off), 60)
+        self.assertEqual(L.h(12.5, 800), L.h(12.5, 800))
+
+    def test_ahead_follows_the_turn(self):
+        people = importlib.import_module("kit.people")
+        for turn, want in ((0, (10, 2, 5)), (90, (-2, 10, 5)), (180, (-10, -2, 5))):
+            for a, b in zip(people.ahead((0, 0, 0), turn, (10, 2, 5)), want): self.assertAlmostEqual(a, b)
+
+
+    def test_bones_are_paired_by_name(self):
+        chains = importlib.import_module("kit.people").chains
+        rigs = {
+            "vroid": ("J_Bip_C_Hips J_Sec_L_SkirtSide0_01 J_Bip_C_Spine J_Bip_C_Chest J_Bip_C_UpperChest J_Bip_C_Neck J_Bip_C_Head J_Bip_L_UpperArm J_Bip_L_LowerArm J_Bip_L_Hand J_Bip_L_Index1 J_Bip_L_Index3 J_Bip_R_UpperArm J_Bip_R_Hand J_Bip_L_UpperLeg J_Bip_L_ToeBase J_Bip_R_UpperLeg J_Bip_R_ToeBase".split(), "J_Bip_C_Hips", ("J_Bip_L_UpperArm", "J_Bip_L_Hand"), ("J_Bip_R_UpperLeg", "J_Bip_R_ToeBase")),
+            "mixamo": ("mixamorig:Hips mixamorig:Spine mixamorig:Spine1 mixamorig:Spine2 mixamorig:Neck mixamorig:Head mixamorig:LeftArm mixamorig:LeftForeArm mixamorig:LeftHand mixamorig:RightArm mixamorig:RightHand mixamorig:LeftUpLeg mixamorig:LeftLeg mixamorig:LeftToeBase mixamorig:RightUpLeg mixamorig:RightToeBase".split(), "mixamorig:Hips", ("mixamorig:LeftArm", "mixamorig:LeftHand"), ("mixamorig:RightUpLeg", "mixamorig:RightToeBase")),
+            "unreal": ("root pelvis spine_01 spine_03 neck_01 head upperarm_l lowerarm_l lowerarm_twist_01_l hand_l upperarm_r hand_r thigh_l calf_l foot_l ball_l thigh_r ball_r ik_hand_l".split(), "pelvis", ("upperarm_l", "hand_l"), ("thigh_r", "ball_r")),
+            "biped": ("Bip001 Pelvis|Bip001 Spine|Bip001 Spine2|Bip001 Neck|Bip001 Head|Bip001 L UpperArm|Bip001 L Forearm|Bip001 L Hand|Bip001 R UpperArm|Bip001 R Hand|Bip001 L Thigh|Bip001 L Foot|Bip001 R Thigh|Bip001 R Foot".split("|"), "Bip001 Pelvis", ("Bip001 L UpperArm", "Bip001 L Hand"), ("Bip001 R Thigh", "Bip001 R Foot"))}
+        for name, (bones, hip, arm, leg) in rigs.items():
+            with self.subTest(name):
+                h, c = chains(bones)
+                self.assertEqual((h, c["ArmL"], c["LegR"]), (hip, arm, leg))
+                self.assertIn("Spine", c)
+
+
+class Finish(unittest.TestCase):
+    def test_sound_hits_where_asked(self):
+        try: import numpy as np; import PIL  # noqa: F401
+        except ImportError: self.skipTest("numpy and Pillow are only needed where films are finished")
+        spec = importlib.util.spec_from_file_location("finish_tool", SKILL / "scripts" / "finish.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        s = m.score(12, [3], [8], 0, "dark"); r = m.RATE
+        loud = lambda t: float(np.sqrt((s[:, int(t * r):int((t + .4) * r)] ** 2).mean()))
+        self.assertEqual(s.shape, (2, 12 * r))
+        self.assertLessEqual(float(np.abs(s).max()), 1)
+        self.assertGreater(loud(8), 1.5 * loud(5.5))
+
+
+if __name__ == "__main__":
+    unittest.main()

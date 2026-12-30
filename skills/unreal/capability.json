@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schemas/package-metadata.schema.json",
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "description": "Use when the user wants something made in Unreal Engine: game trailers and films with characters, car or product adverts, homes, shops, cities, nature, drawn anime scenes, or places to walk through and change, on their connected computer. For quick product shots with Blender use 3d-render.",
+  "descriptionI18n": {
+    "ko": "언리얼 엔진으로 만들 때 사용합니다. 인물이 나오는 게임 예고편과 영화 장면, 자동차·제품 광고, 집·매장·도시·자연, 애니 느낌의 장면, 걸어 다니며 바꿔 보는 체험을 사용자의 연결된 컴퓨터에서 만듭니다. Blender로 만드는 간단한 제품 사진은 3d-render를 사용합니다."
+  },
+  "compatibility": {
+    "openclaw": ">=2026.4.0"
+  },
+  "safety": {
+    "risk": "write-safe",
+    "approvalRequired": false
+  },
+  "descriptionSource": "skill-frontmatter",
+  "presentation": {
+    "category": "media",
+    "name": {
+      "en": "Unreal",
+      "ko": "언리얼"
+    },
+    "summary": {
+      "en": "Make trailers, adverts and spaces in Unreal Engine",
+      "ko": "언리얼로 예고편과 공간을 만들어요"
+    },
+    "headline": {
+      "en": "A film set on your own computer",
+      "ko": "내 컴퓨터가 영화 세트가 돼요"
+    },
+    "examples": {
+      "en": [
+        "Make a 20-second trailer of a knight facing a monster in foggy ruins",
+        "Let me walk through this living room and change the sofa",
+        "Make a car advert at sunset"
+      ],
+      "ko": [
+        "안개 낀 폐허에서 기사와 괴물이 맞서는 20초 예고편 만들어 줘",
+        "이 거실을 걸어 다니며 소파를 바꿔 보고 싶어",
+        "노을 지는 다리를 달리는 자동차 광고 만들어 줘"
+      ]
+    },
+    "about": {
+      "en": "Makes game-style trailers, adverts, homes, shops and landscapes in Unreal Engine, and places you can walk through. It finds ready-made models in Epic's library and asks before suggesting anything you would have to buy.",
+      "ko": "게임 느낌의 예고편, 광고, 집과 매장, 자연 풍경, 걸어 다니는 체험을 언리얼로 만들어요. 에픽 자료실에서 알맞은 모델을 찾아 쓰고, 사야 하는 것은 먼저 물어봐요."
+    },
+    "requires": {
+      "en": "Unreal Engine on a connected computer, Epic account",
+      "ko": "연결된 컴퓨터의 언리얼 엔진과 에픽 계정"
+    }
+  }
+}

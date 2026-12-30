@@ -1,0 +1,35 @@
+# 키트 호출 목록
+
+한 단계는 `ue.py do 프로젝트 [초]`에 파이썬을 넣어 보낸다. `from kit import *`는 저절로 된다(World, Shot, Shots, Film, Render, Drive, Keys, Path, Play, Try, fab, library, materials, shapes, find, material). 나머지는 `from kit.people import *`, `kit.land`, `kit.cars`, `kit.city`, `kit.toon`. 단위는 cm와 도, x 앞, y 오른쪽, z 위. `tick`이라는 이름의 함수가 있으면 끝날 때까지 매 순간 불린다.
+
+## 세계 (`World`)
+
+| 호출 | 하는 일 |
+|---|---|
+| `World("이름")` · `World("이름", fresh=False)` · `World.on("이름", "/Game/…/Map")` | 새로(비우고) · 이어서 · 받은 세트의 복사본 위에서 |
+| `w.place(이름, "폴더/메시" 또는 메시, at, turn, scale, mats={칸: 재질})` | 받은 것을 바닥 가운데 기준으로 놓는다 |
+| `w.model(이름, "polyhaven이름", …)` · `w.soft(…)` · `w.rug(…)` · `w.sign(이름, 그림파일, (폭, 높이), at, turn, nits)` | Poly Haven 모델 · 쓰던 소파 · 올이 있는 러그 · 빛나는 간판 |
+| `w.box / cyl / form(이름, shapes.…)` | 벽, 바닥, 붙박이 |
+| `w.dome(이름, power, turn, tint, grey)` | 배경에 보이는 하늘 사진(구름, 별). `hdri`는 비추기만 하고 안개에 가린다. 광선 추적 정지 그림에는 돔 대신 `hdri`를 쓴다 |
+| `w.day(height, turn)` · `w.hdri(이름, lux, turn)` · `w.panel / spot / bulb(…, lumen, kelvin, reach)` | 해와 하늘 · 실제 하늘 사진 · 면, 원뿔, 점 조명. `reach`(cm) 밖으로는 빛이 없다 |
+| `w.expose(값 또는 "sunny" …)` · `w.look_good()` · `w.post(…)` | 고정 노출 · 깨끗한 화면 · 언리얼 후처리 항목 그대로 |
+| `w.camera(이름, at, to, lens, f, focus)` · `w.things[이름]` · `w.save()` | 카메라 · 놓은 것 꺼내기 · 저장. 카메라와 물건의 이름은 다르게 |
+| `Shot(파일, 카메라, 폭, 높이).tick` · `Shots({파일: 카메라}).tick` | 시안 한 장 · 여러 장 |
+
+## 영화 (`Film`, `Render`)
+
+| 호출 | 하는 일 |
+|---|---|
+| `f = Film(w, "이름", fps)` · `f.shot(카메라, 초, path=[(초, at, to)])` | 천천히 움직이는 단순한 컷. 초점은 처음 거리에 머문다: 인물에게 다가가면 `take` |
+| `f.take(카메라, 초, at=함수, to=함수, hand, focus=함수)` | 손에 든 카메라, 초점 따라가기 |
+| `f.flicker(빛)` · `f.burst(효과, 초)` · `f.show(물건, 처음, 끝)` | 떨리는 불빛 · 그 순간 터지는 효과 · 그동안만 보임 |
+| `Render(f, 폴더, (폭, 높이), samples=(1, 16), warm=32, step=1, start, end).tick` | 그림 묶음. `step=24`면 1초에 한 장, `start/end`로 일부만 다시 |
+| `Render(…, path_traced=True, samples=(1, 1), spp=512).tick` | 광선 추적 정지 그림 |
+
+## 자료 (`fab`, `library`)
+
+`fab.search(말, 수, 종류, 판매자, free)` · `tick = fab.job(lambda: {…})` · `fab.Get([(id, 제목, 설치옵션)])`(뒤에서 받는다) · `fab.progress()` · `fab.got()` · `fab.Offer([말]).tick`(유료 후보) · `fab.sign_in()` / `signed_in()` · `library.meshes_in("/Game/폴더")` · `library.scans("Old_Gravestone")` · `find("models", "chair")`
+
+## 인물, 땅, 자동차, 체험, 그림체
+
+[trailers.md](trailers.md) · [places.md](places.md) · [cars.md](cars.md) · [play.md](play.md) · [drawn.md](drawn.md). 정확한 인자는 키트 파일의 첫 줄 설명에 있다: `grep -n "def \|\"\"\"" kit/people.py`.

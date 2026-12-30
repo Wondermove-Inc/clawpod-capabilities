@@ -103,7 +103,8 @@
     "adjacent": [
       "clawpod-image-studio",
       "clawpod-higgsfield",
-      "3d-render"
+      "3d-render",
+      "unreal"
     ]
   },
   "preview-link": {
@@ -192,7 +193,8 @@
       "Diagnose disk, memory, or failed services on an existing host"
     ],
     "adjacent": [
-      "clawpod-capability-registry"
+      "clawpod-capability-registry",
+      "unreal"
     ]
   },
   "notion": {
@@ -576,7 +578,8 @@
       "cad-3d",
       "clawpod-video-studio",
       "clawpod-image-studio",
-      "diagram"
+      "diagram",
+      "unreal"
     ]
   },
   "diagram": {
@@ -641,6 +644,25 @@
       "google-workspace",
       "github",
       "atlassian"
+    ]
+  },
+  "unreal": {
+    "positive": [
+      "언리얼로 기사와 괴물이 나오는 게임 예고편 만들어줘",
+      "Make a cinematic car advert in Unreal Engine",
+      "모델하우스를 걸어 다니면서 마감재를 바꿔 보게 해줘",
+      "Show our new store as a walkable Unreal scene",
+      "애니메이션 느낌의 골목 풍경을 언리얼로 만들어줘"
+    ],
+    "negative": [
+      "Render one product shot of this bottle in Blender",
+      "Edit this interview down to one minute",
+      "Write a Unity C# script for player movement"
+    ],
+    "adjacent": [
+      "3d-render",
+      "clawpod-video-studio",
+      "clawpod-node-host"
     ]
   }
 }
