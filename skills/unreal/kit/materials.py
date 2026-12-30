@@ -53,10 +53,10 @@ def _surface(g, coat=False):
     dirt = sat(mul(add(mul(low, k(.9)), mul((fine, "A"), k(.22))), g.num("Dirt", 0))); streak = mul(mul(sat(mul(g.op("Subtract", (leak, "B"), k(.38)), k(4))), side), g.num("Leaks", 0))
     base = mul(mix(base, mul(base, g.col("DirtColour", unreal.LinearColor(.22, .19, .15, 1))), dirt), inv(mul(streak, k(.55))))
     rough = add(mix(g.num("RoughLow", 0), g.num("RoughHigh", 1), (a, "G")), mul(g.op("Subtract", (fine, "G"), k(.5)), g.num("Smudge", .12))); rough = mix(rough, k(.85), mul(dirt, k(.6)))
-    wet = g.num("Wet", 0); hole = sat(mul(g.op("Subtract", mul(add((big, "R"), mul(mul(inv((a, "R")), g.num("AO", 1)), k(.35))), top), inv(mul(g.num("Puddles", 0), k(.72)))), k(9)))
-    soak = sat(add(mul(wet, k(.55)), hole)); g.out(sat(mul(base, inv(mul(soak, k(.55))))), "BASE_COLOR"); g.out(sat(mix(mix(rough, mul(rough, k(.42)), wet), k(.015), hole)), "ROUGHNESS")
+    wet = g.num("Wet", 0); hole = sat(mul(g.op("Subtract", mul(add((big, "R"), add(mul(mul(inv((a, "R")), g.num("AO", 1)), k(.35)), mul(g.op("Subtract", (fine, "R"), k(.5)), k(.22)))), top), inv(mul(g.num("Puddles", 0), k(.72)))), g.num("Edge", 9)))
+    soak = sat(add(mul(wet, g.num("Soak", .55)), hole)); g.out(sat(mul(base, inv(mul(soak, g.num("Deep", .55))))), "BASE_COLOR"); g.out(sat(mix(mix(rough, mul(rough, k(.42)), wet), k(.015), hole)), "ROUGHNESS")
     g.out(mul((a, "B"), g.num("Metal", 0)), "METALLIC"); g.out(mix(k(1), (a, "R"), g.num("AO", 1)), "AMBIENT_OCCLUSION"); g.out(g.num("Specular", .5), "SPECULAR")
-    flat = g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 1, 0)); g.out(mix(mix(flat, (n, "RGB"), g.num("Bump", 1)), flat, hole), "NORMAL")
+    flat = g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 1, 0)); W_ = "/Water/Textures/Normals/T_Water_TilingNormal_Waves_02"; pan = g.node("Panner", speed_x=.02, speed_y=.013); g.link(flat_uv(170), pan, "Coordinate"); calm = mix(flat, (g.tex("Ripples", W_ if EAL.does_asset_exist(W_) else NORMAL, pan, "NORMAL"), "RGB"), g.num("Ripple", 0)); g.out(mix(mix(flat, (n, "RGB"), g.num("Bump", 1)), calm, hole), "NORMAL")      # standing water is never quite a mirror
     if coat: g.out(g.num("Coat", 1), "CUSTOM_DATA0"); g.out(g.num("CoatRough", .03), "CUSTOM_DATA1")
 def master(kind):
     m = asset(f"{MAT}/M_{kind}")
@@ -82,6 +82,7 @@ def master(kind):
     elif kind == "Dome":      # a photographed sky, seen from everywhere in the same direction
         g = Graph("M_Dome", SM.MSM_UNLIT, two_sided=True); d = g.op("Normalize", g.op("Subtract", g.node("WorldPosition"), g.node("CameraPositionWS"))); r = g.node("RotateAboutAxis"); g.link(g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 1, 0)), r, "NormalizedRotationAxis"); g.link(g.num("Turn", 0), r, "RotationAngle"); g.link(g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 0, 0)), r, "PivotPoint"); g.link(d, r, "Position"); t = g.node("TextureSampleParameterCube", parameter_name="Sky", texture=library.sky("kloofendal_overcast_puresky", "1k"), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR); g.link(g.op("Add", d, r), t, "UVs")
         c = g.op("Desaturation", (t, "RGB")); mix = g.op("LinearInterpolate", (t, "RGB"), c, g.num("Grey", 0)); g.out(g.op("Multiply", g.op("Multiply", mix, g.col("Tint", unreal.LinearColor(1, 1, 1, 1))), g.num("Power", 1)), "EMISSIVE_COLOR")
+    elif kind == "Backdrop": g = Graph("M_Backdrop", SM.MSM_UNLIT); t = g.tex("Colour", WHITE, g.node("TextureCoordinate")); g.out(g.op("Multiply", g.op("Multiply", (t, "RGB"), g.col("Tint", unreal.LinearColor(1, 1, 1, 1))), g.num("Power", 1)), "EMISSIVE_COLOR")
     elif kind == "Glow": g = Graph("M_Glow", SM.MSM_UNLIT); g.out(g.op("Multiply", g.col("Tint", unreal.LinearColor(1, 1, 1, 1)), g.num("Power", 10)), "EMISSIVE_COLOR")
     elif kind == "Screen":
         g = Graph("M_Screen", SM.MSM_DEFAULT_LIT); t = g.tex("Colour", WHITE, g.node("TextureCoordinate")); g.out(g.op("Multiply", (t, "RGB"), g.num("Power", 1)), "EMISSIVE_COLOR"); g.out(g.node("Constant", r=.02), "BASE_COLOR"); g.out(g.node("Constant", r=.15), "ROUGHNESS")
@@ -89,7 +90,7 @@ def master(kind):
 
 FINISH = {"floor": (.1, .3), "honed": (.15, .24), "matt": (.75, .95), "satin": (.35, .6), "gloss": (.08, .25), "mirror": (.0, .06), "rough": (.85, 1)}
 METAL = {"steel": "#C6C5C3", "iron": "#C4C6C8", "aluminium": "#F5F6F6", "chrome": "#C4C5C5", "brass": "#E6CB85", "gold": "#FFE29B", "copper": "#FAD1C2", "bronze": "#C08A5A", "black": "#3A3A3C", "titanium": "#9A948C"}
-AGE = {"chunky": {"Bump": 3.2}, "wet": {"Wet": 1}, "damp": {"Wet": .5}, "puddles": {"Wet": 1, "Puddles": 1}, "dirty": {"Dirt": .7, "Smudge": .25}, "grimy": {"Dirt": 1, "Leaks": .8, "Smudge": .35}, "streaked": {"Leaks": .8}, "old": {"Dirt": .8, "Leaks": 1, "Vary": 1.1, "Smudge": .35, "DirtHeight": 110, "TintMix": .3, "TintGain": .82}, "clean": {"Smudge": .03, "Dirt": 0, "Vary": 0}}
+AGE = {"chunky": {"Bump": 3.2}, "wet": {"Wet": 1}, "damp": {"Wet": .5}, "puddles": {"Wet": 1, "Puddles": 1}, "drying": {"Wet": .5, "Puddles": .74, "Soak": .75, "Deep": .68, "Edge": 4.5, "Ripple": .05}, "dirty": {"Dirt": .7, "Smudge": .25}, "grimy": {"Dirt": 1, "Leaks": .8, "Smudge": .35}, "streaked": {"Leaks": .8}, "old": {"Dirt": .8, "Leaks": 1, "Vary": 1.1, "Smudge": .35, "DirtHeight": 110, "TintMix": .3, "TintGain": .82}, "clean": {"Smudge": .03, "Dirt": 0, "Vary": 0}}
 def instance(kind, name, tex=None, num=None, col=None):
     path = f"{MAT}/I_{name}"
     if asset(path): return asset(path)
@@ -132,6 +133,9 @@ def picture(file, nits=150, gloss=.25):
     if t.get_editor_property("power_of_two_mode") == unreal.TexturePowerOfTwoSetting.NONE: put(t, power_of_two_mode=unreal.TexturePowerOfTwoSetting.STRETCH_TO_POWER_OF_TWO, mip_gen_settings=unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP); EAL.save_loaded_asset(t)      # far signs shimmer without smaller copies
     if nits: return instance("Screen", f"pic_{key(file, nits, os.path.getsize(file))}", {"Colour": t}, {"Power": nits})
     return instance("Surface", f"print_{key(file, gloss, os.path.getsize(file))}", {"Colour": t}, {"Size": 100, "RoughLow": gloss, "RoughHigh": gloss + .2, "Vary": .15, "Dirt": .25})
+def cloth(file, tint="#5A5048", mix=.5, folds=None, repeat=1):
+    """Fabric out of a picture of cloth (photographed or generated, evenly lit, seamless) for a garment with its own texture coordinates. folds: the garment's own normal map, which keeps its creases. Dark and calm wins: patches and pale streaks read as faults from a few metres away."""
+    t = library._import(file, KIT + "/Tex", "cloth_" + key(file, os.path.getsize(file))); return instance("Cloth", "cloth_" + key(file, os.path.getsize(file), tint, mix, repeat), {"Colour": t, "Normal": folds}, {"Size": 100 / repeat, "RoughLow": .75, "RoughHigh": .95, "Vary": .2, "Bump": 1.4, "TintMix": mix}, {"Tint": linear(tint)})
 def aged(mat, words):
     """An imported material rebuilt on the kit's own surface, so that it can be wet, dirty, streaked like everything around it. Cut-out leaves stay as they are."""
     path = f"{MAT}/A_{safe(mat.get_name())}_{key(mat.get_path_name(), words)}"; old = asset(path)
