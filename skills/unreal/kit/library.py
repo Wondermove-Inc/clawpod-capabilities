@@ -72,8 +72,8 @@ def pieces(name, res="2k"):
     _groups[name] = sorted(out, key=lambda x: x[1][0]); return _groups[name]
 
 def scans(*names):
-    """Meshes of downloaded Megascans things whose folder starts with one of the names, e.g. scans('Old_Gravestone', 'Mossy_Gravestone')."""
-    root = "/Game/Fab/Megascans"; out = [unreal.load_asset(p) for p in EAL.list_assets(root, recursive=True) if "/Surfaces/" not in p and any(p[len(root) + 1:].split("/")[1].lower().startswith(n.lower()) for n in names)]
+    """Meshes of downloaded Megascans things whose folder starts with one of the names, e.g. scans('Old_Gravestone', 'Mossy_Gravestone'). Always in the same order; the last ones of a plant can be mere cards for far away (m.get_num_triangles(0) < 200)."""
+    root = "/Game/Fab/Megascans"; out = [unreal.load_asset(p) for p in sorted(EAL.list_assets(root, recursive=True)) if "/Surfaces/" not in p and any(p[len(root) + 1:].split("/")[1].lower().startswith(n.lower()) for n in names)]
     return [m for m in out if isinstance(m, unreal.StaticMesh)]
 SCAN = {}      # real size of one tile in cm, where the store says so; the rest is taken as 200
 def scan(name):

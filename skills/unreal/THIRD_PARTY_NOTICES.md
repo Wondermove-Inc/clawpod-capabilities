@@ -1,6 +1,6 @@
 # Third-party material in this skill
 
-`kit/*.py`, `samples/*`, `scripts/*` and the pages were written for this skill. `kit/data/dusk_hills.jpg` and `kit/data/hemp.jpg` were generated for this skill with an image model. No model, texture, motion or picture of another maker is included; titles and people in the samples are fictional.
+`kit/*.py`, `samples/*`, `scripts/*` and the pages were written for this skill. `kit/data/dusk_hills.jpg` and `kit/data/hemp.jpg` were generated for this skill with an image model. `kit/data/label.png` is lettering drawn for this skill with the font Cormorant SC (SIL Open Font License 1.1; the font itself is not included). No model, texture, motion or picture of another maker is included; titles and people in the samples are fictional.
 
 | Material | Where | Terms |
 |---|---|---|

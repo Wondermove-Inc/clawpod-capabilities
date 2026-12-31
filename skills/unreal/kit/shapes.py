@@ -29,6 +29,15 @@ def card(w, h, thick=.4):
     """An upright picture facing +x, filled once; its middle bottom is the origin."""
     m = max(w, h); d = P.append_rectangle_xy(unreal.DynamicMesh(), PO(), unreal.Transform(V(thick, 0, h / 2), unreal.MathLibrary.make_rot_from_xy(V(0, -1, 0), V(0, 0, -1)), V(1, 1, 1)), float(w), float(h)); return U.scale_mesh_u_vs(d, 0, unreal.Vector2D(m / w, m / h), unreal.Vector2D(0, 0), unreal.GeometryScriptMeshSelection())
 def ball(r, squash=1, n=28): return turned([(r * math.sin(math.pi * i / n), r * squash * (1 - math.cos(math.pi * i / n))) for i in range(n + 1)], 64)
+def brilliant(r=1):
+    """A round brilliant with the real cut's 57 facets, girdle at z=0, table up; keep(…, smooth=True), so that every facet stays flat. For materials.solid("#FFFFFF", 300, 2.4) and path tracing."""
+    q = lambda R_, i, z: V(R_ * math.cos(i * math.pi / 8), R_ * math.sin(i * math.pi / 8), z); F = []
+    for i in range(0, 16, 2):      # table, stars, bezels, upper girdle, girdle, lower girdle, pavilion mains
+        t, u, s0, s1, l0, l1 = q(.57, i, .295), q(.57, i + 2, .295), q(.8, i - 1, .179), q(.8, i + 1, .179), q(.25, i - 1, -.692), q(.25, i + 1, -.692); g = [q(1, i + k, 0) for k in range(3)]; h = [q(1, i + k, -.04) for k in range(3)]
+        F += [(V(0, 0, .295), t, u), (t, s1, u), (t, s0, g[0]), (t, g[0], s1), (s1, g[0], g[1]), (s1, g[1], g[2]), (g[0], h[0], h[1]), (g[0], h[1], g[1]), (g[1], h[1], h[2]), (g[1], h[2], g[2]), (l1, h[0], h[1]), (l1, h[1], h[2]), (V(0, 0, -.882), l0, h[0]), (V(0, 0, -.882), h[0], l1)]
+    v, tr = [], []
+    for a, b, c in F: o = (b - a).cross(c - a).dot(a + b + c - V(0, 0, -.6)) > 0; tr.append(unreal.IntVector(len(v), len(v) + 1, len(v) + 2)); v += [p * r for p in ((a, c, b) if o else (a, b, c))]
+    f = unreal.GeometryScriptSimpleMeshBuffers(); put(f, vertices=v, triangles=tr, uv0=[unreal.Vector2D(p.x, p.y) for p in v]); d = unreal.DynamicMesh(); unreal.GeometryScript_MeshEdits.append_buffers_to_mesh(d, f, 0); return N.set_per_face_normals(d)
 def many(items, edge=.15):
     """Many boxes as one mesh: [((x, y, z), (sx, sy, sz), turn), …]; bottles and cans: ((x, y, z), (radius, height))."""
     d = unreal.DynamicMesh()

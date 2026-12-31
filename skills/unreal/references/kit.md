@@ -21,6 +21,7 @@
 | `cars.Own(w, 이름, "폴더", at, turn, {재질: "말"})` · `car.slots()` · `cars.spray(car, much=1.6)` | `split_car.py`로 나눈 아무 차 · 재질 이름 · 물보라([cars.md](cars.md)) |
 | `whole(메시)` | 유리가 섞여 뭉개진 물체를 원래 형태로 |
 | `shapes.hoop([(반지름, 높이), …])` | 가운데가 뚫린 고리: 반지, 테, 타이어 |
+| `shapes.brilliant(반지름)` · `materials.solid(색, 깊이, 굴절)` · `materials.print_(그림, 색)` · `materials.halo(색, 세기)` | 다이아몬드 · 광선 추적용 두꺼운 유리, 액체, 보석 · 박으로 찍은 글씨 · 빛 카드([products.md](products.md)) |
 | `materials.cloth(그림파일, 색, 섞는 정도, 주름)` | 천 그림으로 옷감 |
 | `w.remove("컷", "주인공")` | 이름이 이렇게 시작하는 것을 모두 치운다(카메라까지). 장면을 다시 짤 때 |
 | `materials.aged(재질, "old wet drying dirty flesh #색")` | 받은 재질에 때, 물기, 색을. `flesh`는 빛이 스미는 살갗 |
@@ -35,7 +36,7 @@
 | `Ramp` `whip` `lag` `fly` `orbit` `jolt` `lens` `vertigo` `look` `shatter` `Burst` (`kit.moves`) | 속도 조절, 전환, 추격, 드론, 충격, 깨짐([motion.md](motion.md)) |
 | `f.flicker(빛, level=함수)` · `f.burst(효과, 초)` · `f.show(물건, 처음, 끝)` | 떨리는 불빛 · 그 순간 터지는 효과 · 그동안만 보임 |
 | `Render(f, 폴더, (폭, 높이), samples=(1, 16), warm=32, step=1, start, end).tick` | 그림 묶음. `step=24`면 1초에 한 장, `start/end`로 일부만 다시 |
-| `Render(…, path_traced=True, samples=(1, 1), spp=512).tick` | 광선 추적 정지 그림 |
+| `Render(…, path_traced=True, samples=(1, 1), spp=512).tick` | 광선 추적 정지 그림. 유리·액체·보석이 주인공이면 영상도(`warm=8, spp=48`, [products.md](products.md)) |
 
 ## 자료 (`fab`, `library`)
 
