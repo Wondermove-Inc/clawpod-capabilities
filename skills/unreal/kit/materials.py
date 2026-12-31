@@ -73,6 +73,9 @@ def master(kind):
         g = Graph("M_Glass", SM.MSM_THIN_TRANSLUCENT, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, two_sided=False)
         g.out(g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 0, 1)), "BASE_COLOR"); g.out(g.num("Rough", .02), "ROUGHNESS"); g.out(g.num("Opacity", .0), "OPACITY"); g.out(g.num("Specular", .5), "SPECULAR")
         g.link(g.col("Tint", unreal.LinearColor(.93, .97, .95, 1)), g.node("ThinTranslucentMaterialOutput"), "TransmittanceColor")
+    elif kind == "Solid":      # thick glass, liquids, gems: light bends and takes colour on its way through. Only path tracing draws it so; live it is a pale film
+        g = Graph("M_Solid", blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, refraction_method=unreal.RefractionMode.RM_INDEX_OF_REFRACTION)
+        g.out(g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 0, 1)), "BASE_COLOR"); g.out(g.num("Rough", 0), "ROUGHNESS"); g.out(g.node("Constant", r=0.0), "OPACITY"); g.out(g.num("Bend", 1.5), "REFRACTION"); g.link(g.col("Through", unreal.LinearColor(1, 1, 1, 1)), g.node("AbsorptionMediumMaterialOutput"), "TransmittanceColor")
     elif kind == "Water":      # lakes, rivers, the sea: two sheets of ripples drifting across each other, and depth that swallows light
         g = Graph("M_Water", SM.MSM_SINGLE_LAYER_WATER); xy = g.link(g.node("WorldPosition"), g.node("ComponentMask", r=True, g=True, b=False, a=False)); N = "/Water/Textures/Normals/T_Water_TilingNormal_Waves_02"; N = N if EAL.does_asset_exist(N) else "/Engine/Functions/Engine_MaterialFunctions02/ExampleContent/Textures/water_n"; layer = []
         for i, (k, sx, sy) in enumerate(((1, .011, .006), (.37, -.007, .009))):
@@ -83,6 +86,11 @@ def master(kind):
         g = Graph("M_Dome", SM.MSM_UNLIT, two_sided=True); d = g.op("Normalize", g.op("Subtract", g.node("WorldPosition"), g.node("CameraPositionWS"))); r = g.node("RotateAboutAxis"); g.link(g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 1, 0)), r, "NormalizedRotationAxis"); g.link(g.num("Turn", 0), r, "RotationAngle"); g.link(g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 0, 0)), r, "PivotPoint"); g.link(d, r, "Position"); t = g.node("TextureSampleParameterCube", parameter_name="Sky", texture=library.sky("kloofendal_overcast_puresky", "1k"), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR); g.link(g.op("Add", d, r), t, "UVs")
         c = g.op("Desaturation", (t, "RGB")); mix = g.op("LinearInterpolate", (t, "RGB"), c, g.num("Grey", 0)); g.out(g.op("Multiply", g.op("Multiply", mix, g.col("Tint", unreal.LinearColor(1, 1, 1, 1))), g.num("Power", 1)), "EMISSIVE_COLOR")
     elif kind == "Backdrop": g = Graph("M_Backdrop", SM.MSM_UNLIT); t = g.tex("Colour", WHITE, g.node("TextureCoordinate")); g.out(g.op("Multiply", g.op("Multiply", (t, "RGB"), g.col("Tint", unreal.LinearColor(1, 1, 1, 1))), g.num("Power", 1)), "EMISSIVE_COLOR")
+    elif kind == "Print":      # foil, paint or ink pressed onto a thing: only where the picture is dark
+        g = Graph("M_Print", blend_mode=unreal.BlendMode.BLEND_MASKED); t = g.tex("Colour", WHITE, g.node("TextureCoordinate")); g.out(g.op("Multiply", g.op("OneMinus", (t, "R")), g.op("Saturate", g.node("TwoSidedSign"))), "OPACITY_MASK"); g.out(g.col("Tint", unreal.LinearColor(1, 1, 1, 1)), "BASE_COLOR"); g.out(g.num("Metal", 1), "METALLIC"); g.out(g.num("Rough", .25), "ROUGHNESS")      # no back: letters on glass would be mirrored inside it as a red ghost
+    elif kind == "Halo":      # a glow without edges on a card: brightest in the middle, nothing at the rim, the card itself is not there
+        g = Graph("M_Halo", SM.MSM_UNLIT, blend_mode=unreal.BlendMode.BLEND_ADDITIVE, two_sided=True); k = lambda v: g.node("Constant", r=float(v)); u = g.op("Multiply", g.op("Subtract", g.node("TextureCoordinate"), k(.5)), k(2)); e = g.op("Saturate", g.op("OneMinus", g.op("DotProduct", u, u)))
+        g.out(g.op("Multiply", g.op("Multiply", g.op("Multiply", e, e), g.num("Power", 1)), g.col("Tint", unreal.LinearColor(1, 1, 1, 1))), "EMISSIVE_COLOR"); g.out(k(1), "OPACITY")
     elif kind == "Glow": g = Graph("M_Glow", SM.MSM_UNLIT); g.out(g.op("Multiply", g.col("Tint", unreal.LinearColor(1, 1, 1, 1)), g.num("Power", 10)), "EMISSIVE_COLOR")
     elif kind == "Screen":
         g = Graph("M_Screen", SM.MSM_DEFAULT_LIT); t = g.tex("Colour", WHITE, g.node("TextureCoordinate")); g.out(g.op("Multiply", (t, "RGB"), g.num("Power", 1)), "EMISSIVE_COLOR"); g.out(g.node("Constant", r=.02), "BASE_COLOR"); g.out(g.node("Constant", r=.15), "ROUGHNESS")
@@ -133,6 +141,15 @@ def picture(file, nits=150, gloss=.25):
     if t.get_editor_property("power_of_two_mode") == unreal.TexturePowerOfTwoSetting.NONE: put(t, power_of_two_mode=unreal.TexturePowerOfTwoSetting.STRETCH_TO_POWER_OF_TWO, mip_gen_settings=unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP); EAL.save_loaded_asset(t)      # far signs shimmer without smaller copies
     if nits: return instance("Screen", f"pic_{key(file, nits, os.path.getsize(file))}", {"Colour": t}, {"Power": nits})
     return instance("Surface", f"print_{key(file, gloss, os.path.getsize(file))}", {"Colour": t}, {"Size": 100, "RoughLow": gloss, "RoughHigh": gloss + .2, "Vary": .15, "Dirt": .25})
+def halo(colour="#FFC27A", power=4):
+    """The card behind a bottle that makes its liquid glow, a soft light in the background: for shapes.card(…) with uv="own"."""
+    return instance("Halo", f"halo_{key(colour, power)}", num={"Power": power}, col={"Tint": linear(colour)})
+def print_(file, colour="#E6CB85", metal=1, rough=.25):
+    """Letters and lines pressed onto glass, leather, steel: the dark parts of a black-on-white picture in gold foil (or paint: metal=0). For a card a hair in front of the surface: w.sign's form, shapes.card(…) with uv="own"."""
+    t = library._import(file, KIT + "/Tex", "print_" + key(file, os.path.getsize(file))); return instance("Print", f"print_{key(file, colour, metal, rough, os.path.getsize(file))}", {"Colour": t}, {"Metal": metal, "Rough": rough}, {"Tint": linear(colour)})
+def solid(colour="#FFFFFF", depth=10, bend=1.5, rough=0):
+    """Thick glass, perfume, wine, honey, ice, gems for path-traced pictures. colour: what white light becomes after `depth` cm of it. bend: glass 1.5, water 1.33, diamond 2.4; a liquid that fills a glass from within 1.09, for only the difference bends."""
+    c = linear(colour); f = lambda v: max(1e-4, v) ** (100 / depth); return instance("Solid", f"solid_{key(colour, depth, bend, rough)}", num={"Bend": bend, "Rough": rough}, col={"Through": unreal.LinearColor(f(c.r), f(c.g), f(c.b), 1)})
 def cloth(file, tint="#5A5048", mix=.5, folds=None, repeat=1):
     """Fabric out of a picture of cloth (photographed or generated, evenly lit, seamless) for a garment with its own texture coordinates. folds: the garment's own normal map, which keeps its creases. Dark and calm wins: patches and pale streaks read as faults from a few metres away."""
     t = library._import(file, KIT + "/Tex", "cloth_" + key(file, os.path.getsize(file))); return instance("Cloth", "cloth_" + key(file, os.path.getsize(file), tint, mix, repeat), {"Colour": t, "Normal": folds}, {"Size": 100 / repeat, "RoughLow": .75, "RoughHigh": .95, "Vary": .2, "Bump": 1.4, "TintMix": mix}, {"Tint": linear(tint)})

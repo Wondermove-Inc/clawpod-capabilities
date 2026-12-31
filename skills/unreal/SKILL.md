@@ -14,7 +14,7 @@ description: "Use when the user wants something made in Unreal Engine: game trai
 3. **자료를 받는다.** [library.md](references/library.md): Fab에서 찾아 그림을 보고 고르고, 조건을 확인해 받는다. 무료로 모자라면 값과 그림을 보여 주고 **사서 써도 되는지 묻는다.**
 4. **짓고, 바로 본다.** 단계마다 시안(8초)을 열어 본다. 한 번에 다 짓고 나중에 보지 않는다.
 5. **기준 그림과 나란히 놓고 고친다.** [quality.md](references/quality.md)의 점검표로 스스로 흠을 다섯 개 찾는다. 다른 에이전트에게 누가 만들었는지 말하지 않고 심사를 맡긴다. 지면 고치고, 계속 지는 컷은 뺀다.
-6. **최종본.** 영상은 움직임 번짐까지, 정지 그림은 광선 추적으로. 결과와 쓴 자료, 남은 흠을 함께 알린다.
+6. **최종본.** 영상은 움직임 번짐까지, 정지 그림과 유리·액체·보석은 광선 추적으로. 결과와 쓴 자료, 남은 흠을 함께 알린다.
 
 | 부탁 | 보기 | 견본 |
 |---|---|---|
@@ -23,7 +23,7 @@ description: "Use when the user wants something made in Unreal Engine: game trai
 | **역동적인 영화·광고: 속도 조절, 추격, 전환, 폭발** | [motion.md](references/motion.md) | `samples/car_film.py` |
 | 도시, 밤거리 | [places.md](references/places.md) | `samples/night_city.py` |
 | **자동차 광고**(테슬라 같은 실제 차 포함) | [cars.md](references/cars.md) | `samples/car_film.py`(푸른 저녁, 심사 6.7) `samples/car_ad.py` |
-| 보석·시계·향수·제품 광고(아직 약함: 심사 5.6) | [motion.md](references/motion.md#제품-광고-아직-약하다) | `samples/ring_film.py` |
+| **제품 광고: 향수, 보석**(화장품, 음료도 같은 방법) | [products.md](references/products.md) | `samples/product_film.py`(광선 추적, 심사 6.75) |
 | **건축 영상: 외관, 실내, 분양** | [buildings.md](references/buildings.md) | `samples/residence.py`(거실과 빌라) |
 | 도면이나 치수로 짓는 방, 매장, 전시 | [spaces.md](references/spaces.md) | `samples/living.py` |
 | 걸어 다니며 바꿔 보기, 체험, 교육, 전시 | [play.md](references/play.md) | `samples/walk.py` |
