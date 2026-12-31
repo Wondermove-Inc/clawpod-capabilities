@@ -43,6 +43,7 @@ class Film:
         c = effect.get_component_by_class(unreal.NiagaraComponent); c.set_auto_activate(False); b = self.bind(c); s = b.add_track(unreal.MovieSceneNiagaraSystemTrack).add_section(); s.set_range(round(at * self.fps), round((until or self.t) * self.fps))
     def show(self, actor, t0, t1):
         """Only there between two seconds of the film."""
+        actor.set_actor_hidden_in_game(t0 > 0)      # else it is there for the first moment of a render, before the film takes hold
         b = self.bind(actor); tr = b.add_track(unreal.MovieSceneVisibilityTrack); s = tr.add_section(); s.set_range(0, max(1, round(self.t * self.fps))); h = s.get_all_channels()[0]; n = lambda t: max(0, round(t * self.fps) - .5); [h.add_key(unreal.FrameNumber(int(n(t))), v, n(t) % 1) for t, v in ((0, t0 <= 0), (t0, True), (t1, False))]
 class Render:
     """tick() for the live session; result = files written."""
@@ -58,7 +59,7 @@ class Render:
         for k, v in {"r.Lumen.ScreenProbeGather.DownsampleFactor": 8, "r.ScreenPercentage": 100, "r.DepthOfFieldQuality": 4, "r.BloomQuality": 5, "r.VolumetricFog.GridPixelSize": 4, "r.Shadow.Virtual.SMRT.SamplesPerRayDirectional": 8, "r.Shadow.Virtual.SMRT.RayCountDirectional": 16, "r.Shadow.Virtual.SMRT.RayCountLocal": 16, "r.RayTracing.Nanite.Mode": 1 if path_traced else 0}.items(): cv.add_or_update_console_variable(k, float(v))
         self.ex = unreal.MoviePipelinePIEExecutor(q); self.ex.on_executor_finished_delegate.add_callable_unique(self._end); self.err = []; self.ex.on_executor_errored_delegate.add_callable_unique(self._bad); q.render_queue_with_executor_instance(self.ex)
     @staticmethod
-    def _frame(cam, size): c = cam.get_cine_camera_component(); fb = c.filmback; put(fb, sensor_width=36.0, sensor_height=36.0 * size[1] / size[0]); c.set_editor_property("filmback", fb)
+    def _frame(cam, size): c = cam.get_cine_camera_component(); fb = c.filmback; put(fb, sensor_width=36.0 / max(1.0, c.lens_settings.squeeze_factor), sensor_height=36.0 * size[1] / size[0]); c.set_editor_property("filmback", fb)
     def _end(self, ex, ok): self.done = ok
     def _bad(self, ex, pipe, fatal, text): self.err.append(str(text))
     def tick(self, dt):
