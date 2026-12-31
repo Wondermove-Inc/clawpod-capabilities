@@ -5,7 +5,7 @@
     {
       "id": "3d-render",
       "type": "skill",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Use when the user wants finished 3D pictures or films: product and packaging shots, turntables, logo and title animation, exploded views, interiors, booths, 3D charts, science or characters, rendered with Blender on their computer.",
       "path": "skills/3d-render",
       "compatibility": {
@@ -78,7 +78,7 @@
         },
         {
           "path": "kit/files.txt",
-          "sha256": "a8f08a2ff31baf0c55fad05eb281110f825cac5f59c6c07fc8654d72c895a83f"
+          "sha256": "03f553bf8729ba8379824f835893f8e308b765244e679de9dff4b6da9cce7035"
         },
         {
           "path": "kit/food.py",
@@ -110,7 +110,7 @@
         },
         {
           "path": "kit/motion.py",
-          "sha256": "84991cb10b5109dd111ce3e862b5aacc09a4cfbc5d6fe0e33af1eb6396c4caac"
+          "sha256": "f53319e20b49d93b9bb61079df67e5afca1f8aa93f99b8ffa2f011a797c48be6"
         },
         {
           "path": "kit/moves.py",

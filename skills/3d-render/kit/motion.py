@@ -117,7 +117,7 @@ class Motion:
 
     def jump(self, ob, t, by=None, deg=None):
         """Stands somewhere else from the cut at t on: by = offset in studio units, deg = turned by."""
-        at = t - .5 / self.fps
+        at = t - 2e-4                                                   # so that the first picture at or after t has it
         if by is not None:
             self.move(ob, (at, at + 1e-4), by=by, ease='cut')
         if deg is not None:
@@ -175,18 +175,18 @@ class Motion:
     # ---- writing the keys ----
     def bake(self):
         """Write all moves as keys. Called by render(), look() and save()."""
-        frames = list(range(0, self.scene.frame_end + 2))
-        for start, _, _ in self.shots[1:]:                              # a jump on a cut must not smear into the new shot
-            f0 = round(self.frame(start))
-            frames += [f0 - .51, f0 - .49]
-        frames.sort()
+        at = {f: f for f in range(0, self.scene.frame_end + 2)}         # key -> the frame whose value it takes
+        for start, _, _ in self.shots[1:]:                              # a jump on a cut must not smear into either shot: up to the cut the last picture holds, from it on the first
+            f0 = math.ceil(self.frame(start) - 1e-4)                    # the first picture of the new shot, as _camera_at has it
+            at[f0 - .51], at[f0 - .49] = f0 - 1, f0
+        frames = sorted(at)
         for (ob, path), tracks in self._keys.items():
             base = getattr(ob, path)
             base = base.copy() if hasattr(base, 'copy') else base
             self._base[(ob, path)] = base
             rows = []
             for f in frames:
-                t, v = (f - 1) / self.fps, base
+                t, v = (at[f] - 1) / self.fps, base
                 for mode, fn in tracks:
                     q = fn(t)
                     if mode == 'set':

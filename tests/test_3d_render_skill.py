@@ -66,6 +66,11 @@ big = output.enlarge(ramp, 80, 40)
 out['enlarge'] = [list(big.shape), float(np.abs(np.diff(big[20, 8:-8, 0]) - 1 / 78).max()), float(big.mean())]
 out['front'] = light.direction(0, 0); out['right'] = light.direction(90, 0)
 out['dxf'] = files.dxf(sys.argv[2])
+class Cut(motion.Motion):      # a thing that jumps on a cut: still old in the last picture before it, new in the first after it, also when the cut lies between two pictures
+    fps = 24
+    def turn(self, ob, time, deg=None, frm=None, ease='glide'): self.g = self._ramp(time, ease)
+def cut(t): m = Cut(); m.jump(None, t, deg=1); f = math.ceil(t * 24 - 1e-4); return [m.g((f - 1) / 24), m.g(f / 24)]
+out['jump'] = [cut(t) for t in (2.4, 3.0, 4.37, 5.98)]
 print(json.dumps(out))
 """
 
@@ -315,6 +320,7 @@ class Render3dSkillTests(unittest.TestCase):
         self.assertEqual([round(v, 3) for v in got["white"]], [1, 1, 1, 1])
         self.assertAlmostEqual(got["grey"][0], .2159, places=3)
         self.assertAlmostEqual(got["front"][1], -1)
+        self.assertEqual(got["jump"], [[0.0, 1.0]] * 4)
         self.assertAlmostEqual(got["right"][0], 1)
         self.assertEqual(got["css"], {"fill": "#0B7A75", "stroke": "none"})
         self.assertEqual(got["colours"], ["#AABBCC", "#1A141E", None, "#800080", "#123456"])
