@@ -1,5 +1,7 @@
 # 역동적인 영화와 광고: 카메라, 속도, 충돌, 편집
 
+달리, 크레인, 오버 더 숄더처럼 **이름으로 부르는 기법과 장르별 컷 묶음**은 [camera.md](camera.md). 여기는 속도, 추격, 충격, 전환이다.
+
 `kit/moves.py`. 모든 함수는 **컷의 몇 초째인지(t)를 받아 자리를 돌려주는 함수**를 만든다. `Film.take(cam, 초, at, to, roll=)`, `Drive.camera(…, at, to, …)`, `Burst(ramp=)`에 그대로 넣는다. 자동차 광고 한 편은 `samples/car_film.py`, 제품 광고는 [products.md](products.md)와 `samples/product_film.py`.
 
 ## 먼저 정하는 것

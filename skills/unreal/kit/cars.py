@@ -5,10 +5,11 @@ S = "/Game/SubstrateMaterials/Materials/"; C = "/Game/CitySampleVehicles/"
 _mats = {}
 def mi(name):
     """A material of the automotive pack by the end of its name."""
-    if not _mats:
+    pick = lambda: next((v for n, v in _mats.items() if n == name), None) or next((v for n, v in _mats.items() if name.lower() in n.lower() and not n.startswith("MTP_") and "Emissive" not in n), None); k = pick()
+    if not k:      # looked at afresh: the pack may have arrived since
         for a in unreal.AssetRegistryHelpers.get_asset_registry().get_assets_by_path(S[:-1], recursive=True):
             if str(a.asset_class_path.asset_name) == "MaterialInstanceConstant": _mats[str(a.asset_name)] = a
-    k = next((v for n, v in _mats.items() if n == name), None) or next((v for n, v in _mats.items() if name.lower() in n.lower() and not n.startswith("MTP_") and "Emissive" not in n), None)
+        k = pick()
     if not k: raise RuntimeError("no automotive material " + name)
     return k.get_asset()
 def variant(base, name, num=None, col=None):

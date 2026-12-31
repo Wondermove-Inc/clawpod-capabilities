@@ -58,7 +58,7 @@ class Files(unittest.TestCase):
         for p in FILES:
             for tok in tokenize.generate_tokens(io.StringIO(p.read_text(encoding="utf-8")).readline):
                 if tok.type == tokenize.COMMENT:
-                    self.assertNotRegex(tok.string, r"; ?[\w.]+(, \w+)* = |; [\w.]+\(", f"{p.name}:{tok.start[0]}")
+                    self.assertNotRegex(tok.string, r"; ?[\w.]+(\[[^\]]+\])?(, \w+)* = |; [\w.]+\(", f"{p.name}:{tok.start[0]}")
 
     def test_no_tests_folder_paths_of_the_makers_left(self):
         for p in [*FILES, *PAGES]:
@@ -203,6 +203,39 @@ class Maths(unittest.TestCase):
         turn = lambda p: math.degrees(math.atan2(p[1], p[0]))
         self.assertAlmostEqual(turn(aim(0)), -80, delta=.1)
         self.assertAlmostEqual(turn(aim(2)), 80, delta=.1)
+
+    def test_camera_words(self):
+        """A shot asked for by its name frames the figure as asked, and stays with it."""
+        c = importlib.import_module("kit.cine"); g = importlib.import_module("kit.genres"); H = 178
+        def height(p, t, tall=H):      # share of the picture the figure would fill
+            d = math.dist(p["at"](t), p["to"](t)); mm = p["mm"](t) if p["mm"] else p["lens"]; return tall / (d * 20.25 / mm)
+        walk = c.Who(lambda t: (110 * t, 0, 0), 0, H); still = c.Who((0, 0, 0), 30, H)
+        for size, share in (("close", .27), ("medium", .56), ("full", 1.22)):
+            for mm in (24, 50, 100): self.assertAlmostEqual(height(c.plan("static", still, 2, size, mm, lead=0), 1), 1 / share, delta=.12 / share)
+        p = c.plan("dolly in", still, 3); self.assertLess(math.dist(p["at"](3), p["to"](3)), math.dist(p["at"](0), p["to"](0)))
+        p = c.plan("달리 줌", still, 3, "medium", 35, lead=0); a = [height(p, t) for t in (0, 1, 2, 3)]; self.assertLess(max(a) - min(a), .03); self.assertGreater(p["mm"](3), 1.8 * p["mm"](0))
+        p = c.plan("follow", walk, 3, "full"); self.assertLess(p["at"](2)[0], walk.at(2)[0]); p = c.plan("lead", walk, 3, "full"); self.assertGreater(p["at"](2)[0], walk.at(2)[0])
+        p = c.plan("static", walk, 3, "wide"); self.assertEqual(p["at"](0), p["at"](3))
+        n, p = c.oner((2, c.plan("follow", walk, 2)), (2, c.plan("arc", g.at_second(walk, 2), 2, side=100)), (2, c.plan("dolly in", g.at_second(walk, 4), 2, "close"))); step = [math.dist(p["at"](i / 48), p["at"]((i + 1) / 48)) for i in range(int(n * 48) - 1)]; self.assertEqual(n, 6); self.assertLess(max(abs(a - b) for a, b in zip(step, step[1:])), 1.5)
+        bob = c.Who(lambda t: (110 * t, 0, 0), 0, H, eyes=lambda t: [110 * t, 0, .93 * H + 5 * math.sin(t * 7.8)])      # the camera goes with the step of a close figure, not against it
+        for size, left in (("extreme close", .6), ("close", 1.6), ("medium close", 2.4)):
+            p = c.plan("lead", bob, 3, size, 65, lead=0, much=1); d = [bob.eyes(t)[2] - p["to"](t)[2] for t in [.8 + i / 24 for i in range(36)]]; self.assertLess((max(d) - min(d)) / 2, left, size)
+        run = c.Who(lambda t: (110 * (t % 2), 0, 0), 0, H); q = g.at_second(run, 2, 2); self.assertAlmostEqual(q.at(2.4)[0], 264, delta=1)      # looking ahead past the end of a take does not jump into the next one
+        d, T = g.march(g.shots("공포"), 120, 900); self.assertEqual(len(T), len(g.shots("horror"))); self.assertLessEqual(max(q[2] + 120 * (q[1] - q[0]) for q in T), 900); self.assertAlmostEqual(d(T[1][0] + .5) - d(T[1][0]), 60); self.assertAlmostEqual(T[-1][1], sum(g.seconds(g.shots("horror"))), delta=.1)
+        self.assertLess(math.dist(p["to"](3.5), walk.spot(3.5, 0, 0, 120)), 80)
+        for m in ("pan", "tilt", "rack focus", "point of view", "over the shoulder"): self.assertTrue(all(math.isfinite(v) for v in c.plan(m, still, 2, to=c.Who((500, 0, 0), 180, H))["to"](1)))
+        self.assertTrue(math.isfinite(c.plan("over the shoulder", still, 2, to=(0, 0, 0))["at"](1)[0])); self.assertTrue(math.isfinite(c.plan("dolly in", still, 2, much=0)["at"](0)[0]))
+        self.assertNotIn("find", vars(c))      # the library's own find() must stay what it is
+        page = (SKILL / "references" / "camera.md").read_text(encoding="utf-8"); table = page[page.index("## 장르"):]
+        for name in g.GENRES: self.assertTrue(any(re.search(r"^\| [^|]*\b" + re.escape(k) + r"\b", table, re.M | re.I) for k, v in g.NAMES.items() if v == name), name)
+        with self.assertRaises(ValueError): c.plan("no such move", still, 2)
+        self.assertEqual(set(g.NAMES.values()) - set(g.GENRES), set()); self.assertEqual(set(g.GENRES) - set(g.LOOKS), set())
+        foe = c.Who((600, 40, 0), 180, H)
+        for name in g.GENRES:
+            for move, size, sec, k in g.shots(name):
+                k = {x: v for x, v in k.items() if x not in ("h", "at_", "level", "what", "onto", "into", "out", "both")}; to = foe if move == "over the shoulder" else foe.at(0); q = c.plan(move, walk, sec, size, k.pop("lens", 40), to=None if move in ("pan", "tilt") else to, **k)
+                for t in (0, sec / 2, sec):
+                    self.assertTrue(all(math.isfinite(v) for v in (*q["at"](t), *q["to"](t), *q["focus"](t))), (name, move)); self.assertGreater(math.dist(q["at"](t), q["to"](t)), 5, (name, move))
 
     def test_broken_pane_is_whole(self):
         m = importlib.import_module("kit.moves"); P = m.shatter((200, 100), 60, hit=(40, 10))

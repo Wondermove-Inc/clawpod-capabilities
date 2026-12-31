@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/package-metadata.schema.json",
   "schemaVersion": 1,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Use when the user wants something made in Unreal Engine: game trailers, action films and dynamic adverts (cars, jewellery, products), architecture inside and out, shops, cities, nature, drawn anime scenes, or places to walk through and change, on their connected computer. For quick product shots with Blender use 3d-render.",
   "descriptionI18n": {
     "ko": "언리얼 엔진으로 만들 때 사용합니다. 게임 예고편과 역동적인 영화 장면, 자동차·보석·제품 광고, 건축 외관과 실내, 매장·도시·자연, 애니 느낌의 장면, 걸어 다니며 바꿔 보는 체험을 사용자의 연결된 컴퓨터에서 만듭니다. Blender로 만드는 간단한 제품 사진은 3d-render를 사용합니다."
