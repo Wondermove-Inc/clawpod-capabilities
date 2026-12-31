@@ -24,6 +24,7 @@
 | `shapes.brilliant(반지름)` · `materials.solid(색, 깊이, 굴절)` · `materials.print_(그림, 색)` · `materials.halo(색, 세기)` | 다이아몬드 · 광선 추적용 두꺼운 유리, 액체, 보석 · 박으로 찍은 글씨 · 빛 카드([products.md](products.md)) |
 | `materials.cloth(그림파일, 색, 섞는 정도, 주름)` | 천 그림으로 옷감 |
 | `w.remove("컷", "주인공")` | 이름이 이렇게 시작하는 것을 모두 치운다(카메라까지). 장면을 다시 짤 때 |
+| `bridge.Layer(w, cam, "빛").tick` · `bridge.model_file(w, 이름, "x.glb", at, turn, looks=)` · `bridge.sky_picture(w, at, 파일).tick` · `bridge.camera_out(f, 파일).tick` · `bridge.camera_in(f, 파일, at, turn)` (`kit.bridge`) | 겹마다 비교 그림 · 블렌더나 CAD의 물건 · 장소의 360도 빛 · 카메라를 블렌더로, 블렌더에서([workflow.md](workflow.md)) |
 | `materials.aged(재질, "old wet drying dirty flesh #색")` | 받은 재질에 때, 물기, 색을. `flesh`는 빛이 스미는 살갗 |
 | `Shot(파일, 카메라, 폭, 높이).tick` · `Shots({파일: 카메라}).tick` | 시안 한 장 · 여러 장 |
 

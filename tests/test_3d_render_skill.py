@@ -342,6 +342,39 @@ def _pure(path: Path, *names: str) -> dict:
 
 
 class MachineMathsTests(unittest.TestCase):
+    def test_moves_and_runs_fit_together(self) -> None:
+        """Every run asks for moves that exist, Korean names lead somewhere, and a move changes the picture."""
+        code = PROBE[:PROBE.index("import files")] + """
+import moves as m
+assert set(m.KOREAN.values()) <= set(m.MOVES) and set(m.NAMES.values()) == set(m.RUNS)
+for name in list(m.RUNS) + list(m.NAMES):
+    for move, sec, kw in m.runs(name):
+        assert move in m.MOVES and 1 < sec < 6 and set(kw) <= {'d', 'turn', 'up', 'lens', 'fill', 'much', 'way', 'place', 'fstop'}, (name, move)
+for k, f in m.MOVES.items():
+    a, b, curve = f(None, 1)
+    assert k == 'static' or a != b, k
+for g in m.CURVES.values():
+    v = [g(i / 100) for i in range(101)]
+    assert abs(v[0]) < 1e-9 and abs(v[-1] - 1) < 1e-9 and all(y >= x - 1e-9 for x, y in zip(v, v[1:]))
+class Film(m.Moves):
+    seconds, shots, name = 10., [], 'x'
+    def points(self, t): return np.array([(0, 0, 0), (1, 1, t)], float)
+    def _own(self): return 2.
+    def shot(self, move, thing, detail=None, time=None, **k): self.shots.append((move, time)); return time
+    def _no_shots(self): self.shots = []
+f = Film(); f.run('drink', 2., [1.]); assert f.shots[0][1][0] == 0 and abs(f.shots[-1][1][1] - 10) < 1e-9 and all(abs(a[1][1] - b[1][0]) < 1e-9 for a, b in zip(f.shots, f.shots[1:]))
+f.run('product', 2., [1.]); assert len(f.shots) == len(m.RUNS['product'])      # a run takes the place of the one before
+g = Film(); g.seconds, g.shots = 0, []; g.run('drink', 2.); assert len(g.shots) == 1
+try: m.runs('no such run'); raise SystemExit(1)
+except ValueError: print('ok')
+"""
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("numpy comes with Blender; not needed here")
+        run = subprocess.run([sys.executable, "-c", code, str(KIT)], capture_output=True, text=True, timeout=60, check=False)
+        self.assertEqual(run.stdout.strip().splitlines()[-1:], ["ok"], run.stderr[-600:])
+
     def test_planetary_teeth_never_cut_into_each_other(self) -> None:
         kit = _pure(KIT / "technical.py", "teeth", "phase")
 

@@ -119,9 +119,11 @@ def ice(s, name='얼음', a=26, at=(0, 0, 0), seed=1, clear=True):
 
 @in_mm('at', 'speed', 'size', 'gravity')
 def burst(s, at, t, n=240, speed=480, spread=38, size=(.3, 2.2), up=(0, 0, 1), life=1.2, mat='water', gravity=900, seed=1, drag=1.6):
-    """Drops that shoot out of a point at t seconds and fall: opening a can, a splash, juice of a pressed fruit. speed and gravity in units per second (slow motion: smaller)."""
+    """Drops that shoot out of a point at t seconds and fall: opening a can, a splash, juice of a pressed fruit. speed and gravity in units per second (slow motion: smaller). mat='spray' with a light behind it: a fine mist that shines (size=(.05, .5), n=3000); water: single clear drops."""
     rng = np.random.default_rng(seed)
     axis, u = Vector(up).normalized(), s.u
+    if mat == 'spray':                                                       # fine drops with light behind them are bright, not dark glass: as water they read as gravel
+        mat = s.mat('plastic gloss #FFFFFF', Roughness=.12, Transmission_Weight=.55, Emission_Color='#FFFFFF', Emission_Strength=.10)
     base = [s.ball(f'물보라 {i}', 1, mat=mat) for i in range(3)]
     out = []
     for i in range(n):

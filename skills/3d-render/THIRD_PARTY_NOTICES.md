@@ -5,6 +5,7 @@
 | Material | Where | Licence |
 |---|---|---|
 | Blender (blender.org) | runs on the user's computer, downloaded from blender.org when missing; not included | GPL; pictures and films made with it belong to their maker |
+| Scanned models, surfaces and skies of Poly Haven (polyhaven.com) | fetched at run time by `s.scan`, `s.strew`, `ph:` materials and `s.hdri('ph:…')`; not included | CC0 1.0 |
 | Eight HDRI skies by Greg Zaal, Poly Haven | part of every Blender installation, used by `s.hdri` and not copied here | CC0 1.0 |
 | Pretendard (orioncactus/pretendard); Black Han Sans, Do Hyeon, Jua, Gugi, Gowun Batang, Gowun Dodum, Nanum Myeongjo, East Sea Dokdo, Nanum Pen Script, Playfair Display, Bebas Neue, DM Serif Display (google/fonts) | fetched at run time when a scene asks for them; letters appear in the previews | SIL Open Font License 1.1 |
 | Borders of 시·군·구, October 2026 (`kit/data/korea.json`) | 본 데이터는 통계청 통계지리정보서비스(SGIS, https://sgis.kostat.go.kr)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: vuski/admdongkor, https://github.com/vuski/admdongkor), CC BY 4.0으로 배포됩니다. Simplified here, small islands left out | CC BY 4.0, KOGL Type 1 (attribution) |

@@ -179,6 +179,9 @@ class Light:
         """Light from a photographed place. The names that come with every Blender: studio, interior, courtyard, city, forest, sunrise, sunset, night; or a path to an .exr/.hdr.
         hidden: only light and reflections, the picture shows `color` (or stays transparent)."""
         path = name
+        if name.startswith('ph:'):                                       # a sky of Poly Haven
+            import real
+            path = real.sky_file(name[3:])
         if not os.path.exists(path):
             found = glob.glob(os.path.join(bpy.utils.resource_path('LOCAL'), 'datafiles', 'studiolights', 'world', name + '.exr'))
             if not found:
