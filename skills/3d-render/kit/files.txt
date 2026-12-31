@@ -19,7 +19,7 @@ kit/lettering.py	4fdfee838f91e03f
 kit/light.py	c723bc4ee96995d2
 kit/live.py	25283f94365b7900
 kit/materials.py	e08cdf42977f95f3
-kit/motion.py	84991cb10b5109dd
+kit/motion.py	f53319e20b49d93b
 kit/moves.py	631479463239874b
 kit/nodes.py	57ee737162c5f27a
 kit/output.py	883d561bcf99bf06
