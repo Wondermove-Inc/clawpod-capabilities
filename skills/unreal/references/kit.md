@@ -33,6 +33,7 @@
 |---|---|
 | `f = Film(w, "이름", fps)` · `f.shot(카메라, 초, path=[(초, at, to)])` | 천천히 움직이는 단순한 컷. 초점은 처음 거리에 머문다: 인물에게 다가가면 `take` |
 | `f.take(카메라, 초, at=함수, to=함수, hand, focus=함수)` | 손에 든 카메라, 초점 따라가기 |
+| `cine(f, "달리 인", who, 초, size, lens, side)` · `plan(…)` · `oner(…)` · `two(a, b)` · `genre(f, "공포", who, to=)` · `shots("공포")` · `march(…)` · `grade(w, "공포")` (`kit.cine`, `kit.genres`) | 영화 용어로 부르는 컷, 롱테이크, 장르별 컷 묶음과 색([camera.md](camera.md)) |
 | `Ramp` `whip` `lag` `fly` `orbit` `jolt` `lens` `vertigo` `look` `shatter` `Burst` (`kit.moves`) | 속도 조절, 전환, 추격, 드론, 충격, 깨짐([motion.md](motion.md)) |
 | `f.flicker(빛, level=함수)` · `f.burst(효과, 초)` · `f.show(물건, 처음, 끝)` | 떨리는 불빛 · 그 순간 터지는 효과 · 그동안만 보임 |
 | `Render(f, 폴더, (폭, 높이), samples=(1, 16), warm=32, step=1, start, end).tick` | 그림 묶음. `step=24`면 1초에 한 장, `start/end`로 일부만 다시 |

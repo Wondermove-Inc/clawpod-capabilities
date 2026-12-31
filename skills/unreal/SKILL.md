@@ -20,6 +20,7 @@ description: "Use when the user wants something made in Unreal Engine: game trai
 |---|---|---|
 | **게임 예고편, 인물·괴물이 나오는 장면** | [trailers.md](references/trailers.md) | `samples/teaser.py`(근접) `samples/wanderer.py`(넓은 컷) `samples/trailer.py`(손으로 지은 폐허) |
 | 자연, 관광, 다큐 | [places.md](references/places.md) | `samples/lake.py` |
+| **촬영 기법과 장르: 달리, 크레인, 롱테이크 … 액션, 공포, 로맨스, 브랜드, 건축, 상품 …** | [camera.md](references/camera.md) | `samples/genre_film.py`(장르 이름만 바꾼다) |
 | **역동적인 영화·광고: 속도 조절, 추격, 전환, 폭발** | [motion.md](references/motion.md) | `samples/car_film.py` |
 | 도시, 밤거리 | [places.md](references/places.md) | `samples/night_city.py` |
 | **자동차 광고**(테슬라 같은 실제 차 포함) | [cars.md](references/cars.md) | `samples/car_film.py`(푸른 저녁, 심사 6.7) `samples/car_ad.py` |
