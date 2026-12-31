@@ -20,6 +20,8 @@ from materials import Materials                                      # noqa: E40
 from light import Light                                              # noqa: E402
 from camera import Camera                                            # noqa: E402
 from motion import Motion                                            # noqa: E402
+from moves import Moves                                              # noqa: E402
+from real import Real                                                # noqa: E402
 import lettering                                                     # noqa: E402
 from lettering import Lettering                                      # noqa: E402
 from output import Output                                            # noqa: E402
@@ -55,7 +57,7 @@ def unit_size(unit):
     return float(unit)
 
 
-class Studio(Shapes, Materials, Light, Camera, Motion, Lettering, Output, Check):
+class Studio(Shapes, Materials, Light, Camera, Moves, Motion, Real, Lettering, Output, Check):
     """size '4:5', '16:9' ... or (width, height). seconds makes it a film. unit is what every number you give means;
     for things that are not of our size (cells, planets, a whole city) say how large one unit should be in the studio: unit=.01 = one unit is 1 cm on the table."""
 

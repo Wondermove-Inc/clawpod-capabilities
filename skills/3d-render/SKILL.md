@@ -14,7 +14,7 @@ Open its page and look at the preview of the nearest sample (`references/preview
 | The user says | Page | Samples |
 |---|---|---|
 | 제품 사진·영상, 목업, 패키지, 화장품, 전자기기, 앱 화면 | [products.md](references/products.md) | `hand_wash` `speaker_film` `gift_box_film` `phone_app_film` |
-| 음료, 음식, 물방울, 과일, 캔·병 광고 | [products.md](references/products.md) | `soda_film` `citrus_ade` |
+| 음료, 음식, 물방울, 과일, 캔·병 광고 | [products.md](references/products.md) | `valley_can` (in a real place, layer by layer) `soda_film` `citrus_ade` |
 | 로고, 제목 글자, 방송·유튜브 오프닝, 숫자, 반복 배경 | [titles.md](references/titles.md) | `logo_brass` `puffy_title_loop` `news_opener` `silk_loop` |
 | 과학, 교육, 원리 설명, 분자·DNA·배터리·행성 | [science.md](references/science.md) | `battery` `dna_facts` `planet_sizes` |
 | 3D 차트, 한국 지도, 지형, 세계 노선 | [data.md](references/data.md) | `korea_stores` `routes_globe` `jeju_model` |
@@ -75,12 +75,16 @@ look(); facts()
 
 Every call by subject: [kit.md](references/kit.md). Plain `bpy` works in the same steps, in metres (`s.u` = one unit). With a Blender MCP: [computer.md](references/computer.md).
 
+## The order of work
+
+Good pictures are made in layers, each compared with the one before from the same camera (`look(compare=True)` in a still studio): blocks and camera, hero, surfaces, place, light, air, movement, finish, judges. What a layer does, when it is done and which one to go back to: [workflow.md](references/workflow.md). It holds for every family. The same can of soda went from a grey room to a sunlit rock in a wood in four layers, two seconds of drawing each (`samples/valley_can.py`).
+
 ## From sentence to film
 
 1. **Decide and say it in one line:** campaign (somebody has to want it: one idea, two or three colours, strong light) or clean (it has to work in its place: white or calm, exact). Then what the first second shows, and for a film the shots with their seconds. Choose missing sizes, words and colours yourself and name them at the end. The user's logo, print or photo: use the file, never redraw it.
 2. **Build the thing at its true size**, from the parts files (`packs`, `food`, …) or a model of the user (`s.load('file.glb')`; STEP: after installing `cad-3d`, `solidcraft-cli run --in part.step --out part.3mf` in your workspace gives one file with all parts, names, colours and places). Real things have rounded edges, gaps, seams, a base, a print.
-3. **Stage and camera.** Lens 70-100 for products, 24-35 for rooms. Leave room for words where they will stand (`place=`).
-4. **Movement** starts before the first frame and settles; parts arrive one after the other; each shot has one move of the camera. `look()` shows whether something is empty, cut off or hidden.
+3. **Stage and camera.** A campaign wants a real place (`ph:` floor, `s.scan`, `s.strew`), a clean picture an empty ground. `s.run('제품', thing, [details])` lays a film in the shots of its kind, `s.shot('crane', thing, 3)` one. Lens 70-100 for products, 24-35 for rooms. Leave room for words where they will stand (`place=`).
+4. **Movement** starts before the first frame and settles; parts arrive one after the other; each shot has one move of the camera, large enough that its first and last picture differ. `look()` shows whether something is empty, cut off or hidden.
 5. **Draft at real size.** `final('scene.py', 'draft')` for a still; for a film `'play'` makes a small moving version. Open single pictures at full size: `'final', 'at=1.5,4'`. Ask: would an art director send this back? The usual reasons are in [guide.md](references/guide.md).
 6. **Final** in the background: `final('scene.py')`. The log says how long, how much disk space, and what would make it shorter; `size=67` draws in half the time and delivers in full size. Tell the user the time when it is more than a few minutes, and go on with other work. A film that stopped (computer off, disk nearly full) goes on where it was when started again. When it is whole, its frames are deleted (`'keep'` leaves them).
 7. **Look at the finished film:** the log names a sheet of it (`…_film.jpg`), 12 moments and the pictures before and after every cut. Any other film: `strip('film.mp4')`. Then deliver.

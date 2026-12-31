@@ -38,7 +38,19 @@ Lights by name, `s.lights['key'].data.energy *= .8`: `shop` key, top, strip · `
 Own set: `s.subject(thing)`, then `s.softbox(name, turn, up, dist, (w, h), power, colour, fade='down'|'strip'|'round')`, `s.sun(turn, up)`, `s.spot(name, at, aim)`, `s.gobo('leaves'|'palm'|'window'|'blinds')`, `s.flag(turn)`, `s.world(colour, power)`, `s.hdri('studio'|'interior'|'city'|'forest'|'sunset'|…|file)`, `s.sky(turn, up)`, `s.sweep(colour)`, `s.floor(mat)`, `s.wall(mat, behind)`, `s.shadow_only('#FFFFFF')`. turn 0 = from the camera, 90 = right, 180 = behind; power 1 = white comes out white.
 `s.tone('true'|'film'|'soft'|'plain', exposure=, balance=kelvin)` · `s.finish(bloom=, vignette=, grain=)`
 
-**Camera**
+**Real things and real wear** (Poly Haven, CC0, fetched when first used)
+`from real import find`: `find('moss rock', 'models'|'textures'|'hdris')` prints names · `s.scan('fern_02', at, turn, high=, wide=, part=0)` a scanned thing at its true size · `s.strew('namaqualand_stones_01', 40, spread=(300, 200), clear=60, high=(10, 40))` many of it · `mat='ph:mossy_rock 300 wet #6E6A62'` a photographed surface, one picture 300 wide · `s.hdri('ph:mossy_forest', power, turn)`
+`s.wear(thing, .25 new … .5 used … 1 old, dust=, prints=, scratches=, edges=)` after the materials are right · `s.motes()` dust in the light · `s.rain(400, slant=8)` · `s.haze(.2)` air; it eats the blacks quickly, compare
+
+**Camera moves by name**: laid one after the other, each framed by what fills the picture
+`s.shot('dolly in', thing, seconds, turn=, up=, lens=, fill=, much=, way=1|-1, detail=, hand=)`: `static` `dolly in` `dolly out` `arc` `orbit` `truck` `boom` `crane` `crane down` `top` `reveal` (from `detail` to the whole) `into` `dolly zoom` `rack focus` (`to=`) `pan` `pass`, in Korean too (`'크레인 다운'`). The numbers describe the picture the move arrives at.
+`s.run('음료', thing, [detail, detail])` a whole film in the shots of its kind, stretched to its length: 제품 음료 음식 뷰티 가전 로고 기계 설비 실내 외관 자동차 과학 데이터 캐릭터; `runs('음료')` (`from moves import runs`) gives the list to change.
+`s.oner([(0, dict(thing=logo, fill=1.2, turn=-30)), (2.5, dict(thing=dial, up=30)), (5, dict(thing=speaker, fill=.7))])` one take through several pictures.
+A print is read within 30 degrees of the front: keep `turn` and half of an arc's `much` inside that where the name matters.
+
+**Together with Unreal** ([workflow.md](workflow.md#together-with-unreal-unreal)): `s.camera_in('camera.json', at, turn)` · `s.place_in('place.hdr', turn)` · `s.camera_out('camera.json')`
+
+**Camera, by hand**
 `s.camera(thing or [things], lens=85, turn=, up=, fill=.7, place=(.5, .5), fstop=11, focus=, flat=False)`; film: once per shot with `time=(from, to)`, the move as `to={'turn': 30, 'fill': .8}`, `ease=`. A list of points or an invisible `s.mesh(name, points, [])` frames an area.
 
 **Movement**, times in seconds; moves on one thing add up; the scene as built is where it rests

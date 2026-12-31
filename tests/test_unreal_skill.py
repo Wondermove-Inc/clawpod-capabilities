@@ -180,6 +180,11 @@ class Maths(unittest.TestCase):
         self.assertGreater(max(off) - min(off), 60)
         self.assertEqual(L.h(12.5, 800), L.h(12.5, 800))
 
+    def test_layers_and_workflow_pages_name_the_same_order(self):
+        ue = (SKILL / "references" / "workflow.md").read_text(encoding="utf-8"); bl = (SKILL.parent / "3d-render" / "references" / "workflow.md").read_text(encoding="utf-8")
+        rows = lambda t: re.findall(r"^\| (\d) \| \*\*", t, re.M); self.assertEqual(rows(ue), rows(bl)); self.assertEqual(rows(ue), [str(i) for i in range(10)])      # one order in both skills
+        kit = names(SKILL / "kit" / "bridge.py"); self.assertLessEqual({"Layer", "model_file", "sky_picture", "camera_out", "camera_in"}, kit)
+
     def test_speed_ramps_and_followers(self):
         m = importlib.import_module("kit.moves")
         r = m.Ramp([(0, 1), (1, 1), (1.2, .1), (2.2, .1), (2.4, 1)])

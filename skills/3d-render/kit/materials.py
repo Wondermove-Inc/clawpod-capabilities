@@ -384,6 +384,10 @@ class Materials:
         w = _clean(re.sub(r'#[0-9a-fA-F]{3,6}\b', '', words))
         parts = w.replace(',', ' ').split()
         fn = next((f for names, f in RECIPES if any(n in parts for n in names)), None)
+        if parts and parts[0].startswith('ph:'):                                   # 'ph:mossy_rock 300 wet #8A7F6A': a photographed surface, one picture 300 mm wide
+            import real
+            size = next((float(q) for q in parts[1:] if q.replace('.', '').isdigit()), 300.)
+            fn = lambda x, c, w: real.surface(x, parts[0][3:], size, c, w)
         if fn is None:
             raise ValueError(f'unknown material {words!r}; names: ' + ', '.join(n for names, _ in RECIPES for n in names))
         x = Mat(words, self.mm)

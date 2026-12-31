@@ -33,6 +33,10 @@ Any other product: outline first. Turned things `s.lathe`, flat things with a co
 
 - **Turntable:** endless for a shop page: `s.spin(product, 1)` over the whole length loops without a jump, 6-8 s. For an ad it comes to rest with the name in front: `s.turn(product, (-.2, 2.8), frm=-400, ease='land')`, then 1.5 s still, with a light that travels over it (`s.light_move`).
 - **Device or premium** (`speaker_film.py`): close details first, in 2 s each (what the hand touches, the surface with the name, a side), the whole thing last, words beside it.
+- **Campaign in a real place** (`valley_can.py`): the thing on a wet rock, in a cold shade with one warm sun from behind; high wide down to the thing, the action, a fruit to the whole, room for the name. What judges of adverts said, shot by shot, against real ones (7.2 for movement, 8.5 for the picture):
+  - `crane down` and `reveal` 7.0-7.7 for movement, as good as the real ones; a small `arc`, a `truck` along the name and a pull-back whose second half stands still 4-5.
+  - the picture 5.4-6.0 on average, single shots 4.3-6.7: still well behind. What cost most: fruit cut out by formula (scan it), things balanced on their tips (`turn=(90, 0, 20)` lays them down), spray in drops as large as gravel (`size=(.05, .5), mat='spray'`), haze over everything, the name turned out of sight, a blank front.
+  - a better place does not save a plain product: a speaker with an empty front scored the same in a wood as in a black room. The hero first, then the place.
 - **Fast social** (`soda_film.py`): cuts every 1.2 s, thing in motion at the cut, ground colour jumps with the cut, one close-up with an action, all variants at the end.
 - **Unboxing** (`gift_box_film.py`): arrives, opens, rises, turns to the name, opens again.
 - **App** (`phone_app_film.py`): screens are `s.art`, so real words and numbers stay sharp; second phone behind for depth.

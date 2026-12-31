@@ -14,7 +14,7 @@ class Film:
         return self.bound[k]
     def shot(self, cam, seconds, path=None):
         """path: [(second, at, to), …] with eased travel between them; without it the camera stands still. Shots last whole frames: a cut inside a frame would show both at once."""
-        seconds = max(1, round(seconds * self.fps)) / self.fps; self.starts.append(self.t); f0 = round(self.t * self.fps); f1 = f0 + max(1, round(seconds * self.fps)); b = self.bind(cam); s = self.cuts.add_section(); s.set_range(f0, f1); s.set_camera_binding_id(self.seq.get_binding_id(b))
+        seconds = max(1, round(seconds * self.fps)) / self.fps; self.starts.append(self.t); self.order = [*getattr(self, "order", []), cam]; f0 = round(self.t * self.fps); f1 = f0 + max(1, round(seconds * self.fps)); b = self.bind(cam); s = self.cuts.add_section(); s.set_range(f0, f1); s.set_camera_binding_id(self.seq.get_binding_id(b))
         if path: 
             tr = b.find_tracks_by_exact_type(unreal.MovieScene3DTransformTrack); tr = tr[0] if tr else b.add_track(unreal.MovieScene3DTransformTrack); sec = tr.add_section(); sec.set_range(f0, f1); ch = sec.get_all_channels(); last = None
             for sec_, at, to in path:
