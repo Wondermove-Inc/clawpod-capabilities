@@ -3,12 +3,13 @@ from .base import *
 from . import library, materials, shapes
 from .materials import material, aged, picture
 EV = {"sunny": 14, "overcast": 12.5, "shade": 11.5, "bright room": 8.5, "room": 7.5, "evening room": 5.5, "night street": 1.7, "night": .6}
+def solid(): """In an editor just started the meshes of a level are still being built and a ray falls through them: people then stand below the ground. This waits for them."""; unreal.SystemLibrary.execute_console_command(None, "Editor.AsyncAssetCompilationFinishAll")
 class World:
     def __init__(self, name, fresh=True):
         self.name, self.dir = name, "/Game/" + safe(name); self.les, self.eas, self.ues = sub(unreal.LevelEditorSubsystem), sub(unreal.EditorActorSubsystem), sub(unreal.UnrealEditorSubsystem)
         path = f"{self.dir}/{safe(name)}"
         if EAL.does_asset_exist(path):          # an open or used level cannot be deleted; it is emptied instead
-            self.les.load_level(path)
+            self.les.load_level(path); solid()
             if fresh: self.eas.destroy_actors([a for a in self.eas.get_all_level_actors() if not isinstance(a, (unreal.WorldSettings, unreal.Brush))])
         elif not self.les.new_level(path): raise RuntimeError("the level could not be made: " + path)
         if sub(unreal.UnrealEditorSubsystem).get_editor_world().get_path_name().split(".")[0] != path: raise RuntimeError("the editor shows another level than " + path)
@@ -18,7 +19,7 @@ class World:
         """A ready-made set (level of a pack) as the ground for an own scene: a copy, the pack stays as it is."""
         w = cls.__new__(cls); w.name, w.dir = name, "/Game/" + safe(name); w.les, w.eas, w.ues = sub(unreal.LevelEditorSubsystem), sub(unreal.EditorActorSubsystem), sub(unreal.UnrealEditorSubsystem); w.path = f"{w.dir}/{safe(name)}"
         if not EAL.does_asset_exist(w.path): EAL.duplicate_asset(source, w.path); EAL.save_asset(w.path, False)
-        w.les.load_level(w.path); breathe(); w._know(); more = sorted({l for l in map(_level, w.things.values()) if l != w.path})
+        w.les.load_level(w.path); solid(); breathe(); w._know(); more = sorted({l for l in map(_level, w.things.values()) if l != w.path})
         if more: print(f"note: only the top level is a copy; these still belong to the pack, what is changed in them is not kept: {more}")
         return w
     def bring(self, folder, looks=None, at=(0, 0, 0), turn=0, name="세트"):

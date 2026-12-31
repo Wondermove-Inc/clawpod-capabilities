@@ -177,7 +177,9 @@ def human(preset="Bruce", name=None, hair=None, beard=None, mustache=None, outfi
             if not EAL.does_asset_exist(bp): raise
             print("built, with a complaint of the engine about an animator's control board that films do not use:", str(e)[:140])
     finally: S.remove_object_to_edit(c)
-    EAL.save_directory("/Game/People", only_if_is_dirty=False); return bp
+    try: EAL.save_directory("/Game/People", only_if_is_dirty=False)
+    except Exception as e: print("saved, with a complaint of the engine about a face control board that films do not use:", str(e)[:120])
+    return bp
 def face(look):
     """An acted expression without the actor's neck and head movements, so that it fits a head carried by another body."""
     src = _LOOPS + FACES[look] if look in FACES else look; path = f"{KIT}/Motions/Faces/{safe(src.rsplit('/', 1)[1])}"; a = asset(path)

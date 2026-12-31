@@ -16,6 +16,7 @@ import tempfile
 import tokenize
 import types
 import unittest
+from unittest import mock
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "unreal"
@@ -209,6 +210,19 @@ class Maths(unittest.TestCase):
         self.assertAlmostEqual(turn(aim(0)), -80, delta=.1)
         self.assertAlmostEqual(turn(aim(2)), 80, delta=.1)
 
+    def test_an_actor_halts_where_the_shot_says(self):
+        """A stop is a stop, also after the run was kept as JSON between choosing and filming; and the run of every genre can be acted."""
+        a = importlib.import_module("kit.acting"); g = importlib.import_module("kit.genres");
+        steps = {"loop": [i * 2.0 for i in range(241)], "halt": [min(18.0, i * 2.0) for i in range(91)], "first": [i * 2.0 for i in range(193)]}
+        A = a.Act.__new__(a.Act); A.rate, A.run, A.room, A.idle, A.h = .72, False, 2500, "idle", types.SimpleNamespace(moves=lambda n: n, name="x"); A.gaits = {k: ("loop", "halt", "first") for k in ("Walk", "Run")}
+        with mock.patch.object(a, "travel", lambda m: steps[m]), mock.patch.object(a, "meets", lambda *x: 0.0), mock.patch.object(a, "turned", lambda m, *x: m), mock.patch.object(a.unreal, "load_asset", lambda m: types.SimpleNamespace(get_play_length=lambda: (len(steps.get(m, [0] * 601)) - 1) / 60), create=True):
+            for name in g.GENRES:
+                for i, (m, size, sec, k) in enumerate(g.shots(name)):
+                    for q in (k, json.loads(json.dumps(k))):
+                        parts, way = A.piece(q, sec, i); act = q.get("act", "walk"); self.assertAlmostEqual(parts[0][1], 0); self.assertAlmostEqual(parts[-1][2], sec); self.assertGreaterEqual(way(sec), way(0))
+                        if act != "walk" and act[0] == "stop": self.assertAlmostEqual(way(sec), way(sec * .97), delta=1.5, msg=f"{name} {i}")
+                        if act == "stand": self.assertEqual(way(sec), 0)
+
     def test_camera_words(self):
         """A shot asked for by its name frames the figure as asked, and stays with it."""
         c = importlib.import_module("kit.cine"); g = importlib.import_module("kit.genres"); H = 178
@@ -238,7 +252,7 @@ class Maths(unittest.TestCase):
         foe = c.Who((600, 40, 0), 180, H)
         for name in g.GENRES:
             for move, size, sec, k in g.shots(name):
-                k = {x: v for x, v in k.items() if x not in ("h", "at_", "level", "what", "onto", "into", "out", "both")}; to = foe if move == "over the shoulder" else foe.at(0); q = c.plan(move, walk, sec, size, k.pop("lens", 40), to=None if move in ("pan", "tilt") else to, **k)
+                k = {x: v for x, v in k.items() if x not in ("h", "at_", "level", "what", "onto", "into", "out", "both", *g.STAGED)}; to = foe if move == "over the shoulder" else foe.at(0); q = c.plan(move, walk, sec, size, k.pop("lens", 40), to=None if move in ("pan", "tilt") else to, **k)
                 for t in (0, sec / 2, sec):
                     self.assertTrue(all(math.isfinite(v) for v in (*q["at"](t), *q["to"](t), *q["focus"](t))), (name, move)); self.assertGreater(math.dist(q["at"](t), q["to"](t)), 5, (name, move))
 

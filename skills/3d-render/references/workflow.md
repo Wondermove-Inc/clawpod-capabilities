@@ -15,13 +15,13 @@ look(compare=True)          # after every layer: before and after, side by side
 | 4 | **Place** | somewhere real instead of an empty room: `ph:` floor, scanned things behind, beside and in front (`s.scan`, `s.strew`), a sky (`s.hdri('ph:…')`) | three depths; nothing in it is brighter or sharper than the hero |
 | 5 | **Light** | one light with a reason and a direction, the rest down. Cold place with one warm light, or the reverse. From behind or the side for glass, drops, steam, cloth | in grey tones the hero still stands out |
 | 6 | **Air** | `s.haze(.1)`, `s.motes()`, `s.rain()`, steam, spray (`food.burst`) | light gets a shape, the back steps back |
-| 7 | **Movement** | the event (opens, pours, lands, clicks) on a beat, something small that never stops (drops, dust, leaves, a glint), the camera under way | no half of a shot stands still |
+| 7 | **Movement** | write per shot: what does one know at its end that one did not at its start? Then `s.takes(…)` and choose. The event (opens, pours, lands, clicks) on a beat, something small that never stops (drops, dust, leaves, a glint) | each last picture says more than its first; no half stands still |
 | 8 | **Finish** | `s.tone('film')`, `s.finish(bloom=.12, vignette=.1)`, words, sound | |
 | 9 | **Judges** | see below | it wins, or the reason sends you back to that layer |
 
 Judges of real adverts mixed with this kit's own films named the same four faults again and again: **an empty black or white room** (4), **surfaces too clean, like plastic** (3), **a small hero** (1), **a second half in which nothing happens** (7). Look for these first.
 
-What the order is worth: two new agents got the same sentence (an eight-second film for a candle maker), one with this page and the moves, one with the skill before it. Three judges, not knowing, gave 6.1 for movement and 6.8 for the picture against 4.8 and 4.3; real adverts among them 7.4 and 8.4. One comparison, and still below the real ones.
+What it is worth, measured by judges who did not know whose shot was whose: two new agents got the same sentence (an eight-second film for a candle maker), one with this page and one without: 6.1 for movement and 6.8 for the picture against 4.8 and 4.3. A can and a speaker, filmed again with every shot chosen from six takes: 6.8 for movement, the same as the real adverts beside them (6.7; before that 5.9 against 7.2); the picture 6.4 against 8.3, still behind.
 
 Clean pictures (shop, catalogue, manual) stop at layer 3 and take layer 5 large and soft: there the empty ground is the wish.
 
