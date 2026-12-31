@@ -26,8 +26,8 @@ def eyes_of(person, anim, at, turn=0, rate=1, start=0, off=None):
 def _name(s): s = s.strip().lower(); return KOREAN.get(s, s)
 def distance(share, tall, mm, ratio=16 / 9): """How far a lens must stand for `share` of a figure to fill the height of the picture."""; return share * tall * mm / (36.0 / ratio)
 def pace(feel):
-    """How a move begins and ends. cut: it already runs when the shot begins and still runs when it ends (most shots of a film); settle: runs and comes to rest; start: from rest; ease: both, for a shot that stands by itself; even."""
-    return {"even": lambda x: x, "ease": ease, "cut": lambda x: x + (ease(x) - x) * .3, "settle": lambda x: 1 - (1 - x) ** 2.2, "start": lambda x: x ** 2.2}[feel]
+    """How a move begins and ends. cut: it already runs when the shot begins and still runs when it ends (most shots of a film); settle: runs and comes to rest; start: from rest; ease: both, for a shot that stands by itself; wait: creeps until something happens (a look, a halt), then comes nearer; even."""
+    return {"even": lambda x: x, "ease": ease, "cut": lambda x: x + (ease(x) - x) * .3, "settle": lambda x: 1 - (1 - x) ** 2.2, "start": lambda x: x ** 2.2, "wait": lambda x: .4 * x + .6 * ease(max(0.0, (x - .15) / .85))}[feel]
 def _seen(out, near, far, who, mm, around, d, up, side, seconds):
     """A rack needs its second thing in the picture: if it is not, the camera goes round until it stands beside the figure's head."""
     half = math.degrees(math.atan(18 / mm)); t = seconds / 2; p, q = near(t), far(t); back = math.degrees(math.atan2(p[1] - q[1], p[0] - q[0])) - who.turn(t)
@@ -121,14 +121,14 @@ def cine(film, move, who, seconds, size="medium", lens=40, side=25, height=None,
     if mm: _lens(film, cam, t0, film.t, mm)
     return span
 def solid_walls(world):
-    """Walls that a pack made without collision are air to the camera's feelers: this lets them be felt (nothing is changed for the picture). Once per level; genre() does it."""
+    """Walls, tarpaulins and lattices that a pack made without collision are air to the camera's feelers: this lets them be felt (nothing is changed for the picture). Once per level; genre() does it."""
     if getattr(world, "_felt", False): return
     world._felt = True; n = 0
     for a in world.eas.get_all_level_actors():
         for c in a.get_components_by_class(unreal.StaticMeshComponent):
             if c.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION or not c.static_mesh or not c.get_editor_property("visible"): continue
             e = c.static_mesh.get_bounds().box_extent; q = c.get_world_scale(); m = c.get_material(0); b = m.get_base_material() if m else None
-            if sorted((e.x * abs(q.x), e.y * abs(q.y), e.z * abs(q.z)))[1] < 40 or max(e.x, e.y, e.z) > 20000 or not b or b.get_editor_property("blend_mode") != unreal.BlendMode.BLEND_OPAQUE: continue
+            if sorted((e.x * abs(q.x), e.y * abs(q.y), e.z * abs(q.z)))[1] < 40 or max(e.x, e.y, e.z) > 20000 or not b or b.get_editor_property("blend_mode") not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED): continue
             c.set_collision_enabled(unreal.CollisionEnabled.QUERY_ONLY); c.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY, unreal.CollisionResponseType.ECR_BLOCK); n += 1
     if n: print(f"{n} walls without collision can now be felt")
 def _choked(a, q, p, t, hit):

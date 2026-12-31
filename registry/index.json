@@ -5,7 +5,7 @@
     {
       "id": "3d-render",
       "type": "skill",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "description": "Use when the user wants finished 3D pictures or films: product and packaging shots, turntables, logo and title animation, exploded views, interiors, booths, 3D charts, science or characters, rendered with Blender on their computer.",
       "path": "skills/3d-render",
       "compatibility": {
@@ -18,7 +18,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a0ee72dd4326cfacb72e3fe658e4faad53ab2be0990be7b0a8c8a11ae57c6009"
+          "sha256": "9cdbc21eab08caad615a4504a39c2e51201f3159103d5f3370b76e12cc1ccb81"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -78,7 +78,7 @@
         },
         {
           "path": "kit/files.txt",
-          "sha256": "6bf91c7a366cef99adb692dc0fb9b22bef3ef1f6ae3d37737cb0995461fe97b5"
+          "sha256": "a8f08a2ff31baf0c55fad05eb281110f825cac5f59c6c07fc8654d72c895a83f"
         },
         {
           "path": "kit/food.py",
@@ -114,7 +114,7 @@
         },
         {
           "path": "kit/moves.py",
-          "sha256": "c98ac70246e88e721fe2d9270d50afb7e136d2a17d762b89750bb22741dc9ed2"
+          "sha256": "631479463239874bc2e2d7db297fd943cae041ebd780516f3406310169597e4f"
         },
         {
           "path": "kit/nodes.py",
@@ -138,7 +138,7 @@
         },
         {
           "path": "kit/real.py",
-          "sha256": "3af2526a72ca11124b590dcf199d4596e4e38cec93b7caf1b46f85220ad338fb"
+          "sha256": "dcbc203be1de7c727b417ae4678fd3032b7b49a110e1f055099d9b7225aea5ca"
         },
         {
           "path": "kit/render3d.py",
@@ -206,7 +206,7 @@
         },
         {
           "path": "references/kit.md",
-          "sha256": "d2f054872f4fd686b266b7cbeee97c66c04bc733d27125a086ae8255d3775cba"
+          "sha256": "6a7d0ab7b5d237e84c6481ade138c3185f3e26e4596a987b4b33888ee7ac7af3"
         },
         {
           "path": "references/previews/assembly_guide.jpg",
@@ -366,7 +366,7 @@
         },
         {
           "path": "references/previews/valley_can.jpg",
-          "sha256": "2b5ca39f786e49315f9a82ac19287a585726fcc223b093136545641845a27b67"
+          "sha256": "c2cc28498496ba877972dec78cd1e19395e8d150ddebf41c0621ea42de0cd198"
         },
         {
           "path": "references/previews/warehouse.jpg",
@@ -374,7 +374,7 @@
         },
         {
           "path": "references/products.md",
-          "sha256": "91423df95fb250077f50f2b50a4bfe736e658273e7cf257798f7d074aa8d91bb"
+          "sha256": "62cee5a38f48215c00354f14d56c61f8cd96009d3188c904a3d5e74d7b8ecdf3"
         },
         {
           "path": "references/science.md",
@@ -398,7 +398,7 @@
         },
         {
           "path": "references/workflow.md",
-          "sha256": "8b079ec5a178558be48f257073e7f5436ca33668d8f0b94c10a4a6e5fd045282"
+          "sha256": "75d9db465b0fc7ae1432a402a0a076be28c78ace999a29640a59d645db411bfc"
         },
         {
           "path": "samples/assembly_guide.py",
@@ -550,7 +550,7 @@
         },
         {
           "path": "samples/valley_can.py",
-          "sha256": "5983823e1525bfac9fd265f98ae7856daa619591923f4348017aa3684a4d1dad"
+          "sha256": "c7e3b7113c671d04d5ddb6b15ece5dbac5e147f1155298cf73ea29c2d77d2f83"
         },
         {
           "path": "samples/warehouse.py",
@@ -5993,7 +5993,7 @@
     {
       "id": "unreal",
       "type": "skill",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "description": "Use when the user wants something made in Unreal Engine: game trailers, action films and dynamic adverts (cars, jewellery, products), architecture inside and out, shops, cities, nature, drawn anime scenes, or places to walk through and change, on their connected computer. For quick product shots with Blender use 3d-render.",
       "path": "skills/unreal",
       "compatibility": {
@@ -6017,6 +6017,10 @@
           "sha256": "59c55dca176e40085fa556e01514013ffb53c33cd840f0e8e908ff5fee82d398"
         },
         {
+          "path": "kit/acting.py",
+          "sha256": "16a3b22c89c56c84ca239d39905ab5ba1ad05b37a31dbdc44766950ceed17fdc"
+        },
+        {
           "path": "kit/base.py",
           "sha256": "9c80f3049aecd57724fb34f5d99f2ef80a8c7ebb11926234ae2561d4fab766ee"
         },
@@ -6030,7 +6034,7 @@
         },
         {
           "path": "kit/cine.py",
-          "sha256": "2dee07dd48f9cb84b37018fc3278ce3f931db55f210b2bdb5e0229a01b69eb37"
+          "sha256": "5321df39f8f179b79e129a88856e868f16737b97784b681da9453a982273b050"
         },
         {
           "path": "kit/city.py",
@@ -6066,7 +6070,7 @@
         },
         {
           "path": "kit/genres.py",
-          "sha256": "549a9a4c5b78a13206b485ce949a340e7e32171f0e422978ff63ed61c805443a"
+          "sha256": "b8bbdc8c1d0b761a5226f4c5a6ff517544d3941a8611ba819187501588037dfb"
         },
         {
           "path": "kit/land.py",
@@ -6090,7 +6094,7 @@
         },
         {
           "path": "kit/people.py",
-          "sha256": "11aeb1589eeb6e5936a560784c788c882c451465f30e3e27b5ba1dbe32e8baf1"
+          "sha256": "62c7a8404ead45b242258ae2bf52d1d385372508faa9b06899be3b050da5c46d"
         },
         {
           "path": "kit/play.py",
@@ -6110,7 +6114,7 @@
         },
         {
           "path": "kit/world.py",
-          "sha256": "fa8764e1c1a8dd3221907eb9eb6e38730d32f9b10bdfe6fe4de7144c2a025153"
+          "sha256": "cf0ffe8cb22d7558903d299625f950fedbf8c1a1bbabafab6b5a17ca0aba15b1"
         },
         {
           "path": "references/buildings.md",
@@ -6118,7 +6122,7 @@
         },
         {
           "path": "references/camera.md",
-          "sha256": "5d6cb4d523ed52c2123f08d4c64f21dde6c9aa5834525698c6d99ad669bc3c95"
+          "sha256": "f9e7749434f0d9f2e16a7909540de02358d0e5c435b18ab095352475b327f37e"
         },
         {
           "path": "references/cars.md",
@@ -6170,7 +6174,7 @@
         },
         {
           "path": "references/workflow.md",
-          "sha256": "0e6db40b6c9517da9c709b80bf60aad669382d45c87781e7abf71ed0def307c6"
+          "sha256": "2da51cb99e9cb647c89d3f6b9bb43d5fe7c43c906b6053a365071445502ca844"
         },
         {
           "path": "samples/anime.py",
@@ -6186,7 +6190,7 @@
         },
         {
           "path": "samples/genre_film.py",
-          "sha256": "2f4e2f0959db14487e3ca550a45e0a123af7de604445b28993154fb3446f0434"
+          "sha256": "1c5c9e697b8d58c2c37cda297622b863fc9fd4473ca635ba9cce4039e103bfac"
         },
         {
           "path": "samples/lake.py",
@@ -6255,6 +6259,10 @@
         {
           "path": "scripts/split_set.py",
           "sha256": "959685a49390ed77a843ed1ecdd2fab3ea3fd31b1d3fa2b4b7b7261d483a4bb2"
+        },
+        {
+          "path": "scripts/takes.py",
+          "sha256": "d83c9543a96cc14b19977721b58d8ee4a74493ebecb8ad3e623f2b4ebc538a03"
         }
       ],
       "descriptionI18n": {

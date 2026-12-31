@@ -33,10 +33,20 @@ Any other product: outline first. Turned things `s.lathe`, flat things with a co
 
 - **Turntable:** endless for a shop page: `s.spin(product, 1)` over the whole length loops without a jump, 6-8 s. For an ad it comes to rest with the name in front: `s.turn(product, (-.2, 2.8), frm=-400, ease='land')`, then 1.5 s still, with a light that travels over it (`s.light_move`).
 - **Device or premium** (`speaker_film.py`): close details first, in 2 s each (what the hand touches, the surface with the name, a side), the whole thing last, words beside it.
-- **Campaign in a real place** (`valley_can.py`): the thing on a wet rock, in a cold shade with one warm sun from behind; high wide down to the thing, the action, a fruit to the whole, room for the name. What judges of adverts said, shot by shot, against real ones (7.2 for movement, 8.5 for the picture):
-  - `crane down` and `reveal` 7.0-7.7 for movement, as good as the real ones; a small `arc`, a `truck` along the name and a pull-back whose second half stands still 4-5.
-  - the picture 5.4-6.0 on average, single shots 4.3-6.7: still well behind. What cost most: fruit cut out by formula (scan it), things balanced on their tips (`turn=(90, 0, 20)` lays them down), spray in drops as large as gravel (`size=(.05, .5), mat='spray'`), haze over everything, the name turned out of sight, a blank front.
-  - a better place does not save a plain product: a speaker with an empty front scored the same in a wood as in a black room. The hero first, then the place.
+- **Campaign in a real place** (`valley_can.py`): the thing on a wet rock, in a cold shade with one warm sun from behind. The rule that decides: **the last picture of every shot shows something the first did not.** From a detail back to the whole (`reveal`), from high above down to the thing (`crane down`), from the blank side round to the name (an `arc` that ends in front). Blind judges, shot by shot among real adverts:
+
+  | | Movement, ours / real | Picture, ours / real |
+  |---|---|---|
+  | can and speaker with small arcs, slides and push-ins | 5.9 / 7.2 | 5.4 / 8.5 |
+  | the same two, every shot chosen from six (`s.takes`) under that rule | **6.8 / 6.7** | 6.4 / 8.3 |
+
+  Best single shots 7.7 to 8.0 (crane down, and from a fruit to the can). The picture is still well behind; what the judges named, and what to do:
+  - **the name cut by the edge of a round thing:** not wider than 80 degrees of it (40 mm on a can of 179 mm round), and `s.jump(can, t, deg=(0, 0, …))` turns it to where the camera of each shot ends.
+  - **the detail out of focus at the start:** `reveal` rests sharp on it, then the focus goes to the whole. Give no small `fstop` there.
+  - **fruit like wax:** scan it, lay it on its side (`turn=(90, 0, 20)`), `s.recolour(lemon, hue=-5, value=1.5, soft=.2)` for a riper shade with light in the skin. A formula-made slice next to a scan is the first thing they see: leave it out.
+  - spray as large as gravel, or so fine that nobody sees it: `size=(.25, 1.5)` for the drops, `(.04, .35)` with `mat='spray'` for the mist. It leaves where the lid opens, at that moment.
+  - five shots that end in nearly the same picture. Vary size and side; small words at least 3.5% high, on the quiet part, after the camera has nearly come to rest.
+  - a better place does not save a plain product: the hero first, then the place.
 - **Fast social** (`soda_film.py`): cuts every 1.2 s, thing in motion at the cut, ground colour jumps with the cut, one close-up with an action, all variants at the end.
 - **Unboxing** (`gift_box_film.py`): arrives, opens, rises, turns to the name, opens again.
 - **App** (`phone_app_film.py`): screens are `s.art`, so real words and numbers stay sharp; second phone behind for depth.

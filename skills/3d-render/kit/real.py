@@ -97,6 +97,30 @@ def surface(x, name, size, colour, words, res='2k'):
 
 
 class Real:
+    def recolour(self, thing, hue=0., saturation=1., value=1., soft=0.):
+        """Another shade of something scanned, its pattern kept: s.recolour(lemon, hue=-14, value=1.25, soft=.2). hue in degrees (minus: towards orange), soft: how much light goes through the skin (fruit .2, leaves .3)."""
+        for o in self.parts(thing):
+            for q in o.material_slots:
+                if not q.material or not q.material.node_tree:
+                    continue
+                m = q.material = q.material.copy()
+                t = m.node_tree
+                p = next((n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+                if p is None:
+                    continue
+                c, h = p.inputs['Base Color'], t.nodes.new('ShaderNodeHueSaturation')
+                h.inputs['Hue'].default_value, h.inputs['Saturation'].default_value, h.inputs['Value'].default_value = .5 + hue / 360, saturation, value
+                if c.links:
+                    t.links.new(c.links[0].from_socket, h.inputs['Color'])
+                else:
+                    h.inputs['Color'].default_value = c.default_value
+                t.links.new(h.outputs['Color'], c)
+                if soft:
+                    p.inputs['Subsurface Weight'].default_value = soft
+                    p.inputs['Subsurface Radius'].default_value = (1., .6, .2)
+                    p.inputs['Subsurface Scale'].default_value = .004
+        return thing
+
     def scan(self, name, at=(0, 0, 0), turn=0, high=None, wide=None, scale=1., part=None, res='2k'):
         """A scanned thing at its true size with the middle of its foot at `at`: rock, fern, stump, chair, vase … turn: degrees, or (90, 0, 20) to lay it on its side. high or wide: make it that large instead. part: one of a set (0, 1, …), else all of it."""
         path = model_file(name, res)
