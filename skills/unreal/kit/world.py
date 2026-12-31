@@ -21,6 +21,24 @@ class World:
         w.les.load_level(w.path); breathe(); w._know(); more = sorted({l for l in map(_level, w.things.values()) if l != w.path})
         if more: print(f"note: only the top level is a copy; these still belong to the pack, what is changed in them is not kept: {more}")
         return w
+    def bring(self, folder, looks=None, at=(0, 0, 0), turn=0, name="세트"):
+        """Stands the pieces of a finished room or house here that scripts/split_set.py wrote (folder with set.glb, set.json). looks: {name of the file's material: phrase or material}, * at the end for all that begin so; what has none keeps its own colour and picture. Returns set.json: "cameras" are the maker's own views (at, to in cm, lens), good places to begin."""
+        folder = os.path.expanduser(folder); d = json.load(open(os.path.join(folder, "set.json"), encoding="utf-8")); dest = f"{KIT}/Sets/{safe(os.path.basename(folder.rstrip('/')))}_{key(os.path.getsize(os.path.join(folder, 'set.glb')))}"; looks = looks or {}
+        if not EAL.does_directory_exist(dest): AT.import_asset_tasks([put(unreal.AssetImportTask(), filename=os.path.join(folder, "set.glb"), destination_path=dest, automated=True, save=True, replace_existing=True)])
+        c, s_ = math.cos(math.radians(turn)), math.sin(math.radians(turn)); put_ = lambda q: [at[0] + q[0] * c + q[1] * s_, at[1] + q[0] * s_ - q[1] * c, at[2] + q[2]]; got = {}      # Blender's left is Unreal's right
+        for p in EAL.list_assets(dest, recursive=True):
+            m = unreal.load_asset(p)
+            if isinstance(m, unreal.StaticMesh): got[m.get_name()] = whole(m)
+        for q in d["pieces"]:
+            m = got.get(q["piece"])
+            if not m: print("piece not brought:", q["piece"], q["from"]); continue
+            a = self.add(f"{name} {q['piece']}", m, at, turn, folder=name)
+            for i, t in enumerate(m.static_materials):
+                n = str(t.material_slot_name); v = looks.get(n) or next((x for k, x in looks.items() if k.endswith("*") and n.startswith(k[:-1])), None)
+                if v is not None: a.static_mesh_component.set_material(i, material(v))
+        for v in d["cameras"]: v["at"], v["to"] = put_(v["at"]), put_(v["to"])
+        for v in d["lamps"]: v["at"] = put_(v["at"])
+        return d
     def _know(self):
         """What stands in the level, with its look and cameras, so that work on it can go on."""
         self.things = {a.get_actor_label(): a for a in self.eas.get_all_level_actors()}; self.pp = self.things.get("Post"); self.cams = {n: a for n, a in self.things.items() if isinstance(a, unreal.CineCameraActor)}; self.cam = next(reversed(self.cams.values()), None)
@@ -114,11 +132,11 @@ class World:
         for l in unreal.EditorLevelUtils.get_levels(W):
             n = l.get_outermost().get_name(); A = inner.get(n, [])
             if n == self.path or not any(isinstance(a, (unreal.DirectionalLight, unreal.SkyLight, unreal.PostProcessVolume)) for a in A): continue
-            if all(isinstance(a, (unreal.Info, unreal.Brush, unreal.DirectionalLight, unreal.ReflectionCapture, unreal.LevelScriptActor)) or "Sky_Sphere" in a.get_name() for a in A): unreal.EditorLevelUtils.remove_level_from_world(l); gone.append(n)
+            if all(isinstance(a, (unreal.Info, unreal.Brush, unreal.DirectionalLight, unreal.ReflectionCapture, unreal.LevelScriptActor)) or _heaven(a) for a in A): unreal.EditorLevelUtils.remove_level_from_world(l); gone.append(n)
             else: print(f"note: {n} holds light and things together; its light comes back when the level is opened anew, so call unlit() then once more")
         for a in unreal.GameplayStatics.get_all_actors_of_class(sub(unreal.UnrealEditorSubsystem).get_editor_world(), unreal.Actor):
             if again and _level(a) == self.path: continue
-            if isinstance(a, (unreal.DirectionalLight, unreal.SkyLight, unreal.SkyAtmosphere, unreal.ExponentialHeightFog, unreal.PostProcessVolume, unreal.VolumetricCloud)) or "AtmosphericFog" in type(a).__name__ or "Sky_Sphere" in a.get_name(): gone.append(a.get_actor_label()); a.destroy_actor() if hasattr(a, "destroy_actor") else self.eas.destroy_actor(a)
+            if isinstance(a, (unreal.DirectionalLight, unreal.SkyLight, unreal.SkyAtmosphere, unreal.ExponentialHeightFog, unreal.PostProcessVolume, unreal.VolumetricCloud)) or _heaven(a): gone.append(a.get_actor_label()); a.destroy_actor() if hasattr(a, "destroy_actor") else self.eas.destroy_actor(a)
             elif lamps != 1 and isinstance(a, (unreal.PointLight, unreal.SpotLight, unreal.RectLight)): c = a.light_component; put(c, intensity=c.intensity * lamps)
         EAL.set_metadata_tag(asset_, "unlit", "1")
         self._know(); return gone
@@ -154,6 +172,12 @@ class World:
         fs = c.focus_settings; put(fs, focus_method=unreal.CameraFocusMethod.MANUAL, manual_focus_distance=float(focus or (V(to) - V(at)).length())); c.set_editor_property("focus_settings", fs); self.cams[name] = a; self.cam = a; return a
     def save(self): self.les.save_current_level(); EAL.save_directory(self.dir, only_if_is_dirty=True)
 
+def whole(mesh):
+    """A mesh with a clear part among its materials cannot use Nanite and is then drawn as its coarse stand-in (a car of a million faces with eleven thousand): this gives it back its true form."""
+    q = mesh.get_editor_property("nanite_settings")
+    if q.enabled and any(s.material_interface and s.material_interface.get_base_material() and s.material_interface.get_base_material().get_editor_property("blend_mode") not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED) for s in mesh.static_materials): q.enabled = False; sub(unreal.StaticMeshEditorSubsystem).set_nanite_settings(mesh, q, True); EAL.save_loaded_asset(mesh)
+    return mesh
+def _heaven(a): return "Sky_Sphere" in a.get_name() or any(x in type(a).__name__ for x in ("AtmosphericFog", "HDRIBackdrop"))      # a pack's own ball of sky hides ours
 def _level(a): return a.get_level().get_outermost().get_name()
 def maps_in(folder):
     """The levels of a downloaded pack, biggest first: name -> path. A finished set is worth more than any room built by hand."""

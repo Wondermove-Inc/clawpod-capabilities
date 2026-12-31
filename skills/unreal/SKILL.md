@@ -1,6 +1,6 @@
 ---
 name: unreal
-description: "Use when the user wants something made in Unreal Engine: game trailers and films with characters, car or product adverts, homes, shops, cities, nature, drawn anime scenes, or places to walk through and change, on their connected computer. For quick product shots with Blender use 3d-render."
+description: "Use when the user wants something made in Unreal Engine: game trailers, action films and dynamic adverts (cars, jewellery, products), architecture inside and out, shops, cities, nature, drawn anime scenes, or places to walk through and change, on their connected computer. For quick product shots with Blender use 3d-render."
 ---
 
 # Unreal
@@ -20,9 +20,12 @@ description: "Use when the user wants something made in Unreal Engine: game trai
 |---|---|---|
 | **게임 예고편, 인물·괴물이 나오는 장면** | [trailers.md](references/trailers.md) | `samples/teaser.py`(근접) `samples/wanderer.py`(넓은 컷) `samples/trailer.py`(손으로 지은 폐허) |
 | 자연, 관광, 다큐 | [places.md](references/places.md) | `samples/lake.py` |
-| 도시, 밤거리, 건물 외관 | [places.md](references/places.md) | `samples/night_city.py` |
-| 자동차·제품 광고 | [cars.md](references/cars.md) | `samples/car_ad.py` `samples/night_city.py` |
-| 집·호텔·사무실·매장, 분양 | [spaces.md](references/spaces.md) | `samples/living.py` |
+| **역동적인 영화·광고: 속도 조절, 추격, 전환, 폭발** | [motion.md](references/motion.md) | `samples/car_film.py` |
+| 도시, 밤거리 | [places.md](references/places.md) | `samples/night_city.py` |
+| **자동차 광고**(테슬라 같은 실제 차 포함) | [cars.md](references/cars.md) | `samples/car_film.py`(푸른 저녁, 심사 6.7) `samples/car_ad.py` |
+| 보석·시계·향수·제품 광고(아직 약함: 심사 5.6) | [motion.md](references/motion.md#제품-광고-아직-약하다) | `samples/ring_film.py` |
+| **건축 영상: 외관, 실내, 분양** | [buildings.md](references/buildings.md) | `samples/residence.py`(거실과 빌라) |
+| 도면이나 치수로 짓는 방, 매장, 전시 | [spaces.md](references/spaces.md) | `samples/living.py` |
 | 걸어 다니며 바꿔 보기, 체험, 교육, 전시 | [play.md](references/play.md) | `samples/walk.py` |
 | 애니, 만화, 그림책 느낌 | [drawn.md](references/drawn.md) | `samples/anime.py` |
 

@@ -180,6 +180,37 @@ class Maths(unittest.TestCase):
         self.assertGreater(max(off) - min(off), 60)
         self.assertEqual(L.h(12.5, 800), L.h(12.5, 800))
 
+    def test_speed_ramps_and_followers(self):
+        m = importlib.import_module("kit.moves")
+        r = m.Ramp([(0, 1), (1, 1), (1.2, .1), (2.2, .1), (2.4, 1)])
+        self.assertAlmostEqual(r(1), 1, places=3)
+        self.assertAlmostEqual(r(2.2) - r(1.2), .1, places=3)
+        self.assertTrue(all(r(t / 50) < r((t + 1) / 50) for t in range(200)))
+        go = m.lag(lambda t: (1000 * t, 0, 50), 3, stiff=4)
+        self.assertAlmostEqual(go(2)[0], 2000, delta=5)      # it keeps up with even speed
+        stop = m.lag(lambda t: (1000 * min(t, 1), 0, 0), 4, stiff=4)
+        self.assertGreater(max(stop(1 + i / 50)[0] for i in range(50)), 1005)      # and swings past when the thing stops
+        self.assertAlmostEqual(stop(3.9)[0], 1000, delta=5)
+
+    def test_flight_leans_and_whip_meets_the_cut(self):
+        m = importlib.import_module("kit.moves")
+        at, to, roll = m.fly([(0, 0, 100), (2000, 0, 100), (2000, 2000, 100)], 3)
+        self.assertGreater(max(abs(roll(t / 20)) for t in range(60)), 10)
+        self.assertLess(abs(roll(.3)), 3)
+        self.assertGreater(math.dist(at(1), to(1)), 200)
+        aim = m.whip((0, 0, 0), (100, 0, 0), 2, into=80, out=80)
+        self.assertEqual(list(aim(1)), [100, 0, 0])
+        turn = lambda p: math.degrees(math.atan2(p[1], p[0]))
+        self.assertAlmostEqual(turn(aim(0)), -80, delta=.1)
+        self.assertAlmostEqual(turn(aim(2)), 80, delta=.1)
+
+    def test_broken_pane_is_whole(self):
+        m = importlib.import_module("kit.moves"); P = m.shatter((200, 100), 60, hit=(40, 10))
+        area = lambda c: abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(c, c[1:] + c[:1]))) / 2
+        self.assertAlmostEqual(sum(area(c) for c, _ in P), 20000, delta=1)
+        near = [area(c) for c, q in P if math.dist(q, (40, 10)) < 25]; far = [area(c) for c, q in P if math.dist(q, (40, 10)) > 70]
+        self.assertLess(sum(near) / len(near), sum(far) / len(far) / 2)
+
     def test_ahead_follows_the_turn(self):
         people = importlib.import_module("kit.people")
         for turn, want in ((0, (10, 2, 5)), (90, (-2, 10, 5)), (180, (-10, -2, 5))):
@@ -235,6 +266,16 @@ class Maths(unittest.TestCase):
         w = World.__new__(World); w.things = {"검객": man, "삿갓": hat, "바닥": floor, "지운 것": None}
         self.assertIsNone(w.ground(0, 0))
         self.assertEqual(seen, [[man, hat]])
+
+
+class Models(unittest.TestCase):
+    def test_only_free_models_best_first(self):
+        spec = importlib.util.spec_from_file_location("free_model", SKILL / "scripts" / "free_model.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        one = lambda i, free, score: {"id": i, "name": i, "isFree": free, "score": score, "author": {}, "license": "cc_zero"}
+        m.ask = lambda url: io.BytesIO(json.dumps({"results": [one("a" * 9, True, 3), one("b" * 9, False, 99), one("c" * 9, True, None), one("d" * 9, True, 50)]}).encode())
+        self.assertEqual([x["id"][0] for x in m.find("car")], ["d", "a", "c"])
+        self.assertIn("cc_zero", m.line(m.find("car")[0]))
 
 
 class Finish(unittest.TestCase):

@@ -72,7 +72,7 @@ def effects_in(folder):
     from .people import _data
     return {str(d.asset_name): str(d.package_name) for d in _data(folder, "NiagaraSystem")}
 DRIFT = {      # what floats in the air: grain in cm, fall in cm/s (x, y, z), sway in cm, light it gives off, colour, lit by the scene (0) or glowing (1)
-    "ember": (.55, (35, 10, 70), 26, 90, "#FF7A2A", 1), "ash": (1.1, (28, 12, -34), 30, 1, "#8E8A86", 0), "snow": (.8, (30, 10, -85), 18, 1, "#FFFFFF", 0), "dust": (.22, (6, 3, -2), 14, 1, "#E8E0D0", 0), "rain": (.07, (60, 0, -820), 0, 1, "#C8D4E0", 0), "petal": (1.6, (55, 20, -48), 40, 1, "#F9C9D6", 0), "firefly": (.5, (8, 5, 3), 60, 60, "#D9FF7A", 1)}
+    "ember": (.55, (35, 10, 70), 26, 90, "#FF7A2A", 1), "ash": (1.1, (28, 12, -34), 30, 1, "#8E8A86", 0), "snow": (.8, (30, 10, -85), 18, 1, "#FFFFFF", 0), "dust": (.22, (6, 3, -2), 14, 1, "#E8E0D0", 0), "spray": (.32, (-1150, 0, 130), 16, 1, "#E8EEF4", 0), "rain": (.07, (60, 0, -820), 0, 1, "#C8D4E0", 0), "petal": (1.6, (55, 20, -48), 40, 1, "#F9C9D6", 0), "firefly": (.5, (8, 5, 3), 60, 60, "#D9FF7A", 1)}
 def drift(world, name, kind, at, size, n=900, speed=1, seed=1, grain=1, power=1):
     """Embers, ash, snow, dust, rain, petals or fireflies in a box (size in cm) whose middle bottom is `at`; they come back in at the other side, so a film may last as long as it likes."""
     from .materials import Graph, instance

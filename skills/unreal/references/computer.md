@@ -24,7 +24,7 @@ ClawPod 안에서는 돌리지 않는다. 그래픽카드와 수십 GB가 필요
 ## 키트 보내기와 시작
 
 ```bash
-mkdir -p /tmp/share && tar czf /tmp/share/unreal-kit.tgz -C <이 스킬 폴더> kit samples
+mkdir -p /tmp/share && tar czf /tmp/share/unreal-kit.tgz -C <이 스킬 폴더> kit samples scripts
 nohup python3 <이 스킬 폴더>/scripts/share_folder.py /tmp/share > /tmp/share.txt 2>&1 & sleep 1; cat /tmp/share.txt
 ```
 

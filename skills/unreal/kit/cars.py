@@ -57,3 +57,44 @@ class Car:
                 if not bulbs: continue
                 b = self._child(f"{tag}알{q}", self.w._same("ball", lambda: __import__("kit.shapes", fromlist=["ball"]).ball(3.2), 3.2), (x - (3 if not yaw else -3), y * q, z - 3)); from .materials import material
                 b.static_mesh_component.set_material(0, material(f"light {int(kelvin)}K {int(pw / 40)}" if not warm else f"light {warm} {int(pw / 8)}"))
+
+# ---- any other car: a model bought, given by the maker, or free, split by scripts/split_car.py ----
+def precise(mesh, solid=True):
+    """Full detail for a mesh of a million faces: solid pieces through Nanite (fast shadows) with a stand-in for reflections that keeps a quarter of the faces instead of one in a hundred; clear pieces without Nanite, which cannot draw them."""
+    q = mesh.get_editor_property("nanite_settings"); share = .25 if mesh.get_num_triangles(0) > 60000 or (q.enabled and q.fallback_percent_triangles < .99) else 1.0
+    if q.enabled == solid and (not solid or abs(q.fallback_percent_triangles - share) < .01): return mesh
+    q.enabled = solid
+    if solid: q.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES); q.set_editor_property("fallback_percent_triangles", share)
+    sub(unreal.StaticMeshEditorSubsystem).set_nanite_settings(mesh, q, True); EAL.save_loaded_asset(mesh); return mesh
+class Own:
+    """Own(world, 'G70', folder, at, turn, looks={…}): a car out of the pieces split_car.py wrote (folder with body.glb, glass.glb, FL FR RL RR.glb). Drives, turns and is filmed like Car.
+    looks: {slot name: material, a phrase of material(), or the name of an automotive material}; a slot may be written with * at its end for all that begin so. Slots without a look keep the file's own colour. slots() tells the names, biggest first."""
+    def __init__(self, w, name, folder, at=(0, 0, 0), turn=0, looks=None):
+        from .materials import material; rule = unreal.AttachmentRule.KEEP_RELATIVE; self.w, self.name, self.looks = w, name, dict(looks or {}); folder = os.path.expanduser(folder); dest = f"{KIT}/Cars/{safe(os.path.basename(folder.rstrip('/')))}_{key(*[os.path.getsize(os.path.join(folder, n)) for n in sorted(os.listdir(folder)) if n.endswith('.glb')])}"; M = {}      # split anew: brought in anew
+        for g in ("body", "glass", "FL", "FR", "RL", "RR"):
+            f, d = os.path.join(folder, g + ".glb"), f"{dest}/{g}"
+            if not os.path.exists(f): continue
+            if not EAL.does_directory_exist(d): AT.import_asset_tasks([put(unreal.AssetImportTask(), filename=f, destination_path=d, automated=True, save=True, replace_existing=True)])
+            M[g] = next((unreal.load_asset(p) for p in EAL.list_assets(d, recursive=True) if isinstance(unreal.load_asset(p), unreal.StaticMesh)), None)
+            if M[g]: precise(M[g], g != "glass")
+        self.meshes = M; self.body = w.add(name, unreal.StaticMeshActor, at, turn); self.parts = [self.body]; self.wheels = {}
+        def dress(a, m):
+            k = a.static_mesh_component; k.set_mobility(unreal.ComponentMobility.MOVABLE); k.set_static_mesh(m)
+            for i, s in enumerate(m.static_materials):
+                n = str(s.material_slot_name); v = self.looks.get(n) or next((x for q, x in self.looks.items() if q.endswith("*") and n.startswith(q[:-1])), None)
+                if v is not None: k.set_material(i, (mi(v) if v.startswith("MI_") else material(v)) if isinstance(v, str) else v)
+        def child(n, m, off=(0, 0, 0), parent=None):
+            a = w.add(f"{name} {n}", unreal.StaticMeshActor, at); m and dress(a, m); a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE); a.attach_to_actor(parent or self.body, "", rule, rule, rule, False); a.set_actor_relative_location(V(off), False, False); a.set_actor_relative_rotation(R(), False, False); self.parts.append(a); return a
+        dress(self.body, M["body"]); self._child = child
+        if M.get("glass"): self.glass = child("유리", M["glass"])
+        for g in ("FL", "FR", "RL", "RR"):
+            if not M.get(g): continue
+            b = M[g].get_bounding_box(); c = [(getattr(b.min, k) + getattr(b.max, k)) / 2 for k in "xyz"]; hub = child("축" + g, None, c); child("바퀴" + g, M[g], [-x for x in c], hub); self.wheels[g] = (hub, c, (b.max.z - b.min.z) / 2)
+    def slots(self): return {g: [str(s.material_slot_name) for s in m.static_materials] for g, m in self.meshes.items() if m}
+    lights = Car.lights
+def spray(car, back=-205, wide=78, much=1.0, colour="#D8DDE4"):
+    """For a car that drives towards +x (the drops blow along the world's axes). What wet tyres throw up: a low veil and drops behind each rear wheel, carried along by the car. much: .4 damp road … 1.6 standing water."""
+    from .land import mist, drift; rule = unreal.AttachmentRule.KEEP_RELATIVE; w = car.w
+    for q in (-1, 1):
+        for i, (dx, z, r, d) in enumerate(((-10, 22, 62, .9), (-110, 38, 105, .5), (-250, 55, 165, .28))): a = mist(w, f"{car.name} 물안개 {q}{i}", (0, 0, 0), r, d * much, colour, .55); a.attach_to_actor(car.body, "", rule, rule, rule, False); a.set_actor_relative_location(V(back + dx, q * wide, z), False, False)
+        a = drift(w, f"{car.name} 물방울 {q}", "spray", (0, 0, 0), (420, 90, 95), n=int(1500 * much), seed=q + 5); a.root_component.set_mobility(unreal.ComponentMobility.MOVABLE); a.attach_to_actor(car.body, "", rule, rule, rule, False); a.set_actor_relative_location(V(back - 190, q * wide, 2), False, False)

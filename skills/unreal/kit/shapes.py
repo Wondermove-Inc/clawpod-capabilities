@@ -13,6 +13,9 @@ def drum(r, h, edge=.3, sides=64): return soften(P.append_cylinder(unreal.Dynami
 def turned(profile, sides=72):
     """[(radius, height), ...] turned round the upright axis."""
     return P.append_revolve_path(unreal.DynamicMesh(), PO(), T(), [unreal.Vector2D(*map(float, p)) for p in profile], unreal.GeometryScriptRevolveOptions(hard_normals=True, hard_normal_angle=35), sides, True)
+def hoop(section, sides=256):
+    """[(radius, height), ...] closed and turned round the upright axis with a hole in the middle: rings, tyres, bracelets, frames. turned() would fill the hole."""
+    return P.append_revolve_polygon(unreal.DynamicMesh(), PO(), T(), [unreal.Vector2D(*map(float, p)) for p in ccw(list(section))], unreal.GeometryScriptRevolveOptions(revolve_degrees=360, hard_normals=False), 0.0, sides)
 def plate(points, h, edge=.3): return soften(P.append_simple_extrude_polygon(unreal.DynamicMesh(), PO(), T(), [unreal.Vector2D(*map(float, p)) for p in ccw(list(points))], float(h)), edge)
 def pipe(path, r=2, sides=16, section=None):
     """A tube, or any section [(x, y)], along points in space."""
