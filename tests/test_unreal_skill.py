@@ -270,6 +270,15 @@ class Maths(unittest.TestCase):
                 for t in (0, sec / 2, sec):
                     self.assertTrue(all(math.isfinite(v) for v in (*q["at"](t), *q["to"](t), *q["focus"](t))), (name, move)); self.assertGreater(math.dist(q["at"](t), q["to"](t)), 5, (name, move))
 
+    def test_spiral_goes_from_a_detail_to_the_place(self):
+        c = importlib.import_module("kit.cine"); q = c.Who((0, 0, 40), 0, 30)
+        p = c.plan("감아 빠지기", q, 6, (1.2, .5), 32, side=60, height=10, much=5, hand=0, lead=0, to=(-100, -300, 80))
+        flat = lambda t: math.dist(p["at"](t)[:2], (0, 0)); turn = lambda t: math.degrees(math.atan2(p["at"](t)[1], p["at"](t)[0]))
+        self.assertAlmostEqual(flat(6) / flat(0), 5, delta=.05)
+        self.assertAlmostEqual(turn(6) - turn(0), 68, delta=1)
+        self.assertGreater(p["at"](6)[2], p["at"](0)[2] + 20)
+        self.assertAlmostEqual(p["to"](6)[1], -300, delta=1)
+
     def test_broken_pane_is_whole(self):
         m = importlib.import_module("kit.moves"); P = m.shatter((200, 100), 60, hit=(40, 10))
         area = lambda c: abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(c, c[1:] + c[:1]))) / 2
