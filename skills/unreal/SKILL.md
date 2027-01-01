@@ -20,6 +20,7 @@ description: "Use when the user wants something made in Unreal Engine: game trai
 
 | 부탁 | 보기 | 견본 |
 |---|---|---|
+| **사람의 연기: 걷기, 물건 잡기와 건네기, 대사, 표정, 시선**(드라마, 로맨스, 광고 속 인물) | [people.md](references/people.md) | `samples/two_people.py`(두 사람, 27초) |
 | **게임 예고편, 인물·괴물이 나오는 장면** | [trailers.md](references/trailers.md) | `samples/teaser.py`(근접) `samples/wanderer.py`(넓은 컷) `samples/trailer.py`(손으로 지은 폐허) |
 | 자연, 관광, 다큐 | [places.md](references/places.md) | `samples/lake.py` |
 | **촬영 기법과 장르: 달리, 크레인, 롱테이크 … 액션, 공포, 로맨스, 브랜드, 건축, 상품 …** | [camera.md](references/camera.md) | `samples/genre_film.py`(장르 이름만 바꾼다) |

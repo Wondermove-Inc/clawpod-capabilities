@@ -6001,7 +6001,7 @@
     {
       "id": "unreal",
       "type": "skill",
-      "version": "0.9.1",
+      "version": "0.10.0",
       "description": "Use when the user wants something made in Unreal Engine: game trailers, action films and dynamic adverts (cars, jewellery, products), architecture inside and out, shops, cities, nature, drawn anime scenes, or places to walk through and change, on their connected computer. For quick product shots with Blender use 3d-render.",
       "path": "skills/unreal",
       "compatibility": {
@@ -6014,7 +6014,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "9ad2ae975009c5c6b71d2d582ecc6254029fc6890c546d893b4ca961ead1b2ed"
+          "sha256": "4c36a2a1fd3f07ad0fbff14523c6918047ee775269ab8897c1ebb89ea838c8c1"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -6030,7 +6030,7 @@
         },
         {
           "path": "kit/base.py",
-          "sha256": "9c80f3049aecd57724fb34f5d99f2ef80a8c7ebb11926234ae2561d4fab766ee"
+          "sha256": "de83c8d582dc15460d06169e29fa1846c79d1702e1823867a9fc08c717198316"
         },
         {
           "path": "kit/bridge.py",
@@ -6086,7 +6086,7 @@
         },
         {
           "path": "kit/library.py",
-          "sha256": "68f404c6e88725c550f1bbc6abca8287a7876b3b479591759bd60b7b179f9d16"
+          "sha256": "5c459b37ccf403fefd5ba22e40235e4496e6faad55ba592f61e99baade85cab3"
         },
         {
           "path": "kit/lights.py",
@@ -6106,7 +6106,11 @@
         },
         {
           "path": "kit/people.py",
-          "sha256": "62c7a8404ead45b242258ae2bf52d1d385372508faa9b06899be3b050da5c46d"
+          "sha256": "1c6ecfe059c4472905d7a03ba2f9965823fc643dd036b8e9fc0ee4d2b7b1d50d"
+        },
+        {
+          "path": "kit/perform.py",
+          "sha256": "a33f2b3b7de1cf5abca1dda422d4fda1ec2f6f73b0c1f76c575c12198661cee0"
         },
         {
           "path": "kit/play.py",
@@ -6122,7 +6126,7 @@
         },
         {
           "path": "kit/ue.py",
-          "sha256": "bec3bcdc8b77c4e3e75ea9d9a2ed63a2e4e1145f38042d60f3b0f07207743489"
+          "sha256": "80b9166dea500365825f78f9f23e047ee0fc4db6f8a34848db1f13021f3ed879"
         },
         {
           "path": "kit/world.py",
@@ -6150,7 +6154,7 @@
         },
         {
           "path": "references/kit.md",
-          "sha256": "6aa4ca3b2b1a585bbffd1e6a5b7e6f4730a44961c13d358c8fb0e4ff1834d773"
+          "sha256": "85fa17ed5198c8f4ec7141dd6a38065d8f3d0c7e55b8f63f619bf694153b19d8"
         },
         {
           "path": "references/library.md",
@@ -6163,6 +6167,10 @@
         {
           "path": "references/motion.md",
           "sha256": "473b493de3ecc82a90bf11972355eab9ac9a47d0dc55f06d22346b537b69cf06"
+        },
+        {
+          "path": "references/people.md",
+          "sha256": "5653f15a1bd8ffe8f9a1141b86d0cc203b5d4889ad1c08f41a647ee8095b81b8"
         },
         {
           "path": "references/places.md",
@@ -6198,7 +6206,7 @@
         },
         {
           "path": "samples/anime.py",
-          "sha256": "56eb5c83ac8762e29903e54a9369dab4ae194ac942a00643c422c4dd579c6ccd"
+          "sha256": "132b80a8f108c49f1518be98c98d10ba3636cf7615b68f4bb9dbea86e983d0a3"
         },
         {
           "path": "samples/car_ad.py",
@@ -6241,6 +6249,10 @@
           "sha256": "caa7a62731ccb05346ad92fbe46abf2979885d0bf935028e7ce25834ee55e1db"
         },
         {
+          "path": "samples/two_people.py",
+          "sha256": "65c1024198dba685811bdd21bc04b61c166ec038c16ec32741102d930885d9ec"
+        },
+        {
           "path": "samples/walk.py",
           "sha256": "255ccf535658f0f0b28a4e39f14bd8a08a473649a0851a13ce85a75ba8ba10a6"
         },
@@ -6250,7 +6262,7 @@
         },
         {
           "path": "scripts/finish.py",
-          "sha256": "0dbd020ac14d541f56940a64af42ebbd564e5f552220938beb73bb601da04abf"
+          "sha256": "4434aeb6c3edcdd997f7b26b2676b2a455e0e1d6c7ac16bc7feb9eca5a23277d"
         },
         {
           "path": "scripts/free_model.py",

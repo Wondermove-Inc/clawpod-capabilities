@@ -15,7 +15,7 @@ SYS = platform.system(); MAC, WIN = SYS == "Darwin", SYS == "Windows"
 for s in (sys.stdout, sys.stderr):
     if hasattr(s, "reconfigure"): s.reconfigure(encoding="utf-8", errors="replace")
 KIT = os.path.dirname(os.path.abspath(__file__))
-PLUGINS = ["PythonScriptPlugin", "EditorScriptingUtilities", "SequencerScripting", "MovieRenderPipeline", "GeometryScripting", "HDRIBackdrop", "SunPosition", "AllToolsets", "PCG", "Fab", "ChaosVehiclesPlugin", "EnhancedInput", "Water", "Volumetrics", "ProceduralVegetationEditor", "HairStrands", "MetaHumanCharacter", "GaussianSplat"]
+PLUGINS = ["PythonScriptPlugin", "EditorScriptingUtilities", "SequencerScripting", "MovieRenderPipeline", "GeometryScripting", "HDRIBackdrop", "SunPosition", "AllToolsets", "PCG", "Fab", "ChaosVehiclesPlugin", "EnhancedInput", "Water", "Volumetrics", "ProceduralVegetationEditor", "HairStrands", "MetaHumanCharacter", "GaussianSplat", "MetaHuman"]
 ENGINE = """[/Script/Engine.RendererSettings]
 r.Nanite.Foliage=True
 r.DynamicGlobalIlluminationMethod=1

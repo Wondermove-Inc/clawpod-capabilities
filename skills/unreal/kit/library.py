@@ -16,7 +16,10 @@ def files(name):
 def _import(path, folder, name, kind=None):
     dest = f"{folder}/{name}"
     if asset(dest): return asset(dest)
-    t = put(unreal.AssetImportTask(), filename=path, destination_path=folder, destination_name=name, automated=True, save=True, replace_existing=True); AT.import_asset_tasks([t])
+    t = put(unreal.AssetImportTask(), filename=path, destination_path=folder, destination_name=name, automated=True, save=True, replace_existing=True)
+    try: AT.import_asset_tasks([t])
+    except RuntimeError:      # an unrelated complaint of a MetaHuman's control board reaches whoever imports next
+        if not asset(dest): raise
     a = asset(dest)
     if a and kind == "normal": put(a, compression_settings=unreal.TextureCompressionSettings.TC_NORMALMAP, srgb=False)
     if a and kind == "mask": put(a, compression_settings=unreal.TextureCompressionSettings.TC_MASKS, srgb=False)

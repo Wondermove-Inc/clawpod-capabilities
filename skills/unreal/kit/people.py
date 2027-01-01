@@ -58,8 +58,8 @@ def _by_hand(source, target, a, b, r):
         if "IK" in str(c.get_op_name(i)): c.set_retarget_op_enabled(i, False)      # no goals are set: the plain turning of the bones is what is wanted
     print(f"bones paired by name: {sorted(set(got[0]) & set(got[1]))}")
 def borrow(target, source, anims, folder=None):
-    """Motions made for one body put on another: borrow(knight mesh, mannequin mesh, [paths]) -> paths of the copies. The engine finds the bones of both itself; two-legged bodies of any pack."""
-    L = lambda x: unreal.load_asset(x) if isinstance(x, str) else x; t, s = L(target), L(source); f = folder or f"{KIT}/Motions/{t.get_name()}"; n = f"RTG_{s.get_name()}_{t.get_name()}"; r = asset(f"{f}/{n}"); r = r if r and unreal.IKRetargeterController.get_controller(r).get_num_retarget_ops() else None      # one left empty by a try that failed does not count
+    """Motions made for one body put on another: borrow(knight mesh, mannequin mesh, [paths]) -> paths of the copies. The engine finds the bones of both itself; two-legged bodies of any pack. Every pack has a folder of its own: rigs shared between packs were overwritten by the next one, and the feet of the first then slid."""
+    L = lambda x: unreal.load_asset(x) if isinstance(x, str) else x; t, s = L(target), L(source); f = folder or f"{KIT}/Motions/{t.get_name()}/{s.get_name()}_{key(s.get_path_name())[:6]}"; n = f"RTG_{s.get_name()}_{t.get_name()}"; r = asset(f"{f}/{n}"); r = r if r and unreal.IKRetargeterController.get_controller(r).get_num_retarget_ops() else None      # one left empty by a try that failed does not count
     if not r:
         a, b = (make(f"{f}/IK_{x.get_name()}_{k}", unreal.IKRigDefinition, unreal.IKRigDefinitionFactory()) for k, x in (("from", s), ("to", t))); r = make(f"{f}/{n}", unreal.IKRetargeter, unreal.IKRetargetFactory()); 
         try: unreal.IKRetargetBatchOperation.auto_generate_retarget_assets(s, t, a, b, r)
