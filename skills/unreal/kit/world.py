@@ -24,7 +24,7 @@ class World:
         return w
     def bring(self, folder, looks=None, at=(0, 0, 0), turn=0, name="세트"):
         """Stands the pieces of a finished room or house here that scripts/split_set.py wrote (folder with set.glb, set.json). looks: {name of the file's material: phrase or material}, * at the end for all that begin so; what has none keeps its own colour and picture. Returns set.json: "cameras" are the maker's own views (at, to in cm, lens), good places to begin."""
-        folder = os.path.expanduser(folder); d = json.load(open(os.path.join(folder, "set.json"), encoding="utf-8")); dest = f"{KIT}/Sets/{safe(os.path.basename(folder.rstrip('/')))}_{key(os.path.getsize(os.path.join(folder, 'set.glb')))}"; looks = looks or {}
+        folder = os.path.expanduser(folder); d = json.load(open(os.path.join(folder, "set.json"), encoding="utf-8")); dest = f"{KIT}/Sets/{safe(os.path.basename(folder.rstrip('/')))}_{zlib.crc32(open(os.path.join(folder, 'set.glb'), 'rb').read()):08x}"; looks = looks or {}
         if not EAL.does_directory_exist(dest): AT.import_asset_tasks([put(unreal.AssetImportTask(), filename=os.path.join(folder, "set.glb"), destination_path=dest, automated=True, save=True, replace_existing=True)])
         c, s_ = math.cos(math.radians(turn)), math.sin(math.radians(turn)); put_ = lambda q: [at[0] + q[0] * c + q[1] * s_, at[1] + q[0] * s_ - q[1] * c, at[2] + q[2]]; got = {}      # Blender's left is Unreal's right
         for p in EAL.list_assets(dest, recursive=True):
@@ -67,6 +67,78 @@ class World:
     def ground(self, x, y, top=3000, depth=6000):
         """Height of what lies under (x, y) seen from `top`: floor, step, bridge; people and what they wear do not count. None over nothing."""
         skip = [a for a in self.things.values() if unreal.SystemLibrary.is_valid(a) and (isinstance(a, unreal.SkeletalMeshActor) or a.get_attach_parent_actor())]; h = unreal.SystemLibrary.line_trace_single(sub(unreal.UnrealEditorSubsystem).get_editor_world(), V(x, y, top), V(x, y, top - depth), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, skip, unreal.DrawDebugTrace.NONE, True); return h.to_tuple()[4].z if h else None
+    # ---- how things are held: every one rests, hangs, is on a wall, or floats on purpose --------------------------
+    def _parts(self, name):
+        G = [a for n, a in self.things.items() if n == name or f"part:{name}" in map(str, a.tags)]
+        if not G: raise ValueError(f"{name}: not in this world")
+        B = [a.get_actor_bounds(False) for a in G]; lo = [min(getattr(o, k) - getattr(e, k) for o, e in B) for k in "xyz"]; hi = [max(getattr(o, k) + getattr(e, k) for o, e in B) for k in "xyz"]; return G, lo, hi
+    def _hit(self, a, b, G):
+        h = unreal.SystemLibrary.line_trace_single(sub(unreal.UnrealEditorSubsystem).get_editor_world(), V(*a), V(*b), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, G, unreal.DrawDebugTrace.NONE, True); h = h.to_tuple() if h else None; return (h[4], h[9]) if h and h[0] else None
+    def _foot(self, name):
+        """(its actors, cm of air under it (below 0: so deep inside, looked for up to 12 cm), what is under it or None)."""
+        G, lo, hi = self._parts(name); o, e = min((a.get_actor_bounds(False) for a in G), key=lambda q: q[0].z - q[1].z); low = lo[2]
+        def down(x, y):
+            skip = list(G)
+            for _ in range(5):      # what itself begins higher stands on us, not we on it
+                h = self._hit((x, y, low + 12), (x, y, low - 600), skip)
+                if not h or not h[1]: return h
+                q, d = h[1].get_actor_bounds(False)
+                if q.z - d.z < low + .3: return h
+                skip.append(h[1])
+        H = [down(o.x + i * e.x, o.y + j * e.y) for i in (-.45, -.2, 0, .2, .45) for j in (-.45, -.2, 0, .2, .45)]
+        H = [h for h in H if h]; z = max(H, key=lambda h: h[0].z) if H else None; return G, (low - z[0].z if z else None), z and (z[1].get_actor_label() if z[1] else "")
+    def _side(self, name, reach):
+        """The nearest thing beside it: (cm of air, direction, what it is) or None."""
+        G, lo, hi = self._parts(name); c = [(a + b) / 2 for a, b in zip(lo, hi)]; out = []
+        for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            r = (hi[0] - lo[0]) / 2 * abs(x) + (hi[1] - lo[1]) / 2 * abs(y)
+            for k in (-.35, 0, .35):
+                h = self._hit((c[0], c[1], c[2] + k * (hi[2] - lo[2])), (c[0] + x * (r + reach), c[1] + y * (r + reach), c[2] + k * (hi[2] - lo[2])), G)
+                if h: out.append((math.hypot(h[0].x - c[0], h[0].y - c[1]) - r, (x, y), h[1]))
+        return min(out, key=lambda q: q[0]) if out else None
+    def _shift(self, G, x=0, y=0, z=0): [a.set_actor_location(V(q.x + x, q.y + y, q.z + z), False, False) for a in G for q in [a.get_actor_location()]]
+    def _say(self, G, how): [a.set_editor_property("tags", [t for t in a.tags if not str(t).startswith("held:")] + ["held:" + how]) for a in G]      # stays with the level
+    def rest(self, *names):
+        """Stands or lies on what is under it, however high that is: w.model("vase", …, at=(x, y, 41)); w.rest("vase"). Heights typed by hand leave a gap that everybody sees. From the lowest to the highest: the tray, the books on it, the cup on the books."""
+        for n in names:
+            G, gap, on = self._foot(n)
+            if gap is None: print(f"{n}: nothing under it to stand on"); continue
+            self._shift(G, z=-gap); self._say(G, "rests"); abs(gap) > .05 and print(f"{n}: {gap:.1f} cm down, now on {on}" if gap > 0 else f"{n}: was {-gap:.1f} cm inside {on}, now on it")
+        return self
+    def hang(self, name, cord=None, mat="paint #1B1A19 satin", thick=.6):
+        """Hangs from what is above it (a ceiling, a beam): pushed up against it, or with cord=cm so far below it on a cord that is drawn."""
+        G, lo, hi = self._parts(name); c = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2); h = self._hit((*c, hi[2] - .3), (*c, hi[2] + 3000), G)
+        if not h: print(f"{name}: nothing above it to hang from"); return self
+        self._shift(G, z=h[0].z - (cord or 0) - hi[2]); self._say(G, "hangs")
+        if cord: self._say([self.cyl(name + " 줄", thick / 2, cord + .3, (*c, h[0].z - cord - .3), mat=mat, edge=0)], "hangs")
+        return self
+    def mount(self, *names, reach=200):
+        """On the wall: pushed against the nearest upright surface within reach cm (a picture, a shelf, a switch, a wall lamp)."""
+        for n in names:
+            q = self._side(n, reach); G = self._parts(n)[0]
+            if not q: print(f"{n}: no wall within {reach} cm"); continue
+            self._shift(G, q[1][0] * q[0], q[1][1] * q[0]); self._say(G, "wall")
+        return self
+    def floats(self, *names):
+        """In the air on purpose (a product that levitates, an exploded view, splashing drops, a drone, a balloon, a word in space): held() leaves it alone and says when it touches something by accident."""
+        for n in names: self._say(self._parts(n)[0], "floats")
+        return self
+    def held(self, more=.4):
+        """Is everything held as it should be? Prints and returns [(name, what is wrong)]: stands on air, sinks in, hangs from nothing, stands off its wall, should float but touches. Nothing is changed. What nobody declared is judged by itself: it must stand on something or touch something much larger above or beside it. Inner parts of a lamp or a cupboard of a pack may be named too: look at them. Neither does this see what only looks afloat: a table whose legs hide behind a sofa, a lamp mirrored in a window."""
+        out = []; big = lambda a: (lambda e: max(e.x, e.y, e.z))(a.get_actor_bounds(False)[1]) if a else 1e9
+        for n, a in self.things.items():
+            if not isinstance(a, unreal.StaticMeshActor) or any(str(t).startswith("part:") for t in a.tags): continue
+            how = next((str(t)[5:] for t in a.tags if str(t).startswith("held:")), None); G, lo, hi = self._parts(n); w, h = max(hi[0] - lo[0], hi[1] - lo[1]), hi[2] - lo[2]
+            if not how and (w > 120 or w < 5 or h > 120): continue
+            gap, on = self._foot(n)[1:]; c = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2); top = self._hit((*c, hi[2] - .3), (*c, hi[2] + 2.5), G); air = "nothing under it" if gap is None else f"{gap:.1f} cm of air under it, over {on}"
+            if how == "rests": bad = f"should stand: {air}" if gap is None or gap > more else f"sinks {-gap:.1f} cm into {on}" if gap < -max(1.0, more) else ""
+            elif how == "hangs": bad = "" if top or any(big(x) and k.startswith(n + " 줄") for k, x in self.things.items()) else "should hang: nothing above it holds it"
+            elif how == "wall": q = self._side(n, 60); bad = "" if q and q[0] <= max(more, 1.0) else "should be on a wall: " + (f"{q[0]:.1f} cm off {q[2].get_actor_label() if q[2] else ''}" if q else "none within 60 cm")
+            elif how == "floats": bad = f"should float: touches {on}" if gap is not None and gap < max(more, .04 * h) else ""
+            elif gap is None or not more < gap < 120: bad = ""
+            else: q = self._side(n, 2.5); m = 2 * max(map(big, G)); bad = "" if top and big(top[1]) > m or q and q[0] < 2.5 and big(q[2]) > m else air
+            if bad: out.append((n, bad)); print(f"{n}: {bad}")
+        return out
     def form(self, name, d, at=(0, 0, 0), turn=0, mat="paint #D8D8D4", uv="box", **k): return self.add(name, shapes.keep(d, self.dir + "/Forms", safe(name) + "_" + key(name), uv), at, turn, mat=mat, **k)
     def _same(self, kind, build, *numbers, uv="box"):
         """Equal forms share one mesh."""
@@ -80,7 +152,7 @@ class World:
         """A real object of the free library with the middle of its base at `at`. which: variant (see library.pieces). age: words of wear such as 'wet dirty'."""
         parts, c, _ = library.pieces(asset_name, res)[which]; rot = turn if isinstance(turn, unreal.Rotator) else R(yaw=turn); sc = V(scale, scale, scale) if isinstance(scale, (int, float)) else V(scale); off = unreal.MathLibrary.greater_greater_vector_rotator(V(-c[0] * sc.x, -c[1] * sc.y, -c[2] * sc.z), rot); out = []
         for i, m in enumerate(parts):
-            a = self.add(name + (f" {i + 1}" if i else ""), m, V(at) + off, rot, sc, mat=mat, folder=folder); out.append(a)
+            a = self.add(name + (f" {i + 1}" if i else ""), m, V(at) + off, rot, sc, mat=mat, folder=folder); out.append(a); i and a.set_editor_property("tags", [f"part:{name}"])
             if age and not mat:
                 for j in range(a.static_mesh_component.get_num_materials()): a.static_mesh_component.set_material(j, aged(a.static_mesh_component.get_material(j), age))
         return out
@@ -114,7 +186,7 @@ class World:
     def post(self, **k):
         if not self.pp: self.pp = self.add("Post", unreal.PostProcessVolume); self.pp.set_editor_property("unbound", True)
         s = self.pp.settings
-        for a, b in k.items(): s.set_editor_property("override_" + a, True); s.set_editor_property(a, b)
+        for a, b in k.items(): s.set_editor_property("override_b_mega_lights" if a == "mega_lights" else "override_" + a, True); s.set_editor_property(a, b)
         self.pp.set_editor_property("settings", s)
     def expose(self, ev):
         """Fixed exposure like on a camera (EV100): sunny 14, overcast 12.5, bright room 8.5, evening room 5.5, neon street 1.7, moonlight .6."""
@@ -126,6 +198,13 @@ class World:
         self.add("Atmosphere", unreal.SkyAtmosphere); k = self.add("Sky", unreal.SkyLight, (0, 0, 500)).light_component; put(k, real_time_capture=True, intensity=sky, lower_hemisphere_is_black=False)
         if haze: f = self.add("Haze", unreal.ExponentialHeightFog).component; put(f, fog_density=.02 * haze, volumetric_fog=True)
         if clouds: self.add("Clouds", unreal.VolumetricCloud)
+    def sun_at(self, when, lat=37.57, lon=126.98, zone=9, north=0, **k):
+        """day() with the sun where it really stands: when "2027-03-21 15:00" (local time), lat and lon of the place (Seoul), zone: hours from GMT, summer time included; north: the yaw of north in this level. Gives (height, compass) and prints sunrise and sunset."""
+        n = ([int(x) for x in re.findall(r"\d+", when)] + [0] * 6)[:6]; q = unreal.SunPositionFunctionLibrary.get_sun_position(lat, lon, zone, False, *n); up, az = (q.corrected_elevation + 90) % 180 - 90, q.azimuth      # 5.9 gives the height half a turn too large
+        self.day(up, az + 180 + north, **k); print(f"sun {up:.1f} degrees high, compass {az:.1f}, rises {'%d:%02d' % q.sunrise_time.to_tuple()[1:3]}, sets {'%d:%02d' % q.sunset_time.to_tuple()[1:3]}", "- below the horizon: take dome() and hdri()" if up < 0 else ""); return up, az
+    def scan(self, name, file, at=(0, 0, 0), turn=0, scale=1.0, tilt=(0, 0), as_shot=True, sharp=1.0):
+        """A place or a thing photographed from all sides (Gaussian splats, .ply or .spz, from Polycam, Luma, Scaniverse, Postshot): real hair, leaves and clutter that no model has. It brings its own light: lamps do not change it, it throws no shadow. tilt: (pitch, roll) when it lies askew. as_shot keeps the colours of its photographs through our film look. Unreal 5.9."""
+        d = f"{KIT}/Scans/{safe(os.path.splitext(os.path.basename(file))[0])}_{key(os.path.getsize(os.path.expanduser(file)), os.path.getmtime(os.path.expanduser(file)))}"; g = asset(d) or library._import(os.path.expanduser(file), *d.rsplit("/", 1)); a = self.add(name, unreal.GaussianSplatActor, at, R(tilt[0], turn, tilt[1]), scale); c = a.gaussian_splat_component; put(c, asset=g, invert_tone_curve=as_shot, point_scale_factor=float(sharp)); return a
     def unlit(self, lamps=1.0):
         """Takes a finished set's own sun, sky, fog and picture settings out, so that ours count. lamps: share of the strength its lanterns and windows keep. Many sets keep the light in a level of its own that is laid into this one: thrown out by hand it is back the next time the level opens, so such a level is taken off our copy."""
         gone = []; W = sub(unreal.UnrealEditorSubsystem).get_editor_world(); inner = {}; asset_ = unreal.load_asset(self.path); again = EAL.get_metadata_tag(asset_, "unlit") == "1"      # done before: what shines in our own copy now is ours

@@ -23,7 +23,7 @@ Forms are seen by what they reflect. Glass and metal need something bright besid
 | Seen | Fix |
 |---|---|
 | every edge razor-sharp, or all equally round | `edge=` in true size: phone .4 mm, box .3, furniture 2-3, stone 1 |
-| things float or sink | `facts()`; let round things touch, let soft things press in |
+| things float or sink | say how each is held, then `facts()`: see below |
 | one plain material over the whole thing | two or three finishes: matt body, satin ring, glossy button |
 | grain or weave too large | the studio unit is wrong, or the thing is not at its true size |
 | words on a round body run out of sight | not wider than 0.8 × the diameter |
@@ -46,3 +46,18 @@ Halve the time with `size=67`: drawn smaller, delivered in full size, words stay
 ## 3D or AI pictures
 
 3D when the thing must be exact (the user's label, a device, a mechanism, numbers), when the same thing is needed in many views, languages or colours, when a camera or loop has to be precise. AI (`clawpod-image-studio`, `clawpod-video-studio`, `clawpod-higgsfield`) for people, hands, real food, places full of life. Together: render the product with `s.alpha = True` in the light and lens of the scene, let the image model make the surroundings from the camera line ("85 mm, eye 8 degrees above, light from the left"), and lay the product over it; or give the 3D film as the reference for camera and timing.
+
+## What stands, hangs, is on a wall, and what floats
+
+Decide it for every thing; a height typed by eye leaves a gap or sinks in, and that is the first thing people see.
+
+| | What | Say |
+|---|---|---|
+| **stands** | dishes, books, bottles, furniture, machines | `s.rest([tray, book, cup])`, the lowest first |
+| **hangs** | pendant lamps, signs, mobiles, tools on hooks | `s.hang(lamp, cord=40)` draws the cord too |
+| **on the wall** | pictures, shelves, switches, wall lamps | `s.mount(picture)`, `turn=90` for the wall to the right |
+| **floats on purpose** | a product that levitates, exploded views, splashes, flying fruit, drones, planets, balloons, words in space | `s.floats(bottle)` |
+
+`facts()` then names what stands on air, what hangs from nothing, and what should float but touches. Things in motion are left alone.
+
+What floats must look meant: clear of the ground by 15% of its height or more (a few millimetres read as a mistake), its shadow apart from it and soft, a slow `s.hover` or turn, and the things round it standing firmly. A mere sheet of glass or a clear foot under a thing needs a bright edge, or the thing seems to hover though it stands.

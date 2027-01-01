@@ -39,6 +39,9 @@ def model(name, res="2k"):
     if not EAL.does_directory_exist(folder):
         main = [fetch(*x) for x in _parts(name, res)][0]
         AT.import_asset_tasks([put(unreal.AssetImportTask(), filename=main, destination_path=folder, automated=True, save=True, replace_existing=True)])
+    for p in EAL.list_assets(folder, recursive=True):      # leaves come in as coloured glass: the curtain behind shines over them and they throw no shadow. Cut out, they are leaves
+        m = unreal.load_asset(p); o = isinstance(m, unreal.MaterialInstanceConstant) and m.get_editor_property("base_property_overrides")
+        if o and o.get_editor_property("blend_mode") not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED) and not re.search("glass|lens|water|liquid|bottle|bulb|crystal|jar|(^|_)ice|shade|plastic|window|flame", m.get_name().lower()): put(o, override_blend_mode=True, blend_mode=unreal.BlendMode.BLEND_MASKED, two_sided=True, override_two_sided=True); put(m, base_property_overrides=o); MEL.set_material_instance_scalar_parameter_value(m, "AlphaMode", 1.0); MEL.update_material_instance(m); EAL.save_loaded_asset(m)
     return meshes_in(folder)
 def _parts(name, res):
     f = files(name); e = f["gltf"]; e = e[res if res in e else next(iter(e))]["gltf"]; d = os.path.join(CACHE, "models", name)

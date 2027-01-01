@@ -51,6 +51,76 @@ def record(s, ob, fn):
     return _play(ob, _pc2(s, ob.name, [np.asarray(fn(rest.copy(), f / s.fps)) * s.u for f in range(s.scene.frame_end + 1)]))
 
 
+def pool(s, name, thing, mat='water', size=None, rings=1., calm=1., others=((2.6, 1.9), (-2.8, -.7), (.7, -3.7)), sink=.06, turning=None, seed=3):
+    """The thing stands in a liquid: rings run out from it, others cross them from far places, a slow swell lies under all, and the liquid climbs a little up its foot. In a film it moves. Light it with s.light_wall().
+    mat: 'gold polished #CFA06A', 'water', 'juice #…', 'black metal polished'. rings: how high they are; calm: 2 is nearly a mirror; others: [(x, y) in sizes of the thing]; sink: how deep it stands in it, share of its height (the thing is lowered); turning(t) -> degrees when the thing turns."""
+    lo, hi = np.array(s.bounds(thing))
+    S, mid = float(max(hi - lo)), (lo + hi) / 2
+    d = sink * (hi[2] - lo[2])
+    level = lo[2]
+    s.put(thing, at=(thing.location.x / s.u, thing.location.y / s.u, thing.location.z / s.u - d))
+    foot = s.points(thing) / s.u
+    foot = foot[foot[:, 2] < level + .12 * (hi[2] - lo[2])][:, :2]
+    hull = _hull(foot) - mid[:2]
+    n, R, k = 460, size or 28 * S, S / 118
+    g = np.linspace(-1, 1, n)
+    g = np.sign(g) * np.abs(g) ** 2.6 * R
+    X, Y = np.meshgrid(g, g)
+    r, near = np.hypot(X, Y), np.hypot(X, Y) < 1.2 * np.hypot(*hull.T).max()
+    q = np.random.default_rng(seed)
+    swell = [(q.uniform(0, 6.28), q.uniform(12, 60) * k, q.uniform(0, 6)) for _ in range(12)]
+    inner = np.hypot(*hull.T).max()
+
+    def ring(x, y, l, far, t, v=26.):
+        a = (np.hypot(X - x * S, Y - y * S) - v * k * t) / (l * k)
+        return k * np.sin(a + .8 * np.sin(a / 4.7)) * np.exp(-np.hypot(X - x * S, Y - y * S) / (far * k))
+
+    def at(_, t):
+        z = rings * (1.2 * ring(0, 0, 5.2, 150, t) * np.clip((r - .6 * inner) / inner, 0, 1) + .22 * ring(0, 0, 2.3, 90, t, 16.) * np.clip((r - .7 * inner) / (.7 * inner), 0, 1))
+        for i, (x, y) in enumerate(others):
+            z = z + rings * (.65, .45, .35)[i % 3] * ring(x, y, (8.5, 5.6, 7.7)[i % 3], (260, 190, 170)[i % 3], t)
+        for a, l, p in swell:
+            z = z + .0045 * l * np.sin((X * math.cos(a) + Y * math.sin(a)) / l + p + 9 * t / math.sqrt(l / k))
+        z = z / calm
+        w = math.radians(turning(t) - turning(0)) if turning else 0.
+        x, y = X[near] * math.cos(w) + Y[near] * math.sin(w), -X[near] * math.sin(w) + Y[near] * math.cos(w)
+        z[near] += .022 * S * np.exp(-np.maximum(_outside(x, y, hull), 0) / (.02 * S))
+        return np.column_stack([X.ravel() + mid[0], Y.ravel() + mid[1], z.ravel() + level])
+    i = np.arange(n * n).reshape(n, n)
+    faces = np.column_stack([i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel()])
+    ob = s.mesh(name, at(None, 0.).tolist(), faces.tolist(), mat, smooth=180)
+    s.paint(ob, mat, Roughness=.05)
+    if s.seconds:
+        record(s, ob, at)
+    s.stage_parts.append(ob)
+    return ob
+
+
+def _hull(P):
+    """The outline round points, against the clock."""
+    P = sorted(map(tuple, np.round(P, 4)))
+    P = sorted(set(P))
+    half = []
+    for row in (P, P[::-1]):
+        h = []
+        for p in row:
+            while len(h) > 1 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0:
+                h.pop()
+            h.append(p)
+        half += h[:-1]
+    return np.array(half)
+
+
+def _outside(x, y, hull):
+    """How far points lie outside an outline (inside: below 0)."""
+    a, b = hull, np.roll(hull, -1, 0)
+    e = b - a
+    px, py = x[:, None] - a[:, 0], y[:, None] - a[:, 1]
+    u = np.clip((px * e[:, 0] + py * e[:, 1]) / np.maximum(1e-12, (e ** 2).sum(1)), 0, 1)
+    d = np.hypot(px - u * e[:, 0], py - u * e[:, 1]).min(1)
+    return np.where((e[:, 0] * py - e[:, 1] * px >= 0).all(1), -d, d)
+
+
 def draw(s, name, points, d, mat='plastic matt', time=None, ease='glide', smooth=True, back=False, closed=False):
     """A line that draws itself along 3D points from time[0] to time[1]: a route, an arc, a growing stem, a current. back=(from, to) in seconds: it runs out at its beginning, like a comet."""
     from shapes import spline

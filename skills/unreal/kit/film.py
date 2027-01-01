@@ -1,5 +1,5 @@
 """Finished pictures and films: a level sequence with real cameras, drawn by Movie Render Queue inside the open editor."""
-import time
+import sys, time
 from .base import *
 LSE = unreal.LevelSequenceEditorBlueprintLibrary
 class Film:
@@ -45,10 +45,14 @@ class Film:
         """Only there between two seconds of the film."""
         actor.set_actor_hidden_in_game(t0 > 0)      # else it is there for the first moment of a render, before the film takes hold
         b = self.bind(actor); tr = b.add_track(unreal.MovieSceneVisibilityTrack); s = tr.add_section(); s.set_range(0, max(1, round(self.t * self.fps))); h = s.get_all_channels()[0]; n = lambda t: max(0, round(t * self.fps) - .5); [h.add_key(unreal.FrameNumber(int(n(t))), v, n(t) % 1) for t, v in ((0, t0 <= 0), (t0, True), (t1, False))]
+HOW = {"lumen": {}, "hit": {"r.Lumen.Reflections.MaxBounces": 3}, "mega": {"r.MegaLights.NumSamplesPerPixel": 16, "r.MegaLights.DownsampleMode": 0}, "best": {"r.MegaLights.NumSamplesPerPixel": 16, "r.MegaLights.DownsampleMode": 0, "r.Lumen.Reflections.MaxBounces": 3}, "path": {"r.PathTracing.VisibleLights": 2}}
 class Render:
     """tick() for the live session; result = files written."""
-    def __init__(self, film, folder, size=(1920, 1080), samples=(1, 16), warm=48, path_traced=False, spp=None, start=None, end=None, name="{frame_number}", step=1):
+    def __init__(self, film, folder, size=(1920, 1080), samples=(1, 16), warm=48, path_traced=False, spp=None, start=None, end=None, name="{frame_number}", step=1, how=None, extra=None):
+        how = how or ("path" if path_traced else "lumen"); path_traced = how == "path"; film.w.post(mega_lights=how in ("mega", "best"), lumen_ray_lighting_mode=unreal.LumenRayLightingModeOverride.HIT_LIGHTING_FOR_REFLECTIONS if how in ("best", "hit") else unreal.LumenRayLightingModeOverride.DEFAULT)
+        if "하늘돔" in film.w.things: put(film.w.things["하늘돔"].static_mesh_component, visible_in_ray_tracing=path_traced, affect_dynamic_indirect_lighting=not path_traced)      # the path tracer sees only what rays see; the dome shows but must not light twice
         self.t0, self.done, self.folder = time.time(), None, folder; os.makedirs(folder, exist_ok=True); [self._frame(c, size) for c in film.w.cams.values() if unreal.SystemLibrary.is_valid(c)]; film.w.save(); EAL.save_loaded_asset(film.seq)
+        self.bare = [(c, c.source_texture) for a in film.w.eas.get_all_level_actors() if isinstance(a, unreal.RectLight) for c in [a.light_component] if c.source_texture] if path_traced and sys.platform == "darwin" else []; [put(c, source_texture=None) for c, _ in self.bare]      # on a Mac 5.9's path tracer shows the picture of a lamp as coloured noise
         q = sub(unreal.MoviePipelineQueueSubsystem); queue = q.get_queue(); [queue.delete_job(j) for j in list(queue.get_jobs())]; j = queue.allocate_new_job(unreal.MoviePipelineExecutorJob)
         j.sequence, j.map = unreal.SoftObjectPath(film.seq.get_path_name()), unreal.SoftObjectPath(film.w.path + "." + safe(film.w.name)); c = j.get_configuration(); add = lambda cls: c.find_or_add_setting_by_class(cls)
         o = put(add(unreal.MoviePipelineOutputSetting), output_directory=unreal.DirectoryPath(folder), file_name_format=name, output_resolution=unreal.IntPoint(*size), override_existing_output=True, zero_pad_frame_numbers=5, output_frame_step=step)
@@ -56,11 +60,11 @@ class Render:
         add(unreal.MoviePipelineImageSequenceOutput_PNG); add(unreal.MoviePipelineDeferredPass_PathTracer if path_traced else unreal.MoviePipelineDeferredPassBase)
         put(add(unreal.MoviePipelineAntiAliasingSetting), spatial_sample_count=spp or samples[0], temporal_sample_count=samples[1], override_anti_aliasing=True, anti_aliasing_method=unreal.AntiAliasingMethod.AAM_NONE if samples[0] * samples[1] >= 8 or path_traced else unreal.AntiAliasingMethod.AAM_TSR, render_warm_up_count=warm, engine_warm_up_count=warm, use_camera_cut_for_warm_up=False)
         cv = add(unreal.MoviePipelineConsoleVariableSetting)
-        for k, v in {"r.Lumen.ScreenProbeGather.DownsampleFactor": 8, "r.ScreenPercentage": 100, "r.DepthOfFieldQuality": 4, "r.BloomQuality": 5, "r.VolumetricFog.GridPixelSize": 4, "r.Shadow.Virtual.SMRT.SamplesPerRayDirectional": 8, "r.Shadow.Virtual.SMRT.RayCountDirectional": 16, "r.Shadow.Virtual.SMRT.RayCountLocal": 16, "r.RayTracing.Nanite.Mode": 1 if path_traced else 0, **({"r.PathTracing.VisibleLights": 2} if path_traced else {})}.items(): cv.add_or_update_console_variable(k, float(v))
+        for k, v in {"r.Lumen.ScreenProbeGather.DownsampleFactor": 8, "r.ScreenPercentage": 100, "r.DepthOfFieldQuality": 4, "r.BloomQuality": 5, "r.VolumetricFog.GridPixelSize": 4, "r.LightFunctionAtlas.SlotResolution": 512, "r.Shadow.Virtual.SMRT.SamplesPerRayDirectional": 8, "r.Shadow.Virtual.SMRT.RayCountDirectional": 16, "r.Shadow.Virtual.SMRT.RayCountLocal": 16, "r.RayTracing.Nanite.Mode": 1 if path_traced else 0, **HOW[how], **(extra or {})}.items(): cv.add_or_update_console_variable(k, float(v))
         self.ex = unreal.MoviePipelinePIEExecutor(q); self.ex.on_executor_finished_delegate.add_callable_unique(self._end); self.err = []; self.ex.on_executor_errored_delegate.add_callable_unique(self._bad); q.render_queue_with_executor_instance(self.ex)
     @staticmethod
     def _frame(cam, size): c = cam.get_cine_camera_component(); fb = c.filmback; put(fb, sensor_width=36.0 / max(1.0, c.lens_settings.squeeze_factor), sensor_height=36.0 * size[1] / size[0]); c.set_editor_property("filmback", fb)
-    def _end(self, ex, ok): self.done = ok
+    def _end(self, ex, ok): self.done = ok; [put(c, source_texture=t) for c, t in self.bare]
     def _bad(self, ex, pipe, fatal, text): self.err.append(str(text))
     def tick(self, dt):
         if self.done is None: return

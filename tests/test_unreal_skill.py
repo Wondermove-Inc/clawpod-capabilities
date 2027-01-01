@@ -181,6 +181,20 @@ class Maths(unittest.TestCase):
         self.assertGreater(max(off) - min(off), 60)
         self.assertEqual(L.h(12.5, 800), L.h(12.5, 800))
 
+    def test_lights(self):
+        L = importlib.import_module("kit.lights")
+        for n, (_, f) in L.PATTERNS.items():
+            v = [f((i + .5) / 40, (j + .5) / 40) for i in range(40) for j in range(40)]
+            self.assertTrue(-1e-6 <= min(v) < .3 and .7 < max(v) <= 1.001, f"{n}: {min(v)} {max(v)}")
+        for n, f in L.LAMPS.items():
+            self.assertGreater(max(f(a) for a in range(0, 91, 2)), .5, n)
+        page = (SKILL / "references" / "lighting.md").read_text(encoding="utf-8")
+        for kind in re.findall(r'(?:pattern|lamp)\([^)"]*"(\w+)"', page):
+            self.assertIn(kind, {**L.PATTERNS, **L.LAMPS})
+        ways = importlib.import_module("kit.film").HOW
+        for how in re.findall(r'how="(\w+)"', "".join(p.read_text(encoding="utf-8") for p in PAGES)):
+            self.assertIn(how, ways)
+
     def test_layers_and_workflow_pages_name_the_same_order(self):
         ue = (SKILL / "references" / "workflow.md").read_text(encoding="utf-8"); bl = (SKILL.parent / "3d-render" / "references" / "workflow.md").read_text(encoding="utf-8")
         rows = lambda t: re.findall(r"^\| (\d) \| \*\*", t, re.M); self.assertEqual(rows(ue), rows(bl)); self.assertEqual(rows(ue), [str(i) for i in range(10)])      # one order in both skills

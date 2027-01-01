@@ -22,7 +22,6 @@ def variant(base, name, num=None, col=None):
         MEL.update_material_instance(m); EAL.save_loaded_asset(m)
     return m
 def glass(through=.7): return variant("MI_Windshield_VLT_70_Lumen", "glass", col={"Transmittance Tint": (through * .96, through, through * .99, 1)})
-def lamp(nits): return variant("MI_LightHousing_On", "lamp", {"Luminance": nits, "Use Dust": 0}) if nits else mi("MI_Aluminum_ReflectorBack_1_Mid")
 class Car:
     """Car(world, 'red', kind='06', at, turn, paint='MI_Paint_Solid_Candy_Red', tint=.12). The pack's own materials stay (its lamps have reflectors and lenses); only paint and side glass change. looks: {slot name: material name or material}. Parts hang on one body actor; body moves everything.
     kind: 02 estate, 05 crossover, 06 coupé, 07 saloon, 12 taxi, 13 police. A plate with an own text: plate='12가 3456'-like picture file, or None for a blank one."""

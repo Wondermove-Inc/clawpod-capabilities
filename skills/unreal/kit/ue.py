@@ -15,7 +15,7 @@ SYS = platform.system(); MAC, WIN = SYS == "Darwin", SYS == "Windows"
 for s in (sys.stdout, sys.stderr):
     if hasattr(s, "reconfigure"): s.reconfigure(encoding="utf-8", errors="replace")
 KIT = os.path.dirname(os.path.abspath(__file__))
-PLUGINS = ["PythonScriptPlugin", "EditorScriptingUtilities", "SequencerScripting", "MovieRenderPipeline", "GeometryScripting", "HDRIBackdrop", "SunPosition", "AllToolsets", "PCG", "Fab", "ChaosVehiclesPlugin", "EnhancedInput", "Water", "Volumetrics", "ProceduralVegetationEditor", "HairStrands", "MetaHumanCharacter"]
+PLUGINS = ["PythonScriptPlugin", "EditorScriptingUtilities", "SequencerScripting", "MovieRenderPipeline", "GeometryScripting", "HDRIBackdrop", "SunPosition", "AllToolsets", "PCG", "Fab", "ChaosVehiclesPlugin", "EnhancedInput", "Water", "Volumetrics", "ProceduralVegetationEditor", "HairStrands", "MetaHumanCharacter", "GaussianSplat"]
 ENGINE = """[/Script/Engine.RendererSettings]
 r.Nanite.Foliage=True
 r.DynamicGlobalIlluminationMethod=1
@@ -86,13 +86,19 @@ def find():
     others = run("ps", "-axo", "pid,args") if not WIN else run("tasklist", "/FO", "CSV", "/NH"); n = [l.strip()[:140] for l in others.splitlines() if re.search(r"UnrealEditor(-Cmd)?(\.exe)?[\" ]", l)]
     if n: print("already open:", *n, sep="\n  ")
     return 0
+def engine(u, e):
+    """The engine a project is made for, or the newest."""
+    try:
+        with open(u, encoding="utf-8-sig") as f: want = json.load(f).get("EngineAssociation", "")
+    except (OSError, ValueError): want = ""
+    return next((r for v, r in e if f"{v[0]}.{v[1]}" == want), e[0][1])
 def new(folder):
     p = P(folder); e = engines()
     if not e: return find()
-    u = project(p)
+    u = project(p); there = {os.path.basename(x)[:-8] for x in glob.glob(os.path.join(glob.escape(engine(u, e)), "Engine", "Plugins", "**", "*.uplugin"), recursive=True)}; wanted = [n for n in PLUGINS if n in there or not there]      # 5.8 has no splats; a name the engine does not know stops it
     if os.path.exists(u):
         with open(u, encoding="utf-8-sig") as f: d = json.load(f)
-        have = {x["Name"] for x in d.setdefault("Plugins", [])}; more = [n for n in PLUGINS if n not in have]; d["Plugins"] += [{"Name": n, "Enabled": True} for n in more]
+        have = {x["Name"] for x in d.setdefault("Plugins", [])}; more = [n for n in wanted if n not in have]; d["Plugins"] += [{"Name": n, "Enabled": True} for n in more]
         if more:
             with open(u, "w", encoding="utf-8") as f: json.dump(d, f, indent=1)
         ini = os.path.join(p["root"], "Config", "DefaultEngine.ini"); os.makedirs(os.path.dirname(ini), exist_ok=True); t = ""
@@ -106,7 +112,7 @@ def new(folder):
         print("the project is there already:", u, *(["- switched on, counts after the next start:", *more] if more else []))
     else:
         os.makedirs(os.path.join(p["root"], "Content"), exist_ok=True); os.makedirs(os.path.join(p["root"], "Config"), exist_ok=True); v = e[0][0]
-        with open(u, "w", encoding="utf-8") as f: json.dump({"FileVersion": 3, "EngineAssociation": f"{v[0]}.{v[1]}", "Category": "", "Description": "", "Plugins": [{"Name": n, "Enabled": True} for n in PLUGINS]}, f, indent=1)
+        with open(u, "w", encoding="utf-8") as f: json.dump({"FileVersion": 3, "EngineAssociation": f"{v[0]}.{v[1]}", "Category": "", "Description": "", "Plugins": [{"Name": n, "Enabled": True} for n in wanted]}, f, indent=1)
         with open(os.path.join(p["root"], "Config", "DefaultEngine.ini"), "w", encoding="utf-8") as f: f.write(ENGINE)
         print("made", u)
     return 0
@@ -122,10 +128,7 @@ def start(folder):
         q = os.path.join(p["kit"], d); os.makedirs(q, exist_ok=True); [os.remove(x) for x in glob.glob(os.path.join(q, "*"))]
     flag = os.path.join(p["kit"], "ready")
     if os.path.exists(flag): os.remove(flag)
-    try:
-        with open(u, encoding="utf-8-sig") as f: want = json.load(f).get("EngineAssociation", "")
-    except (OSError, ValueError): want = ""
-    root = next((r for v, r in e if f"{v[0]}.{v[1]}" == want), e[0][1]); live = os.path.join(KIT, "live.py").replace("\\", "/")
+    root = engine(u, e); live = os.path.join(KIT, "live.py").replace("\\", "/")
     log = open(os.path.join(p["kit"], "editor.log"), "w", encoding="utf-8"); cmd = [editor(root), u, "-RenderOffscreen", "-unattended", "-nosplash", "-nosound", "-stdout", "-FullStdOutLogOutput", f"-ExecCmds=py {live}"]
     env = {**os.environ, "UNREAL_KIT": KIT}; k = dict(creationflags=0x00000200 | 0x08000000) if WIN else dict(start_new_session=True)
     q = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, cwd=p["root"], **k)

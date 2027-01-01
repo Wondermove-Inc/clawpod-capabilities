@@ -92,6 +92,9 @@ def master(kind):
         g = Graph("M_Halo", SM.MSM_UNLIT, blend_mode=unreal.BlendMode.BLEND_ADDITIVE, two_sided=True); k = lambda v: g.node("Constant", r=float(v)); u = g.op("Multiply", g.op("Subtract", g.node("TextureCoordinate"), k(.5)), k(2)); e = g.op("Saturate", g.op("OneMinus", g.op("DotProduct", u, u)))
         g.out(g.op("Multiply", g.op("Multiply", g.op("Multiply", e, e), g.num("Power", 1)), g.col("Tint", unreal.LinearColor(1, 1, 1, 1))), "EMISSIVE_COLOR"); g.out(k(1), "OPACITY")
     elif kind == "Glow": g = Graph("M_Glow", SM.MSM_UNLIT); g.out(g.op("Multiply", g.col("Tint", unreal.LinearColor(1, 1, 1, 1)), g.num("Power", 10)), "EMISSIVE_COLOR")
+    elif kind == "Gobo":      # what a light throws: a picture over its cone
+        g = Graph("M_Gobo", SM.MSM_UNLIT, material_domain=unreal.MaterialDomain.MD_LIGHT_FUNCTION, force_compatible_with_light_function_atlas=True); k = lambda v: g.node("Constant", r=float(v)); go = g.node("AppendVector"); g.link(g.num("DriftX", 0), go, "A"); g.link(g.num("DriftY", 0), go, "B")
+        uv = g.op("Add", g.op("Add", g.op("Divide", g.op("Subtract", g.node("TextureCoordinate"), k(.5)), g.num("Size", 1)), k(.5)), g.op("Multiply", go, g.node("Time"))); t = g.tex("Pattern", WHITE, uv); g.out(g.op("LinearInterpolate", (t, "R"), k(1), g.num("Soft", 0)), "EMISSIVE_COLOR")
     elif kind == "Screen":
         g = Graph("M_Screen", SM.MSM_DEFAULT_LIT); t = g.tex("Colour", WHITE, g.node("TextureCoordinate")); g.out(g.op("Multiply", (t, "RGB"), g.num("Power", 1)), "EMISSIVE_COLOR"); g.out(g.node("Constant", r=.02), "BASE_COLOR"); g.out(g.node("Constant", r=.15), "ROUGHNESS")
     return g.done()
@@ -118,7 +121,7 @@ def material(spec):
     if "screen" in w: f = spec.split(None, 1)[1]; return instance("Screen", name, tex={"Colour": library._import(f, KIT + "/Tex", "scr_" + key(f))}, num={"Power": 1})
     if "sheer" in w: return instance("Sheer", name, num={"Through": nums[0] if nums else .75}, col=tint)
     if "water" in w: return instance("Water", name, num={"Size": nums[0] if nums else 900, "Waves": .06 if "calm" in w else .6 if "rough" in w else .25}, col=tint)
-    if "glass" in w: return instance("Glass", name, num={"Rough": .35 if "frosted" in w else .02}, col=tint)
+    if "glass" in w: return instance("Glass", name, num={"Rough": .35 if "frosted" in w else .02, "Specular": .1 if "clear" in w else .5}, col=tint)      # clear: a window by day; the plain one mirrors the lit room, and sofas then hang in the air outside
     metal = next((x for x in w if x in METAL), None); scan = next((x[3:] for x in w if x.startswith("ms:")), None); lib = next((x for x in w if x in library.index("textures")), None)
     n = {"TintMix": 1 if hexa else 0}; t = {}
     if lib or scan:
