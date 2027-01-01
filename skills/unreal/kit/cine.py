@@ -6,7 +6,7 @@ from .moves import lens as _lens
 SIZES = {      # what fills the height of the picture: (share of the figure's height, height of the middle)
     "extreme close": (.15, .925), "close": (.29, .885), "medium close": (.42, .835), "medium": (.60, .76), "cowboy": (.80, .68), "full": (1.22, .52), "wide": (2.1, .6), "extreme wide": (4.6, .95)}
 KOREAN = {"익스트림 클로즈업": "extreme close", "클로즈업": "close", "바스트": "medium close", "웨이스트": "medium", "니": "cowboy", "풀": "full", "와이드": "wide", "익스트림 와이드": "extreme wide",
-    "고정": "static", "팬": "pan", "틸트": "tilt", "달리 인": "dolly in", "달리 아웃": "dolly out", "트럭": "truck", "트래킹": "track", "팔로우": "follow", "리드": "lead", "붐": "boom", "크레인": "crane", "아크": "arc", "줌": "zoom", "크래시 줌": "crash zoom", "달리 줌": "dolly zoom",
+    "고정": "static", "팬": "pan", "틸트": "tilt", "달리 인": "dolly in", "달리 아웃": "dolly out", "트럭": "truck", "트래킹": "track", "팔로우": "follow", "리드": "lead", "붐": "boom", "크레인": "crane", "아크": "arc", "감아 빠지기": "spiral", "줌": "zoom", "크래시 줌": "crash zoom", "달리 줌": "dolly zoom",
     "랙 포커스": "rack focus", "더치": "dutch", "오버 더 숄더": "over the shoulder", "시점": "point of view", "부감": "top", "드러내기": "reveal", "핸드헬드": "handheld", "스테디캠": "steadicam", "몸에 붙인 카메라": "body mount", "드론": "drone", "드론 급강하": "drone dive"}
 class Who:
     """What the camera looks at. at: feet, a point or a function of the second of the shot; turn: where it looks, in degrees (or a function); tall: its height in cm (a car 140, a bottle 13); eyes: where the eyes really are, see eyes_of(): close shots then frame and focus them, however the figure sways."""
@@ -63,6 +63,8 @@ def plan(move, who, seconds, size="medium", lens=40, side=25, height=None, feel=
     elif m == "crane":      # way 1: from the figure up and back until the place lies open; -1: down to it
         f, h = k(3.2), k(3.2) * .75 * H; x = (lambda t: X(t)) if way > 0 else (lambda t: 1 - X(t)); out["at"] = lambda t: around(t, d0 * (1 + (f - 1) * x(t)), side, up + h * steep * x(t) ** 1.3); out["to"] = high(out["at"], x)
     elif m == "arc": s = k(14 * seconds) * way; out["at"] = lambda t: around(t, d0 * 1.4 ** (.5 - X(t)), side + s * (X(t) - .5), up); out["to"] = lambda t: aim(t, side + s * (X(t) - .5))      # round and a little closer: it arrives somewhere
+    elif m == "spiral":      # from a detail so close that the place cannot be seen, round it and away until the whole place lies open; to: where it looks at the end; much: how many times farther it ends
+        f = k(4.8); far = _f(to) if to is not None else None; out["at"] = lambda t: around(t, d0 * f ** X(t), side - 68 * way * (1 - X(t)), up + .13 * (f - 1) * d0 * steep * X(t) ** 1.2); out["to"] = (lambda t: [a + (b - a) * X(t) for a, b in zip(aim(t, side - 68 * way * (1 - X(t))), far(t))]) if far else aim
     elif m in ("pan", "tilt"):      # stands and turns onto the subject from much degrees beside it, or onto `to`: a pan goes from the subject to it, a tilt comes down from it to the subject (way=-1: up from the subject)
         home = to is None or (m == "tilt" and way > 0); P = around(seconds if home else 0, d0, side, up); a = aim(seconds if home else 0); v = [c - p for c, p in zip(a, P)]; r = math.hypot(v[0], v[1]); y, z = math.atan2(v[1], v[0]), math.atan2(v[2], r); s = math.radians(k(38) * way)
         if to is not None: b = [c - p for c, p in zip(_f(to)(0 if home else seconds), P)]; s = (math.atan2(b[1], b[0]) - y + math.pi) % (2 * math.pi) - math.pi if m == "pan" else math.atan2(b[2], math.hypot(b[0], b[1])) - z

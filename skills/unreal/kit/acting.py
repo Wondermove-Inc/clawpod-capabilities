@@ -166,7 +166,7 @@ def survey(film, L, act, to=None, light=None, tries=90, keep=1, seed=1, why=Fals
             q = dict(k); b = abs(k0.get("side", 25)) > 110; sd = q.get("side", 25) * (r.choice((1, 1, -1)) if w > .5 else 1) + r.uniform(-45, 45) * w * (.6 if thing else 1); q["side"] = sd if (abs(sd) > 110) == b or m in ("top", "over the shoulder") else q.get("side", 25); q["lens"] = max(18, min(135, round(q.get("lens", 40) * (1 + r.uniform(-.35, .3) * w))))
             if q.get("h") is not None: q["h"] = max(.07, q["h"] * (1 + r.uniform(-.5, .7) * w))
             if q.get("much"): q["much"] = 1 + (k0["much"] - 1) * r.uniform(.8, 1.35) if 1 < k0["much"] < 12 else k0["much"] * r.uniform(.8, 1.3)
-            if m in ("arc", "truck", "reveal", "over the shoulder") and w > .5: q["way"] = r.choice((1, -1))
+            if m in ("arc", "spiral", "truck", "reveal", "over the shoulder") and w > .5: q["way"] = r.choice((1, -1))
             if q.get("lead", .1): q["lead"] = r.uniform(.08, .2) * r.choice((1, 1, -1))
             q["start"] = max(0.0, min(max(0.0, room - far), q.get("start", 0) + r.uniform(-1, 1) * w * room)) if w < 1 else r.uniform(0, max(0.0, room - far)); q["foe"] = (q["foe"][0] * r.uniform(.85, 1.25), r.choice((-1, 1)) * r.uniform(30, 150)) if m != "over the shoulder" and w > .5 and not alone and not k0.get("foe") else q["foe"]
             if k0.get("over") and not k0.get("foe"): x = r.uniform(170, 430) if w > .5 else q["foe"][0] * r.uniform(.9, 1.1); q["foe"] = (x, x * math.tan(math.radians(max(-60, min(60, q["side"])))) + r.uniform(-75, 75))
