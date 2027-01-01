@@ -63,8 +63,16 @@ def card(size, title, sub, serif):
     line(title, f, H * .5 - s * .75, gap, (236, 230, 220)); glow = im.filter(ImageFilter.GaussianBlur(H * .03)); im = Image.blend(im, Image.eval(glow, lambda v: min(255, int(v * 1.5))), .25); d = ImageDraw.Draw(im)
     if sub: line(sub, g, H * .5 + s * .62, H * .012, (150, 146, 140))
     return im
+def heard(f):
+    """Any sound file as two rows of numbers."""
+    return np.frombuffer(subprocess.run([ffmpeg(), "-loglevel", "error", "-i", os.path.expanduser(f), "-ac", "2", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout, "<f4").reshape(-1, 2).T.astype(float)
+def speak(m, lines):
+    """Lays recorded lines over the music, which steps back while somebody speaks."""
+    for f, at in lines:
+        x = heard(f.strip()).mean(0); x *= .8 / max(1e-3, abs(x).max()); i = int(float(at) * RATE); x = x[:max(0, m.shape[1] - i)]; t = np.arange(m.shape[1]) / RATE; a, z = i / RATE, (i + len(x)) / RATE; m = m * (1 - .7 * np.clip(np.minimum((t - a + .4) / .4, (z + .6 - t) / .6), 0, 1)); m[:, i:i + len(x)] += x
+    return np.clip(m, -1, 1)
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("frames"); a.add_argument("out"); a.add_argument("--fps", type=float, default=24); a.add_argument("--title", default=""); a.add_argument("--sub", default=""); a.add_argument("--card", type=float, default=3.4); a.add_argument("--cuts", default=""); a.add_argument("--hits", default=""); a.add_argument("--mood", default="dark", choices=("dark", "calm", "drive", "none")); a.add_argument("--music"); a.add_argument("--sans", action="store_true"); a.add_argument("--drop", default="", help="frames of weak shots to leave out: first-last,first-last"); o = a.parse_args(); nums = lambda s: [float(x) for x in s.split(",") if x.strip()]
+    a = argparse.ArgumentParser(); a.add_argument("frames"); a.add_argument("out"); a.add_argument("--fps", type=float, default=24); a.add_argument("--title", default=""); a.add_argument("--sub", default=""); a.add_argument("--card", type=float, default=3.4); a.add_argument("--cuts", default=""); a.add_argument("--hits", default=""); a.add_argument("--mood", default="dark", choices=("dark", "calm", "drive", "none")); a.add_argument("--voice", default="", help="what is said and when: file.wav@second,file.wav@second"); a.add_argument("--music"); a.add_argument("--sans", action="store_true"); a.add_argument("--drop", default="", help="frames of weak shots to leave out: first-last,first-last"); o = a.parse_args(); nums = lambda s: [float(x) for x in s.split(",") if x.strip()]
     F = sorted(glob.glob(os.path.join(o.frames, "*.png")))
     if not F: sys.exit("no frames in " + o.frames)
     out = [(int(x.split("-")[0]), int(x.split("-")[-1])) for x in o.drop.split(",") if x.strip()]; F = [x for i, x in enumerate(F) if not any(p <= i <= q for p, q in out)]
@@ -75,9 +83,10 @@ def main():
         if o.title: card(size, o.title, o.sub, not o.sans).save(t + "/c.png"); cmd += ["-loop", "1", "-t", str(o.card), "-r", str(o.fps), "-i", t + "/c.png"]; v += f";[1:v]format=yuv444p,fade=t=in:st=0.25:d=0.9,fade=t=out:st={o.card - .7}:d=0.7[b];[a][b]concat=n=2:v=1[v]"
         else: v += f";[a]fade=t=out:st={max(0, body - .7)}:d=0.7[v]"
         k = 2 if o.title else 1; snd = []
-        if o.music: cmd += ["-i", o.music]; snd = ["-map", f"{k}:a", "-af", f"afade=t=out:st={max(0, length - 1.2)}:d=1.2", "-shortest"]
-        elif o.mood != "none":
-            m = score(length, nums(o.cuts), nums(o.hits), body if o.title else 0, o.mood)
+        if o.music and not o.voice: cmd += ["-i", o.music]; snd = ["-map", f"{k}:a", "-af", f"afade=t=out:st={max(0, length - 1.2)}:d=1.2", "-shortest"]
+        elif o.mood != "none" or o.voice:
+            n = int(length * RATE); q = heard(o.music)[:, :n] * .7 if o.music else None; m = np.pad(q, ((0, 0), (0, n - q.shape[1]))) if o.music else score(length, nums(o.cuts), nums(o.hits), body if o.title else 0, o.mood) if o.mood != "none" else np.zeros((2, n))
+            m = speak(m, [x.rsplit("@", 1) for x in o.voice.split(",") if x.strip()])
             with wave.open(t + "/s.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(RATE); w.writeframes((m.T * 32767).astype("<i2").tobytes())
             cmd += ["-i", t + "/s.wav"]; snd = ["-map", f"{k}:a"]
         subprocess.run(cmd + ["-filter_complex", v, "-map", "[v]", *snd, "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", o.out], check=True)

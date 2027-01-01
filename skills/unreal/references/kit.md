@@ -1,6 +1,6 @@
 # 키트 호출 목록
 
-한 단계는 `ue.py do 프로젝트 [초]`에 파이썬을 넣어 보낸다. `from kit import *`는 저절로 된다(World, Shot, Shots, Film, Render, Drive, Keys, Path, Play, Try, fab, library, materials, shapes, find, material). 나머지는 `from kit.people import *`, `kit.land`, `kit.lights`, `kit.cars`, `kit.city`, `kit.toon`. 단위는 cm와 도, x 앞, y 오른쪽, z 위. `tick`이라는 이름의 함수가 있으면 끝날 때까지 매 순간 불린다.
+한 단계는 `ue.py do 프로젝트 [초]`에 파이썬을 넣어 보낸다. `from kit import *`는 저절로 된다(World, Shot, Shots, Film, Render, Drive, Keys, Path, Play, Try, fab, library, materials, shapes, find, material). 나머지는 `from kit.people import *`, `kit.perform`, `kit.land`, `kit.lights`, `kit.cars`, `kit.city`, `kit.toon`. 단위는 cm와 도, x 앞, y 오른쪽, z 위. `tick`이라는 이름의 함수가 있으면 끝날 때까지 매 순간 불린다.
 
 ## 세계 (`World`)
 
@@ -49,4 +49,4 @@
 
 ## 인물, 땅, 자동차, 체험, 그림체
 
-[trailers.md](trailers.md) · [places.md](places.md) · [cars.md](cars.md) · [play.md](play.md) · [drawn.md](drawn.md). 정확한 인자는 키트 파일의 첫 줄 설명에 있다: `grep -n "def \|\"\"\"" kit/people.py`.
+[people.md](people.md)(`kit.perform`: `Actor` `Thing`) · [trailers.md](trailers.md) · [places.md](places.md) · [cars.md](cars.md) · [play.md](play.md) · [drawn.md](drawn.md). 정확한 인자는 키트 파일의 첫 줄 설명에 있다: `grep -n "def \|\"\"\"" kit/people.py`.

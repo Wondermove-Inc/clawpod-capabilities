@@ -270,6 +270,27 @@ class Maths(unittest.TestCase):
                 for t in (0, sec / 2, sec):
                     self.assertTrue(all(math.isfinite(v) for v in (*q["at"](t), *q["to"](t), *q["focus"](t))), (name, move)); self.assertGreater(math.dist(q["at"](t), q["to"](t)), 5, (name, move))
 
+    def test_an_arm_reaches_and_a_hand_closes(self):
+        m = importlib.import_module("kit.perform"); I = (0, 0, 0, 1)
+        q = m.frame((1, 0, 0), (0, 0, 1), (0, 1, 0), (1, 0, 0))
+        for got, want in zip(m.qr(q, (1, 0, 0)) + m.qr(q, (0, 0, 1)), (0, 1, 0, 1, 0, 0)): self.assertAlmostEqual(got, want, places=6)
+        self.assertAlmostEqual(m.size(m.sub_(m.qr(m.slerp(I, m.about((0, 0, 1), 90), .5), (1, 0, 0)), (.5 ** .5, .5 ** .5, 0))), 0, places=6)
+        B = m.Body.__new__(m.Body); B.bones = ["pelvis", "spine_05", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]; B.up = {b: a for a, b in zip([None] + B.bones, B.bones)}
+        B.bone_at = {"pelvis": (0, 0, 0), "spine_05": (0, 0, 40), "clavicle_r": (0, 0, 10), "upperarm_r": (-18, 0, 0), "lowerarm_r": (0, 0, -28), "hand_r": (0, 3, -25)}; B.chest = (0, 1, 0)
+        A = m.Actor.__new__(m.Actor); A.body = B; turns = {b: I for b in B.bones}; w = B.world((0, 0, 95), turns); goal, hand = (-10, 35, 130), m.about((0, 0, 1), 30)
+        A._arm(w, turns, "r", goal, hand, 1.0); after = B.world((0, 0, 95), turns)
+        self.assertLess(math.dist(after["hand_r"][0], goal), .01)
+        self.assertAlmostEqual(abs(sum(x * y for x, y in zip(after["hand_r"][1], hand))), 1, places=5)
+        self.assertAlmostEqual(math.dist(after["upperarm_r"][0], after["lowerarm_r"][0]), 28, places=3)
+        T = m.Thing.__new__(m.Thing); T.q, T.mid, T.hold, T.at, T.r, T.h, T.grip = I, (0, 0, 5), (0, 0, 0), (0, 0, 0), 4, 10, "side"
+        self.assertAlmostEqual(A._touch(T, (7, 0, 5)), 3); self.assertLess(A._touch(T, (1, 0, 5)), 0)
+
+    def test_every_pack_has_rigs_of_its_own(self):
+        """Two packs with a body of the same name once shared one rig: the second overwrote it, and the feet of the first slid."""
+        src = (SKILL / "kit" / "people.py").read_text(encoding="utf-8")
+        self.assertIn("{s.get_name()}_{key(s.get_path_name())", src)
+        import importlib as i; b = i.import_module("kit.base"); self.assertNotEqual(b.safe("걷기ㄱ"), b.safe("걷기ㄴ"))
+
     def test_spiral_goes_from_a_detail_to_the_place(self):
         c = importlib.import_module("kit.cine"); q = c.Who((0, 0, 40), 0, 30)
         p = c.plan("감아 빠지기", q, 6, (1.2, .5), 32, side=60, height=10, much=5, hand=0, lead=0, to=(-100, -300, 80))

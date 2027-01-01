@@ -15,7 +15,7 @@ def put(o, **k):
     for a, b in k.items(): o.set_editor_property(a, b)
     return o
 def key(*a): return hashlib.sha1(json.dumps(a, default=str, sort_keys=True).encode()).hexdigest()[:10]
-def safe(s): s = re.sub(r"[^0-9A-Za-z_가-힣]+", "_", str(s)).strip("_"); return s or "x"
+def safe(s): s = re.sub(r"[^0-9A-Za-z_가-힣ㄱ-ㅣ]+", "_", str(s)).strip("_"); return s or "x"
 def linear(hexa):
     h = hexa.lstrip("#"); h = "".join(c * 2 for c in h) if len(h) == 3 else h
     f = lambda v: v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4

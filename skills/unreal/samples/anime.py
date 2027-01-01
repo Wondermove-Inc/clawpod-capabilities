@@ -56,7 +56,7 @@ elif STAGE=="build":
         s=steps.pop(0); t=time.time(); s(); print(s.__name__,round(time.time()-t,1))
 else:
     w=World("봄호수",fresh=False); L=Land(w,build=False,**LAND); g=lambda x,y,u=0:(x,y,L.h(x,y)+u)
-    WK,LK,_=[f"/Game/Kit/Motions/SK_Yura/{n}" for n in ("MOB1_Walk_F_IPC","Walk_06_Look_Around_Loop_IP","MOB1_Stand_Relaxed_Idle_v2_IPC")]; HD="J_Bip_C_Head"
+    A_=motions("MCO_Mocap_Basics"); WK,LK,_=borrow(GIRL,cast("MCO_Mocap_Basics")["SK_Mannequin"][0],[A_[n][0] for n in ("MOB1_Walk_F_IPC","Walk_06_Look_Around_Loop_IP","MOB1_Stand_Relaxed_Idle_v2_IPC")]); HD="J_Bip_C_Head"
     P0=(-420,60); p=Person(w,"유라",GIRL,g(*P0),-6); w.expose(12.7); f=Film(w,"봄날",24); K=Keys(f); f.keys=K; acts=[]; up=lambda q,z,x=0,y=0:(q[0]+x,q[1]+y,q[2]+z); cam=lambda n,l,a:w.camera(n,at=(0,0,300),to=(100,0,300),lens=l,f=a)
     # 1 물가로 걸어가는 소녀: 밝은 물이 머리 뒤에 오게
     s0=f.t; p.go(f,K,[(-300,60),(260,-10),(900,-40)],s0,s0+4.2,stride(WK),0,L.h); acts.append((WK,s0,s0+4.2)); f.take(cam("봄1",28,5.6),4.2,lambda t:(-1050+t*40,300-t*22,L.h(-1050,300)+265-t*8),lambda t:(900,-150+t*10,150),hand=.12,focus=lambda t:(-250+t*110,40,150))
