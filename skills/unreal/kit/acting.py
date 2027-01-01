@@ -93,7 +93,14 @@ def sun(world):
 def _ray(a, b):
     r = unreal.SystemLibrary.line_trace_single(sub(unreal.UnrealEditorSubsystem).get_editor_world(), a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True); r = r.to_tuple() if r else None
     return (r[4] - a).length() if r and r[0] and not isinstance(r[9], unreal.SkeletalMeshActor) else None
-def marks(p, sec, a, b=None, light=None, ratio=2.39, mm=40, share=1.0, looks=0, through=False, thing=False, over=False, ends=None, pair=False, crowd=()):
+def _behind(c, q, trees):
+    """A tree (x, y, half its crown) stands in the line from the camera to q. Rays go through the skeletal trees of Megaplants, so they are counted by their place."""
+    dx, dy = q[0] - c[0], q[1] - c[1]; r = dx * dx + dy * dy or 1
+    for x, y, half in trees:
+        k = ((x - c[0]) * dx + (y - c[1]) * dy) / r
+        if .02 < k < .95 and abs((x - c[0]) * dy - (y - c[1]) * dx) / math.sqrt(r) < half * .55: return True
+    return False
+def marks(p, sec, a, b=None, light=None, ratio=2.39, mm=40, share=1.0, looks=0, through=False, thing=False, over=False, ends=None, pair=False, crowd=(), whole=(), trees=()):
     """What a picture is judged by, measured: {fault or merit: points}. p: plan(); a, b: Who; light: sun()."""
     M = {}; H = a.tall; lens = lambda t: p["mm"](t) if p.get("mm") else p.get("lens", mm); head = lambda w, t: w.eyes(t) if w.eyes else w.spot(t, 0, 0, .935 * w.tall)
     def view(t):
@@ -108,7 +115,7 @@ def marks(p, sec, a, b=None, light=None, ratio=2.39, mm=40, share=1.0, looks=0, 
     deep = lambda n: sum(math.log(min(g, 8000)) for g, _ in G[n][2]) / 18; c, put_, grid, dist, ray = G["end"]; x, y, _ = put_(head(a, e)); side = abs((math.degrees(math.atan2(c[1] - a.at(e)[1], c[0] - a.at(e)[0])) - a.turn(e) + 180) % 360 - 180)
     M["opens"] = max(-1.2, min(1.6, (deep("end") - deep("start")) * 1.1)) + max(-.4, min(.6, (deep("end") - deep("mid")) * .8)); M["deep at the end"] = max(-1.0, min(1.0, (deep("end") - 6.8) * .8))
     M["a way out"] = 2.8 * min(1, sum(g > 4000 for g, _ in G["end"][2]) / 5) - 1.4 if share > .75 or pair else 0
-    near = lambda n: sum(g < .55 * G[n][3] for g, _ in G[n][2]) / 18; M["wall in the picture"] = -3.0 * max(0, near("end") - .17); M["passes something"] = 1.2 if any(.05 < near(n) < .45 for n in ("start", "mid")) and near("end") < .2 else 0
+    near = lambda n: sum(g < .55 * G[n][3] for g, _ in G[n][2]) / 18; M["wall in the picture"] = -3.0 * max(0, near("end") - .17) if not thing else -75.0 * max(0, sum(g < .75 * max([G["end"][3]] + [math.dist(c, [(i + j) / 2 for i, j in zip(*b_)]) for b_ in whole]) and q[2] > a.at(e)[2] + .5 * c[2] - .5 * a.at(e)[2] for g, q in G["end"][2]) / 18 - .06); M["passes something"] = 1.2 if any(.05 < near(n) < .45 for n in ("start", "mid")) and near("end") < .2 else 0
     edge = lambda n: sum(g < .6 * G[n][3] for i, (g, _) in enumerate(G[n][2]) if i < 6 or i > 11) / 12; core = lambda n: sum(g < .6 * G[n][3] for g, _ in G[n][2][6:12]) / 6
     if through: M["seen through something"] = sum(.75 if .2 < edge(n) < .75 and core(n) < .2 else -.4 for n in ("start", "end")); M["wall in the picture"] = 0
     around = [ray(x + i, y + j * ratio)[0] for i, j in ((0, .03), (-.03, 0), (.03, 0), (-.025, .03), (.025, .03))]; M["clean head"] = (.8 if min(around) > 9000 else .5 if min(around) > dist + 700 and max(around) / min(around) < 1.6 else 0 if min(around) > dist + 250 else -.7)
@@ -118,7 +125,7 @@ def marks(p, sec, a, b=None, light=None, ratio=2.39, mm=40, share=1.0, looks=0, 
         w = [lit(q) for g, q in grid if g < 11000]; sky = 18 - len(w); w1 = [lit(q) for g, q in G["mid"][2] if g < 11000]; m_dark = abs((math.degrees(math.atan2(G["end"][0][1] - a.at(e)[1], G["end"][0][0] - a.at(e)[0]) - math.atan2(G["start"][0][1] - a.at(0)[1], G["start"][0][0] - a.at(0)[0])) + 180) % 360 - 180) > 60; M["lit place"] = 1.8 * min(1, (sum(w) + .6 * sky) / 7) + (1.6 if m_dark else .8) * min(1, (sum(w1) + .6 * (18 - len(w1))) / 7) - (1.7 if m_dark else 1.3)
         if share < 1.3 and side < 110: z = [lit(head(a, t)) and lit(a.spot(t, 0, 0, .72 * H)) for t in T]; s = math.degrees(math.atan2(light.y, light.x)); k = abs((s - math.degrees(math.atan2(c[1] - a.at(e)[1], c[0] - a.at(e)[0])) + 180) % 360 - 180); M["light on the face"] = (2.0 if z[-1] and z[-2] else -1.5) + .4 * (not z[0] and z[-1]) - .5 * max(0, sum(u != v for u, v in zip(z, z[1:])) - 1); M["light from the side"] = 1.1 if 40 < k < 125 else -.5 if k <= 40 else -.6
         if side >= 110 or pair: k = abs((math.degrees(math.atan2(light.y, light.x)) - math.degrees(math.atan2(G["end"][0][1] - a.at(e)[1], G["end"][0][0] - a.at(e)[0])) + 180) % 360 - 180); M["against the light"] = (1.8 if pair else .9) if k > 110 else -.6 if pair else 0
-    opening = near("start"); M["blocked at the start"] = -4.0 * max(0, opening - .4)
+    opening = near("start"); M["blocked at the start"] = -4.0 * max(0, opening - (.3 if thing else .4))
     if ends: M["ends on the wrong side"] = -9.0 * (side < 115 if ends == "back" else side > 75)
     if share < 1.3 and side < 110: k = abs((math.degrees(math.atan2(c[1] - h_[1], c[0] - h_[0])) - a.turn(e) - looks + 180) % 360 - 180); M["ends on the face"] = 1.0 if k < 50 else 0 if k < 72 else -2.2
     if b:
@@ -135,12 +142,18 @@ def marks(p, sec, a, b=None, light=None, ratio=2.39, mm=40, share=1.0, looks=0, 
     if thing:      # a house, a car, a bottle: no face, no look
         for k in ("clean head", "figure on a third", "room where it looks", "too small at the end", "lost at the start", "light on the face", "light from the side"): M.pop(k, None)
         M["stands in the picture"] = 0 if abs(put_(a.spot(e, 0, 0, .5 * H))[0]) < .3 else -1.5
+        for low, high in whole:      # boxes that must stand whole and unhidden in the last picture, with air around them, or be left out of it altogether
+            B = [put_((x_, y_, z_)) for x_ in (low[0], high[0]) for y_ in (low[1], high[1]) for z_ in (low[2], high[2])]; X, Y = [q[0] for q in B], [q[1] for q in B]; inside = min(q[2] for q in B) > 0 and max(map(abs, X)) < .485 and max(Y) < .455 and min(Y) > -.47; outside = max(X) < -.5 or min(X) > .5 or max(Y) < -.5 or min(Y) > .5
+            M["whole at the end"] = M.get("whole at the end", 0) + (2.5 if inside else 0 if outside else -3.0 - 6 * min(.5, max(0, max(map(abs, X)) - .5) + max(0, max(map(abs, Y)) - .5)))
+            if inside: x_ = abs(c[0] - (low[0] + high[0]) / 2) / max(1, high[0] - low[0]) > abs(c[1] - (low[1] + high[1]) / 2) / max(1, high[1] - low[1]); u_, v_ = (0, 1) if x_ else (1, 0); face_ = high[u_] if c[u_] > (low[u_] + high[u_]) / 2 else low[u_]; F = [tuple({u_: face_, v_: low[v_] + (high[v_] - low[v_]) * i / 6, 2: low[2] + (high[2] - low[2]) * j / 3}[q] for q in (0, 1, 2)) for i in range(7) for j in (1, 2)]; hid = sum((lambda g: g is not None and g < .8 * math.dist(c, q))(_ray(V(*c), V(*q))) or _behind(c, q, trees) for q in F) / len(F); M["hidden at the end"] = M.get("hidden at the end", 0) - 5.0 * max(0, hid - .12); M["fills the picture"] = 1.2 * min(1, (max(X) - min(X)) / .8)      # F: the face turned to the camera
+        lean = abs(p["to"](e)[2] - c[2]) / max(1.0, math.dist(p["to"](e)[:2], c[:2])); M["upright walls"] = -6.0 * max(0, lean - .10) if c[2] < 1.2 * H else 0; M["horizon in the picture"] = -14.0 * max(0, lean * lens(e) / 36 * ratio - .30) if whole and c[2] < 1.2 * H else 0      # a window without its horizon shows only lawn
     return M
-def survey(film, L, act, to=None, light=None, tries=90, keep=1, seed=1, why=False, foe=(330, 20)):
-    """Looks for the best camera of every shot by measuring some ninety of them, as a director of photography walks round a set before the crew comes: survey(film, shots("대작"), act, light=sun(w)) -> the run with side, height, lens, start, way and the place of the other one (foe=(cm ahead, cm to the right)) chosen. act: an Act() of the same run. keep=4: the four best (and different) ones of every shot one after the other, to draw and choose from. to(shot dict, end cm) -> Who of the other one, or None. For a house, a car, a product give its Who instead of the Act: only the camera is chosen then."""
+def survey(film, L, act, to=None, light=None, tries=90, keep=1, seed=1, why=False, foe=(330, 20), whole=()):
+    """Looks for the best camera of every shot by measuring some ninety of them, as a director of photography walks round a set before the crew comes: survey(film, shots("대작"), act, light=sun(w)) -> the run with side, height, lens, start, way and the place of the other one (foe=(cm ahead, cm to the right)) chosen. act: an Act() of the same run. keep=4: the four best (and different) ones of every shot one after the other, to draw and choose from. to(shot dict, end cm) -> Who of the other one, or None. For a house, a car, a product give its Who instead of the Act: only the camera is chosen then; whole=[(low, high), …]: boxes (a house, a sofa) that must stand whole in the last picture or be left out of it."""
     import random
     from .genres import at_second, genre
     film.w and solid_walls(film.w); film = type("Dry", (), {"t": 0.0, "starts": [], "w": film.w, "fps": film.fps, "ratio": getattr(film, "ratio", 16 / 9)}); r = random.Random(seed); out = []; clock = time.time(); s_ = math.sin; thing = isinstance(act, Who); gone = 0.0
+    trees = [(o.x, o.y, max(30, min(e.x, e.y))) for t in film.w.eas.get_all_level_actors() if isinstance(t, unreal.SkeletalMeshActor) for o, e in [t.get_actor_bounds(False)] if e.z > 200] if whole else ()
     for i, (m, size, sec, k0) in enumerate(L):
         sec = max(1, round(sec * film.fps)) / film.fps; g = (lambda t: 0.0) if thing else act.piece({**k0, "look": None}, sec, i)[1]; far = g(sec); room = 0 if thing else act.room; now = gone; gone += sec; share = SIZES[KOREAN.get(size, size)][0] if isinstance(size, str) else size[0]; seen = []
         def judge(k):
@@ -148,7 +161,7 @@ def survey(film, L, act, to=None, light=None, tries=90, keep=1, seed=1, why=Fals
             else: d = k["start"]; at = lambda t, d=d: act.on(d + g(max(0, min(sec, t))), 0); q = math.radians(act.turn); a = Who(at, act.turn, act.tall, lambda t: [c + v for c, v in zip(at(t), (10 * math.cos(q), 10 * s_(q), .935 * act.tall))]); b = to(k, d + far) if to else None
             try: p = genre(film, [(m, size, sec, k)], a, to=b, fit=False, plans=True)[0]
             except (ValueError, ZeroDivisionError): return
-            pts = marks(p, sec, a, b if k0.get("what") != "to" and k.get("foe", (0, 0))[0] > -5000 else None, light, getattr(film, "ratio", 16 / 9), share=share, looks=(k.get("look") or (0, 0, 0))[1], through=k.get("through"), thing=thing, over=k.get("over"), ends=k0.get("ends"), pair=k0.get("both"), crowd=[act.on(*waits(d + far, k, n, foe)) for n in range(k.get("crowd", 0))] if not thing else ()); k["ev"] = (0 if light is None else round(max(0.0, .8 * (1.3 - pts["lit place"]) / 2.6), 2)) if light is None or not (share < .7 and pts.get("light on the face", 0) > 0) else -.35; pts["filmed before"] = -2.5 * any(x[0] == m and abs(x[3].get("start", 0) - k["start"]) < 1100 and abs((x[3].get("side", 25) - k.get("side", 25) + 180) % 360 - 180) < 45 for x in out); seen.append((sum(pts.values()), k, pts))
+            pts = marks(p, sec, a, b if k0.get("what") != "to" and k.get("foe", (0, 0))[0] > -5000 else None, light, getattr(film, "ratio", 16 / 9), share=share, looks=(k.get("look") or (0, 0, 0))[1], through=k.get("through"), thing=thing, over=k.get("over"), ends=k0.get("ends"), pair=k0.get("both"), crowd=[act.on(*waits(d + far, k, n, foe)) for n in range(k.get("crowd", 0))] if not thing else (), whole=() if k0.get("part") else whole, trees=trees); k["ev"] = (0 if light is None else round(max(0.0, .8 * (1.3 - pts["lit place"]) / 2.6), 2)) if light is None or not (share < .7 and pts.get("light on the face", 0) > 0) else -.35; pts["filmed before"] = -2.5 * any(x[0] == m and abs(x[3].get("start", 0) - k["start"]) < 1100 and abs((x[3].get("side", 25) - k.get("side", 25) + 180) % 360 - 180) < 45 for x in out); seen.append((sum(pts.values()), k, pts))
         def vary(k, w):
             q = dict(k); b = abs(k0.get("side", 25)) > 110; sd = q.get("side", 25) * (r.choice((1, 1, -1)) if w > .5 else 1) + r.uniform(-45, 45) * w * (.6 if thing else 1); q["side"] = sd if (abs(sd) > 110) == b or m in ("top", "over the shoulder") else q.get("side", 25); q["lens"] = max(18, min(135, round(q.get("lens", 40) * (1 + r.uniform(-.35, .3) * w))))
             if q.get("h") is not None: q["h"] = max(.07, q["h"] * (1 + r.uniform(-.5, .7) * w))

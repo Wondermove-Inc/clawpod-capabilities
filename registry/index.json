@@ -5,7 +5,7 @@
     {
       "id": "3d-render",
       "type": "skill",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "description": "Use when the user wants finished 3D pictures or films: product and packaging shots, turntables, logo and title animation, exploded views, interiors, booths, 3D charts, science or characters, rendered with Blender on their computer.",
       "path": "skills/3d-render",
       "compatibility": {
@@ -18,7 +18,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "9cdbc21eab08caad615a4504a39c2e51201f3159103d5f3370b76e12cc1ccb81"
+          "sha256": "65795037eb49668f71135a90ecf5332a281dc1a5efbf822a555ce965763fbd4e"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -42,7 +42,7 @@
         },
         {
           "path": "kit/check.py",
-          "sha256": "8223bd31b576e254fd77b76775a1b401662570bc48f4897eaa9349a4167cd2c9"
+          "sha256": "7cf3cd115631c2bf58749049bda248b00ee59e66ab243dfdee6559c48c6cb96d"
         },
         {
           "path": "kit/clean.py",
@@ -62,7 +62,7 @@
         },
         {
           "path": "kit/effects.py",
-          "sha256": "c8d8c47aae36f0f4681d408877a2421d9530cb4e8b5bdd0a99d711e897620b44"
+          "sha256": "7e9cf8db66f1f0250e6967ba190455b5cba74b99e7e1ab62244fe6e94d631e5d"
         },
         {
           "path": "kit/exteriors.py",
@@ -78,7 +78,7 @@
         },
         {
           "path": "kit/files.txt",
-          "sha256": "03f553bf8729ba8379824f835893f8e308b765244e679de9dff4b6da9cce7035"
+          "sha256": "66f98d21894d0f12ce5c58dbb699a69bc79939d35b17c14d818259cab8e65ec2"
         },
         {
           "path": "kit/food.py",
@@ -98,7 +98,7 @@
         },
         {
           "path": "kit/light.py",
-          "sha256": "c723bc4ee96995d2166954b0d14b7a56900de8bb6504e0ece1ee0729041cc5e6"
+          "sha256": "9ae5de527548ee35d0d20d7fea1577e3d94152f1b33cf2d80cb4a41536227853"
         },
         {
           "path": "kit/live.py",
@@ -122,7 +122,7 @@
         },
         {
           "path": "kit/output.py",
-          "sha256": "883d561bcf99bf06b84718bd0034e7510bf1e8336c1ec180e900217510047fb4"
+          "sha256": "ede91e41234a044f821dc4f2c7a24edcd5ccd944baa73cfcff481bb0651998a3"
         },
         {
           "path": "kit/own.py",
@@ -198,7 +198,7 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "2ac6026c38ea95119a921468d90a74672ec1f72e1505a58a530462400cf567bf"
+          "sha256": "9e3444ce2b3fbdcaf81c406edf84737bbcc57317650a946664463c4f47f9f65e"
         },
         {
           "path": "references/industry.md",
@@ -206,7 +206,7 @@
         },
         {
           "path": "references/kit.md",
-          "sha256": "6a7d0ab7b5d237e84c6481ade138c3185f3e26e4596a987b4b33888ee7ac7af3"
+          "sha256": "db7e90629ca2d7905305016fd58a4aebfc1676ea376aeb6831934912ee3608e9"
         },
         {
           "path": "references/previews/assembly_guide.jpg",
@@ -313,6 +313,10 @@
           "sha256": "9132a59417330edc71759e42f9e018844665e06702428f9880b044f842219636"
         },
         {
+          "path": "references/previews/perfume_film.jpg",
+          "sha256": "9f5dcc8cd473ea9e97c504a1b8c9561ad38eb7264a83af9ec60a7bf65fbb2995"
+        },
+        {
           "path": "references/previews/phone_app_film.jpg",
           "sha256": "c5b50547881b12186315379d9ac287a96c94156da555b0502a144b54c7128b64"
         },
@@ -374,7 +378,7 @@
         },
         {
           "path": "references/products.md",
-          "sha256": "62cee5a38f48215c00354f14d56c61f8cd96009d3188c904a3d5e74d7b8ecdf3"
+          "sha256": "25739764b53d01be58918fd9c63741beb3d66d4f45bc77df87e143af168d91f3"
         },
         {
           "path": "references/science.md",
@@ -398,7 +402,7 @@
         },
         {
           "path": "references/workflow.md",
-          "sha256": "75d9db465b0fc7ae1432a402a0a076be28c78ace999a29640a59d645db411bfc"
+          "sha256": "0fb33deeb7d7238aa93f661523cd33a8516adf02e355f5e338d1ce619d3bf380"
         },
         {
           "path": "samples/assembly_guide.py",
@@ -499,6 +503,10 @@
         {
           "path": "samples/news_opener.py",
           "sha256": "b5cf613dc352644e81c39b1dd421e99f3b154ebe62c1526ff29b21743a0afc06"
+        },
+        {
+          "path": "samples/perfume_film.py",
+          "sha256": "0e5737ecd7a85b8301ccf61c1793ef37040779f59a8a6ee2e4061dee4c86d135"
         },
         {
           "path": "samples/phone_app_film.py",
@@ -5993,7 +6001,7 @@
     {
       "id": "unreal",
       "type": "skill",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "description": "Use when the user wants something made in Unreal Engine: game trailers, action films and dynamic adverts (cars, jewellery, products), architecture inside and out, shops, cities, nature, drawn anime scenes, or places to walk through and change, on their connected computer. For quick product shots with Blender use 3d-render.",
       "path": "skills/unreal",
       "compatibility": {
@@ -6006,7 +6014,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "cb7f801886e83dd77ec181082ae524d1898d02e01b0a102a3eae27451c9ce627"
+          "sha256": "9ad2ae975009c5c6b71d2d582ecc6254029fc6890c546d893b4ca961ead1b2ed"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
@@ -6018,7 +6026,7 @@
         },
         {
           "path": "kit/acting.py",
-          "sha256": "16a3b22c89c56c84ca239d39905ab5ba1ad05b37a31dbdc44766950ceed17fdc"
+          "sha256": "4b6eb1fdf6f5266ea6cb33d784509c77cc1ac767cb7a888e335ab70b388d831a"
         },
         {
           "path": "kit/base.py",
@@ -6030,7 +6038,7 @@
         },
         {
           "path": "kit/cars.py",
-          "sha256": "76153e59d195ddae07e19fc770339926ddbf9b241b64736dbffecf42e934174c"
+          "sha256": "cc2d6b727f65a5265c4d0b737f4be0052c30455ebfc3187380c45481dc4a2fb6"
         },
         {
           "path": "kit/cine.py",
@@ -6066,11 +6074,11 @@
         },
         {
           "path": "kit/film.py",
-          "sha256": "db9aa8499ce7c62ce9f1af39846f1d4221c2a5e4d7e37cbdc6fbc6087af18f83"
+          "sha256": "708e0e4088739072c7617136553e4e2338a7e024e6ccab636ebe9ca434c07b93"
         },
         {
           "path": "kit/genres.py",
-          "sha256": "b8bbdc8c1d0b761a5226f4c5a6ff517544d3941a8611ba819187501588037dfb"
+          "sha256": "cb3292bfffd727618d62f0439889f2279aac605b2ec626a18255f1bddde6a6d9"
         },
         {
           "path": "kit/land.py",
@@ -6078,7 +6086,11 @@
         },
         {
           "path": "kit/library.py",
-          "sha256": "98fbb1bf2850fbd13299385270b9971977f7f0a9412fa611794a86e66e2839f8"
+          "sha256": "68f404c6e88725c550f1bbc6abca8287a7876b3b479591759bd60b7b179f9d16"
+        },
+        {
+          "path": "kit/lights.py",
+          "sha256": "729d1160072f5fb0fc37970bdcecea62b3dc64b8cec87f28b43da721012b9e5e"
         },
         {
           "path": "kit/live.py",
@@ -6086,7 +6098,7 @@
         },
         {
           "path": "kit/materials.py",
-          "sha256": "5f70706d4fa3d29526ac52e7f6c1afa0306282c16305d8e45910e15626f593f2"
+          "sha256": "f8840427e9fbe7947d9cea31ee41cc76446a87d1308e1c0c7b38531ed5972d9d"
         },
         {
           "path": "kit/moves.py",
@@ -6110,19 +6122,19 @@
         },
         {
           "path": "kit/ue.py",
-          "sha256": "092d0c232be401bbf0ac686f0b99b4b77796046fd7d67648c4ba8ee0c088b078"
+          "sha256": "bec3bcdc8b77c4e3e75ea9d9a2ed63a2e4e1145f38042d60f3b0f07207743489"
         },
         {
           "path": "kit/world.py",
-          "sha256": "cf0ffe8cb22d7558903d299625f950fedbf8c1a1bbabafab6b5a17ca0aba15b1"
+          "sha256": "49505be6e4ca592d34ad2416f3bb98727f89a6e33dfe3dcb9ba4eb2cea390e65"
         },
         {
           "path": "references/buildings.md",
-          "sha256": "4b3d1a1b267d14edbe58399adfe03a729241a6b1ba75dfb0cf8dc1e5b271bb70"
+          "sha256": "79210b5fb8b993f1cc3a01ffb815c0ed3f71139c52b4f04bc3bceecb52cc6c71"
         },
         {
           "path": "references/camera.md",
-          "sha256": "f9e7749434f0d9f2e16a7909540de02358d0e5c435b18ab095352475b327f37e"
+          "sha256": "e3dfa93bd39516b8232392c9e302f134ea5cf648b362a5120bf76cb3cf3c62d2"
         },
         {
           "path": "references/cars.md",
@@ -6130,7 +6142,7 @@
         },
         {
           "path": "references/computer.md",
-          "sha256": "1404048f4935eca5c2914890b71cbc8449ae32ac80d56c10afcfb1e3c667c71a"
+          "sha256": "4624864a211c572badd085210f63f10316a32043603d6bd25b9c96c0a05028c2"
         },
         {
           "path": "references/drawn.md",
@@ -6138,15 +6150,19 @@
         },
         {
           "path": "references/kit.md",
-          "sha256": "a59150f626089da63e2946739f477b7fc3206e414ad0b682e6ef7ac5cbf2affd"
+          "sha256": "6aa4ca3b2b1a585bbffd1e6a5b7e6f4730a44961c13d358c8fb0e4ff1834d773"
         },
         {
           "path": "references/library.md",
           "sha256": "69bea57e7f315c5dd3987db20cb05342e3f386479f147f5c31d2581969c85934"
         },
         {
+          "path": "references/lighting.md",
+          "sha256": "2d2c3477d1c3818c20a9c6d33d5371786f25ce53b49578e4cc9607dd6fafef45"
+        },
+        {
           "path": "references/motion.md",
-          "sha256": "de4cfdaf7f7ac65f8bf030d168f57b380f220f67a3566ef0bd2f715062b0538a"
+          "sha256": "473b493de3ecc82a90bf11972355eab9ac9a47d0dc55f06d22346b537b69cf06"
         },
         {
           "path": "references/places.md",
@@ -6157,12 +6173,16 @@
           "sha256": "e7ef8f2e1611026badc67c25b7299c087e2a5503d6f450dcb9fa594d8f80c9b4"
         },
         {
+          "path": "references/previews/lights.jpg",
+          "sha256": "d43de7b2508697e8e0e39a7c7d6242862e318751e131ebef0bb324f079940cb9"
+        },
+        {
           "path": "references/products.md",
-          "sha256": "f8448fca55032c10d6b50ca46dcfac61e9622288cbbc01ff1b7de38800a633a6"
+          "sha256": "6834471410b6e42600d616d4167bfd23200cd03600878ae953a1ba95c234c66e"
         },
         {
           "path": "references/quality.md",
-          "sha256": "ce6ead44731c8a98963a6e4c1ce3083e3541857ded9c8917bfc7fb6871358146"
+          "sha256": "a57b4b25f24d89557f122c16f36356091ecc302d4d1a12fd49e168dce43e219a"
         },
         {
           "path": "references/spaces.md",
@@ -6174,7 +6194,7 @@
         },
         {
           "path": "references/workflow.md",
-          "sha256": "2da51cb99e9cb647c89d3f6b9bb43d5fe7c43c906b6053a365071445502ca844"
+          "sha256": "c39446f7c8d7b42909b5f7dbd56b4b43a954637bf1554f2b205ec1b96b4fa88e"
         },
         {
           "path": "samples/anime.py",
@@ -6198,7 +6218,7 @@
         },
         {
           "path": "samples/living.py",
-          "sha256": "152f232539aa3e8b6a685fa5e08df81c5b21fd6d72cb5731aa06019eea0bc3c9"
+          "sha256": "c94f5e43440a15a0df020e889e2e444191ad79008c954629be08970c72e9d1e5"
         },
         {
           "path": "samples/night_city.py",
@@ -6210,7 +6230,7 @@
         },
         {
           "path": "samples/residence.py",
-          "sha256": "3fa3564365d304604837d5bb8895b88457ab88fc089ca9eaca270cda3008f12b"
+          "sha256": "3c3ed7f8f51b702427dee9f334b2b35d10ccbde498d3ff93c5bcfebf809c84a3"
         },
         {
           "path": "samples/teaser.py",
@@ -6258,7 +6278,7 @@
         },
         {
           "path": "scripts/split_set.py",
-          "sha256": "959685a49390ed77a843ed1ecdd2fab3ea3fd31b1d3fa2b4b7b7261d483a4bb2"
+          "sha256": "666ac700c13656592dc534744ba843b9fc695232d682b8c9d202f786324c0988"
         },
         {
           "path": "scripts/takes.py",

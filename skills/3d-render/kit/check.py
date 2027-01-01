@@ -189,8 +189,129 @@ class Check:
             w.node_tree.links.new(n('MixShader', in0=n('LightPath').outputs['Is Camera Ray'], in1=light, in2=seen).outputs[0], n('OutputWorld').inputs[0])
         return w
 
+    def _solid(self, things, without=()):
+        """{thing: (points, tree of its faces)} as they stand now, in Blender metres."""
+        dg, out = self.deps(), {}
+        for o in things:
+            vs, fs = [], []
+            for q in self.parts(o):
+                if q in without:
+                    continue
+                e = q.evaluated_get(dg)
+                me = e.to_mesh()
+                k = len(vs)
+                vs += [e.matrix_world @ v.co for v in me.vertices]
+                fs += [[k + i for i in p.vertices] for p in me.polygons]
+                e.to_mesh_clear()
+            if fs:
+                out[o] = np.array(vs), BVHTree.FromPolygons(vs, fs)
+        return out
+
+    def _way(self, thing, d):
+        """How far a thing can go in direction d until it touches something: (Blender metres, what). Below 0: so deep inside it."""
+        me = set(self.tree(thing))
+        p = self._solid([thing])[thing][0]
+        d = Vector(d)
+        far = p @ np.array(d)
+        size = float(np.ptp(p, 0).max())
+        front = p[far > far.max() - .02 * size]                             # what goes first
+        mid = front.mean(0)
+        rays = np.concatenate([front[:: max(1, len(front) // 40)], (front[:: max(1, len(front) // 40)] + mid) / 2, [mid]])
+        others = self._solid([o for o in [*self._own(), *self.stage_parts] if o not in me and o.name in self.scene.objects], me)      # the rest of its own group counts
+        best, what = None, None
+        for o, (q, tree) in others.items():
+            if d.z < -.9 and q[:, 2].min() > p[:, 2].min() + 1e-3 * size:   # it stands on us, not we on it
+                continue
+            for v in rays:
+                start = Vector(v) - d * .3 * size                           # from inside, so that a thing typed too deep comes out again
+                hit = tree.ray_cast(start, d)
+                if hit[0] is not None:
+                    way = hit[3] - .3 * size - (far.max() - float(np.dot(v, np.array(d))))
+                    if best is None or way < best:
+                        best, what = way, o
+        ground = getattr(self, '_foot', None)
+        if d.z < -.9 and ground is not None and (best is None or p[:, 2].min() - ground < best):
+            best, what = float(p[:, 2].min() - ground), None
+        return best, what
+
+    def _told(self, thing, how, d, reach=None, off=0.):
+        for o in thing if isinstance(thing, (list, tuple)) else [thing]:
+            way, what = self._way(o, d)
+            if way is None or reach is not None and way > reach:
+                print(f'· {o.name}: nothing there to hold it')
+                continue
+            o.matrix_world.translation += Vector(d) * (way - off)
+            bpy.context.view_layer.update()
+            o['held'] = how
+            if abs(way - off) > 1e-4 * self.u:
+                print(f"· {o.name}: moved {num((way - off) / self.u)}, now " + {'rests': 'stands on', 'hangs': 'hangs from', 'wall': 'is mounted on'}[how] + f" {what.name if what else 'the ground'}")
+        return thing
+
+    def rest(self, thing):
+        """It stands or lies on what is under it, however high that is: s.rest(cup). Give several from the lowest to the highest: s.rest([tray, book, cup])."""
+        return self._told(thing, 'rests', (0, 0, -1))
+
+    def hang(self, thing, cord=0., mat='plastic matt #1B1A19', thick=None):
+        """It hangs from what is above it; cord = so far below it (studio units) on a cord that is drawn."""
+        if isinstance(thing, (list, tuple)):
+            return [self.hang(o, cord, mat, thick) for o in thing]
+        self._told(thing, 'hangs', (0, 0, 1), off=cord * self.u)
+        if cord and thing.get('held') == 'hangs':
+            lo, hi = self.bounds(thing)
+            c = self.cyl(thing.name + ' cord', thick or cord * .012, cord * 1.002, ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] - cord * .001), mat=mat)
+            c['held'] = 'hangs'
+        return thing
+
+    def mount(self, thing, turn=180):
+        """It is on the wall: pushed that way until it touches. turn as everywhere: 180 = the wall behind it, 90 = the one to the right."""
+        a = math.radians(turn)
+        return self._told(thing, 'wall', (math.sin(a), -math.cos(a), 0))
+
+    def floats(self, *things):
+        """In the air on purpose (a product that levitates, an exploded view, splashes, a drone, a balloon, a word in space): facts() then says when it touches something by accident."""
+        for o in things:
+            o['held'] = 'floats'
+        return things[0] if len(things) == 1 else things
+
+    def _held(self, info, trees, floor, ground, unit):
+        """What stands on air and what does not float though it should. A thing is held when it touches the ground, the set, or something that is held; whatever moves is left alone."""
+        o, u, out = list(info), self.u, []
+        fixed = {k: v for k, v in self._solid([q for q in self.stage_parts if q.name in self.scene.objects]).items()}
+        moves = {q for q in o if any((k, 'location') in self._keys for k in [*self.tree(q), *_above(q)])}
+
+        def near(a, b, ta, tb, tol):
+            if (a.min(0) - tol > b.max(0)).any() or (b.min(0) - tol > a.max(0)).any():
+                return False
+            if ta.overlap(tb):
+                return True
+            for p, t in ((a, tb), (b, ta)):
+                w = b if t is tb else a
+                p = p[((p > w.min(0) - tol) & (p < w.max(0) + tol)).all(1)]
+                if any((t.find_nearest(Vector(v), tol)[0] is not None) for v in p[:: max(1, len(p) // 400)]):
+                    return True
+            return False
+        good = {q for q in o if info[q][:, 2].min() - ground < floor[q] or q in moves and q.get('held') != 'floats'}
+        good |= {q for q in o if q not in good and any(near(info[q], b, trees[q], t, floor[q]) for b, t in fixed.values())}
+        touch = {q: {k for k in o if k is not q and near(info[q], info[k], trees[q], trees[k], max(floor[q], min(floor[q], floor[k])))} for q in o}
+        while True:
+            more = {q for q in o if q not in good and q.get('held') != 'floats' and any(k in good and k.get('held') != 'floats' or q in moves for k in touch[q])}
+            if not more:
+                break
+            good |= more
+        for q in o:
+            how = q.get('held')
+            if how == 'floats':
+                on = [k.name for k in touch[q] if k.get('held') != 'floats']
+                if on or info[q][:, 2].min() - ground < floor[q]:
+                    out.append(f"{q.name} should float and touches {', '.join(on[:3]) or 'the ground'}")
+            elif q not in good and q not in moves:
+                below = [info[k][:, 2].max() for k in o if k is not q and (info[k].min(0)[:2] < info[q].max(0)[:2]).all() and (info[k].max(0)[:2] > info[q].min(0)[:2]).all() and info[k][:, 2].max() <= info[q][:, 2].min() + floor[q]]
+                gap = info[q][:, 2].min() - max([ground, *below])
+                out.append(f"{q.name} FLOATS {num(gap / u)} {unit} above what is below: s.rest, s.hang or s.mount it, or s.floats if that is meant")
+        return out
+
     def facts(self, t=0):
-        """Prints what a picture does not tell: sizes, what floats, what runs into what, what lies outside the picture, how much of it a thing fills."""
+        """Prints what a picture does not tell: sizes, what stands on air, sinks, hangs from nothing or should float and touches (say it with rest, hang, mount, floats), what runs into what, what lies outside the picture, how much of it a thing fills."""
         own, u = self._own(), self.u
         unit = {.001: 'mm', .01: 'cm', 1.: 'm'}.get(u, 'units')
         self.bake()
@@ -227,18 +348,10 @@ class Check:
             low = p[p[:, 2] < p[:, 2].min() + tol / 2]
             gap = (low[:, 2].min() - ground)
             moves = any((q, 'location') in self._keys for q in [*self.tree(o), *_above(o)])      # on its way: neither sunk nor floating
-            if gap < -tol and not moves:
+            if gap < -tol and not moves and o.get('held') != 'floats':
                 line += f' · SINKS {num(-gap / u)} {unit} into the floor'
-            if gap > tol and not moves:
-                foot = low[:: max(1, len(low) // 60)]
-                foot = np.concatenate([foot, (foot + low.mean(0)) / 2, [low.mean(0)]])       # also inside the rim, which may be rounded
-                near = min((t2.find_nearest(Vector(v))[3] or 9e9 for o2, t2 in trees.items() if o2 is not o for v in foot), default=9e9)
-                for o2 in trees if near > tol else ():                     # the other way round: does an edge below touch this thing?
-                    q = info[o2][np.abs(info[o2][:, 2] - low[:, 2].min()) < 4 * tol] if o2 is not o else ()
-                    near = min([near] + [trees[o].find_nearest(Vector(v))[3] or 9e9 for v in q[:: max(1, len(q) // 200)]])
-                if near > tol:
-                    line += f' · FLOATS {num(min(gap, near) / u)} {unit} above what is below'
             out.append(line)
+        out += self._held(info, trees, floor, ground, unit)
         o = list(trees)
         for i in range(len(o)):
             for j in range(i + 1, len(o)):

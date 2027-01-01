@@ -440,7 +440,13 @@ class Output:
         self._camera_at(f)
         self.scene.frame_set(f)
         self.scene.render.filepath = path
-        self._quiet(lambda: bpy.ops.render.render(write_still=True))
+        for again in (False, True):
+            self._quiet(lambda: bpy.ops.render.render(write_still=True))
+            wide = float(pixels(path)[::7, ::7, :3].std())                  # a graphics card short of memory (another program draws too) gives an empty picture and no error
+            if again or wide > .02 or getattr(self, '_wide', 0) < .06:
+                break
+            print(f'· picture {f} came out empty: drawn again', flush=True)
+        self._wide = wide
         self._polish(path, f)
         return time.time() - t
 

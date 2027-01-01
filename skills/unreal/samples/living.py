@@ -63,11 +63,12 @@ def things():
     w.soft("안락의자",AR+"SM_ARMCHAIR_2",(258,196,2.2),CHAIR,1.08,{1:"ms:Fabric_Generic #8E5230 60 satin",0:WAL},.35,[(0,-4,42,30,2.2)],26,.08); w.place("담요",AR+"SM_ARMCHAIR_2_BLANKET",(264,220,41.6),CHAIR,1.0,"ms:Plain_Wool #CFC7B8 24 rough fabric")
     w.place("원탁","Coffee_Table_Round_Concrete/SM_Coffee_Table_Round_Concrete",(308,-8,1.6),20,.98,{1:"ms:Bardiglio #DDDBD6 220 gloss",0:BRZ}); w.place("곁탁자",SF+"SM_SIDE_TABLE_1",(420,-164,2.0),80,1,{0:BRZ})
     w.place("스탠드",AR+"SM_FLOOR_LAMP_4",(520,165,0),200); w.bulb("스탠드빛",(500,158,136),900,2800,9)
-    w.place("가지",TB+"SM_DECO_JAR_1",(296,18,31),30,.72); w.place("책1",SF+"SM_DECO_BOOK_1",(330,-40,31),25,1.1); w.place("책2",SF+"SM_DECO_BOOK_2",(332,-38,34.4),52,1); w.place("조각4",SF+"SM_DECO_SCULPTURE_4",(332,-38,37.6),20,.9); w.place("접시",TB+"SM_PLATE_1",(276,-34,31),0,1.1)
+    w.place("가지",TB+"SM_DECO_JAR_1",(296,18,31),30,.72,{0:"glass #7F9088"}); w.place("책1",SF+"SM_DECO_BOOK_1",(330,-40,31),25,1.1); w.place("책2",SF+"SM_DECO_BOOK_2",(332,-38,34.4),52,1); w.place("조각4",SF+"SM_DECO_SCULPTURE_4",(332,-38,37.6),20,.9); w.place("접시",TB+"SM_PLATE_1",(276,-34,31),0,1.1)
     w.place("나무",SF+"SM_LYRATA_6",(540,-352,22),0,1.75); w.place("화분",SF+"SM_LYRATA_MACETA_4",(540,-352,0),0,1.75)
     w.place("바닥책",SF+"SM_DECO_BOOK_1",(226,-96,1.9),35,1); w.place("바닥책2",SF+"SM_DECO_BOOK_2",(228,-94,5.2),62,.95)
     w.place("곁탁자2",AR+"SM_SIDE_TABLE_7",(196,300,0),0,1.05); w.place("받침",AR+"SM_DECO_3",(196,300,58),0,.8); w.model("세라믹2","ceramic_vase_02",(196,303,60.5),0,.62,mat="ms:Wall_Paint #2E2B28 60 matt")
     w.model("세라믹1","ceramic_vase_04",(420,-164,62),0,.8,mat="ms:Wall_Paint #6E655A 60 matt")
+    w.rest("원탁","곁탁자","곁탁자2","가지","책1","책2","조각4","접시","바닥책","바닥책2","받침","세라믹2","세라믹1")      # 아래 것부터: 눈대중 높이는 뜬다
 @step
 def shelves():
     cols=("#D8D0C2","#8C8479","#3B3A38","#B7A58C","#6B2F22","#C9C5BD","#4D5A55")

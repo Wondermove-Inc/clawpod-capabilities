@@ -1,6 +1,6 @@
 # 키트 호출 목록
 
-한 단계는 `ue.py do 프로젝트 [초]`에 파이썬을 넣어 보낸다. `from kit import *`는 저절로 된다(World, Shot, Shots, Film, Render, Drive, Keys, Path, Play, Try, fab, library, materials, shapes, find, material). 나머지는 `from kit.people import *`, `kit.land`, `kit.cars`, `kit.city`, `kit.toon`. 단위는 cm와 도, x 앞, y 오른쪽, z 위. `tick`이라는 이름의 함수가 있으면 끝날 때까지 매 순간 불린다.
+한 단계는 `ue.py do 프로젝트 [초]`에 파이썬을 넣어 보낸다. `from kit import *`는 저절로 된다(World, Shot, Shots, Film, Render, Drive, Keys, Path, Play, Try, fab, library, materials, shapes, find, material). 나머지는 `from kit.people import *`, `kit.land`, `kit.lights`, `kit.cars`, `kit.city`, `kit.toon`. 단위는 cm와 도, x 앞, y 오른쪽, z 위. `tick`이라는 이름의 함수가 있으면 끝날 때까지 매 순간 불린다.
 
 ## 세계 (`World`)
 
@@ -10,8 +10,10 @@
 | `w.place(이름, "폴더/메시" 또는 메시, at, turn, scale, mats={칸: 재질})` | 받은 것을 바닥 가운데 기준으로 놓는다 |
 | `w.model(이름, "polyhaven이름", …)` · `w.soft(…)` · `w.rug(…)` · `w.sign(이름, 그림파일, (폭, 높이), at, turn, nits)` | Poly Haven 모델 · 쓰던 소파 · 올이 있는 러그 · 빛나는 간판 |
 | `w.box / cyl / form(이름, shapes.…)` | 벽, 바닥, 붙박이 |
-| `w.dome(이름, power, turn, tint, grey)` | 배경에 보이는 하늘 사진(구름, 별). `hdri`는 비추기만 하고 안개에 가린다. 광선 추적 정지 그림에는 돔 대신 `hdri`를 쓴다 |
+| `w.dome(이름, power, turn, tint, grey)` | 배경에 보이는 하늘 사진(구름, 별). `hdri`는 비추기만 하고 안개에 가린다. 어느 그리는 방식에서나 보인다 |
 | `w.day(height, turn)` · `w.hdri(이름, lux, turn)` · `w.panel / spot / bulb(…, lumen, kelvin, reach)` | 해와 하늘 · 실제 하늘 사진 · 면, 원뿔, 점 조명. `reach`(cm) 밖으로는 빛이 없다 |
+| `w.sun_at("2027-03-21 15:00", 위도, 경도, zone, north)` · `w.scan(이름, "파일.spz", at, turn, scale, tilt)` | 실제 날짜와 곳의 해 · 사진으로 스캔한 장소([lighting.md](lighting.md)) |
+| `softbox` `pattern` `lamp` `tube` `beam` `strike` `screen` `fire` (`kit.lights`) | 소프트박스, 블라인드와 나뭇잎 그림자, 진짜 등의 모양, 네온, 빛줄기, 번개, TV, 불([lighting.md](lighting.md)) |
 | `w.expose(값 또는 "sunny" …)` · `w.look_good()` · `w.post(…)` | 고정 노출 · 깨끗한 화면 · 언리얼 후처리 항목 그대로 |
 | `w.camera(이름, at, to, lens, f, focus)` · `w.things[이름]` · `w.save()` | 카메라 · 놓은 것 꺼내기 · 저장. 카메라와 물건의 이름은 다르게 |
 | `maps_in("폴더")` · `scout(w, 24)` | 받은 세트의 레벨 목록 · 볼 만한 자리를 훑어 작은 그림으로(`views.json`에 자리) |
@@ -38,7 +40,8 @@
 | `Ramp` `whip` `lag` `fly` `orbit` `jolt` `lens` `vertigo` `look` `shatter` `Burst` (`kit.moves`) | 속도 조절, 전환, 추격, 드론, 충격, 깨짐([motion.md](motion.md)) |
 | `f.flicker(빛, level=함수)` · `f.burst(효과, 초)` · `f.show(물건, 처음, 끝)` | 떨리는 불빛 · 그 순간 터지는 효과 · 그동안만 보임 |
 | `Render(f, 폴더, (폭, 높이), samples=(1, 16), warm=32, step=1, start, end).tick` | 그림 묶음. `step=24`면 1초에 한 장, `start/end`로 일부만 다시 |
-| `Render(…, path_traced=True, samples=(1, 1), spp=512).tick` | 광선 추적 정지 그림. 유리·액체·보석이 주인공이면 영상도(`warm=8, spp=48`, [products.md](products.md)) |
+| `Render(…, how="lumen" / "hit" / "mega" / "best" / "path", extra={"r.이름": 값})` | 그리는 방식([lighting.md](lighting.md)) |
+| `Render(…, how="path", samples=(1, 1), spp=512, warm=8).tick` | 패스 트레이싱 정지 그림. 유리·액체·보석이 주인공이면 영상도(`warm=8, spp=48`, [products.md](products.md)) |
 
 ## 자료 (`fab`, `library`)
 

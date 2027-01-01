@@ -47,6 +47,14 @@ Any other product: outline first. Turned things `s.lathe`, flat things with a co
   - spray as large as gravel, or so fine that nobody sees it: `size=(.25, 1.5)` for the drops, `(.04, .35)` with `mat='spray'` for the mist. It leaves where the lid opens, at that moment.
   - five shots that end in nearly the same picture. Vary size and side; small words at least 3.5% high, on the quiet part, after the camera has nearly come to rest.
   - a better place does not save a plain product: the hero first, then the place.
+- **Glass and liquid** (`perfume_film.py`): judged among real perfume and car adverts 7.3 for movement (theirs 6.4) and 6.7 for the picture (theirs 8.1); its last picture as a still 7.2 (theirs 7.5), where a can on a rock had 5.5. What raised it, in the order found:
+  - **light it by what it mirrors.** `s.light_wall()` glows far behind, bright on one side, black on the other; the liquid and the glass carry that from edge to edge. Softboxes alone gave burnt patches (5.7).
+  - **the thing stands in the liquid,** not on it: `fx.pool(s, '물', bottle, 'gold polished #CFA06A')` sinks it a little, lets the liquid climb its foot and sends rings out that move.
+  - `only=bottle` in every softbox: else the liquid shows each panel as a white bar.
+  - thick glass is a block with a room cut out and a liquid a hair larger than the room; **one plain outline**: flutes, lenses and a second wall inside lost a point each time.
+  - a printed name stands three times in the glass: `visible_transmission = visible_glossy = False` on its letters.
+  - a cap of polished metal with a domed front; a pearl ring or a spun disc read as a button.
+  - dark, one-sided gold beat even beige by a point; visible grain cost half a point.
 - **Fast social** (`soda_film.py`): cuts every 1.2 s, thing in motion at the cut, ground colour jumps with the cut, one close-up with an action, all variants at the end.
 - **Unboxing** (`gift_box_film.py`): arrives, opens, rises, turns to the name, opens again.
 - **App** (`phone_app_film.py`): screens are `s.art`, so real words and numbers stay sharp; second phone behind for depth.

@@ -31,8 +31,24 @@ class Light:
         return self
 
     # ---- single lights ----
-    def softbox(self, name, turn, up, dist=2., size=(1., 1.), power=1., color='white', fade=None, aim=None, spread=180):
-        """A lit panel. dist and size in subject sizes. fade 'down', 'up', 'left', 'right', 'round' or 'strip' lets the panel
+    def light_wall(self, color='#FFE0AE', power=1.35, side=.2, wide=.34, high=.34, dist=26):
+        """A wall that glows far behind the thing: brightest just over the horizon, dark towards the edges. Liquid, polished stone and metal floors mirror it: they get their gradient, rings and depth from it, which no softbox gives.
+        side: where the bright part stands, -1 left to 1 right; wide, high: how far it reaches as a share of the wall; dist in subject sizes."""
+        S, u = self._s / self.u, self.u
+        c, W, H = [v / u for v in self._c], 2 * dist * S, 1.5 * dist * S
+        y, z = c[1] + dist * S, self._foot / u - .6 * S
+        w = self.mesh('light wall', [(c[0] - W, y, z), (c[0] + W, y, z), (c[0] + W, y, z + H), (c[0] - W, y, z + H)], [(0, 1, 2, 3)], 'glow #FFFFFF x1')
+        self.stage_parts.append(w)
+        n = Nodes(w.active_material.node_tree)
+        e = next(q for q in w.active_material.node_tree.nodes if q.type in ('EMISSION', 'BSDF_PRINCIPLED'))
+        x = n('SeparateXYZ', Vector=n('TexCoord').outputs['Object'])
+        far = n.math('SQRT', n.math('ADD', n.math('POWER', n.math('DIVIDE', n.math('SUBTRACT', x.outputs[0], (c[0] + side * W) * u), W * u * wide), 2), n.math('POWER', n.math('DIVIDE', n.math('SUBTRACT', x.outputs[2], (z + .08 * H) * u), H * u * high), 2)))
+        k = n.math('MULTIPLY', n.math('MAXIMUM', 0, n.math('SUBTRACT', 1, far)), power)
+        n.put(e, 'Color' if e.type == 'EMISSION' else 'Emission Color', n('CombineColor', Red=n.math('MULTIPLY', k, tint(color)[0]), Green=n.math('MULTIPLY', k, tint(color)[1]), Blue=n.math('MULTIPLY', k, tint(color)[2])).outputs[0])
+        return w
+
+    def softbox(self, name, turn, up, dist=2., size=(1., 1.), power=1., color='white', fade=None, aim=None, spread=180, only=None):
+        """A lit panel. only=thing: it shines on that alone, so that water or a polished table does not show it as a white bar. dist and size in subject sizes. fade 'down', 'up', 'left', 'right', 'round' or 'strip' lets the panel
         fall off: that gives the long soft gradients on glass, metal and gloss that make a product look photographed."""
         S = self._s
         ld = bpy.data.lights.new(name, 'AREA')
@@ -52,6 +68,10 @@ class Light:
         ld.energy = power * math.pi ** 2 * (dist ** 2 + area / math.pi) * S * S
         ld.color = tint(color)
         ob.visible_camera = False
+        if only is not None:
+            ob.light_linking.receiver_collection = bpy.data.collections.new(name + ' only')
+            for q in self.parts(only):
+                ob.light_linking.receiver_collection.objects.link(q)
         if fade:
             ld.use_nodes = True
             n = Nodes(ld.node_tree)

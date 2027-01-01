@@ -14,9 +14,9 @@ description: "Use when the user wants something made in Unreal Engine: game trai
 1. **컴퓨터.** `nodes`(`status`)로 연결을 확인하고 `ue.py find`. 연결된 컴퓨터나 언리얼이 없으면 [computer.md](references/computer.md)대로 알리고 돕는다. 다른 프로그램으로 바꿔 만들지 않는다.
 2. **기준 그림을 정한다.** 같은 분야에서 실제로 팔린 작품 서너 장을 찾아 사용자에게 보여 주고 하나를 추천한다. 사용자가 준 것이 있으면 그것이다. 구도와 물건을 베끼지 않고 빛, 질감, 밀도의 수준만 맞춘다. 이미지 생성이 되면 첫 시안을 다시 그린 [목표 그림](references/trailers.md#목표-그림을-먼저-만든다)이 큰 도움이 된다(궁궐 장면 하나에서 5.4점이 6.3점이 됐다).
 3. **자료를 받는다.** [library.md](references/library.md): Fab에서 찾아 그림을 보고 고르고, 조건을 확인해 받는다. 무료로 모자라면 값과 그림을 보여 주고 **사서 써도 되는지 묻는다.**
-4. **짓고, 바로 본다.** 단계마다 시안(8초)을 열어 본다. 한 번에 다 짓고 나중에 보지 않는다.
+4. **짓고, 바로 본다.** 단계마다 시안(8초)을 열어 본다. 물건마다 놓을지, 매달지, 벽에 붙일지, 일부러 띄울지 정하고(`w.rest` `w.hang` `w.mount` `w.floats`) `w.held()`로 그대로인지 본다([quality.md](references/quality.md#놓인-것과-뜬-것)). 한 번에 다 짓고 나중에 보지 않는다.
 5. **기준 그림과 나란히 놓고 고친다.** [quality.md](references/quality.md)의 점검표로 스스로 흠을 다섯 개 찾는다. 다른 에이전트에게 누가 만들었는지 말하지 않고 심사를 맡긴다. 지면 고치고, 계속 지는 컷은 뺀다.
-6. **최종본.** 영상은 움직임 번짐까지, 정지 그림과 유리·액체·보석은 광선 추적으로. 결과와 쓴 자료, 남은 흠을 함께 알린다.
+6. **최종본.** 영상은 움직임 번짐까지, 등이 많은 실내와 밤은 `how="best"`, 정지 그림과 유리·액체·보석은 `how="path"`로([lighting.md](references/lighting.md)). 결과와 쓴 자료, 남은 흠을 함께 알린다.
 
 | 부탁 | 보기 | 견본 |
 |---|---|---|
@@ -28,6 +28,7 @@ description: "Use when the user wants something made in Unreal Engine: game trai
 | **자동차 광고**(테슬라 같은 실제 차 포함) | [cars.md](references/cars.md) | `samples/car_film.py`(푸른 저녁, 심사 6.7) `samples/car_ad.py` |
 | **제품 광고: 향수, 보석**(화장품, 음료도 같은 방법) | [products.md](references/products.md) | `samples/product_film.py`(광선 추적, 심사 6.75) |
 | **건축 영상: 외관, 실내, 분양** | [buildings.md](references/buildings.md) | `samples/residence.py`(거실과 빌라) |
+| **빛: 그리는 방식(루멘, 메가라이츠, 레이 트레이싱, 패스 트레이싱), 네온·블라인드·번개 같은 광원, 스캔한 실제 장소** | [lighting.md](references/lighting.md) | |
 | 도면이나 치수로 짓는 방, 매장, 전시 | [spaces.md](references/spaces.md) | `samples/living.py` |
 | 걸어 다니며 바꿔 보기, 체험, 교육, 전시 | [play.md](references/play.md) | `samples/walk.py` |
 | 애니, 만화, 그림책 느낌 | [drawn.md](references/drawn.md) | `samples/anime.py` |
@@ -63,8 +64,8 @@ STEP
 f = Film(w, "광고", fps=24)
 f.shot(w.camera("컷1", at=A, to=B, lens=35), 2.5, path=[(0, A, B), (2.5, A2, B2)])                        # 초, 위치, 볼 곳
 tick = Render(f, OUT + "/look", (1280, 536), samples=(1, 8), step=24).tick                              # 1초에 한 장: 구성 확인
-tick = Render(f, OUT + "/film", (1920, 804), samples=(1, 48), warm=32).tick                              # 완성
-tick = Render(f, OUT + "/still", (2560, 1600), path_traced=True, samples=(1, 1), spp=512).tick           # 정지 그림
+tick = Render(f, OUT + "/film", (1920, 804), samples=(1, 48), warm=32, how="best").tick                  # 완성
+tick = Render(f, OUT + "/still", (2560, 1600), how="path", samples=(1, 1), spp=512, warm=8).tick            # 정지 그림
 ```
 
 PNG 묶음은 `scripts/finish.py`가 제목·소리까지 붙여 영상으로 만든다([trailers.md](references/trailers.md#제목과-소리)). 소리가 필요 없으면 `--mood none`. 도구는 `uv run --with numpy --with pillow --with imageio-ffmpeg`로 돌리면 ffmpeg를 따로 설치하지 않아도 된다. 걸리는 시간을 먼저 말하고, 기다리는 동안 다른 일을 한다.

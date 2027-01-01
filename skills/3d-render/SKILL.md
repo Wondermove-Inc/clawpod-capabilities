@@ -13,7 +13,7 @@ Open its page and look at the preview of the nearest sample (`references/preview
 
 | The user says | Page | Samples |
 |---|---|---|
-| 제품 사진·영상, 목업, 패키지, 화장품, 전자기기, 앱 화면 | [products.md](references/products.md) | `hand_wash` `speaker_film` `gift_box_film` `phone_app_film` |
+| 제품 사진·영상, 목업, 패키지, 화장품, 전자기기, 앱 화면 | [products.md](references/products.md) | `perfume_film` (glass and liquid) `hand_wash` `speaker_film` `gift_box_film` `phone_app_film` |
 | 음료, 음식, 물방울, 과일, 캔·병 광고 | [products.md](references/products.md) | `valley_can` (in a real place, layer by layer) `soda_film` `citrus_ade` |
 | 로고, 제목 글자, 방송·유튜브 오프닝, 숫자, 반복 배경 | [titles.md](references/titles.md) | `logo_brass` `puffy_title_loop` `news_opener` `silk_loop` |
 | 과학, 교육, 원리 설명, 분자·DNA·배터리·행성 | [science.md](references/science.md) | `battery` `dna_facts` `planet_sizes` |
@@ -66,7 +66,7 @@ look(); facts()
 ```
 
 - `look()` one sheet: the picture, and the forms in clay from four sides; a film gives moments along its length. `look(thing)` close up, `look(at=2.5, width=1600)` one moment large, `look(compare=True)` before and after.
-- `facts()` sizes, what floats, sinks or runs into something, what lies outside the picture.
+- `facts()` sizes, what stands on air, sinks or runs into something, what lies outside the picture. Say how things are held: `s.rest` (stands), `s.hang`, `s.mount` (wall), `s.floats` (in the air on purpose); [guide.md](references/guide.md).
 - `api('softbox')` explains a call of the kit, `api('BevelModifier')` or any word what this Blender knows.
 - An error leaves the scene as it was before the step. **To change something, send the step again under its name:** it replaces the old one, and the later steps are built again on it. `back(1)` forgets the last step, `new()` all.
 - `final('scene.py')` writes all steps as one script and renders it in the background; `scene('scene.py')` only writes it. A script you changed by hand is never overwritten.
